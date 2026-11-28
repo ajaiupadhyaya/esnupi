@@ -1,13 +1,14 @@
 import { Analytics } from "@vercel/analytics/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
 import { RouteTransitionProvider } from "@/components/layout/RouteTransition";
 import { SiteLayout } from "@/components/layout/SiteLayout";
-import { MacintoshDesktop } from "@/components/desktop/MacintoshDesktop";
 import Home from "@/pages/Home";
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
+/* Lazy so the desktop (and the p5, hydra, xterm and Supabase code it pulls in) stays off the
+   home page. Safe only because no CSS in its chunk @imports a remote stylesheet; see siteFonts.ts. */
+const MacintoshDesktop = lazy(() => import("@/components/desktop/MacintoshDesktop").then((m) => ({ default: m.MacintoshDesktop })));
 const Basis = lazy(() => import("@/pages/Basis"));
 const FeltMoon = lazy(() => import("@/pages/FeltMoon"));
 const Film = lazy(() => import("@/pages/Film"));
@@ -22,13 +23,22 @@ function RouteFallback() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <div data-site-owner={SITE_OWNER_FULL_NAME}>
+      <div>
         <RouteTransitionProvider>
           <Routes>
             <Route element={<SiteLayout />}>
               <Route path="/" element={<Home />} />
               {/* The Mac desktop sim lives here now; "/" is the plain home page. */}
-              <Route path="/desktop" element={<MacintoshDesktop />} />
+              <Route
+                path="/desktop"
+                element={(
+                  <Suspense fallback={<RouteFallback />}>
+                    {/* The desktop is all windows and icons, so its page heading is for screen readers only. */}
+                    <h1 className="seo-visually-hidden">AJ Upadhyaya — desktop</h1>
+                    <MacintoshDesktop />
+                  </Suspense>
+                )}
+              />
               <Route
                 path="/gallery"
                 element={(

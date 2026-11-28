@@ -42,9 +42,8 @@ function inlineScriptHashes(html) {
 
 /**
  * Hosts the app actually talks to. Keep in sync with the code:
- *   - api.github.com          GitHubRepos demo panel
  *   - *.supabase.co (+ wss)   shared photobook + visitor log, incl. realtime
- *   - fonts.googleapis.com    the webfont stylesheet in index.html
+ *   - fonts.googleapis.com    the webfont stylesheet src/lib/siteFonts.ts injects
  *   - fonts.gstatic.com       the woff2 files that stylesheet points at
  *   - va.vercel-scripts.com   @vercel/analytics (prod serves it same-origin,
  *     /vitals.vercel-insights   but the debug build and beacons use these)
@@ -66,7 +65,7 @@ function contentSecurityPolicy(scriptHashes) {
     // Unsplash, so remote images stay open — but only over TLS.
     "img-src 'self' https: data: blob:",
     "media-src 'self' https: data: blob:",
-    "connect-src 'self' https://api.github.com https://*.supabase.co wss://*.supabase.co https://va.vercel-scripts.com https://vitals.vercel-insights.com",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://va.vercel-scripts.com https://vitals.vercel-insights.com",
     // The retro browser panel and the calendar embed frame arbitrary https URLs.
     "frame-src 'self' https:",
     "worker-src 'self' blob:",

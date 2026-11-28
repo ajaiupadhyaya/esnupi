@@ -139,7 +139,17 @@ export default function Basis() {
   return (
     <div className="bas-root">
       <Masthead go={go} />
-      <main className="bas-main">{issue ? <IssueView issue={issue} go={go} /> : <IssueList go={go} />}</main>
+      <main className="bas-main">
+        {issue ? (
+          <IssueView issue={issue} go={go} />
+        ) : (
+          <>
+            {/* The visible "BASIS" mark is a link; the index's page heading is for screen readers. */}
+            <h1 className="seo-visually-hidden">BASIS — research notes by AJ</h1>
+            <IssueList go={go} />
+          </>
+        )}
+      </main>
       <footer className="bas-foot bas-cap">
         ©{new Date().getFullYear()} AJ. BASIS is commentary, not investment advice.
       </footer>

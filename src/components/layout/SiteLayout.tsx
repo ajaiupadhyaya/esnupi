@@ -1,12 +1,19 @@
-import { HiddenSiteIdentity } from "@/components/seo/HiddenSiteIdentity";
 import { SiteSeoHead } from "@/components/seo/SiteSeoHead";
-import { HydraBackground } from "@/components/HydraBackground";
-import { P5MacBackground } from "@/components/P5MacBackground";
-import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
+import { loadSiteFonts } from "@/lib/siteFonts";
+import { lazy, Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+
+/* Lazy so p5 and hydra-synth stay out of the home page's bundle. */
+const HydraBackground = lazy(() => import("@/components/HydraBackground").then((m) => ({ default: m.HydraBackground })));
+const P5MacBackground = lazy(() => import("@/components/P5MacBackground").then((m) => ({ default: m.P5MacBackground })));
 
 export function SiteLayout() {
   const { pathname } = useLocation();
+
+  /* The home page uses system fonts only; every other route uses the Google families. */
+  useEffect(() => {
+    if (pathname !== "/") loadSiteFonts();
+  }, [pathname]);
 
   /** Classic Mac desktop uses p5 (one random sketch per visit). Only
    *  `/desktop` mounts `MacintoshDesktop`; other routes use opaque UIs
@@ -29,28 +36,25 @@ export function SiteLayout() {
   return (
     <div
       className="site-fusion-shell relative min-h-dvh text-foreground"
-      data-site-owner={SITE_OWNER_FULL_NAME}
       data-bare={isBare ? "" : undefined}
-      aria-label={`${SITE_OWNER_FULL_NAME} portfolio`}
     >
       <SiteSeoHead />
-      <HiddenSiteIdentity />
       {showP5Mac && (
-        <div data-site-owner={SITE_OWNER_FULL_NAME} aria-hidden>
-          <P5MacBackground />
+        <div aria-hidden>
+          <Suspense fallback={null}><P5MacBackground /></Suspense>
         </div>
       )}
       {showHydra && (
-        <div data-site-owner={SITE_OWNER_FULL_NAME} aria-hidden>
-          <HydraBackground />
+        <div aria-hidden>
+          <Suspense fallback={null}><HydraBackground /></Suspense>
         </div>
       )}
       {!isBare && (
         <>
-          <div className="site-fusion-topo" aria-hidden data-site-owner={SITE_OWNER_FULL_NAME} />
-          <div className="site-fusion-jpeg" aria-hidden data-site-owner={SITE_OWNER_FULL_NAME} />
-          <div className="site-film-vignette" aria-hidden data-site-owner={SITE_OWNER_FULL_NAME} />
-          <div className="site-film-grain" aria-hidden data-site-owner={SITE_OWNER_FULL_NAME} />
+          <div className="site-fusion-topo" aria-hidden />
+          <div className="site-fusion-jpeg" aria-hidden />
+          <div className="site-film-vignette" aria-hidden />
+          <div className="site-film-grain" aria-hidden />
         </>
       )}
       {showScrim && (
