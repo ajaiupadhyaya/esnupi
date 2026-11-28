@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Autonomous Option Pricing Model — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A tested Black–Scholes–Merton toolkit that prices hedges offline and reads live implied volatility for an always-on, advisory-only trading engine.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Autonomous Option Pricing Model"; }
+  .arch { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14pt; margin: 12pt 0 6pt; font: 8pt/1.4 var(--sans); break-inside: avoid; }
+  .arch .box { border: 0.75pt solid var(--blue); padding: 7pt 9pt; }
+  .arch .box.core { grid-column: 1 / -1; background: var(--wash); }
+  .arch .box.quiet { border-color: var(--rule); }
+  .arch .box b { display: block; margin-bottom: 2pt; font: 7.5pt/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--blue); }
+  .arch .box.quiet b { color: var(--muted); }
+  .arch .arrow { text-align: center; color: var(--blue); font: 10pt/1.6 var(--sans); }
+  .arch .arrow.full { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+  td.ok { color: var(--ink); }
+  .verdict { font: 7.5pt/1.3 var(--mono); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+  .verdict.no { color: #b8401a; }
+  .verdict.part { color: var(--muted); }
+  .verdict.yes { color: var(--blue); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0103</span><span>October 2026</span></div>
+  <h1 class="cover__title long">Autonomous Option Pricing Model</h1>
+  <p class="cover__subtitle">What the code actually does: a tested Black–Scholes–Merton toolkit that prices hedges offline and reads live implied volatility for an always-on engine that watches markets but never trades.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>The options layer of the quant-trading project is a 932-line Black–Scholes–Merton module, with prices, first-order Greeks and a Brent implied-volatility solver. It is pinned by 46 tests and reproduces its reference call price of 9.4134. Two systems use it: an offline hedging overlay that prices puts, collars and put spreads at trailing realised volatility, and a live SPY volatility read that an always-on, advisory-only engine logs every 30 minutes. Re-running the code shows the pricer is accurate to about 2.5 × 10<sup>−9</sup> in implied volatility. On matched synthetic paths, a 5%-out-of-the-money put halves the drawdown in a fast crash but barely changes it in a slow decline of the same size. The live read has a flaw: it solves intraday option prices against the previous close, so a 1% price move shifts measured volatility by about 4 vol points. No historical hedge results were ever saved.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 07</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">The project's name promises an autonomous option-pricing model. What it contains is narrower and better tested than the name suggests. A single analytic pricer feeds a hedging backtest and a live volatility gauge, inside an engine that monitors and advises and is built never to act.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">9.4134</div><div class="stat__label">Pinned ATM call (S = K = 100, T = 1, σ = 20%, r = 3%); reproduced</div></div>
+    <div class="stat"><div class="stat__value">2.5e−9</div><div class="stat__label">Worst implied-vol round-trip error across 486 options</div></div>
+    <div class="stat"><div class="stat__value">−28→−13%</div><div class="stat__label">Max drawdown, unhedged vs. put-hedged, synthetic 15-day crash</div></div>
+    <div class="stat"><div class="stat__value">±4.4</div><div class="stat__label">Vol-point skew error from a 1% gap between live price and cached close</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>One model, done carefully.</strong> The only pricing model is analytic European Black–Scholes–Merton with a continuous dividend yield. The code has no binomial tree, Monte Carlo, Heston, local volatility or calibration. Prices, Greeks and implied volatility agree with finite differences and round trips far inside the tests' tolerances.</li>
+      <li><strong>"Autonomous" means monitoring.</strong> The always-on loop builds a market snapshot every 45 seconds in regular trading hours, refreshes the volatility read every 30 minutes, and by its own docstring "NEVER trades, halts, or changes governance/allocation".</li>
+      <li><strong>The hedges insure gaps, not grinds.</strong> On matched synthetic paths that fall the same 23.8%, a rolling 30-day 5%-OTM put cuts maximum drawdown from 28.1% to 13.0% when the fall takes 15 days, but only from 25.9% to 24.4% when it takes 120. In both cases the put costs about 2% a year.</li>
+      <li><strong>The live volatility read is biased intraday.</strong> It solves live option mids against the latest cached daily close. In the week of logged reads, ATM IV ranged from 7.0% to 24.1% and moved opposite to skew (correlation −0.92), the signature a stale spot price would leave.</li>
+      <li><strong>The hedging claims are untested on history.</strong> None of the 319 saved research experiments is a hedge run. The README's statement about drawdown, CVaR and premium drag has no saved result behind it.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>What the system is</h2>
+  <p>The quant-trading repository is a systematic ETF and equity paper-trading platform. Its options code is the <span class="mono">quant/options</span> package, 932 lines of a roughly 30,700-line codebase, built between 28 May and 4 June 2026. Everything downstream depends on three pure functions in <span class="mono">pricing.py</span>.</p>
+  <div class="arch" role="img" aria-label="Architecture: the pricing core feeds a hedging overlay and a live volatility-surface read; the overlay is exposed through the command line and the surface feeds the always-on engine loop.">
+    <div class="box core"><b>Pricing core · pricing.py (116 lines)</b>bs_price (European BSM, continuous yield q) · bs_greeks (delta, gamma, vega, theta, rho) · implied_vol (Brent on [10<sup>−4</sup>, 5])</div>
+    <div class="arrow full"><span>↓</span><span>↓</span></div>
+    <div class="box"><b>Hedging overlay · offline</b>structures, policy, beta, overlay. Sizes a put, collar or put spread to the book's point-in-time SPY beta; prices it at trailing 21-day realised volatility; reprices daily off cached SPY bars.</div>
+    <div class="box"><b>Volatility-surface read · live</b>surface.py (311 lines). Pulls SPY option quotes within ±10% of spot and 5–130 days out; solves IV from bid/ask mids; reduces them to ATM IV (30 days), term slope (90 − 30 days) and 95/105 put skew.</div>
+    <div class="arrow"><span>↓</span></div><div class="arrow"><span>↓</span></div>
+    <div class="box quiet"><b>Command line · observed only</b>quant hedge price prints a price and Greeks, or an implied volatility from a market mark. quant hedge compare reports baseline vs. hedged metrics. Neither places orders.</div>
+    <div class="box quiet"><b>Engine loop · advisory only</b>engine/loop.py. Builds a market snapshot every 45 s (RTH), 120 s (pre-market) or 600 s (closed); posts events to Slack; asks Claude for a one-line read at most 6 times a session, 30 minutes apart.</div>
+  </div>
+  <p class="table-note" style="margin-bottom:10pt">Figure 1. Data flow through the options code. Line counts and cadences from the source files; Claude limits from EngineConfig.</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>Pricing and Greeks</h2>
+  <p>The pricer implements the Black–Scholes–Merton formula with a continuous dividend yield <i>q</i>. Time is in years, calculated as calendar days ÷ 365 at the command line and in the surface read. At or past expiry it returns intrinsic value. Non-finite or non-positive inputs return NaN instead of raising.</p>
+  <div class="eq">d<sub>1</sub> = [ln(S/K) + (r − q + ½σ<sup>2</sup>)T] / σ√T, &nbsp; d<sub>2</sub> = d<sub>1</sub> − σ√T<span class="lbl">(1)</span></div>
+  <div class="eq">C = S e<sup>−qT</sup> N(d<sub>1</sub>) − K e<sup>−rT</sup> N(d<sub>2</sub>), &nbsp; P = K e<sup>−rT</sup> N(−d<sub>2</sub>) − S e<sup>−qT</sup> N(−d<sub>1</sub>)<span class="lbl">(2)</span></div>
+  <p>The Greeks are closed-form and first order only: delta, gamma, vega, theta and rho. Two conventions matter when reading output. Vega is per 1.00 of volatility, so 38.67 means 0.387 per vol point, and theta and rho are per year. Second-order sensitivities such as vanna and volga are not computed.</p>
+
+  <figure>
+    <img src="fig/price.svg" alt="Two panels showing European call and put values against spot for one-year and three-month maturities, converging to the dashed intrinsic payoff.">
+    <figcaption><b>Figure 2.</b> Call and put values from bs_price against spot, strike 100, σ = 20%, r = 3%, q = 0. Illustrative parameters; the dashed line is the payoff at expiry.<span class="src">Computed for this report with quant/options/pricing.py.</span></figcaption>
+  </figure>
+  <figure>
+    <img src="fig/greeks.svg" alt="Four small panels of call delta, gamma, vega and theta against spot; the short-dated option has a sharper, taller gamma peak and a deeper theta trough near the strike.">
+    <figcaption><b>Figure 3.</b> Call Greeks from bs_greeks against spot for one-year and 0.1-year options, same parameters. At the money, shortening maturity from 1 to 0.1 years raises gamma from 0.019 to 0.063 and deepens theta from −5.4 to −14.1 a year.<span class="src">Computed for this report with quant/options/pricing.py.</span></figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Reference values from the repository's code. The first column is the test case in test_pricing.py; the second is the README's worked example (spot 500, strike 475, 30 days, σ = 18%, r = 3%, q = 1.5%).</caption>
+      <thead><tr><th>Quantity</th><th class="num">Test case, call</th><th class="num">Test case, put</th><th class="num">README example, put</th></tr></thead>
+      <tbody>
+        <tr><td>Price</td><td class="num">9.4134</td><td class="num">6.4580</td><td class="num">2.0208</td></tr>
+        <tr><td>Delta</td><td class="num">0.5987</td><td class="num">−0.4013</td><td class="num">−0.1481</td></tr>
+        <tr><td>Gamma</td><td class="num">0.01933</td><td class="num">0.01933</td><td class="num">0.00896</td></tr>
+        <tr><td>Vega (per 1.00 vol)</td><td class="num">38.67</td><td class="num">38.67</td><td class="num">33.13</td></tr>
+        <tr><td>Theta (per year)</td><td class="num">−5.380</td><td class="num">−2.469</td><td class="num">−35.11</td></tr>
+        <tr><td>Rho</td><td class="num">50.46</td><td class="num">−46.59</td><td class="num">−6.25</td></tr>
+        <tr class="hl"><td>Implied vol at a mark of 6.50</td><td class="num">—</td><td class="num">—</td><td class="num">29.06%</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Put–call parity residual at the test case: 0.0 (tested to 10<sup>−9</sup>). Textbook check at r = 5%: call 10.4506.</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Verification</h2>
+  <p>The options package carries 46 test functions across eight files. Eleven pin the pricer: one absolute price (9.4134 within 10<sup>−3</sup>), put–call parity to 10<sup>−9</sup>, delta, gamma and vega against central finite differences, an implied-volatility round trip, intrinsic value at expiry, and NaN on unreachable prices or invalid inputs. A property test runs 30 generated paths through the hedging overlay and checks that truncating a path never changes earlier hedged returns. That is the formal guarantee against lookahead. A project audit on 19 June 2026 recorded 1,395 tests passing across the repository with 86% coverage, and 79% for the surface module.</p>
+  <p>To see how much margin the tests leave, this report re-ran the checks over a wider range (Figure 4). At the steps the tests use, the analytic Greeks match finite differences to 6.7 × 10<sup>−12</sup> (delta), 3.5 × 10<sup>−10</sup> (gamma) and 1.2 × 10<sup>−7</sup> (vega), against tolerances of 10<sup>−5</sup>, 10<sup>−4</sup> and 10<sup>−3</sup>. The implied-volatility solver was run on 486 out-of-the-money options: strikes 60–140, volatilities of 10%, 25% and 60%, and maturities of 30 days and one year. It recovered every input with a worst error of 2.5 × 10<sup>−9</sup> and never failed to converge.</p>
+  <figure>
+    <img src="fig/verification.svg" alt="Left: log-log curves of the gap between analytic and finite-difference delta, gamma and vega against step size, V-shaped with minima far below the test tolerances. Right: implied-vol round-trip error across strikes for three volatility levels, all below one billionth.">
+    <figcaption><b>Figure 4.</b> Left: gap between analytic Greeks and central finite differences by step size. Dots mark the steps used in the tests; the V shape is truncation error on the right and rounding error on the left. Right: implied-volatility round-trip error for 30-day options; the dashed line is the test tolerance.<span class="src">Computed for this report with quant/options/pricing.py.</span></figcaption>
+  </figure>
+  <p>The limit of this evidence is that it is internal. Every check compares the pricer with itself: its own derivatives, its own inverse, its own parity relation. Only one absolute value is pinned, and nothing compares the code with an independent library or with market prices.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Implied volatility and the live surface</h2>
+  <p>The solver brackets volatility between 10<sup>−4</sup> and 5.0 and runs Brent's method to a tolerance of 10<sup>−8</sup>. It returns NaN when a price falls outside what the model can produce. The surface reader feeds it real option mids and reduces the result to three numbers that a volatility desk watches: level, term structure and skew. Each gets a label: a regime (calm below 12%, normal below 18%, elevated below 28%, otherwise stressed), a term shape (a flat band of ±0.5 points), and a tail reading (elevated from 5 points of skew, extreme from 9).</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> Surface recovery on the test suite's synthetic quotes (spot 750, 4 June 2026). Quotes are generated by bs_price at the input volatilities, then solved back.</caption>
+      <thead><tr><th>Scenario</th><th class="num">ATM IV in → out</th><th class="num">Far IV in → out</th><th class="num">Term slope</th><th class="num">Put skew</th><th>Labels</th></tr></thead>
+      <tbody>
+        <tr><td>Normal (28 / 88 days)</td><td class="num">16.0% → 16.0%</td><td class="num">17.0% → 17.0%</td><td class="num">+1.0</td><td class="num">8.0</td><td>normal · contango · elevated</td></tr>
+        <tr><td>Stressed (30 / 90 days)</td><td class="num">32.0% → 32.0%</td><td class="num">28.0% → 28.0%</td><td class="num">−4.0</td><td class="num">14.0</td><td>stressed · backwardation · extreme</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Term slope and skew in vol points. Recovery error below 10<sup>−6</sup> in every field (derived.json, surface).</div>
+  </div>
+  <p>Recovery is exact, but only because the reader is solving prices made by the same formula. The more informative evidence is the engine's own log. A local, uncommitted file records 2,478 engine snapshots from 5 to 11 June 2026, every one carrying a live surface reading. Because the surface refreshes every 30 minutes, they contain 68 distinct reads.</p>
+  <figure>
+    <img src="fig/engine_log.svg" alt="Left: the 68 logged reads of ATM 30-day implied volatility and put skew over five trading days, moving in opposite directions, with ATM IV dropping from about 15% to 7% on 9 June while skew rises to 18 points. Right: computed error in ATM IV and skew when option prices are solved against a stale spot, roughly 4 to 5 vol points per 1% price gap, in opposite directions.">
+    <figcaption><b>Figure 5.</b> Left: every distinct live read the engine logged, by trading day. Right: the error the reader would make if the live price differed from the cached close, for a quote set with true ATM IV 15%, 95% put IV 20% and 105% call IV 13% (illustrative), 30 days out.<span class="src">Left: quant-trading data/engine/state.jsonl (local, gitignored). Right: computed with quant/options/pricing.py.</span></figcaption>
+  </figure>
+  <p>The logged series moves too much to be a 30-day volatility. On 9 June the ATM reading fell from 15.5% at 12:10 UTC to 7.0% at 16:30 UTC while skew rose from 8.6 to 18.4 points. Across the week the two series have a correlation of −0.92, and the tail label read "extreme" in 1,854 of the 2,478 snapshots. The source code explains why. <span class="mono">live_vol_surface</span> takes its spot price from the latest cached daily close, while the option quotes are live. When the market trades below the previous close, calls look cheap and puts look dear relative to that stale spot, so ATM IV falls and skew rises. Run through the repository's own solver, a 1% gap shifts ATM IV by about 4–5 vol points and skew by 4.4 points in the opposite direction, about the size of the swings in the log. That is an inference from the code and the pattern, not something proven against market data, but the fix is mechanical: solve against the live underlying price.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Hedging overlays</h2>
+  <p>The overlay offers three index-level structures, struck on SPY and rolled every 21 trading days with a 30-day tenor. A <strong>protective put</strong> is struck 5% below spot. A <strong>collar</strong> adds a short call 5% above spot. A <strong>put spread</strong> buys the 95% put and sells the 85% put. The number of contracts is coverage × regime intensity × beta × book value ÷ spot. Beta is the trailing 63-day OLS slope on SPY, clamped to [0, 3]. Regime intensity is 0.25 in calm bull markets, 0.6 in choppy ones and 1.0 in a crisis. Each leg is priced by the same Black–Scholes function at trailing 21-day realised volatility, with r = 3% and q = 1.5%.</p>
+  <figure>
+    <img src="fig/structures.svg" alt="Profit and loss at expiry against the underlying for an unhedged position, a protective put that floors losses near minus 5.4, a collar that floors near minus 4.9 and caps gains near plus 5.1, and a put spread whose protection stops below 85.">
+    <figcaption><b>Figure 6.</b> P&amp;L at expiry per unit of underlying, net of premium, for the three structures built by the repository's structure builders with default settings, priced at an illustrative 18% volatility and 30 days. The put costs 0.40% of spot, the put spread 0.40%, and the collar earns a 0.11% credit.<span class="src">Computed for this report with quant/options/structures.py and HedgeStructure.value.</span></figcaption>
+  </figure>
+  <p>One consequence of pricing every strike at the same volatility shows up immediately. The 85% put that the spread sells is worth almost nothing (0.403 against 0.404 for the bare put), so the spread gives up protection below 85 for no real saving. In listed markets, out-of-the-money puts usually trade at higher implied volatility than at-the-money options, which would make the spread cheaper and the bare put dearer than this model says. That is an inference about markets, not something the repository measures.</p>
+
+  <h3>Mechanics on matched synthetic paths</h3>
+  <p>No historical hedge run was ever saved, so this report ran the overlay itself on two invented paths built to isolate one variable. Both are 756 trading days of the same seeded noise, with 10% annual drift and 12.7% annualised volatility, and both fall exactly 23.8% starting on day 400. In the crash the fall takes 15 days at 2.5% daily volatility; in the grind it takes 120 days at 1.0%. The book is SPY itself, with regime scaling off and all other settings at their defaults.</p>
+  <figure>
+    <img src="fig/overlay.svg" alt="Two panels of equity curves for the crash and grind paths: in the crash the put and collar curves fall much less than the unhedged one; in the grind all hedged curves track the unhedged decline and the puts end lower.">
+    <figcaption><b>Figure 7.</b> Equity of the unhedged book and the three hedged books. The shaded band is the decline.<span class="src">Computed for this report with quant/options/overlay.py (apply_hedge, compare_hedge) on synthetic paths, seed 20260528.</span></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 3.</b> Overlay results on the two synthetic paths. Mechanics only: these are not estimates of how any hedge performs on real data.</caption>
+      <thead><tr><th>Path / structure</th><th class="num">Max drawdown</th><th class="num">Total return</th><th class="num">5% CVaR (daily)</th><th class="num">Premium drag / yr</th></tr></thead>
+      <tbody>
+        <tr><td>Crash · unhedged</td><td class="num">−28.1%</td><td class="num">+33.2%</td><td class="num">−2.05%</td><td class="num">—</td></tr>
+        <tr class="hl"><td>Crash · protective put</td><td class="num">−13.0%</td><td class="num">+42.7%</td><td class="num">−1.57%</td><td class="num">2.4%</td></tr>
+        <tr><td>Crash · collar</td><td class="num">−9.7%</td><td class="num">+54.3%</td><td class="num">−1.38%</td><td class="num">−0.8%</td></tr>
+        <tr><td>Crash · put spread</td><td class="num">−20.7%</td><td class="num">+32.6%</td><td class="num">−1.74%</td><td class="num">2.3%</td></tr>
+        <tr><td>Grind · unhedged</td><td class="num">−25.9%</td><td class="num">+15.0%</td><td class="num">−1.73%</td><td class="num">—</td></tr>
+        <tr class="hl"><td>Grind · protective put</td><td class="num">−24.4%</td><td class="num">+9.2%</td><td class="num">−1.62%</td><td class="num">2.0%</td></tr>
+        <tr><td>Grind · collar</td><td class="num">−19.8%</td><td class="num">+23.1%</td><td class="num">−1.42%</td><td class="num">−0.7%</td></tr>
+        <tr><td>Grind · put spread</td><td class="num">−24.4%</td><td class="num">+9.2%</td><td class="num">−1.62%</td><td class="num">2.0%</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Premium drag is total premium ÷ years, in units of starting equity; negative means a net credit. 36 rolls per run.</div>
+  </div>
+  <p>The pair shows two properties of the design. First, a 30-day put struck 5% out of the money pays only when the market falls more than about 5% within one roll window. A crash clears that bar inside a single window, but a grind of the same size spreads across six windows and rarely clears it. Second, because the premium is priced at trailing realised volatility, insurance reprices after the event: the put cost 0.12% of spot per roll before the crash and 2.09% at the first roll after it, about 17 times as much. Real option markets reprice through implied volatility, which can move before realised volatility does. The collar's strong numbers on both paths come from selling upside that these particular paths happened not to need, and should not be generalised.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Claims against the evidence</h2>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 4.</b> Options-related claims in the README and on this site, checked against the repository. The project's own plan of 19 August 2026 to "make the README true" flags the operational items.</caption>
+      <thead><tr><th style="width:40%">Claim</th><th style="width:12%">Status</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>"An analytic Black-Scholes-Merton core (price, full Greeks, implied vol)"</td><td><span class="verdict yes">True</span></td><td>pricing.py; "full" means first order. Pinned by 11 tests.</td></tr>
+        <tr><td>Hedging overlay: put, collar or put spread, point-in-time beta, regime-scaled, repriced daily offline</td><td><span class="verdict yes">True</span></td><td>overlay.py, policy.py, structures.py; truncation-invariance property test.</td></tr>
+        <tr><td>"protective puts reduce drawdown and CVaR in crashes but drag Sharpe and CAGR in calm markets"</td><td><span class="verdict no">Unevidenced</span></td><td>No saved hedge results. Section 06 shows the mechanism on synthetic paths only.</td></tr>
+        <tr><td>Each hedge run logs a research experiment with drawdown and CVaR gate flags</td><td><span class="verdict part">Code only</span></td><td>None of the 319 records in data/research/experiments.jsonl is a hedge run.</td></tr>
+        <tr><td>"paper-traded on Alpaca via GitHub Actions"</td><td><span class="verdict no">Outdated</span></td><td>6 of 8 workflows disabled; live operations moved to a local machine under launchd.</td></tr>
+        <tr><td>"git history IS the audit trail"</td><td><span class="verdict no">Outdated</span></td><td>Daily snapshots stopped being committed after 20 June 2026.</td></tr>
+        <tr><td>An "autonomous option pricing model" (this site's title)</td><td><span class="verdict part">Partly</span></td><td>Pricing is analytic and on demand. The always-on loop reads IV, but it never prices for trading, calibrates or trades.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">08</span>Limitations</h2>
+  <ul>
+    <li><strong>Model scope.</strong> European exercise, constant volatility, rates and dividend yield, lognormal prices, no jumps and no smile. Listed SPY options are American-style, and SPY's dividend is modelled as a flat continuous yield.</li>
+    <li><strong>Hedge pricing.</strong> Hedges are priced at trailing realised volatility, flat across strikes, with no bid–ask spread, margin or assignment. Hedge P&amp;L is added arithmetically to equity. The premium is computed over a 30/365-year tenor, but expiry is tracked as 21 trading bars, a small mismatch in time conventions.</li>
+    <li><strong>Surface read.</strong> It reads one nearest expiry and nearest strike per quantity, uses mids only, does no interpolation and no arbitrage checks, and uses a stale spot (Section 05). Its tests use synthetic quotes from the same pricer, so they check consistency, not accuracy.</li>
+    <li><strong>Evidence base.</strong> Only one absolute price is pinned, and there is no benchmark against an independent library. The engine log covers five trading days and is not committed. The overlay results in this report come from two invented paths.</li>
+  </ul>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>ajaiupadhyaya/quant-trading, commit d50a8e0 (19 Aug 2026). Options code from commits 462ef0c (28 May 2026) to f15cfb0 (4 Jun 2026); unchanged since.</dd>
+    <dt>Code read</dt><dd>quant/options/ (pricing, models, structures, policy, beta, overlay, surface), quant/engine/loop.py, quant/cli.py (hedge commands), tests/options/ (46 tests).</dd>
+    <dt>Documents</dt><dd>docs/audits/2026-06-19-honesty-audit.md; docs/superpowers/specs/2026-05-28-options-greeks-hedging-overlay-design.md; docs/superpowers/specs/2026-08-19-make-the-readme-true-design.md.</dd>
+    <dt>Logged data</dt><dd>data/engine/state.jsonl: 2,478 snapshots, 5–11 June 2026, gitignored. data/research/experiments.jsonl: 319 records, none a hedge run.</dd>
+    <dt>This report</dt><dd>Every figure and derived number was produced by importing the repository's own modules read-only (no files, caches or environments written into it) and running them on the stated illustrative inputs. The script asserts the pinned 9.4134 before plotting. No market data was fetched; the only real-market values are the engine's logged reads.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 07 · October 2026 · Set in Charter, Archivo Black and Courier New.</div>
+</section>
+
+</body>
+</html>

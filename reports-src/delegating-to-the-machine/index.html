@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delegating to the Machine — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="How people hand work to AI, and whether equity markets priced it, in a pre-registered study of six Anthropic Economic Index releases.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Delegating to the Machine"; }
+  .cover__title { max-width: 6in; }
+  table.tight { font-size: 7.9pt; }
+  table.tight td, table.tight th { padding-right: 5pt; }
+  .verdict { font: 700 7.2pt/1.2 var(--sans); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+  .verdict.yes { color: var(--blue); }
+  .verdict.no { color: var(--muted); }
+  .quote { margin: 8pt 0 10pt; padding: 7pt 12pt; background: var(--wash); font: 8.4pt/1.45 var(--mono); break-inside: avoid; }
+  .quote p { margin: 0 0 5pt; }
+  .quote p:last-child { margin: 0; }
+  .colophon p { margin: 0 0 3pt; }
+  table.rel td:nth-child(2), table.rel td:nth-child(3) { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0005</span><span>November 2026</span></div>
+  <h1 class="cover__title">Delegating to the Machine</h1>
+  <p class="cover__subtitle">How people hand work to AI, and whether equity markets priced it, in a pre-registered study of six Anthropic Economic Index releases.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Most measures of AI exposure score what a language model could do. This study asks what people actually hand to one. Conversations from six Anthropic Economic Index releases (February 2025 to June 2026), matched to O*NET tasks, are carried to occupations, 113 countries and 49 Fama–French industries under a plan frozen before the confirmatory outcomes were read. Of four behavioural hypotheses, one is supported: countries differ in how much they delegate beyond the mix of tasks they bring. Delegation does not fall with education or wages, the measured rise over time is a single step at a change in how conversations were classified, and checking is not more common where errors are costly. Observed delegation and human-rated exposure rank industries similarly (Spearman 0.716). Industry returns from April 2025 to August 2026 did not depart from their 1990–2022 pattern, but the test could only have detected a departure of 7.43 percentage points per standard deviation or more.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 30</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Most work on AI and the labour market starts from what a model could do. This study starts from what people do: which tasks they bring to a language model, and whether they hand the task over or work through it with the model. It then asks whether industries built on more delegable work earned unusual returns. Every test and decision rule was fixed in a signed plan before the confirmatory outcomes were read.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">1 of 4</div><div class="stat__label">Behavioural hypotheses supported: countries differ beyond task mix (H4)</div></div>
+    <div class="stat"><div class="stat__value">0.716</div><div class="stat__label">Spearman ρ, observed delegation vs human-rated exposure, 49 industries</div></div>
+    <div class="stat"><div class="stat__value">7.43 pp</div><div class="stat__label">Smallest market departure detectable at 80% power, above the 5 pp pre-set threshold</div></div>
+    <div class="stat"><div class="stat__value">315</div><div class="stat__label">Output files rebuilt from a fresh clone: 314 byte-identical, 1 within float tolerance</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>Delegation does not fall with education or pay (H1, not supported).</strong> The automation share moves −0.53 pp per year of required education (95% CI −1.68 to 0.62). The wage coefficient, +4.40, has the opposite sign to the prediction and misses its Holm level.</li>
+      <li><strong>The apparent rise over time is one step at a measurement change (H2, not supported).</strong> The within-task trend is +4.98 pp a year, but the pre-registered release-level bootstrap gives p = 0.927, and the rise is a single jump where the base of classified conversations changed.</li>
+      <li><strong>No more checking where errors are costly (H3, not supported); countries differ (H4, supported).</strong> Holding task mix fixed, countries with higher usage and income delegate less: −1.19 pp per unit of log usage index, joint p &lt; 0.001.</li>
+      <li><strong>“Could” and “does” order industries alike.</strong> Rank correlation 0.716 (0.527–0.839), partly through shared occupational weights; it falls to 0.568 when unpublished occupations are dropped rather than set to zero.</li>
+      <li><strong>The market test was too weak to settle anything.</strong> The slope of industry alpha on delegation exposure, 1.96 pp per SD (interval −2.76 to 6.68), sits near its 1990–2022 mean of 1.65. Neither H5 nor H5b is rejected.</li>
+    </ol>
+  </div>
+
+  <p>This is a condensed, faithful edition of a paper that runs to 396 pages, most of them appendices: the frozen plan, every deviation, the disclosures, 38 robustness rows and supplementary tables. It keeps the paper’s questions, hypotheses, decisions and headline numbers. The full paper is on SSRN (abstract 7667658) and the replication package on Zenodo (doi:10.5281/zenodo.23631272).</p>
+</section>
+
+<section class="major">
+  <h2><span class="n">02</span>Scope and grade of evidence</h2>
+  <p>The three research questions have very different standing. RQ1 carries four confirmatory tests, RQ2 is descriptive, and RQ3 is a confirmatory market test that its own power analysis showed to be weak before it was run.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 1.</b> Evidence streams, their grade and what each can support.</caption>
+      <thead><tr><th style="width:16%">Stream</th><th style="width:31%">Data</th><th style="width:21%">Grade</th><th>Supports</th></tr></thead>
+      <tbody>
+        <tr><td>Behaviour (RQ1, H1–H4)</td><td>Shares of Claude conversations matched to O*NET tasks, releases r2–r6; 113 countries in r6</td><td>Real published aggregates from one provider; classifier unnamed</td><td>Associations in usage across tasks, occupations, countries and releases. Not workers’ conduct; not causal.</td></tr>
+        <tr><td>Bridge (RQ2)</td><td>Exposure indices for 49 Fama–French industries against two published exposure scores</td><td>Real aggregates; descriptive, no test</td><td>How far the “could” and “does” rankings agree.</td></tr>
+        <tr><td>Markets (RQ3, H5, H5b)</td><td>Daily returns of 49 industries, 1 Apr 2025 – 31 Aug 2026 (356 days); 378 windows, 1990–2022</td><td>Real; one 17-month window; underpowered by its own rule</td><td>Whether returns departed from history by at least the detectable effect. Not evidence of no effect.</td></tr>
+        <tr><td>Exploratory (H6 and others)</td><td>10-K text-search hits, 2019–2025; event studies; tercile portfolios</td><td>Exploratory; nominal p-values</td><td>Context only. None is a finding.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><b>The wording rule</b>Anthropic Economic Index data are conversations matched to O*NET tasks. Delegation in an occupation, industry or country means the share of its matched conversations in the automation patterns. Nothing here says anything about job risk, displacement or reassurance about the labour market.</div>
+
+  <h2><span class="n">03</span>Data and measurement</h2>
+  <p>The Anthropic Economic Index (AEI) publishes privacy-filtered counts of Claude conversations classified to O*NET task statements, and splits each task’s conversations into five collaboration patterns. The study uses all six releases published before its plan was frozen (Table 2), in three file layouts that the parsers write into one panel, keeping an unpublished cell distinct from a zero.</p>
+  <p>Following the AEI’s definition, the <em>directive</em> and <em>feedback-loop</em> patterns are automation, where the user hands the task over; <em>task iteration</em>, <em>validation</em> and <em>learning</em> are augmentation. The automation share, renormalised over classified conversations and defined identically from r2 to r6, is the study’s <em>delegation</em> measure. Tasks are linked to O*NET-SOC 2019 occupations (a shared task gives each occupation an equal part of its usage), weighted with BLS OEWS May 2024 employment, which the index reaches for 92.61%, and carried from NAICS through SIC codes to the 49 Fama–French industries (FF49).</p>
+  <div class="table-wrap">
+    <table class="tight rel">
+      <caption><b>Table 2.</b> AEI releases used, from the project’s data audit.</caption>
+      <thead><tr><th>Release</th><th>Published</th><th>Data window</th><th>Sources</th><th>What changes</th></tr></thead>
+      <tbody>
+        <tr><td>r1</td><td>10 Feb 2025</td><td>Dec 2024</td><td>Claude.ai</td><td>Overall split only, no task-level patterns</td></tr>
+        <tr class="hl"><td>r2</td><td>27 Mar 2025</td><td>24 Feb – 4 Mar 2025</td><td>Claude.ai</td><td>Per-task “filtered” share; source of the confirmatory exposure vector</td></tr>
+        <tr><td>r3</td><td>15 Sep 2025</td><td>4–11 Aug 2025</td><td>Claude.ai, API</td><td>API and countries added; small cells folded into “not classified”</td></tr>
+        <tr><td>r4</td><td>15 Jan 2026</td><td>13–20 Nov 2025</td><td>Claude.ai, API</td><td>As r3</td></tr>
+        <tr><td>r5</td><td>24 Mar 2026</td><td>5–12 Feb 2026</td><td>Claude.ai, API</td><td>Consumer scope adds the Max plan</td></tr>
+        <tr><td>r6</td><td>26 Jun 2026</td><td>Apr–May 2026</td><td>Claude.ai and Cowork, API</td><td>Monthly extracts; published occupation rows; small cells absent</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">No release names the model that classifies conversations. Published rows total about 2.77 million (summed here).</div>
+  </div>
+  <p>For occupation <i>o</i> with usage share <i>s</i><sub>o</sub>, employment share π<sub>o</sub> and automation share <i>a</i><sub>o</sub>, the industry index is</p>
+  <div class="eq">D<sub>o</sub> = (s<sub>o</sub> / π<sub>o</sub>) · a<sub>o</sub>, &nbsp;&nbsp; E<sub>j</sub> = Σ<sub>o</sub> w<sub>oj</sub> D<sub>o</sub>, &nbsp;&nbsp; w<sub>oj</sub> = employment share of <i>o</i> in industry <i>j</i><span class="lbl">(1)</span></div>
+  <p>standardised across the 49 industries. The confirmatory vector, Design B, uses release r2 alone, published on 27 March 2025, its formation date. It is strongly skewed: Software sits at 4.74 SD, the next industry at 1.98. An occupation the index does not publish enters as zero, an assumption rather than a measurement, covering 232 of 831 occupations and 12.14% of employment, mostly hands-on trades. The “could” side uses the human-annotator exposure ratings of Eloundou and co-authors (headline, with their GPT-4 ratings beside it) and the AIOE index of Felten, Raj and Seamans, passed through the same weights. Returns and the five Fama–French factors plus momentum come from frozen, hashed Kenneth French library files.</p>
+  <div class="note"><b>Timing caveat</b>The OEWS May 2024 weights were released on 2 April 2025, six days after formation and one day into the return window, and the O*NET 29.3 links also postdate formation. Design B is out of sample in its AEI data only, not strictly real-time. Row R32 rebuilds it from inputs public at formation.</div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Pre-registration and method</h2>
+  <p>The pre-analysis plan was signed and frozen on 21 October 2026 as the git tag <span class="mono">pap-v1</span>, fixing the outcome, regressors, sample, estimator, inference and decision rule of every confirmatory test (Table 3). Each confirmatory analysis ran once: the market test from a script that checks its binding to the tag and the hashes of its inputs and writes a marker that blocks a rerun. Both outputs are committed unedited, and a change adopted after a result is seen demotes the hypothesis it touches to exploratory.</p>
+
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 3.</b> Confirmatory tests, testing families and decision rules.</caption>
+      <thead><tr><th style="width:8%">Test</th><th style="width:47%">Specification</th><th style="width:20%">Family and level</th><th>Supported if</th></tr></thead>
+      <tbody>
+        <tr><td>H1</td><td>Task automation share on years of education and log occupation wage, within work-activity families; r6, 1,684 task–occupation rows; errors clustered by occupation and task</td><td>Holm over {H1, H3, H4}, family 0.0375</td><td>Holm rejects and both coefficients are negative</td></tr>
+        <tr><td>H2</td><td>Task fixed effects and a linear trend; 1,315 tasks published in all of r2–r5</td><td>Alone at 0.0125</td><td>Task-clustered and release-level bootstrap p both ≤ 0.0125, trend positive</td></tr>
+        <tr><td>H3</td><td>Validation share on a legal, health and regulated-finance indicator; as H1</td><td>Holm, as H1</td><td>Holm rejects and the coefficient is positive</td></tr>
+        <tr><td>H4</td><td>Country automation share on log usage index, log income and a task-mix control; 113 countries; HC3</td><td>Holm, as H1</td><td>Joint Wald test rejects (two-sided)</td></tr>
+        <tr><td>H5, H5b</td><td>Cross-industry slope of 17-month alpha on delegation exposure; H5b adds AIOE as a control</td><td>Holm: 0.025, then 0.05</td><td>Holm rejects, and the variant without Software also rejects</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">RQ2: Spearman correlations with a 10,000-draw industry bootstrap, no test. H6 and all other market analyses are exploratory.</div>
+  </div>
+  <p>Two design choices matter most. H2’s trend is identified from only four release cross-sections, and a task-clustered p ignores shocks common to a release, such as a classifier change; so H2 also requires a wild cluster bootstrap over releases, enumerating all 1,296 weight vectors. For the market, each industry’s annualised alpha is the intercept of a daily six-factor regression over 1 April 2025 to 31 August 2026, and the H5 estimate is the cross-sectional slope of alpha on delegation exposure. Randomisation inference, run on 378 pre-seal windows where later exposure can bear no relation to alphas, rejected at a nominal 2.5% in 13.8% of them, because similar industries move together. The plan therefore scores the slope against its own history:</p>
+  <div class="eq">T = (b̂ − b̄) / s, &nbsp;&nbsp; MDE = (c<sub>0.025</sub> + t<sub>21, 0.80</sub>) · s = 3.2729 · s<span class="lbl">(2)</span></div>
+  <p>where b̄ and <i>s</i> are the mean and standard deviation of the same slope over the 378 overlapping 17-month windows of 1990–2022 (1.65 and 2.27 pp for H5). A rejection would mean the slope departs from that pattern, a narrower claim than the original wording; the test against zero is secondary. Rule D11 says that if the H5 MDE exceeds 5 pp per SD, RQ3 is reported as “what the market evidence can and cannot yet say” and the paper is led by RQ1 and RQ2. The MDE is 7.43 pp, so the rule fires. The paper discloses that this threshold became binding only when confirmed with the MDE known, and that centring the null on b̄ was proposed after the uncentred pre-seal rejection rates had been seen.</p>
+
+</section>
+
+<section class="major">
+  <h2><span class="n">05</span>Who delegates, and is it changing? (RQ1)</h2>
+  <p>Holm’s procedure tested H4 first, at 0.0125, and supported it; it then tested H1 at 0.01875, failed to reject, and stopped. H2 was tested alone. A hypothesis that is not supported is not evidence that its coefficient is zero; the intervals show which values remain open.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 4.</b> Confirmatory RQ1 results, as committed by the single logged run.</caption>
+      <thead><tr><th>Test</th><th>Coefficient (unit)</th><th class="num">Estimate</th><th class="num">95% CI</th><th class="num">p</th><th class="num">Level</th><th>Decision</th></tr></thead>
+      <tbody>
+        <tr><td>H1</td><td>Education (pp per year)</td><td class="num">−0.53</td><td class="num">−1.68 to 0.62</td><td class="num">0.361</td><td class="num">0.01875</td><td><span class="verdict no">Not supported</span></td></tr>
+        <tr><td></td><td>Log wage (pp per unit of log)</td><td class="num">4.40</td><td class="num">0.07 to 8.72</td><td class="num">0.046</td><td class="num"></td><td></td></tr>
+        <tr><td>H2</td><td>Trend (pp per year)</td><td class="num">4.98</td><td class="num">2.71 to 7.25</td><td class="num">&lt;0.001*</td><td class="num">0.0125</td><td><span class="verdict no">Not supported</span></td></tr>
+        <tr><td>H3</td><td>Error-cost occupation (pp of validation)</td><td class="num">−0.18</td><td class="num">−1.10 to 0.75</td><td class="num">0.707</td><td class="num">0.0375</td><td><span class="verdict no">Not supported</span></td></tr>
+        <tr class="hl"><td>H4</td><td>Log usage index (pp per unit of log)</td><td class="num">−1.19</td><td class="num">−1.98 to −0.40</td><td class="num">0.003</td><td class="num">0.0125</td><td><span class="verdict yes">Supported</span></td></tr>
+        <tr class="hl"><td></td><td>Log GDP per working-age person</td><td class="num">−0.92</td><td class="num">−1.61 to −0.23</td><td class="num">0.009</td><td class="num"></td><td>Joint p = 4.8×10<sup>−24</sup></td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">H1’s p is the larger of its two coefficient p-values. * Task-clustered; the release-level bootstrap gives 0.927.</div>
+  </div>
+  <figure>
+    <img src="fig/rq1_coefficients.svg" alt="Four panels of point estimates with 95% confidence intervals: H1 education near zero and log wage positive, H2 trend positive, H3 error cost near zero, H4 usage index and income both negative and marked supported.">
+    <figcaption><b>Figure 1.</b> Confirmatory RQ1 coefficients with 95% confidence intervals and each decision. Units differ by panel; dashed lines mark zero.<span class="src">Source: ai-delegation/docs/results/rq1/confirmatory_table.csv, redrawn.</span></figcaption>
+  </figure>
+
+  <h3>The anatomy of collaboration</h3>
+  <p>Usage is concentrated in Computer and Mathematical occupations, which hold 24.70% of published usage and lean to automation (63.89%). The next largest groups lean the other way: Arts, Design and Media (13.73% of usage) is 64.00% augmentation, Education (12.77%) 57.09%. The highest automation shares belong to groups with little usage, such as Protective Service at 75.42% (Figure 2). By wage, the top decile holds 27.13% of matched conversations against 9.07% of employment, and the automation share does not move steadily from decile to decile. The largest 54 of 2,821 published tasks hold half of all r6 consumer usage.</p>
+  <figure>
+    <img src="fig/composition.svg" alt="Stacked horizontal bars of five collaboration patterns for 22 occupation groups, sorted by automation share from Protective service (75%) to Legal (35%), with usage shares beside each bar; Computer and mathematical holds 24.7% of usage.">
+    <figcaption><b>Figure 2.</b> Collaboration patterns by SOC major group, r6 consumer product, as shares of classified conversations; blues are automation. Right: automation share and share of usage. Descriptive, published cells only.<span class="src">Source: ai-delegation/docs/results/rq1/anatomy_major_group.csv, redrawn.</span></figcaption>
+  </figure>
+
+  <h3>H1: education and wages</h3>
+  <p>Work on algorithm aversion predicts less delegation where tasks need more education and jobs pay more. The education coefficient has the predicted sign, but its interval includes zero. The wage coefficient is positive, opposite to the prediction, and not significant at its Holm level, so under the plan’s rules it neither supports nor contradicts H1. It is also fragile. Re-estimated on release r5 (row R24), the H1 p-value falls to 0.011 with both coefficients negative, which changes no decision. In a labelled post-result diagnostic, leaving out the Computer and Mathematical group (25.81% of the weight) moves the coefficients to −0.01 and 0.34.</p>
+
+  <h3>H2: is delegation rising?</h3>
+  <p>The trend over r2–r5 meets the task-clustered condition, but the release-level bootstrap asks whether it is large relative to release-to-release noise, and gives p = 0.927. Figure 3 shows why. Relative to r2, the release effects are 8.45 pp for r3, 5.27 for r4 and 5.22 for r5: one step, then a fall. The step coincides with a change in the base of classified conversations (r2 renormalises without a “filtered” share; r3–r5 exclude “not classified” and “none”), so classifier or platform drift cannot be separated from behaviour.</p>
+  <p>The API series runs the other way, at −9.51 pp a year over r3–r5, and the balanced panel leaves out 890 tasks holding 5.39% of usage (keeping them gives 5.00).</p>
+
+  <h3>H3 and H4: checking and geography</h3>
+  <p>Users do not check the model’s work more where errors are costly: the validation share in legal, health-practitioner and regulated-finance occupations differs by −0.18 pp (p = 0.707). H4, which left the direction open, is supported. Across 113 countries and holding task mix fixed, the automation share is 1.19 pp lower per unit of log usage index and 0.92 pp lower per unit of log income per working-age person. The two share a denominator and are strongly correlated, so each is only weakly separable on its own, though the joint test is not. Once task mix is removed, Western Europe, Canada and Australia sit below the global automation share, and several countries in sub-Saharan Africa and South Asia above it.</p>
+  <figure>
+    <img src="fig/h2.svg" alt="Left: release effects relative to r2 jumping to 8.45 pp at r3 then falling to about 5.2 pp at r4 and r5, with the r2-to-r3 interval shaded as a change of classified-conversation base. Right: leave-one-release-out trends, all positive except without r2, which is minus 6.55 pp per year.">
+    <figcaption><b>Figure 3.</b> Left: within-task automation share by release relative to r2, with 95% intervals. Right: the trend with each release left out (post-result diagnostic, not a decision) and its release-level bootstrap p.<span class="src">Source: ai-delegation/docs/results/rq1/confirmatory_rq1.json and docs/results/diagnostics/h2_influence.csv, redrawn.</span></figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Could versus does (RQ2)</h2>
+  <p>RQ2 asks how far the ranking of industries by observed delegation stands from their ranking by theoretical exposure, and carries no test. Software, Books, Aerospace, Defence and Computer Hardware head all three AEI indices; Restaurants, Retail, Construction and Coal sit at the foot. Most industries lie along one band (Figure 4), and against every benchmark the correlations are high (Table 5).</p>
+  <figure>
+    <img src="fig/could_does.svg" alt="Two scatter plots of delegation exposure against the Eloundou human-rated exposure and the AIOE index, one point per industry; most points lie along an increasing band, Software far above the rest, finance and real estate to the right of the band and textiles above it.">
+    <figcaption><b>Figure 4.</b> Delegation exposure (“does”) against two theoretical exposure scores (“could”), one point per FF49 industry, Design B.<span class="src">Source: ai-delegation/data/derived/exposure_ff49.parquet and benchmark_ff49.parquet; ρ from docs/results/rq2/could_vs_does.csv. Redrawn.</span></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 5.</b> Spearman correlation of each AEI index with each benchmark, 49 industries, Design B, with 95% industry-bootstrap intervals.</caption>
+      <thead><tr><th>AEI index</th><th class="num">Eloundou, human β (headline)</th><th class="num">Eloundou, GPT-4 β</th><th class="num">AIOE</th></tr></thead>
+      <tbody>
+        <tr><td>Usage exposure</td><td class="num">0.768 (0.600–0.873)</td><td class="num">0.843 (0.721–0.913)</td><td class="num">0.809 (0.661–0.895)</td></tr>
+        <tr class="hl"><td>Delegation exposure</td><td class="num">0.716 (0.527–0.839)</td><td class="num">0.815 (0.676–0.900)</td><td class="num">0.763 (0.594–0.866)</td></tr>
+        <tr><td>Augmentation exposure</td><td class="num">0.783 (0.624–0.883)</td><td class="num">0.850 (0.736–0.915)</td><td class="num">0.825 (0.692–0.901)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The disagreements have a pattern. Trade, real estate, health, transport and finance rank higher on “could” than on “does”: Retail is 20th on the human-rated benchmark but 48th on delegation, Real Estate 8th against 33rd. Several manufacturing industries go the other way, led by Textiles and Autos.</p>
+  <p>Two features temper the agreement. Both sides use the same occupation-to-industry weights, so part of every correlation is shared occupational mix; and it depends on setting unpublished occupations to zero: row R3 drops them instead and lowers the headline correlation most, to 0.568 (0.321–0.754). The other rows leave it between 0.708 and 0.786.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>What the market evidence can and cannot yet say (RQ3)</h2>
+  <p>This title was fixed by rule D11 before code read any post-seal industry return. The single confirmatory run used all 49 industries and 356 trading days. Neither primary p-value reaches the first Holm level: H5 and H5b are not rejected, nor are the co-primary variants.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 6.</b> The confirmatory market test, pp of annualised alpha per SD of exposure, 1 Apr 2025 – 31 Aug 2026.</caption>
+      <thead><tr><th>Specification</th><th class="num">b̂</th><th class="num">b̄</th><th class="num">s</th><th class="num">T</th><th class="num">p</th><th class="num">95% interval</th><th class="num">MDE</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>H5</td><td class="num">1.958</td><td class="num">1.650</td><td class="num">2.271</td><td class="num">0.136</td><td class="num">0.893</td><td class="num">−2.76 to 6.68</td><td class="num">7.43</td></tr>
+        <tr class="hl"><td>H5b (controls for AIOE)</td><td class="num">3.461</td><td class="num">1.217</td><td class="num">2.560</td><td class="num">0.877</td><td class="num">0.391</td><td class="num">−1.86 to 8.79</td><td class="num">8.38</td></tr>
+        <tr><td>H5, R12 ranks</td><td class="num">−1.065</td><td class="num">1.317</td><td class="num">2.211</td><td class="num">−1.077</td><td class="num">0.294</td><td class="num">−5.66 to 3.53</td><td class="num">7.24</td></tr>
+        <tr><td>H5b, R12 ranks</td><td class="num">−2.386</td><td class="num">0.539</td><td class="num">2.982</td><td class="num">−0.981</td><td class="num">0.338</td><td class="num">−8.59 to 3.82</td><td class="num">9.76</td></tr>
+        <tr><td>H5, R13 drop Software</td><td class="num">1.655</td><td class="num">1.666</td><td class="num">3.195</td><td class="num">−0.003</td><td class="num">0.997</td><td class="num">−4.99 to 8.30</td><td class="num">10.46</td></tr>
+        <tr><td>H5b, R13 drop Software</td><td class="num">3.634</td><td class="num">1.068</td><td class="num">3.713</td><td class="num">0.691</td><td class="num">0.497</td><td class="num">−4.09 to 11.36</td><td class="num">12.15</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Interval: estimate ± 2.08 × s. R12 and R13 intervals computed here from the record; MDEs from the power analysis.</div>
+  </div>
+  <figure>
+    <img src="fig/market.svg" alt="Left: the H5 slope in each of 378 historical 17-month windows from 1990 to 2021, ranging from about minus 3.6 to 7.4, inside a shaded band of the historical mean plus or minus the 7.43 pp MDE, with the 2025–26 estimate of 1.96 and its interval at the right. Right: H5 and H5b slopes with intervals for the primary and six other specifications, all crossing zero except H5 with equal-weighted returns.">
+    <figcaption><b>Figure 5.</b> Left: the H5 slope in each historical window and in the test window; the band is b̄ ± MDE. Right: H5 and H5b under the primary, co-primary and selected robustness specifications, each tested against its own historical mean.<span class="src">Source: ai-delegation/data/derived/rq3/historical_alphas.npz and exposure_ff49.parquet (slopes recomputed here, reproducing the frozen mean 1.650 and spread 2.271); docs/results/confirmatory_h5.md; docs/results/robustness/R01, R05, R07, R32.csv.</span></figcaption>
+  </figure>
+  <p>The test-window slope sits in the middle of its own history: 58.7% of the historical windows had a lower slope (computed here). In the plan’s fixed wording, as the script printed it:</p>
+  <div class="quote">
+    <p>H5 is not rejected (H0: b = bbar (the 1990-2022 pattern for this exposure vector)). Interval [-2.76, 6.68] pp per 1 SD; the test had 80% power only against a departure from H0 of at least 7.43 pp per 1 SD (MDE at Holm level 0.025).</p>
+    <p>H5b is not rejected (H0: b = bbar (the 1990-2022 pattern for this exposure vector)). Interval [-1.86, 8.79] pp per 1 SD; the test had 80% power only against a departure from H0 of at least 8.38 pp per 1 SD (MDE at Holm level 0.025).</p>
+  </div>
+  <p>Neither sentence says that the market did not price delegation; each says the window could detect only a large departure. Against a zero slope, p = 0.398 for H5 and 0.191 for H5b. Software has a leverage of 0.48 but a Cook’s distance of only 0.012, and dropping it moves the slope from 1.96 to 1.66. Under the strict real-time inputs of R32 the slopes are 2.20 and 3.72.</p>
+  <div class="note"><b>Exploratory, not findings</b>The share of 10-K filers mentioning AI rose from 8.2% in 2019 to 51.6% in 2025, partly through changes in coverage, and correlates with usage exposure across industries at ρ = 0.361 (0.050–0.612). A portfolio long the most exposed third of industries and short the least earned 15.49 pp a year (interval −5.18 to 34.08) but only 0.89 pp of six-factor alpha, over 17 monthly returns.</div>
+</section>
+
+<section>
+  <h2><span class="n">08</span>Robustness and limitations</h2>
+  <p>The plan fixed 38 robustness rows; every one was run and reported. Rows are never tallied by significance and, apart from the R13 co-condition, none can change a decision.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 7.</b> The pre-registered rows that move each result most. None changes a decision.</caption>
+      <thead><tr><th style="width:20%">Result</th><th class="num" style="width:9%">Primary</th><th>Rows that move it most</th></tr></thead>
+      <tbody>
+        <tr><td>H1 log wage</td><td class="num">4.40</td><td>R24 release r5: −5.55 (H1 p falls to 0.011); R24 release r4: −3.60; R26 broader activity effects: 5.57</td></tr>
+        <tr><td>H1 education</td><td class="num">−0.53</td><td>R24 release r5: −1.11; R10 suppression upper bound: −0.86; R26 broader activity effects: 0.23</td></tr>
+        <tr><td>H2 trend</td><td class="num">4.98</td><td>R22 API series, r3–r5: −9.51 (−12.75 to −6.27); R22 unbalanced panel: 5.00; R36 publication dates: 4.69</td></tr>
+        <tr><td>H3 validation</td><td class="num">−0.18</td><td>R10 upper bound: −2.52 (−6.26 to 1.21); R31 with H1’s covariates: −0.20</td></tr>
+        <tr><td>H4 usage index</td><td class="num">−1.19</td><td>R28 US states: −0.71 (p = 0.240); R28 release r4 countries: 3.68 (−6.16 to 13.53); R28 release r5: −1.03</td></tr>
+        <tr><td>RQ2 headline ρ</td><td class="num">0.716</td><td>R3 drop zero-assigned occupations: 0.568; R2 wage-bill weights: 0.786</td></tr>
+        <tr><td>H5 slope</td><td class="num">1.96</td><td>R7 drop Hardware, Software and Chips: −1.72 (−8.02 to 4.57); R12 ranks: −1.07; R5 equal-weighted returns: 4.88 (0.30 to 9.47, p = 0.212)</td></tr>
+        <tr><td>H5b slope</td><td class="num">3.46</td><td>R12 ranks: −2.39; R7: −0.24 (−7.98 to 7.50); R6 30 industries: 0.72</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Usage of one product, not work.</strong> Every behavioural quantity is a share of conversations on one provider’s platforms; the regressors describe occupations and countries, the outcome only the conversations that reached the platform from them.</li>
+    <li><strong>An unnamed classifier and a moving platform.</strong> No release names the classifying model, the platform scope widens and suppression rules change twice, so any comparison across releases, above all H2, mixes behaviour with measurement.</li>
+    <li><strong>One short window.</strong> A single 17-month cross-section of 49 alphas. The history behind the null starts in January 1990, a date fixed without a recorded reason; earlier starts give larger MDEs (row R34).</li>
+    <li><strong>What the seal cannot remove, and who built it.</strong> Code could not read post-2022 returns until the plan was tagged, but the author, and the language model assisting him, know broad market moves since. That model, Claude, is a product of the firm whose data are studied; Anthropic did not fund, review or approve the study.</li>
+  </ul>
+
+  <h2><span class="n">09</span>What would settle it</h2>
+  <p>Only a more powerful market test can change the RQ3 conclusion. Because the MDE is 3.2729 times the historical spread of the slope, a future design would clear the 5 pp threshold only if that spread fell to about 1.53 pp (computed here), against 2.27 now, and the larger MDEs without Software would have to fall too. Longer windows and firm-level exposure would help; releases measured under one stated classifier and suppression regime would let H2 ask about behaviour rather than measurement. Until then, the evidence on how people use the model rests on RQ1 and RQ2.</p>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>ai-delegation: 230 commits, 21–25 Oct 2026; tags <span class="mono">pap-v1</span> (6a16b1a, the frozen plan) and <span class="mono">v1.0.0</span> (24 Oct 2026). Paper in docs/paper/; no number in it is typed.</dd>
+    <dt>Confirmatory runs</dt><dd>H1–H4: one logged run, 22 Oct 2026 (75e8956). H5, H5b: one run from the tag, 22 Oct 2026 (ebe59be), docs/results/confirmatory_h5.md. Plan: docs/pap/pre-analysis-plan.md.</dd>
+    <dt>Data</dt><dd>About 13 GB of raw downloads pinned by SHA-256 in data/raw/MANIFEST.json. Fama–French and AIOE files state no licence: deposited on request only, not redistributed here.</dd>
+    <dt>Environment</dt><dd>Python 3.12.12, numpy 2.5.4, scipy 1.18.1, polars 2.0.0, statsmodels 0.15.0; Quarto.</dd>
+    <dt>Verification</dt><dd>974 test functions; a fresh-clone rebuild matched 315 of 315 files (one within float tolerance). A red team ran 1,498 checks of headline numbers; the 143 first-time failures were fixed in wording, labels or labelled diagnostics, with no confirmatory estimate changed.</dd>
+    <dt>Publication</dt><dd>Paper: SSRN abstract 7667658. Replication package: Zenodo, doi:10.5281/zenodo.23631272. Code MIT; text, results and figures CC BY 4.0; includes O*NET information (USDOL/ETA) under CC BY 4.0.</dd>
+    <dt>This edition</dt><dd>Figures 1–4 redrawn from committed results; Figure 5’s historical slopes recomputed from saved data, reproducing the frozen b̄ and s. Values marked “computed here” are derived for this edition.</dd>
+  </dl>
+
+  <h2><span class="n">B</span>Definitions</h2>
+  <dl>
+    <dt>AUI</dt><dd>Anthropic Usage Index: a country’s share of usage over its share of working-age population.</dd>
+    <dt>Holm</dt><dd>Step-down control of the family-wise error rate; testing stops at the first non-rejection.</dd>
+    <dt>Seal date</dt><dd>30 Nov 2022, the day ChatGPT was released. No code read an industry return from that date on before the plan was tagged.</dd>
+    <dt>MDE</dt><dd>Minimum detectable effect: the departure from the historical mean slope that the test detects with 80% power.</dd>
+  </dl>
+  <div class="colophon">
+    <p>Ajai Upadhyaya · esnupi Publications No. 30 · November 2026 · Set in Charter, Archivo Black and Courier New.</p>
+    <p>From the paper’s disclosure: the code, analysis and drafts were produced with Claude (Anthropic) running in Claude Code under the author’s direction; the author set the research questions and hypotheses, signed the pre-analysis plan and approved every deviation.</p>
+  </div>
+</section>
+
+</body>
+</html>

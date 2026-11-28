@@ -1,0 +1,30 @@
+{
+  "id": "linkedout",
+  "title": "LunkedIn: a social app for career Ls",
+  "reportTitle": "LunkedIn",
+  "year": "2026",
+  "role": "Full-stack product · iOS engineering · Database security",
+  "blurb": "A satirical social app for posting career setbacks: a native SwiftUI iPhone app and a live Next.js web app sharing one Supabase backend.",
+  "wallText": [
+    "LunkedIn turns the professional-network brag inside out. People post an \"L\" (a layoff, a rejection, a failed launch), others pay respects with original reactions, a mock 0–999 L Score ranks how badly it went, and a daily puzzle sorts corporate euphemisms into groups. It is built twice, natively: a 7,578-line SwiftUI iPhone app and a Next.js 16 web app, on one Supabase Postgres backend.",
+    "Because the iPhone app talks to the database directly, every rule lives in Postgres: row-level security on every table, guard triggers, notifications created only by triggers, server-side content filtering before anything is published, reporting, blocking and complete account deletion. 118 database assertions test that layer, and the native app has 118 unit tests, including one that pins the puzzle's shuffle to the web's JavaScript bit for bit.",
+    "The release work went as far as signed builds uploaded to App Store Connect, with a privacy manifest and Apple's account-deletion, blocking and reporting requirements. It is not released: a name and trademark review, a staffed moderation queue and a blocked upload remain. The web app is live, though its public feed was empty when checked in November 2026."
+  ],
+  "tags": ["iOS", "SwiftUI", "Next.js", "Supabase", "Social"],
+  "tools": ["Swift", "SwiftUI", "TypeScript", "Next.js", "React", "PostgreSQL", "Supabase", "Vercel"],
+  "status": "complete",
+  "links": [{ "label": "Live web app", "href": "https://linkedout-silk.vercel.app", "kind": "demo" }],
+  "report": {
+    "src": "/reports/linkedout.pdf",
+    "date": "November 2026",
+    "pages": 7,
+    "title": "LunkedIn",
+    "abstract": "A satirical social app for posting career setbacks, built as a native SwiftUI iPhone app (118 unit tests) and a live Next.js web app on one Supabase backend. Because the phone talks to the database directly, authorization, content filtering, blocking and notifications are enforced in Postgres and covered by 118 database assertions. Signed builds were uploaded to App Store Connect, but the app is unreleased pending a trademark review, staffed moderation and a blocked upload; the live site's public feed was empty on 4 November 2026."
+  },
+  "media": [
+    { "kind": "image", "src": "/work/linkedout/01-feed.webp", "alt": "iPhone feed with an 'L of the Day' prompt and fictional posts such as Priya Raman announcing she is 'open to work', each with Pay respects, Console, Repost and Share actions.", "caption": "The native iPhone feed (fictional seed posts)", "layout": "tall" },
+    { "kind": "image", "src": "/work/linkedout/02-ranks.webp", "alt": "iPhone Biggest Losers leaderboard with rank-by and timeframe filters and the biggest L of the week.", "caption": "Biggest Losers leaderboard", "layout": "tall" },
+    { "kind": "image", "src": "/work/linkedout/web-games.webp", "alt": "The LunkedIn web app showing the Layoff Lexicon daily puzzle between a navigation rail and side cards.", "caption": "The live web app's daily puzzle, November 2026", "layout": "wide" }
+  ],
+  "notes": "Name: the shipped product is called LunkedIn (renamed from LinkedOut on 13 Jul); the repo, bundle IDs and Vercel host keep 'linkedout'. I titled the brief LunkedIn because every screenshot shows that name; the project's own handoff makes a trademark/name review the first release gate, so swap the title to 'LinkedOut' if you prefer. No LinkedIn logo, blue or 'in' tile appears; LinkedIn is named only in the independence notice. The four candidates/ screenshots were reviewed: fictional seed personas only (confirmed in supabase/seed.sql), no emails or credentials. They are cropped above the tab bar, which also drops a seed post that names LinkedIn. The device captures IMG_6809-6821 were not used. Live site: 200 on 4 Nov 2026, but the signed-out feed and leaderboard render empty server-side (the July seed posts no longer appear); the repo does not explain it. A likely cause is the Supabase free project being paused or changed, but that is unverified. 118 native unit tests counted (the inventory's 127 includes 9 UI tests); 118 pgTAP assertions and 13 Node tests counted; none re-run. Not mentioned in the brief, for security: CODEX_HANDOFF.md says a reviewer password is exposed in older git history and must be rotated; please rotate it. The handoff also names the Supabase project ref and a Vercel deployment ID, which I did not reproduce. 35 of 39 commits carry a Claude co-author trailer; the reaction art was made with OpenAI ImageGen (per docs/ASSET_PROVENANCE.md). Both are in the colophon."
+}

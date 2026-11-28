@@ -1,0 +1,29 @@
+{
+  "id": "news-dashboard",
+  "title": "News and markets dashboard",
+  "reportTitle": "News and Markets Dashboard",
+  "year": "2026",
+  "role": "Full-stack engineering · Data pipelines · Backtesting",
+  "blurb": "A personal dashboard for news, markets and the economy, with a nine-strategy Quant Lab, built and deployed in four days with 293 backend tests.",
+  "wallText": [
+    "A single-user dashboard for news, markets and economics, built between 20 and 23 May 2026 from written specs and test-first plans. It is deployed behind a password on Fly.io, Vercel and Supabase. A FastAPI backend fetches and pre-computes everything on a schedule, so the React front end never waits on a third-party API. It covers 20 FRED indicators, market data, and 22 news feeds grouped into stories by a small local embedding model.",
+    "Its Quant Lab runs nine strategies, from moving-average and momentum classics to signals built on the dashboard's own news and FRED data. Each goes through walk-forward backtests: parameters are chosen on three years, tested on the next, and only the out-of-sample years are stitched into the curve. A nightly job extends every curve by one day, idempotently. Engineering fixes along the way include a vectorbt memory leak (2,334 MB down to 639 MB) and a Postgres overflow the SQLite tests could not catch.",
+    "The repository holds 293 backend tests, 242 front-end unit tests and four end-to-end specs. Re-run today, 291 backend tests pass; two fail after a pandas 3 change, because versions are unpinned. Politics and the AI briefing were never built, and no backtest results were exported. The Quant Lab became the separate quant-trading project."
+  ],
+  "tags": ["Dashboard", "FastAPI", "React", "Backtesting", "News clustering"],
+  "tools": ["Python", "FastAPI", "PostgreSQL", "vectorbt", "TypeScript", "React", "D3", "Playwright"],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/news-dashboard.pdf",
+    "date": "November 2026",
+    "pages": 6,
+    "title": "News and Markets Dashboard",
+    "abstract": "A single-user dashboard for news, markets and economics, built in four days and deployed behind a password. A FastAPI backend pre-computes everything on a schedule: 20 FRED series, market data, and 22 news feeds clustered by local embeddings. A Quant Lab runs nine strategies through walk-forward backtests and extends each curve nightly. There are 293 backend and 242 front-end tests; re-run today, two backend tests fail after a pandas 3 change. No backtest results were exported. The Quant Lab became report No. 07."
+  },
+  "media": [
+    { "kind": "image", "src": "/work/news-dashboard/walkforward.webp", "alt": "Thirteen staggered bars from 2015 to 2025, each a three-year training period followed by a one-year orange test period, shifted six months apart.", "caption": "The Quant Lab's walk-forward windows, computed with the project's own code", "layout": "wide" },
+    { "kind": "image", "src": "/work/news-dashboard/tests.webp", "alt": "Bar chart of 293 backend tests by area: Quant Lab 124, platform 63, finance 40, economics 36, news 30.", "caption": "Backend tests by area", "layout": "wide" }
+  ],
+  "notes": "No screenshots: the ~/terminal-*.jpeg and ~/verify-*.jpeg images are from ~/Documents/Models ('FIN-TERMINAL'), not this project (grep confirms; they also date from 6 July, after this project ended), and terminal-portfolio may show holdings, so none were used. The live app is password-gated and I did not log in. Rendering the built frontend offline only shows empty error states, so the product section uses a labelled schematic and a route table instead. If you can supply 2–3 clean screenshots (home, an instrument drill-down, the Quant Lab), they would strengthen this brief. Commits: 259 across all branches (the 259 in the manifest), 237 on main. Tests: 293 counted and re-run on a copy (291 pass; 2 fail under pandas 3); CI history from the GitHub API (17 of 19 runs green, the 14 Aug run failed in the backend job). The S&P 500 universe is a static 494-ticker list that includes non-members such as CLOV and OSCR (flagged in the brief as a known gap). No live link and no credentials are published. 136 of 259 commits carry Claude co-author trailers (in the colophon)."
+}

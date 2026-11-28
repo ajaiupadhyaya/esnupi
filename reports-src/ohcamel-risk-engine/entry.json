@@ -1,0 +1,43 @@
+{
+  "id": "ohcamel-risk-engine",
+  "title": "OhCamel: a reactive risk engine in OCaml",
+  "reportTitle": "OhCamel: Risk as a Dependency Graph",
+  "year": "2026",
+  "role": "Systems engineering · Risk model validation · Research design",
+  "blurb": "A real-time risk and limits engine in OCaml on Jane Street's Incremental, where a price tick recomputes only what depends on it: 492 µs against 79 ms at 400 names.",
+  "wallText": [
+    "OhCamel is a real-time risk and limits engine written in OCaml on Jane Street's Incremental library. Positions and prices are input cells; exposure, VaR, expected shortfall, beta, drawdown and every limit are nodes with declared edges, so a market tick recomputes only what lies downstream of it. Risk is split exactly across positions by an Euler decomposition, scenarios and the pre-trade limit check run on a copy of the live graph, and a paper-trading desk sends orders only after that check. It runs with a public research site on one $24-a-month server.",
+    "At 400 names a tick reaches about 26 nodes and took 492 µs, against 79.4 ms to recompute everything: about 160 times faster on one laptop benchmark, or about 112 times once a redundant check that slows only the baseline is set aside. Backtested on the 2008, 2020 and 2022 crises, the VaR passed the joint coverage test in all nine configurations, yet in 2020 the equal-weighted model breached ten times in 21 sessions. Only a Weibull duration test caught it, which is why the engine reports four statistics rather than one verdict.",
+    "The same project ran two pre-registered tests under a charter whose stated aim is a defensible number, not a profitable one. A 200-day moving-average rule failed on SPY, where it made money only in the calm years 2023 and 2024, and on TLT, which failed every gate. The Kronos foundation model, tested as a volatility forecaster on nine ETFs, ranked last of five on average and overstated variance on every name. Both failures are reported as findings."
+  ],
+  "tags": ["Risk engine", "OCaml", "VaR backtesting", "Pre-registration", "Negative results"],
+  "tools": ["OCaml", "Jane Street Incremental", "Core and Async", "Owl", "Python", "FastAPI", "Rust", "Docker"],
+  "status": "ongoing",
+  "links": [
+    { "label": "Live site", "href": "https://ohcamel.ajaiupadhyaya.com", "kind": "demo" }
+  ],
+  "report": {
+    "src": "/reports/ohcamel-risk-engine.pdf",
+    "date": "November 2026",
+    "pages": 12,
+    "title": "OhCamel: Risk as a Dependency Graph",
+    "abstract": "OhCamel is a real-time risk and limits engine in OCaml on Jane Street's Incremental: exposure, VaR, beta, drawdown and limit breaches are nodes in a dependency graph, so a price tick recomputes only what depends on it. At 400 names a tick took 492 µs against 79.4 ms for a full recompute (one laptop benchmark). On three crises the VaR passed every joint coverage test, yet breached ten times in 21 sessions in 2020. Two pre-registered tests, a moving-average rule and the Kronos model, both failed."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/ohcamel-risk-engine/dependency-graph.webp",
+      "alt": "Diagram of the engine's dependency graph from input cells through per-name exposure, aggregates and estimators to limits. The nodes one price tick recomputes are blue; the two covariance matrices, recomputed only when a daily bar closes, are orange.",
+      "caption": "What one price tick recomputes: 27 of 106 named nodes on a nine-ETF book.",
+      "layout": "full"
+    },
+    {
+      "kind": "image",
+      "src": "/work/ohcamel-risk-engine/latency-scaling.webp",
+      "alt": "Two log-scale charts. Nodes recomputed per tick stay near 26 as the graph grows from 63 to 1,272 nodes. Time per event rises from 20 to 492 microseconds incrementally, against 72 microseconds to 79 milliseconds for a full recompute.",
+      "caption": "Incremental against full recompute, 10 to 400 names (laptop benchmark, 30 October 2026).",
+      "layout": "wide"
+    }
+  ],
+  "notes": "Latency uses docs/engine.md's run of 30 Oct 2026 (492 µs vs 79.4 ms at 400 names). The README, docs/overview.md, docs/status.md's table and the live site's /engine page still quote the older August figure (about 0.5 ms vs 53 ms, 108x); engine.md says about 112x is the fairer ratio because a finiteness check added on 20 Sep slows only the baseline. The report says so. Nothing in the OCaml project was built or run: benchmark tables are parsed from docs, and the crisis VaR backtest was re-implemented in Python from the committed docs/crisis CSVs, matching all nine published rows exactly. Test counts are the repo's self-asserted ones (856 OCaml, 67 scheduler, 414 research) plus the README's 1,836 site tests; they were not re-run. Coverage is quoted as 79.5% (8,661/10,897); a stale comment in lib/verified.ml gives 8,126/10,173. Privacy: no paper-desk P&L, fills, positions or target weights; the report says only that the desk runs 23 incubation strategies, and cites one operational fact from status.md (55 of 59 market-on-open orders expired unfilled in the first audited week). Remove that if you prefer. No droplet IP, live-host address or credentials appear. Kronos (Shi et al., AAAI 2026) is credited as third-party work; the arXiv PDF at the repo root was not used. EXP-Q01 reads FAIL according to status.md, but its result is not in the repo, so it is not reported. GitHub is not linked, including Incremental's repo. The live site returned HTTP 200 with no login on 4 Nov 2026. The colophon carries a one-line AI-assistance disclosure drawn from docs/brief.md and docs/handoff.md (the code was written with Claude Code from the owner's briefs)."
+}

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SlideCheck — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A PowerPoint accessibility scanner that checks decks against WCAG 2.1 AA and Section 508, proposes fixes a person approves one at a time, and never changes the original file.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "SlideCheck"; }
+  .flow-label { margin: 12pt 0 -6pt; font: 7.5pt/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .arch + .flow-label { margin-top: 10pt; }
+  .checks td:first-child { font: 8pt/1.35 var(--mono); white-space: nowrap; }
+  .checks td.sc { white-space: nowrap; }
+  .sev { font: 7pt/1.3 var(--mono); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+  .sev.err { color: #b8401a; }
+  .sev.warn { color: var(--ink); }
+  .sev.info { color: var(--muted); }
+  .fix { font: 7.6pt/1.35 var(--mono); }
+  .fix.no { color: var(--muted); font-family: var(--sans); }
+  .prod { display: grid; grid-template-columns: 2.45in 1fr; gap: 14pt; align-items: start; margin: 10pt 0 4pt; }
+  .prod figure { margin: 2pt 0 0; }
+  .prod p { margin: 0; }
+  figure.gate img { border: 0.5pt solid var(--rule); }
+  .archset { break-inside: avoid; }
+  .table-wrap.split { break-inside: auto; }
+  .table-wrap.split tr { break-inside: avoid; }
+  h3.note-h { margin-top: 14pt; }
+  .mono, code, pre { hyphens: manual; overflow-wrap: break-word; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0202</span><span>November 2026</span></div>
+  <h1 class="cover__title">SlideCheck</h1>
+  <p class="cover__subtitle">A PowerPoint accessibility scanner that checks a deck against WCAG 2.1 AA and Section 508, drafts a fix for each problem, applies only the fixes a person approves, and never changes the original file.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>SlideCheck reads a .pptx file the way a screen reader would. Thirteen checks test it against a catalogue of 25 WCAG success criteria, covering alt text, contrast, text size, slide titles, tables, link text, reading order, media, motion and colour. Each problem comes with a proposed fix, drafted by Claude where it needs words, and nine deterministic appliers write only the fixes the user accepts into a separate copy. The fixed copy is then reopened and checked again, so the "after" report describes the file that was actually saved. One 3,391-line Python engine serves a web studio, a Windows desktop app and a command line, and is covered by 279 test functions. It was built for a university instructor and runs on Fly.io behind a shared password. The deployed build is the 26 June 2026 version, which predates the compliance gate. SlideCheck is an assistant, not a certificate: it cannot verify six of the criteria it catalogues and leaves them to a person, and no accuracy study on real lecture decks has been recorded.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 18</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">SlideCheck finds the accessibility problems in a PowerPoint deck, drafts a fix for each, and returns a copy with only the fixes the user approved. It is for instructors and others who must publish slides that meet Section 508 or a WCAG 2.1 AA policy without auditing every slide by hand.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">279</div><div class="stat__label">Test functions in 35 files, counted for this brief</div></div>
+    <div class="stat"><div class="stat__value">25</div><div class="stat__label">WCAG success criteria catalogued; 10 can pass automatically</div></div>
+    <div class="stat"><div class="stat__value">13 / 9</div><div class="stat__label">Check functions / deterministic fix appliers</div></div>
+    <div class="stat"><div class="stat__value">3,391</div><div class="stat__label">Lines of Python in the engine, plus 1,053 of front-end JavaScript</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>What it does</h3>
+    <ol>
+      <li><strong>Checks a deck against named criteria.</strong> Each finding carries its WCAG criterion, a severity, a plain message and an address for the slide, shape or text run, including inside groups. Criteria it cannot verify are marked "needs review", never passed.</li>
+      <li><strong>Drafts fixes, then waits.</strong> Contrast, size and language fixes are computed; alt text, titles and link text are drafted by Claude vision. In the web studio nothing changes until the user accepts, edits or skips each one.</li>
+      <li><strong>Applies only approved fixes, then checks its own output.</strong> Nine appliers make the edits with no AI or network calls, and the saved copy is reopened and rechecked before the report is written. Nothing is stored between requests.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>The product</h2>
+  <div class="prod">
+    <figure class="gate">
+      <img src="img/gate-crop.png" alt="The SlideCheck web studio's entry screen: a white card headed 'A quiet place to make slides accessible', a line saying nothing uploaded is saved, and an access-password field with a Continue button.">
+      <figcaption><b>Figure 1.</b> The live studio's entry screen, 4 November 2026 (headless Chrome, cropped).<span class="src">Source: live deployment (unlinked)</span></figcaption>
+    </figure>
+    <p>The web studio is the main interface. Past the password, each deck gets a page in three parts: a <strong>score gauge</strong> (0–100, a grade and an audit status), a <strong>coverage matrix</strong> of the 25 criteria, and a <strong>worklist</strong> of issue cards grouped by slide. Each card explains the problem, shows the current value (an image thumbnail, a colour, the link text) and offers a fix, labelled "AI" when Claude drafted it. The user accepts, edits or skips it, the score rises, and one click downloads the fixed deck and a report.</p>
+  </div>
+  <p>The engine behind the studio, <span class="mono">pptx_a11y</span>, also runs as a command line and a Windows desktop app; all three run the checks in Table 1. The command line and desktop app audit a deck or a whole folder, apply three safe fixes automatically (AI alt text, AI slide titles, document title and language), and write an <span class="mono">_accessible.pptx</span> copy with HTML and JSON reports. The command line's exit codes (0 clean, 1 open error, 2 unreadable file) suit scripts. Only the studio asks for approval fix by fix.</p>
+
+  <div class="table-wrap split">
+    <table class="checks">
+      <caption><b>Table 1.</b> The checks: each kind of finding a registered check can produce, with the fix the web studio offers. Taken from <span class="mono">pptx_a11y/checks/</span> and <span class="mono">appliers.py</span>.</caption>
+      <thead><tr><th>Check</th><th>WCAG</th><th>Severity</th><th>What it flags</th><th>Fix offered</th></tr></thead>
+      <tbody>
+        <tr><td>alt_text</td><td class="sc">1.1.1</td><td><span class="sev err">Error</span></td><td>Picture, chart or linked image with no alt text, unless marked decorative</td><td><span class="fix">set_alt_text</span> (AI; raster images only)</td></tr>
+        <tr><td>contrast</td><td class="sc">1.4.3</td><td><span class="sev err">Error</span></td><td>Text under 4.5:1 against its real background (3:1 if large)</td><td><span class="fix">apply_contrast_color</span></td></tr>
+        <tr><td>contrast</td><td class="sc">1.4.3</td><td><span class="sev info">Info</span></td><td>Theme-inherited text colour, so the ratio cannot be computed</td><td><span class="fix no">Manual check</span></td></tr>
+        <tr><td>font_size</td><td class="sc">1.4.4</td><td><span class="sev warn">Warning</span></td><td>Text whose resolved size is under 18 pt</td><td><span class="fix">bump_font_size</span></td></tr>
+        <tr><td>slide_title</td><td class="sc">2.4.2</td><td><span class="sev err">Error</span></td><td>Slide with an empty title placeholder</td><td><span class="fix">set_title</span> (AI)</td></tr>
+        <tr><td>title_quality</td><td class="sc">2.4.6</td><td><span class="sev warn">Warning</span></td><td>Generic ("Slide 3"), duplicate, over-long, all-caps or numeric titles</td><td><span class="fix">set_title</span> (AI)</td></tr>
+        <tr><td>table</td><td class="sc">1.3.1</td><td><span class="sev err">Error</span> · <span class="sev warn">Warn</span></td><td>Table with no header row · table with merged cells</td><td><span class="fix">set_table_header</span> · <span class="fix no">none</span></td></tr>
+        <tr><td>link_text</td><td class="sc">2.4.4</td><td><span class="sev warn">Warning</span></td><td>Link text that is empty, generic ("click here") or a bare URL</td><td><span class="fix">set_link_text</span> (AI)</td></tr>
+        <tr><td>metadata</td><td class="sc">2.4.2 · 3.1.1</td><td><span class="sev warn">Warning</span></td><td>Missing document title · missing document language</td><td><span class="fix">set_doc_title</span> · <span class="fix">set_doc_language</span></td></tr>
+        <tr><td>reading_order</td><td class="sc">1.3.2</td><td><span class="sev info">Info</span></td><td>Slide title is not the first shape a screen reader meets</td><td><span class="fix no">Detection only</span></td></tr>
+        <tr><td>media</td><td class="sc">1.2.2</td><td><span class="sev warn">Warning</span></td><td>Embedded audio or video, which may lack captions</td><td><span class="fix no">Detection only</span></td></tr>
+        <tr><td>motion</td><td class="sc">2.2.2</td><td><span class="sev warn">Warning</span></td><td>Slide that advances on a timer or cannot be clicked forward</td><td><span class="fix no">Detection only</span></td></tr>
+        <tr><td>sensory</td><td class="sc">1.3.3</td><td><span class="sev warn">Warning</span></td><td>Instructions that rely on colour, shape or position ("the red button")</td><td><span class="fix no">Detection only</span></td></tr>
+        <tr><td>use_of_color</td><td class="sc">1.4.1</td><td><span class="sev warn">Warning</span></td><td>Link with its underline removed, leaving colour as the only cue</td><td><span class="fix no">Detection only</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<section>
+  <div class="archset">
+  <h2><span class="n">03</span>How it is built</h2>
+
+  <p>The web studio splits analysis from remediation, so the server never has to remember a user between requests: each call is a pure function of what the browser sends (Figure 2).</p>
+
+  <div class="flow-label">Phase 1 · analyze (saves nothing)</div>
+  <div class="arch" role="img" aria-label="Analyze phase: the browser uploads a deck to POST /api/analyze; the engine runs all checks and drafts suggestions in a temporary directory; the response is findings, a score and a coverage matrix as JSON.">
+    <div class="arch__box"><b>Browser</b>Vanilla JS, no build step. Sends the deck with a password header and keeps the original in memory.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>POST /api/analyze</b>FastAPI. Constant-time password check, .pptx only, 40 MB cap; progress streamed as server-sent events.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Engine</b>Runs 13 checks and fills each finding's suggested value, by computation or by Claude vision (at most 40 images).</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>JSON</b>Findings with unique ids and targets, score and grade, the 25-row coverage matrix, thumbnails.</div>
+  </div>
+  <div class="flow-label">Phase 2 · export (exactly the approved fixes)</div>
+  <div class="arch" role="img" aria-label="Export phase: the browser sends the original deck and a fix plan to POST /api/export; deterministic appliers apply the plan in a temporary directory; the saved copy is reopened and rechecked; the response is the fixed deck and an after report.">
+    <div class="arch__box"><b>Fix plan</b>Built in the browser from the user's choices: a list of {action, target, value}.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>POST /api/export</b>Rejects a malformed plan (400) and writes the bytes to a temporary directory.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Appliers</b>Nine functions, no AI, no network. Each returns true or false; one failure never stops the rest.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Recheck</b>Saves, reopens and rechecks the copy, applies the export gate, returns the deck and an "after" report.</div>
+  </div>
+  <p class="table-note" style="margin:6pt 0 10pt">Figure 2. The two-phase web flow. The temporary directory is deleted at the end of each request.</p>
+  </div>
+  <dl class="spec">
+    <dt>Languages</dt><dd>Python 3.12 with uv; HTML, CSS and JavaScript with no framework and no build step.</dd>
+    <dt>Deck model</dt><dd>python-pptx, plus lxml for the OOXML it does not expose (decorative flags, inherited sizes, transitions).</dd>
+    <dt>AI</dt><dd>Claude vision (claude-sonnet-4-6) behind a swappable <span class="mono">Describer</span> protocol; with no key, a null describer leaves issues flagged for manual work.</dd>
+    <dt>Web · desktop</dt><dd>FastAPI and Uvicorn, five routes · Tkinter with tkinterdnd2, built into a Windows executable by PyInstaller in GitHub Actions.</dd>
+    <dt>Deployment</dt><dd>Docker (python:3.12-slim) on Fly.io: one shared-CPU machine with 1 GB that suspends when idle. No database; nothing is stored.</dd>
+    <dt>Size · history</dt><dd>Engine 3,391 lines in 41 files; API 187; front end 1,873; tests 3,572. 62 commits, 23 June – 14 August 2026; tags v0.2.0, v0.3.0.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+
+  <h3>Contrast and size, resolved the way PowerPoint resolves them</h3>
+  <p>A naive check compares text with white. SlideCheck resolves the real background behind each text run: the shape's own solid fill, then enclosing group fills (innermost first), then the slide, layout and master backgrounds. It assumes white only when none of these is a solid colour, and says so in the finding. The threshold is 4.5:1, or 3:1 for large text (18 pt, or 14 pt bold). Size is read through the same inheritance chain PowerPoint uses: run, paragraph defaults, list style, layout and master placeholders, presentation defaults. The size check uses it too, so small inherited text is caught; its 18 pt floor is a slide guideline, not a WCAG threshold. Text coloured by the theme rather than an explicit RGB value is reported as indeterminate, not guessed. The fix steps the text colour toward black on a light background, or toward white on a dark one, 5% at a time. It stops at the first step that passes, so it proposes the smallest change that meets the target.</p>
+  <figure>
+    <img src="fig/contrast.svg" alt="Five rows of text swatches. Each row starts from a low-contrast colour, such as grey #A6A6A6 on white at 2.43:1, and darkens in 5% steps until the outlined swatch meets the target: #747474 at 4.67:1 after six steps. Orange, light blue, gold large text and grey on a dark slide follow the same rule.">
+    <figcaption><b>Figure 3.</b> The contrast fix, step by step, for five illustrative colours (inputs chosen for this brief, not taken from a real deck). Numbers are contrast ratios; the outlined swatch is SlideCheck's proposal. Orange #ED7D31 on white goes from 2.77:1 to #B25E25 at 4.65:1 in five steps. Grey on a near-black slide moves toward white instead.<span class="src">Computed with slidecheck/pptx_a11y/color.py (contrast_ratio, suggest_compliant_color), copied unchanged.</span></figcaption>
+  </figure>
+
+  <h3>Fixes that cannot corrupt a deck</h3>
+  <p>Every finding carries a target: a slide and shape id, plus paragraph and run indices for text. <span class="mono">refs.resolve_target</span> maps it back to the live object, inside groups too. Each applier is <span class="mono">apply(prs, target, value) → bool</span> and catches every exception. The run-level appliers (colour, size, link text) refuse a whole-shape target, so a misrouted fix cannot overwrite a text box. Decorative images get the <span class="mono">adec:decorative</span> element PowerPoint itself writes. Four tests save and reopen a deck to prove an edit survives, or that a misrouted one changed nothing. Finding ids end in the finding's position. Without that, two links in one text box would share an id, and the browser, which keys the plan and live score by id, would silently drop an accepted fix.</p>
+
+  <h3>A score that cannot flatter the deck</h3>
+  <p>The score starts at 100 and loses 8 points per open error, 3 per warning and 1 per info finding, with grades at 95, 85, 70 and 55. The coverage matrix ranks statuses strictly: not applicable, then fail, then needs review, then pass. A criterion the tool cannot verify therefore never shows as passed (Figure 4). The 28 June export gate adds two profiles: <span class="mono">section508</span>, the WCAG 2.0 A/AA floor that covers 18 of the 25 criteria, and <span class="mono">wcag21aa</span>. Export is refused while any error is open, or until the needs-review items are acknowledged. AI drafts are filtered as well: refusals ("as an AI…") and over-long replies are dropped.</p>
+  <figure>
+    <img src="fig/coverage.svg" alt="Four columns of criteria tiles. Checked and can pass: 10 criteria including 1.1.1 Non-text Content and 1.4.3 Contrast. Flagged, pass needs a person: 1.2.2, 1.3.2, 1.4.1. Review only, no detector: six criteria including 1.4.5 Images of Text and 2.3.1 Three Flashes. Not applicable to slides: six interactive-only criteria such as 2.5.8 Target Size.">
+    <figcaption><b>Figure 4.</b> The 25 catalogued criteria, by what the tool can conclude about each. The tag is the WCAG version that introduced the criterion; Section 508 covers the 2.0 criteria. 4.1.1 (Parsing) is omitted as obsolete in WCAG 2.2.<span class="src">Source: slidecheck/pptx_a11y/standards.py (SC_CATALOG, NEEDS_REVIEW_SC) and the criteria cited in pptx_a11y/checks/.</span></figcaption>
+  </figure>
+
+  <h3>Choosing a host, and the privacy model it allowed</h3>
+  <p>The web app was first planned for Vercel. The pre-deployment review found two blockers. Request bodies were capped at about 4.5 MB, which image-heavy lecture decks exceed, and functions had a 60-second limit, too short for 40 vision calls in sequence. A Fly.io container has neither limit. The deck stays in the browser and travels only for one request. The server works in a temporary directory, deletes it before replying, and never echoes its own paths. Passwords are compared as bytes with <span class="mono">hmac.compare_digest</span>, after non-ASCII input had caused a 500. A browser test caught one real vulnerability. The report showed in an unsandboxed iframe, so a crafted deck could have read the stored password. The frame now carries <span class="mono">sandbox=""</span>, and server text reaches the page only through <span class="mono">textContent</span>.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Quality</h2>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> Test functions by area, counted for this brief (every <span class="mono">def test_</span> in <span class="mono">tests/</span>).</caption>
+      <thead><tr><th>Area</th><th>What is covered</th><th class="num">Files</th><th class="num">Tests</th></tr></thead>
+      <tbody>
+        <tr><td>Engine core</td><td>Appliers (33), analysis and suggestions (31), standards and gate (16), target resolution (12), settings, CLI, GUI helpers, colour maths</td><td class="num">13</td><td class="num">137</td></tr>
+        <tr><td>Checks</td><td>One file per check; slide titles and title quality alone have 19</td><td class="num">13</td><td class="num">65</td></tr>
+        <tr><td>Web</td><td>Routes, password gate and limits (18), export service (17), analyze service, describer cap</td><td class="num">5</td><td class="num">55</td></tr>
+        <tr><td>Reports · fixers</td><td>HTML, JSON and batch index (15) · the command line's automatic fixes (7)</td><td class="num">4</td><td class="num">22</td></tr>
+        <tr class="hl"><td>Total</td><td></td><td class="num">35</td><td class="num">279</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The tests build their own decks with python-pptx (<span class="mono">tests/fixtures/build.py</span>), so no real course material is in the repository. One test runs the whole web path: analyse, build a plan, export, reopen. The suite was not re-run for this brief. Recorded runs: 230 passed, 1 skipped on 25 June 2026 (development log); 262 passed, 1 skipped in about 2.3 s on 26 June (<span class="mono">OVERVIEW.md</span>); an empty last-failed list in the pytest cache on 28 June.</p>
+  <ul>
+    <li><strong>CI.</strong> The "Build Windows app" workflow runs the full suite on <span class="mono">windows-latest</span> before building the executable. Its runs for tags v0.2.0 and v0.3.0 passed on 24 June 2026; ordinary pushes have no CI.</li>
+    <li><strong>End to end.</strong> The development log records a browser run on the live deployment: a deck scored 70 (C), rose to 73 when one font fix was accepted, and exported with 10 pt text raised to 18 pt as a valid deck. A pre-launch container smoke test checked health, a wrong-password 401 and a fixed upload.</li>
+    <li><strong>Gaps.</strong> No accuracy study, so false-positive and miss rates on real decks are unknown; no saved timings; the Tkinter window code is untested by design.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Status and limits</h2>
+  <p>SlideCheck is a private tool in use. The web studio runs on Fly.io behind a shared password for the instructor it was built for. It answered a health check on 4 November 2026 and is deliberately not linked. The deployment lags the code. Its public config route returns only the password flag, without the profile fields the current code adds. So the 28 June work (the export gate, inherited sizes, contrast against group fills) is committed and tested but not deployed. The Windows build is a workflow artifact, not a public download. Every report carries the README's caveat: "an accessibility assistant, not a legal conformance certificate".</p>
+  <ul>
+    <li><strong>Not covered automatically.</strong> AI alt text works only for embedded raster images; charts, linked pictures and EMF/WMF need a person. Theme colours are indeterminate, and gradient or picture backgrounds are assumed white. Media are flagged whether or not they have captions.</li>
+    <li><strong>Shallow checks.</strong> Reading order is tested only for title-first, with no reorder applier. Six criteria, including images of text and three flashes, can only be marked for review; the roadmap lists their detectors as not started. With no API key, the command line titles an empty slide "Slide N", which its own title check then flags.</li>
+  </ul>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Sources and method</h2>
+  <dl>
+    <dt>Source folder</dt><dd>slidecheck: 62 commits, 23 June – 14 August 2026, version 0.3.0 (the last commit records work edited on 28 June). Read: pptx_a11y/, api/, public/, tests/, deploy and CI files, README.md, OVERVIEW.md, docs/, and the development logs in .superpowers/sdd/.</dd>
+    <dt>This brief</dt><dd>Tests counted by searching for <span class="mono">def test_</span>; lines with wc -l. Figures 3–4 import color.py and standards.py, copied unchanged; no deck was processed and no server run. Figure 1 shows only the public entry screen. CI results come from the workflow history.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 18 · November 2026 · Set in Charter, Archivo Black and Courier New.<br>Built with Claude as a coding assistant: 36 of the project's 62 commits carry a Claude co-author line.</div>
+</section>
+
+</body>
+</html>

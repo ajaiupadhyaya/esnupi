@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="404.899766pt" height="119.0845pt" viewBox="0 0 404.899766 119.0845" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-04T14:31:25.088512</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 119.0845 
+L 404.899766 119.0845 
+L 404.899766 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 33.739766 88.812 
+L 402.019766 88.812 
+L 402.019766 2.88 
+L 33.739766 2.88 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 33.739766 88.812 
+L 33.739766 2.88 
+" clip-path="url(#p151cd835c3)" style="fill: none; stroke: #e4e6eb; stroke-width: 0.5; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="m05365735e0" d="M 0 0 
+L 0 3 
+" style="stroke: #5a5f6b; stroke-width: 0.6"/>
+      </defs>
+      <g>
+       <use xlink:href="#m05365735e0" x="33.739766" y="88.812" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="33.739766" y="101.976" transform="rotate(-0 33.739766 101.976)">0.0%</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 104.562843 88.812 
+L 104.562843 2.88 
+" clip-path="url(#p151cd835c3)" style="fill: none; stroke: #e4e6eb; stroke-width: 0.5; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m05365735e0" x="104.562843" y="88.812" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="104.562843" y="101.976" transform="rotate(-0 104.562843 101.976)">1.0%</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 175.385919 88.812 
+L 175.385919 2.88 
+" clip-path="url(#p151cd835c3)" style="fill: none; stroke: #e4e6eb; stroke-width: 0.5; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m05365735e0" x="175.385919" y="88.812" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="175.385919" y="101.976" transform="rotate(-0 175.385919 101.976)">2.0%</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 246.208996 88.812 
+L 246.208996 2.88 
+" clip-path="url(#p151cd835c3)" style="fill: none; stroke: #e4e6eb; stroke-width: 0.5; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m05365735e0" x="246.208996" y="88.812" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="246.208996" y="101.976" transform="rotate(-0 246.208996 101.976)">3.0%</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 317.032073 88.812 
+L 317.032073 2.88 
+" clip-path="url(#p151cd835c3)" style="fill: none; stroke: #e4e6eb; stroke-width: 0.5; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m05365735e0" x="317.032073" y="88.812" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="317.032073" y="101.976" transform="rotate(-0 317.032073 101.976)">4.0%</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 387.85515 88.812 
+L 387.85515 2.88 
+" clip-path="url(#p151cd835c3)" style="fill: none; stroke: #e4e6eb; stroke-width: 0.5; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m05365735e0" x="387.85515" y="88.812" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="387.85515" y="101.976" transform="rotate(-0 387.85515 101.976)">5.0%</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 7.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="217.879766" y="114.607" transform="rotate(-0 217.879766 114.607)">Expected loss / exposure at default</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13"/>
+     <g id="text_8">
+      <text style="font-size: 7.5px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #111318" x="30.239766" y="79.931625" transform="rotate(-0 30.239766 79.931625)">Severe</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_14"/>
+     <g id="text_9">
+      <text style="font-size: 7.5px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #111318" x="30.239766" y="49.416" transform="rotate(-0 30.239766 49.416)">Adverse</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15"/>
+     <g id="text_10">
+      <text style="font-size: 7.5px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #111318" x="30.239766" y="18.900375" transform="rotate(-0 30.239766 18.900375)">Base</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 33.739766 84.906 
+L 318.411387 84.906 
+L 318.411387 67.81725 
+L 33.739766 67.81725 
+z
+" clip-path="url(#p151cd835c3)" style="fill: #153bfa"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 33.739766 54.390375 
+L 181.240805 54.390375 
+L 181.240805 37.301625 
+L 33.739766 37.301625 
+z
+" clip-path="url(#p151cd835c3)" style="fill: #153bfa"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 33.739766 23.87475 
+L 116.349531 23.87475 
+L 116.349531 6.786 
+L 33.739766 6.786 
+z
+" clip-path="url(#p151cd835c3)" style="fill: #153bfa"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 33.739766 88.812 
+L 33.739766 2.88 
+" style="fill: none; stroke: #111318; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 33.739766 88.812 
+L 402.019766 88.812 
+" style="fill: none; stroke: #111318; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #111318" x="322.660771" y="78.948125" transform="rotate(-0 322.660771 78.948125)">4.02%   $6.63bn</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #111318" x="185.49019" y="48.4325" transform="rotate(-0 185.49019 48.4325)">2.08%   $3.43bn</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #111318" x="120.598916" y="17.916875" transform="rotate(-0 120.598916 17.916875)">1.17%   $1.92bn</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p151cd835c3">
+   <rect x="33.739766" y="2.88" width="368.28" height="85.932"/>
+  </clipPath>
+ </defs>
+</svg>

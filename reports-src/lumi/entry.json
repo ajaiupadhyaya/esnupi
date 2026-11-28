@@ -1,0 +1,69 @@
+{
+  "id": "lumi",
+  "title": "Lumi: a light meter for film cameras",
+  "reportTitle": "Lumi",
+  "year": "2026",
+  "role": "Exposure maths · iOS engineering · Camera pipelines",
+  "blurb": "An offline iPhone light meter for film photographers that turns the phone's auto-exposure into a physical EV and recommends settings a real film camera can be set to.",
+  "wallText": [
+    "Lumi is an iPhone light meter for people shooting film cameras with no working meter. It reads the camera's own auto-exposure settings as an absolute exposure value at ISO 100, offsets it by how many stops the metered patch sits from middle grey in linear light, and applies the film's ISO and the photographer's compensation. Average, centre-weighted, spot and matrix modes are built in, with 23 film and 12 camera profiles.",
+    "A cost-based solver then chooses among the settings that exist on the chosen camera. Inside a third of a stop error is free, underexposure costs three times overexposure, and a shutter too slow to hand-hold costs most. On a Lubitel 166 with Portra 160 in dim light (EV 10) it returns f/4.5 at 1/60, where ranking by exposure error alone picked a shaky 1/15. Long exposures get per-film reciprocity correction.",
+    "The 54 unit tests passed in the last saved run, and a support and privacy site is live, but Lumi is not on the App Store and its accuracy against a reference meter has not been measured. It grew out of Lubitel Meter, an earlier app for one camera that adds a LiDAR focus readout and depth-of-field zones; whether depth arrives on the device is still unconfirmed."
+  ],
+  "tags": [
+    "iOS",
+    "Film photography",
+    "Exposure",
+    "Computational photography",
+    "AI-assisted"
+  ],
+  "tools": [
+    "Swift",
+    "SwiftUI",
+    "AVFoundation",
+    "Vision",
+    "Core Motion",
+    "XcodeGen",
+    "XCTest",
+    "Vercel"
+  ],
+  "status": "ongoing",
+  "links": [
+    {
+      "label": "Support and privacy site",
+      "href": "https://lumi-meter.vercel.app",
+      "kind": "external"
+    }
+  ],
+  "report": {
+    "src": "/reports/lumi.pdf",
+    "date": "November 2026",
+    "pages": 7,
+    "title": "Lumi",
+    "abstract": "An offline iPhone light meter for film cameras, in 3,630 lines of Swift 6. It turns the phone's auto-exposure settings into an absolute EV, offsets it by where the metered patch sits from middle grey, and picks a dial setting by cost: underexposure weighs three times overexposure, and an unholdable shutter weighs most. All 54 unit tests passed. A support site is live, but Lumi is not on the App Store and its accuracy is unmeasured. A predecessor adds a LiDAR focus readout for a Lubitel 166, unconfirmed on device."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/lumi/01-live-meter.webp",
+      "alt": "Lumi live meter: f/11 at 1/60 in large type over a gradient scene, ISO 160 and EV 12.7 beneath, a histogram, metering modes, and Portra 160 with a Lubitel Universal 166 selected.",
+      "caption": "The live meter in screenshot-demo mode (staged reading, not a measurement)",
+      "layout": "tall"
+    },
+    {
+      "kind": "image",
+      "src": "/work/lumi/02-spot-metering.webp",
+      "alt": "Lumi in spot mode, a yellow circle marking the metered spot, with the same f/11 at 1/60 readout.",
+      "caption": "Spot metering: a 5% circle placed by tapping",
+      "layout": "tall"
+    },
+    {
+      "kind": "image",
+      "src": "/work/lumi/03-film-picker.webp",
+      "alt": "Lumi's film stock picker listing CineStill, Fomapan, Fujifilm Acros and Provia stocks with their bias and dynamic range.",
+      "caption": "Film profiles carry ISO, bias, latitude and reciprocity",
+      "layout": "tall"
+    }
+  ],
+  "notes": "Site https://lumi-meter.vercel.app returned HTTP 200 (with /privacy/ and /support/) on 4 Nov 2026; it links to the GitHub source, which the brief does not link. Not on the App Store (docs/NEXT-STEPS.md lists ASC setup, upload and TestFlight as manual). The accuracy-validation protocol (±0.3 EV vs a Sekonic) has no recorded results; no accuracy is claimed. Tests: 58 counted (54 unit + 4 UI). The two complete xcresult bundles (21 Jul 2026, iPhone 17 Pro simulator) show 54/54 unit tests passed, and their test names match the current files exactly, although the code was committed on 14 Aug (files are dated 21 Jul). A third bundle (screenshot UI run) is corrupt/incomplete. Screenshots are Simulator captures in -screenshotDemo mode with staged values (EV100 12.6, fixed 'Backlit Portrait' label); captions say so. The older 6.1/6.7-inch screenshots (showing a 'Sun 57°' chip) were not used. Table 1 and Figure 3 are Python ports of ExposureSolver.swift and DepthOfFieldCalculator.swift on illustrative inputs. A doc comment refers to a 'MeterCalibrator' type that does not exist (calibration lives on the view model); not mentioned in the brief. The brief notes one code-level limitation: metering modes average gamma-encoded luma before linearising. Lubitel Meter: 23 tests per its CLAUDE.md (no result bundle); first commit says it was imported 'as downloaded from Claude desktop'; on-device depth delivery unverified; LiDAR range ~5 m is from its handoff notes. Lumi has one Cursor co-author trailer; details.md is an agent design brief; one plain line is in the colophon. Lubitel camera is described generically as the user's camera; no personal details."
+}

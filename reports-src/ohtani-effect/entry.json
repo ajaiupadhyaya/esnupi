@@ -1,0 +1,54 @@
+{
+  "id": "ohtani-effect",
+  "title": "The Ohtani Effect",
+  "year": "2026",
+  "role": "Alternative data · Backtesting · Multiple-testing control",
+  "blurb": "Does Shohei Ohtani's play predict next-day returns? Across 1,111 games and eight assets, one Sharpe ratio came out positive; 38% of random shuffles match it, and the holdout reverses it.",
+  "wallText": [
+    "A playful question, tested seriously: do Shohei Ohtani's games predict the next session's returns in eight assets with a story about baseball attention, from SPY and the Japan ETF EWJ to Nike, Sony, DraftKings and FanDuel's parent? The pipeline pulled 1,111 games of Statcast data from 2018 to 2025, mapped each one to the next NYSE session so nothing could leak ahead, and backtested a long-only rule that buys after top-quintile performances and pays 7 bps a trade.",
+    "One asset in eight finished positive: DraftKings, with a Sharpe ratio of 0.22. The report adds the checks the saved run lacked, all recomputed from its saved files. Random shuffles of the games give at least one positive asset 58% of the time, and a best asset at least as good 38% of the time. The deflated Sharpe ratio is 0.18. With the threshold fitted on the Angels years, DraftKings falls from 0.91 to −1.28 in the Dodgers years.",
+    "The audit also shows why the signal was muddy. Weekend games were summed into a single Monday date, so most trading days followed a weekend series, and two of the index's terms recorded the team's runs rather than Ohtani's. The report closes with what a fair retest would need: a clean index and one pre-registered test on an untouched season."
+  ],
+  "tags": [
+    "Alternative data",
+    "Negative result",
+    "Multiple testing",
+    "Backtesting",
+    "Baseball"
+  ],
+  "tools": [
+    "Python",
+    "pandas",
+    "NumPy",
+    "pybaseball",
+    "yfinance",
+    "pandas-market-calendars",
+    "matplotlib",
+    "Streamlit"
+  ],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/ohtani-effect.pdf",
+    "date": "November 2026",
+    "pages": 10,
+    "abstract": "Does a big night for Shohei Ohtani predict next-day returns? Across 1,111 games from 2018 to 2025 and eight assets, a rule that buys after top-quintile performances left one asset positive after costs: DraftKings, with a Sharpe ratio of 0.22. Random shuffles of the games do at least as well 38% of the time, and the deflated Sharpe ratio is 0.18. With the threshold fitted on 2018–23, DraftKings falls to −1.28 in 2024–25. The index also tracks team scoring more than Ohtani. There is no evidence of an effect."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/ohtani-effect/permutation.webp",
+      "alt": "Two histograms from 10,000 random shuffles of Ohtani's games across dates. Left: how many of eight assets come out positive, 42% none and 27% exactly one, with the observed one highlighted. Right: the best Sharpe of eight per shuffle, with 38% at or above DraftKings' observed 0.22.",
+      "caption": "One positive asset in eight is what random shuffles of the games produce.",
+      "layout": "full"
+    },
+    {
+      "kind": "image",
+      "src": "/work/ohtani-effect/holdout.webp",
+      "alt": "Dumbbell chart of Sharpe ratios for eight assets in 2018–23 and 2024–25. DraftKings falls from 0.91 to −1.28; QQQ rises from −0.62 to 0.35; every other asset is negative in both periods.",
+      "caption": "Threshold fitted on the Angels years (blue), tested on the Dodgers years (orange).",
+      "layout": "wide"
+    }
+  ],
+  "notes": "Written from the shohei repo's saved outputs (1 Jun 2026); final_report.md was a placeholder. The saved per-asset metrics reproduce exactly from data/processed/feature_store.parquet. The fetching pipeline was not re-run (it calls Statcast and Yahoo), and the 7 tests were not re-run. Every derived number (permutations, PSR/DSR, bootstrap, out-of-sample split, variants) is in reports-src/ohtani-effect/results.json, produced by analysis.py from copies in _work/, with a fixed seed. Issues found in the source and stated in the report: the stored Sharpe ratios annualise about 100 signal-date rows a year by sqrt(252), overstating magnitudes about 1.6x (signs unchanged); the stored win rate (about 10%) counts flat days; the stored benchmark curve is not buy-and-hold; the fields named rbi and runs are team scoring (77% of the index's variance); stolen_bases is always 0; weekend games are summed into one signal date, so 107 of 153 long days are Mondays. FLUT before Jan 2024 is a thin series and DKNG before Apr 2020 is the SPAC. Three facts come from general knowledge, not the repo: FLUT's NYSE listing date (29 Jan 2024), DKNG's merger date (24 Apr 2020), and Ohtani's public HR totals used as a sanity check (22 in 2018, 44 in 2023). Worth a quick check. The appendix says the pipeline was built from a written brief for a coding agent (shohei_ohtani_quant_trading_handoff.md), because that file shows the assets and index weights were set in advance, which matters for the multiple-testing argument. Remove that line if you prefer. The pass/fail gates (PSR 0.70, DSR 0.30, bootstrap lower 5% above zero, positive holdout) are conventional thresholds, not ones the repo defines. No dashboard URL exists, so there are no links. The report uses a public figure's name and public stats only, with no images of him; the colophon carries the project's 'not investment advice' line."
+}

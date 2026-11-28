@@ -1,0 +1,135 @@
+{
+ "detections": {
+  "rows": 236658,
+  "frames_with_detection": 21933,
+  "first_frame": 2637,
+  "last_frame": 24577,
+  "frame_span": 21941,
+  "minutes_at_29_97": 12.20164609053498,
+  "mean_conf": 0.4960624732056406,
+  "median_conf": 0.4623410403728485,
+  "conf_gt_06": 70995,
+  "conf_gt_06_share": 0.2999898587835611,
+  "mean_per_frame": 10.79004240186021,
+  "median_per_frame": 11.0,
+  "max_per_frame": 30,
+  "frames_with_conf": 20649,
+  "frames_with_2plus_conf": 17360,
+  "mean_conf_per_frame_when_any": 3.438181025715531,
+  "frames_10plus_all": 14025,
+  "max_x2": 1920.0,
+  "max_y2": 1080.0
+ },
+ "possessions": {
+  "n": 3352,
+  "zero_len": 1307,
+  "mean_frames": 4.625596658711217,
+  "median_frames": 1.0,
+  "lt_1s": 3267,
+  "ge_1s": 85,
+  "ge_3s": 6,
+  "longest_frames": 258,
+  "longest_sec": 8.6,
+  "longest_id": 2742,
+  "mean_spread_px": 346.8267213319615,
+  "frames_scored": 17360,
+  "breaks": 3351,
+  "breaks_gap_only": 22,
+  "breaks_spread_only": 3295,
+  "breaks_both": 34,
+  "mean_spread_change_abs": 56.10789364019235,
+  "median_spread_change_abs": 25.404490578835237,
+  "spread_only_share": 0.9832885705759474,
+  "zero_len_share": 0.3899164677804296,
+  "length_bins": {
+   "0": 1307,
+   "1\u20134": 1179,
+   "5\u20139": 401,
+   "10\u201329": 380,
+   "30\u201359": 71,
+   "60\u201389": 8,
+   "90+": 6
+  }
+ },
+ "shots": {
+  "n": 881,
+  "candidate_frames": 1033,
+  "makes": 284,
+  "make_rate": 0.322360953461975,
+  "mean_xfg": 0.32229057790664756,
+  "auc_in_sample": 0.9968917356736735,
+  "acc_at_05": 0.9841089670828603,
+  "mean_dist": 21.656714409144662,
+  "median_dist": 22.060609239355042,
+  "max_dist": 34.359365266043895,
+  "min_dist": 8.988550705209743,
+  "mean_def": 11.146769908256596,
+  "share_dist_lt20": 0.3257661748013621,
+  "share_def_le3": 0.01362088535754824,
+  "n_def_le3": 12,
+  "mean_xfg_make": 0.8995259795605457,
+  "mean_xfg_miss": 0.047692832396250426,
+  "theoretical_max_dist": 37.04970531681055,
+  "dropped_lt2": 152
+ },
+ "zones": [
+  {
+   "zone": 0,
+   "x_norm_mean": 36.52776516918143,
+   "y_norm_mean": 22.712232642552397,
+   "x_norm_count": 14146,
+   "x_norm_std": 4.665061547383376,
+   "y_norm_std": 4.222338893053106
+  },
+  {
+   "zone": 1,
+   "x_norm_mean": 9.256452223150664,
+   "y_norm_mean": 15.261863941005865,
+   "x_norm_count": 11893,
+   "x_norm_std": 4.451056981231787,
+   "y_norm_std": 4.519432484531828
+  },
+  {
+   "zone": 2,
+   "x_norm_mean": 21.27521611753511,
+   "y_norm_mean": 22.998666739628575,
+   "x_norm_count": 16142,
+   "x_norm_std": 3.8056453846807177,
+   "y_norm_std": 3.8540265250737935
+  },
+  {
+   "zone": 3,
+   "x_norm_mean": 27.953744200732213,
+   "y_norm_mean": 14.43207222421208,
+   "x_norm_count": 11007,
+   "x_norm_std": 4.008899877901684,
+   "y_norm_std": 3.669141341800811
+  },
+  {
+   "zone": 4,
+   "x_norm_mean": 42.73817335836677,
+   "y_norm_mean": 12.277729692018903,
+   "x_norm_count": 10492,
+   "x_norm_std": 3.7792817892742288,
+   "y_norm_std": 4.8777695287985745
+  },
+  {
+   "zone": 5,
+   "x_norm_mean": 7.822286581373155,
+   "y_norm_mean": 27.45382286395958,
+   "x_norm_count": 7315,
+   "x_norm_std": 4.0008327570368865,
+   "y_norm_std": 4.681450516476314
+  }
+ ],
+ "game7": {
+  "possessions": 7,
+  "dur_min": 10,
+  "dur_max": 29,
+  "neg_inf_accel": 5,
+  "feature_rows": 28859,
+  "fast_share": 0.9379742887833952,
+  "detections": 34709,
+  "det_frames": 3675
+ }
+}

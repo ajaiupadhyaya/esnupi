@@ -1,8 +1,8 @@
 import { DateTime } from "luxon";
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { hydraStage } from "@/lib/hydraStage";
-import { CASE_STUDY_GITHUB, CASE_STUDY_URL } from "@/lib/caseStudyUrl";
-import { PROJECTS_BY_KIND, type Project } from "@/lib/projectsData";
+import { CASE_STUDY_URL } from "@/lib/caseStudyUrl";
+import { PROJECTS_BY_KIND, publicationHref, type Project } from "@/lib/projectsData";
 import { useRouteTransition } from "@/components/layout/RouteTransition";
 import { ScaffoldReveal } from "./ScaffoldReveal";
 
@@ -26,7 +26,7 @@ export function AboutPanel() {
       <ScaffoldReveal>
         {[
           <p className="mac-about-panel__statement" key="stmt">
-            Ajai Upadhyaya is a Fourth Year CS and Economics Major at UVA. Ask me anything about Microsoft Excel, Tennis, Film Photography, Road Cycling, Private Credit or find my thoughts on Substack! (click the red heart button)
+            AJ Upadhyaya studies financial engineering at VCU, after computer science and economics at UVA. Ask me anything about Microsoft Excel, Tennis, Film Photography, Road Cycling, Private Credit or find my thoughts on Substack! (click the red heart button)
           </p>,
           <hr className="mac-about-panel__rule" key="r1" />,
           <section className="mac-about-panel__block" key="cur">
@@ -56,7 +56,7 @@ export function AboutPanel() {
             </p>
           </section>,
           <p className="mac-type-metadata mac-about-panel__foot" key="foot">
-            Ajai Upadhyaya, {year}
+            AJ Upadhyaya, {year}
           </p>,
         ]}
       </ScaffoldReveal>
@@ -69,8 +69,8 @@ export function AboutPanel() {
 /*                                                                             */
 /*   Pulls from the canonical list in @/lib/projectsData so every entry on     */
 /*   the /archive page is discoverable here too. Clicking a row surfaces a     */
-/*   short wall-label; a prominent CTA deep-links the user into the full       */
-/*   case study on the new /archive route.                                     */
+/*   short wall-label; a prominent CTA opens that project's report on          */
+/*   /publications.                                                            */
 /* -------------------------------------------------------------------------- */
 
 /** DISK0, DISK1, … for drives; KEXT.A, KEXT.B, … for kernel extensions. */
@@ -84,7 +84,10 @@ export function WorkPanel({
 }: {
   onOpenArchive?: (projectId?: string) => void;
 }) {
+  const routeTransition = useRouteTransition();
   const [sel, setSel] = useState<Project | null>(null);
+  /** The CTA below already opens the report, so the link row skips it. */
+  const selLinks = sel?.links.filter((link) => !link.href.startsWith("/publications")) ?? [];
 
   const drives = PROJECTS_BY_KIND.drive;
   const kexts = PROJECTS_BY_KIND.kext;
@@ -158,9 +161,9 @@ export function WorkPanel({
                     <span key={t} className="mac-profiler__tag">#{t}</span>
                   ))}
                 </div>
-                {sel.links.length ? (
+                {selLinks.length ? (
                   <div className="mac-profiler__linkrow">
-                    {sel.links.map((link) => (
+                    {selLinks.map((link) => (
                       <a
                         key={link.label}
                         className="mac-profiler__link"
@@ -174,18 +177,16 @@ export function WorkPanel({
                     ))}
                   </div>
                 ) : null}
-                {onOpenArchive ? (
-                  <button
-                    type="button"
-                    className="mac-profiler__cta"
-                    onClick={() => onOpenArchive(sel.id)}
-                  >
-                    <span>Open full project</span>
-                    <span className="mac-profiler__cta-arrow" aria-hidden>
-                      &#8599;
-                    </span>
-                  </button>
-                ) : null}
+                <button
+                  type="button"
+                  className="mac-profiler__cta"
+                  onClick={() => routeTransition.goto(publicationHref(sel.id))}
+                >
+                  <span>Read the report</span>
+                  <span className="mac-profiler__cta-arrow" aria-hidden>
+                    &#8599;
+                  </span>
+                </button>
               </div>
             </>
           ) : (
@@ -329,7 +330,7 @@ export function FeltMoonPanel({ onOpenGallery }: { onOpenGallery?: () => void })
       <ScaffoldReveal>
         {[
           <header className="mac-feltmoon-panel__head" key="head">
-            <p className="mac-type-metadata">Ajai Upadhyaya</p>
+            <p className="mac-type-metadata">AJ Upadhyaya</p>
             <h3 className="mac-feltmoon-panel__title">Post Graduate Plans</h3>
             <p className="mac-feltmoon-panel__sub">
               MBA with Concentrations in Corporate Finance and Financial Engineering · 2026
@@ -415,7 +416,7 @@ const WORKSITE_FEATURES: Array<{
     href: CASE_STUDY_URL,
     description:
       "Applied financial math case studies — interactive dashboard of models, writeups, and decision-making work.",
-    meta: "live app / Vercel / GitHub",
+    meta: "live app / Vercel",
   },
   {
     title: "github",
@@ -450,7 +451,7 @@ const WORKSITE_LINKS: Array<{
     year: "2026",
     href: CASE_STUDY_URL,
   },
-  { title: "case-study repo", category: "GitHub", year: "2026", href: CASE_STUDY_GITHUB },
+  { title: "Case Study report", category: "Publications", year: "2026", href: publicationHref("case-study-dashboard") },
   { title: "Undergrad Econ Research", category: "Research", year: "2026", href: "/archive" },
   { title: "Undergrad CS Research", category: "Research", year: "2026", href: "/gallery" },
   { title: "Excel Models & Dashboards", category: "Notes", year: "2026", href: "/feltmoon" },
@@ -584,7 +585,7 @@ export function LabStubPanel() {
         </section>
 
         <footer className="mac-worksite__foot">
-          <span>Ajai Upadhyaya</span>
+          <span>AJ Upadhyaya</span>
           <span>2026</span>
         </footer>
       </div>
@@ -608,7 +609,7 @@ const QUICK_EMAIL_HREF = `mailto:${SCHEDULING_EMAIL}`;
 
 const MEETING_REQUEST_MAILTO = (() => {
   const subject = "Meeting request — proposing times";
-  const body = `Hi Ajai,
+  const body = `Hi AJ,
 
 I'd like to find a time to meet. Here are some windows that work on my side (add your time zone):
 

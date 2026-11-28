@@ -1,0 +1,56 @@
+{
+  "id": "gpu-depreciation-cycle",
+  "title": "GPU Depreciation Cycle",
+  "year": "2026",
+  "role": "AI infrastructure · Scenario modelling · Writing",
+  "blurb": "An illustrative scenario model of how fast data-centre GPUs lose value, and why the useful-life assumption matters as much as the decay rate.",
+  "wallText": [
+    "How quickly does an AI accelerator lose its value, and what follows if the books assume it lasts longer? The model behind a Substack piece answers both inside one framework. Every input is an assumption rather than market data, so the report's job is to make each assumption's consequence explicit and arguable.",
+    "In the base cases an H100 loses 30.2% of its value in year one and an A100 38.1%. The model's twelve decay assumptions imply first-year losses from 22% to 47%. Because exponential decay front-loads the loss, a six-year straight-line schedule holds H100 book value up to 18 points above modelled value; the life that matches the first-year loss is 3.3 years.",
+    "Utilisation dominates the unit economics: renting at the model's mean hyperscaler rate, a reseller needs $10.09 of revenue per GPU-hour at 50% utilisation and $5.05 at full utilisation."
+  ],
+  "tags": [
+    "GPUs",
+    "Depreciation",
+    "AI infrastructure",
+    "Scenario model"
+  ],
+  "tools": [
+    "Python",
+    "pandas",
+    "NumPy",
+    "matplotlib",
+    "Plotly",
+    "D3"
+  ],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/gpu-depreciation-cycle.pdf",
+    "date": "October 2026",
+    "pages": 10,
+    "abstract": "An illustrative scenario model of GPU value decay; every input is an assumption, not market data. In the base cases an H100 loses 30.2% of its value in year one and an A100 38.1%. The model's twelve decay assumptions imply first-year losses from 22% to 47%. Because exponential decay front-loads the loss, a six-year straight-line schedule would hold H100 book value up to 18 points above modelled value; the life matching first-year loss is 3.3 years."
+  },
+  "media": [
+    {
+      "kind": "video",
+      "src": "{gpuDepreciation}",
+      "caption": "GPU depreciation report, visual summary.",
+      "layout": "full"
+    },
+    {
+      "kind": "image",
+      "src": "/work/gpu-depreciation-cycle/scenarios.webp",
+      "alt": "Residual-value curves for H100 and A100 GPUs under base, bull and stress scenarios, all crossing half of new value within 24 months.",
+      "caption": "Residual-value scenarios, new = 100.",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/gpu-depreciation-cycle/book_vs_economic.webp",
+      "alt": "Straight-line book value for three- to six-year lives plotted against modelled GPU value paths.",
+      "caption": "Straight-line book value against modelled value: the gap a six-year life opens.",
+      "layout": "wide"
+    }
+  ]
+}

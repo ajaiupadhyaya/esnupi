@@ -1,0 +1,29 @@
+{
+  "id": "rental-implied-depreciation",
+  "title": "Rental-Implied Depreciation",
+  "reportTitle": "Rental-Implied Depreciation of AI Accelerators",
+  "year": "2026",
+  "role": "Empirical finance · Identification · Accounting",
+  "blurb": "Nine years of posted GPU rents, four identification strategies and a seven-firm earnings restatement: how fast AI accelerators actually lose value.",
+  "wallText": [
+    "Published estimates of how fast AI accelerators lose value run from roughly flat to about 40% a year, and hyperscalers depreciate servers over five to six years. This project rebuilds the question from 24,210 listing-months of posted rents for seven NVIDIA chips, V100 to B200, October 2017 to November 2026, from AWS price files, the SkyPilot catalog history, archived neocloud pages and daily collection.",
+    "Realized rents fall slowly: holding seller and contract fixed, the V100's rent changes by −0.38 log points over nine years. 96% of on-demand and reserved month-to-month observations never move. Spot prices fall late in a chip's life and list prices that move fall early, so the market read sets the shape. With seven chip generations, valid inference finds no significant rate or shape.",
+    "Rents stay far above running costs: an H100 rents for $4.50 an hour against about $0.30 of power and maintenance, so economic life is set by obsolescence, about 4.1 years in a power-constrained retirement model. Restating seven firms' earnings, the sign of the effect follows the rent path."
+  ],
+  "tags": ["GPUs", "Depreciation", "Hedonic pricing", "Accounting"],
+  "tools": ["Python", "polars", "DuckDB", "pyfixest", "statsmodels", "LaTeX", "SEC XBRL"],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/rental-implied-depreciation.pdf",
+    "date": "November 2026",
+    "pages": 9,
+    "title": "Rental-Implied Depreciation of AI Accelerators",
+    "abstract": "A panel of 24,210 listing-months of posted rents for seven NVIDIA chips, V100 to B200, 2017 to 2026. Holding seller and contract fixed, the V100's rent changes by −0.38 log points over nine years. 96% of on-demand and reserved observations never move; spot prices fall late and list prices that move fall early. With seven chips, valid inference finds no significant rate or shape. An H100 rents for $4.50 an hour against $0.30 of running cost, so economic life is set by obsolescence: about 4.1 years in a power-constrained model."
+  },
+  "media": [
+    {"kind": "image", "src": "/work/rental-implied-depreciation/cohort_paths.webp", "alt": "Log real rent by age for the V100, A100 40GB and H100 relative to each chip's first half-year: the V100 drifts down to about −0.4 by year nine, the A100 falls to −0.45 at five years, the H100 rises then falls to −0.5 and recovers.", "caption": "Each chip's own rent path, seller and contract held fixed.", "layout": "wide"},
+    {"kind": "image", "src": "/work/rental-implied-depreciation/value_curves.webp", "alt": "H100 value as a share of value at release along three rent paths against five- and six-year straight-line schedules.", "caption": "H100 value along each rent path, against book schedules.", "layout": "wide"}
+  ],
+  "notes": "Condensed from the gpu-econ-life working paper (19 pp). Every number is filled by build_html.py from the project's committed result tables. The gpu-econ-life repository is private, so no repository link. Hosting cost is excluded from operating cost (no sourced figure)."
+}

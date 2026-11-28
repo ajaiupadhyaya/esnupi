@@ -1,0 +1,41 @@
+{
+  "id": "chess-tilt",
+  "title": "Chess Tilt: Replication and Validation",
+  "reportTitle": "Tilt or an Off Day?",
+  "year": "2026",
+  "role": "Causal inference · Replication · Data engineering",
+  "blurb": "Exact replication of a public 11.3-million-game chess-tilt study, a Lichess-exact accuracy measure, and a time-scramble design to separate tilt from off days. Causal phase not yet run.",
+  "wallText": [
+    "Chess players say a loss puts them on tilt. But a loss is also a symptom of an off day, and ordinary data cannot separate the two. This project builds a study that can, using the Lichess open database. It is paused partway through the third of seven phases. What exists so far is an exact replication of the conventional estimate, an outcome measure checked against Lichess to the digit, and a written, tested plan for the causal test.",
+    "Independently written code reproduces a public analysis of 11,348,506 games from April 2017 at every filtering step and to every reported coefficient: after a loss, players score 6.9 rating points below forecast. Restricting the rating control to past games removes look-ahead and almost halves the effect, to 3.7 points; with no control the sign flips to +4.4. A loss two games back predicts the next game at least as strongly as the most recent one, which looks more like a bad session than a short-lived reaction.",
+    "A line-by-line port of Lichess's accuracy formulas matches its displayed figures on 600 of 600 player-games, and local Stockfish 19 ranks accuracy with r = 0.951 against Lichess's 2017 analysis. The causal design uses time scrambles, where both clocks are nearly out and the result is close to a coin flip; one month holds 555,288 such game pairs. The expected-score model, balance and placebo checks and power analysis are written and tested but not run, so there is no causal estimate yet."
+  ],
+  "tags": ["Causal inference", "Replication", "Chess", "Behavioural economics", "2026"],
+  "tools": ["Python", "DuckDB", "pyfixest", "python-chess", "Stockfish 19", "scikit-learn", "pytest", "uv"],
+  "status": "ongoing",
+  "links": [],
+  "report": {
+    "src": "/reports/chess-tilt.pdf",
+    "date": "November 2026",
+    "pages": 12,
+    "title": "Tilt or an Off Day?",
+    "abstract": "Does a chess loss make the next game worse, or do losses and bad games share a cause? Independent code reproduces a public analysis of 11.3 million Lichess games to every reported digit: a loss precedes a score 6.9 rating points below forecast, 3.7 once the rating control stops looking ahead, and a loss two games back predicts as strongly as the last. Lichess's accuracy formulas are matched on 600 of 600 player-games. The near-random-loss test that would separate tilt from off days is built but not yet run."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/chess-tilt/lookahead.webp",
+      "alt": "Two bar charts. Left: the effect of a loss is +4.4 rating points with no rating control, −6.9 with a monthly-average control and −3.7 with a past-only control. Right: a loss two games back predicts −5.0 against −4.5 for the most recent loss.",
+      "caption": "The conventional tilt estimate under three rating controls, and the placebo that points to off days.",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/chess-tilt/validation.webp",
+      "alt": "Two scatter plots of 600 player-game accuracies: ours against Lichess's displayed figures on the diagonal, and every difference inside the ±0.5 rounding band.",
+      "caption": "Our accuracy against Lichess's: 600 of 600 player-games inside the rounding band.",
+      "layout": "wide"
+    }
+  ],
+  "notes": "Replicated study credited as 'romanbreyten, chess-tilt (2026), public code repository, not peer reviewed'; the GitHub profile has no display name, and it is not linked (site rule). No links: nothing public to point to. The inventory note's '67,631 usable pairs at 15 s' is wrong: it is 555,288 pairs from 67,631 players (docs/phase3-status.md, re-derived here from the saved tables, exact match). Table 5 (engine benchmark) survives only as console output copied into docs/phase2-validation.md; that run was interrupted and no results CSV exists. The report flags that −6.9 and −3.7 come from different samples (164,595 vs 130,665 players); the repo never separates the two effects. Figure 3 is a new descriptive summary I computed from the 240,000 saved scramble evaluations (engine evals only, no outcomes), labelled as outside the pre-specified analysis. The 52 tests were re-run on a copy in _work (all passed); the source repo was not touched. PLAN.md defines a blunder as a loss of 20 or more win-probability points, but the code uses Lichess's rule (a drop of 0.3 or more on a −1 to +1 scale); the report describes the code. The IRB request is mentioned only as drafted, not sent, with no determination; the university is not named. data/.salt was never opened; no usernames or game IDs are published. The project docs carry no AI-assistance disclosure, but all four commits carry a Co-Authored-By Claude trailer; no colophon line was added, so add one if you want it. Card & Dahl is cited as the 2009 NBER working paper, because the repo marks the QJE citation as unverified. Adhikari et al.'s finding on large blunders is omitted because the repo notes that the two versions of the paper disagree. The holdout window (Jan 2025 to Sep 2026) is marked provisional, as in PLAN.md."
+}

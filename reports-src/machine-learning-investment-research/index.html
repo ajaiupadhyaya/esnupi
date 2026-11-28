@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Walk-Forward Ridge Forecaster for Ten ETFs — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="Machine-learning strategies for investment research, tested honestly: real data, next-open fills, overfitting statistics, and no evidence of alpha.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Machine Learning for Investment Research"; }
+  .verdict { margin: 0 0 12pt; padding: 9pt 12pt; border: 0.75pt solid var(--ink); font: 9.4pt/1.45 var(--sans); break-inside: avoid; }
+  .verdict b { display: block; margin-bottom: 3pt; font: 7.5pt/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
+  td.pass { color: var(--blue); font-weight: 700; }
+  td.fail { color: #c2410c; font-weight: 700; }
+  td.na { color: var(--muted); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0101</span><span>October 2026</span></div>
+  <h1 class="cover__title long">A Walk-Forward Ridge Forecaster for Ten ETFs</h1>
+  <p class="cover__subtitle">Machine-learning strategies for investment research, tested honestly: real data, next-open fills, overfitting statistics, and no evidence of alpha.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>A ridge regression forecasts 21-session returns for ten liquid ETFs from trend, momentum, volatility and liquidity features. A long-only optimiser turns the forecasts into weights, and the system is tested walk-forward on real daily data from 2009 to 2026 with a 21-session embargo, next-open fills and 5 bps costs. It returned 7.05% a year at 10.2% volatility, with a Sharpe ratio of 0.72 and a −23.0% maximum drawdown. SPY returned 14.7% and an equal-weight basket 9.3%. Alpha against SPY is not significant (t = 0.49), and macro factors explain 70% of its variance. The overfitting statistics are benign (PBO 0.21) but cover only ten ridge penalties. The honest reading is a diversified risk-premia allocation, not a source of edge.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 05</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <div class="verdict"><b>Verdict</b>The model passes its overfitting checks and fails to show alpha. It earns less than SPY and less than its own equal-weight baseline. What it delivers is lower volatility and a shallower drawdown, which a static mix of SPY and cash would also deliver. That is a trustworthy negative result about edge, and a positive one about the research framework.</div>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">7.05%</div><div class="stat__label">Annualised return net of 5 bps, 2009–2026 (SPY 14.7%, equal-weight 9.3%)</div></div>
+    <div class="stat"><div class="stat__value">0.72</div><div class="stat__label">Sharpe ratio, arithmetic convention (0.69 as return ÷ volatility)</div></div>
+    <div class="stat"><div class="stat__value">t = 0.49</div><div class="stat__label">Alpha vs SPY, 0.81% a year (p = 0.62): not significant</div></div>
+    <div class="stat"><div class="stat__value">0.21</div><div class="stat__label">Probability of backtest overfitting across 10 ridge penalties</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>No evidence of alpha.</strong> Against SPY the strategy has a beta of 0.43 and an annual alpha of 0.81% with t = 0.49. Five macro factors explain 70% of its daily variance and leave an alpha of −0.78% (t = −0.58).</li>
+      <li><strong>Lower return, lower risk, nothing more.</strong> Annual return was 7.05% against 14.7% for SPY and 9.3% for an equal-weight basket of the same ETFs. Upside and downside capture against SPY are almost identical (0.48 and 0.49), the signature of a scaled-down beta, not of skill in timing.</li>
+      <li><strong>Overfitting statistics look clean, within a narrow search.</strong> The deflated Sharpe ratio is 0.998 and PBO is 0.21. Both deflate only over ten ridge penalties. The universe, horizon, features and risk limits were chosen with the full history in view, and no statistic here accounts for that.</li>
+      <li><strong>The plumbing is sound where leakage usually hides.</strong> The test purges overlapping labels with a 21-session embargo, fills at the next open and charges costs on every trade. It also has gaps: it is long-only, uses flat costs, and saves no forecast-skill metric such as an information coefficient.</li>
+    </ol>
+  </div>
+  <p>The repository's own design notes reach the same conclusion. They describe the system as a research <em>framework</em> and, in their own words, “not an alpha engine”. This report documents why that framing is the right one, and what evidence would be needed to change it.</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Question, universe and data</h2>
+  <p>The repository states no formal hypothesis. Its implicit question is whether trailing trend, momentum, volatility and liquidity features predict the next month's returns across a cross-asset ETF universe, and whether a long-only, risk-limited portfolio built from those forecasts earns a better risk-adjusted return after costs than holding the benchmark.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> The ten-ETF universe (“mvp-etf-v1”), with buy-and-hold return over the test period and the model's final forecast and target weight.</caption>
+      <thead><tr><th>ETF</th><th>Asset class</th><th class="num">Buy-and-hold, Jan 2009 – Jun 2026</th><th class="num">21-session forecast, 12 Jun 2026</th><th class="num">Target weight</th></tr></thead>
+      <tbody>
+        <tr><td>QQQ</td><td>US equity</td><td class="num">+2,594%</td><td class="num">1.15%</td><td class="num">11.6%</td></tr>
+        <tr><td>SPY</td><td>US equity</td><td class="num">+992%</td><td class="num">0.91%</td><td class="num">16.1%</td></tr>
+        <tr><td>IWM</td><td>US equity</td><td class="num">+634%</td><td class="num">0.91%</td><td class="num">9.8%</td></tr>
+        <tr><td>VNQ</td><td>Real estate</td><td class="num">+470%</td><td class="num">0.50%</td><td class="num">8.2%</td></tr>
+        <tr><td>GLD</td><td>Gold</td><td class="num">+358%</td><td class="num">0.57%</td><td class="num">5.6%</td></tr>
+        <tr><td>EFA</td><td>International equity</td><td class="num">+291%</td><td class="num">0.66%</td><td class="num">9.2%</td></tr>
+        <tr><td>EEM</td><td>International equity</td><td class="num">+266%</td><td class="num">1.16%</td><td class="num">8.2%</td></tr>
+        <tr><td>DBC</td><td>Commodities</td><td class="num">+52%</td><td class="num">0.57%</td><td class="num">8.4%</td></tr>
+        <tr><td>IEF</td><td>Rates</td><td class="num">+46%</td><td class="num">0.21%</td><td class="num">9.9%</td></tr>
+        <tr><td>TLT</td><td>Rates</td><td class="num">+27%</td><td class="num">0.30%</td><td class="num">8.1%</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Buy-and-hold is stored in the dashboard under the key per_symbol_contribution, but the code computes it as each ETF's simple close-to-close return over the backtest, not the strategy's P&amp;L by holding. Cash at the final rebalance: 5.0%.</div>
+  </div>
+  <p><strong>Data.</strong> Daily bars come from Yahoo Finance via yfinance with split and dividend adjustment (total-return adjusted), from 3 January 2007 to 12 June 2026. That is 4,892 sessions per ETF and 48,920 rows, complete against the NYSE calendar with no excluded sessions. The snapshot is frozen and hashed. The out-of-sample evaluation runs from 5 January 2009 to 12 June 2026, 4,387 sessions or 17.4 years. Its first eight months are flat because the model needs enough labelled history before it trades, so the first non-zero month is September 2009.</p>
+  <p>All ten ETFs traded throughout the period, so delisting bias is small. The universe itself, though, was picked with hindsight: these are liquid funds that survived and stayed relevant. The repository lists point-in-time universe handling as unfinished work.</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>Method</h2>
+  <h3>Features, label and model</h3>
+  <p>Six features are computed from each ETF's own history up to the decision date: simple returns over 21, 63 and 126 sessions; 21-session realised volatility (annualised standard deviation of log returns); distance from the 100-session moving average; and 20-session average dollar volume. The label is the forward return over the next 21 sessions. Features are z-scored across the ten ETFs on each date, and one ridge regression with penalty α = 1.0 is fitted on all ETFs pooled.</p>
+  <h3>Walk-forward validation</h3>
+  <p>The training window expands. The model needs at least 504 distinct training sessions and is refitted every 21 sessions. A training row is usable only if its label ends before the embargo, which starts 21 sessions before the decision date. Because every label spans 21 sessions, this rule purges any label that overlaps the forecast horizon; the code enforces it as a hard check. The decision is made at the close of session <i>t</i> and filled at the open of session <i>t</i> + 1, and positions are marked at the close.</p>
+  <h3>Portfolio rule and costs</h3>
+  <p>Only ETFs with a positive forecast are eligible. Desired weights are proportional to forecast ÷ trailing volatility and are scaled so the portfolio is 95% invested. A convex solver then finds the nearest weights that satisfy four limits.</p>
+  <div class="eq">min ‖w − w<sup>*</sup>‖² &nbsp; s.t. &nbsp; w ≥ 0, &nbsp; w<sub>i</sub> ≤ 0.25, &nbsp; Σw<sub>i</sub> ≤ 0.95, &nbsp; w′ diag(σ²) w ≤ 0.15²<span class="lbl">(1)</span></div>
+  <p>The volatility limit treats the ETFs as uncorrelated, a simplification the code documents. Every buy and sell pays a flat 5 bps of notional, and results are also reported at 2 and 10 bps. Two baselines run on the same data. One is SPY bought and held. The other is an equal-weight basket that holds 9.5% in each ETF, is rebalanced every session and pays the same costs.</p>
+  <div class="note"><b>Long-only</b>The README describes “systematic long/short trading”, but the optimiser forces w ≥ 0 and the project notes defer shorting. Every result in this report is long-only.</div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Results</h2>
+  <figure>
+    <img src="fig/growth.svg" alt="Log-scale growth of 100 from January 2009 to June 2026: SPY ends near 1,091, the strategy near 327. Below, drawdowns for both, with the strategy's deepest in 2022.">
+    <figcaption><b>Figure 1.</b> Growth of 100 on a log scale (top) and drawdown (bottom) for the strategy, net of 5 bps (blue), and SPY buy-and-hold (grey). Both series are stored at 315 sample dates, so troughs between samples are missed. The strategy's daily maximum drawdown is −23.0%.<span class="src">Source: mltrade web/public/data/dashboard.json (performance.equity_curve, performance.drawdown).</span></figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> Out-of-sample performance, 5 Jan 2009 – 12 Jun 2026 (4,387 sessions).</caption>
+      <thead><tr><th>Measure</th><th class="num">Strategy (5 bps)</th><th class="num">SPY</th><th class="num">Equal-weight</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>Annualised return</td><td class="num">7.05%</td><td class="num">14.71%</td><td class="num">9.33%</td></tr>
+        <tr><td>Growth of $1m</td><td class="num">$3.27m</td><td class="num">$10.91m</td><td class="num">—</td></tr>
+        <tr><td>Annualised volatility</td><td class="num">10.19%</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>Sharpe (arithmetic / return ÷ volatility)</td><td class="num">0.720 / 0.692</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>Sortino / Calmar</td><td class="num">1.00 / 0.31</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>Maximum drawdown</td><td class="num">−22.97%</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>Longest drawdown / time to recover</td><td class="num">637 / 396 sessions</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>Daily skew / excess kurtosis</td><td class="num">−0.52 / 8.0</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>Best / worst day</td><td class="num">+6.04% / −5.39%</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>Daily VaR / CVaR, 95%</td><td class="num">1.01% / 1.57%</td><td class="num">—</td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">SPY's annualised return is derived here from its stored equity curve with the same formula that reproduces the strategy's 7.05%. The dashboard saves only an annualised return for the equal-weight baseline. A dash means no comparable figure was saved.</div>
+  </div>
+
+  <p>Over 17.4 years the strategy turned $1m into $3.27m, while SPY turned it into $10.91m. The return gap, 7.7 percentage points a year, is far larger than anything the volatility reduction buys back. A blend of about 43% SPY and 57% cash would match the strategy's beta. The strategy's 0.81% annual alpha over that blend is statistically indistinguishable from zero. The return distribution has a fat left tail: skew is −0.52, excess kurtosis is 8.0, and the worst day lost 5.39%.</p>
+
+  <figure>
+    <img src="fig/yearly.svg" alt="Grouped bars of calendar-year returns for the strategy and SPY from 2009 to 2026; the strategy is below SPY in most years and falls 17.5% in 2022.">
+    <figcaption><b>Figure 2.</b> Calendar-year returns, strategy (blue) and SPY (grey). * 2009 includes eight flat warm-up months; 2026 runs to 12 June.<span class="src">Source: dashboard.json (performance.yearly).</span></figcaption>
+  </figure>
+  <p>The strategy beat SPY in 5 of 18 calendar years: 2011, 2018, 2022, 2025 and 2026 to date. Apart from 2011, the margins were under one percentage point. It lost money in four years (2015, 2016, 2018 and 2022). Its worst year, 2022, cost 17.5% against 18.2% for SPY: in the one year when stocks and bonds fell together, diversification across the universe protected almost nothing. That reading is an inference from the yearly figures and the portfolio's duration exposure (Section 05), not a separately tested result.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Robustness</h2>
+  <h3>Stability across time</h3>
+  <figure>
+    <img src="fig/windows.svg" alt="Bar chart of Sharpe ratios for 18 consecutive one-year windows; 15 are positive, the three negatives start in 2015, 2018 and 2022.">
+    <figcaption><b>Figure 3.</b> Sharpe ratio in 18 consecutive 252-session evaluation windows, computed as annualised return ÷ volatility. Three windows are negative: those starting in 2015 (−0.88), 2018 (−0.27) and 2022 (−0.96).<span class="src">Source: dashboard.json (performance.evaluation_windows).</span></figcaption>
+  </figure>
+  <p>Fifteen of 18 windows have a positive Sharpe ratio, and the median is 0.98. The spread is wide, from −0.96 in the window starting January 2022 to 3.61 in 2017, so no single year is representative. By regime, the strategy was positive through 2020 (+9.2%) and 2024 (+9.4%) and negative through 2015–16 and 2022. The 2008 crisis falls before the evaluation window.</p>
+
+  <h3>Transaction costs</h3>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 3.</b> Cost sensitivity. The trading decisions are identical at each cost level; only the cost charged changes.</caption>
+      <thead><tr><th>Cost per side</th><th class="num">Annualised return</th><th class="num">Sharpe (return ÷ volatility)</th><th class="num">Maximum drawdown</th></tr></thead>
+      <tbody>
+        <tr><td>2 bps</td><td class="num">7.26%</td><td class="num">0.712</td><td class="num">−22.83%</td></tr>
+        <tr class="hl"><td>5 bps (headline)</td><td class="num">7.05%</td><td class="num">0.692</td><td class="num">−22.97%</td></tr>
+        <tr><td>10 bps</td><td class="num">6.70%</td><td class="num">0.658</td><td class="num">−23.19%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Each extra basis point of cost removes about 0.07 percentage points of annual return. That fits the reported average turnover of 2.6% of equity per session, about 6.5 times equity a year. Total costs at 5 bps came to $93,362 on roughly $187m of traded notional. Costs are not what holds the strategy back. Even at 2 bps it trails SPY by more than seven points a year. The sweep is narrow, though, and the model charges a flat rate whatever the ETF's liquidity, with no spread, impact or capacity analysis.</p>
+
+  <div class="note"><b>Two Sharpe ratios</b>The headline 0.720 and the 5 bps cost-table 0.692 come from the same returns but use different formulas. The headline divides the arithmetic mean daily return by its standard deviation and scales by √252. The cost table divides the geometric annual return by annual volatility. The gap is the usual σ²/2 drag: ln(1.0705) + 0.1019²/2 = 7.33%, which matches the 7.33% annual arithmetic mean implied by the headline. The repository does not reconcile the two in its output; this report quotes both.</div>
+
+  <h3>What the returns are made of</h3>
+  <figure>
+    <img src="fig/factors_pbo.svg" alt="Left: horizontal bars of factor betas, Equity 0.375, Duration 0.158, Gold 0.117, Commodity 0.067, EM Risk 0.054, all with large t-statistics. Right: histogram of CSCV logits with 52 of 252 combinations at or below zero.">
+    <figcaption><b>Figure 4.</b> Left: daily-return regression on five ETF-proxy macro factors (Equity = SPY, Duration = TLT, Gold = GLD, Commodity = DBC, EM Risk = EEM), betas with t-statistics. Right: combinatorially symmetric cross-validation over ten ridge penalties. Orange bars are combinations where the in-sample winner ranked in the bottom half out of sample.<span class="src">Source: dashboard.json (attribution, overfitting.logit_histogram).</span></figcaption>
+  </figure>
+  <p>The factor regression explains 70% of the strategy's daily variance. Every loading is positive and precisely estimated: equity 0.375 (t = 46.2), duration 0.158, gold 0.117, commodity 0.067 and EM risk 0.054. What remains is an alpha of −0.78% a year (t = −0.58). This is a fixed allocation to well-known risk premia, a result the portfolio rule makes likely. Forecasts are mostly positive, so the optimiser stays close to 95% invested in a volatility-scaled mix of the whole universe. The final rebalance in Table 1, which holds all ten ETFs, shows this.</p>
+
+  <h3>Validation scorecard</h3>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 4.</b> The validation checks a promotion decision would need, and what the repository's saved run shows.</caption>
+      <thead><tr><th style="width:30%">Check</th><th style="width:44%">Result</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Walk-forward with purge/embargo</td><td>Expanding window, 21-session embargo, refit every 21 sessions</td><td class="pass">Done</td></tr>
+        <tr><td>Realistic fills and costs</td><td>Next-open fills; 2 / 5 / 10 bps flat</td><td class="pass">Partly</td></tr>
+        <tr><td>Alpha vs benchmark</td><td>0.81% a year, t = 0.49, p = 0.62</td><td class="fail">Not significant</td></tr>
+        <tr><td>Deflated Sharpe ratio</td><td>0.998 over 10 trials</td><td class="pass">Passes, narrow</td></tr>
+        <tr><td>Probabilistic Sharpe ratio vs 0</td><td>0.998</td><td class="pass">Passes</td></tr>
+        <tr><td>Probability of backtest overfitting</td><td>0.206 (52 of 252 combinations; 10 splits)</td><td class="pass">Passes, narrow</td></tr>
+        <tr><td>Regimes (2015–16, 2020, 2022, 2024)</td><td>Positive in 2020 and 2024; negative in 2015–16 and 2022</td><td class="fail">Mixed</td></tr>
+        <tr><td>Bootstrap confidence interval on Sharpe</td><td>Not computed</td><td class="na">Missing</td></tr>
+        <tr><td>Forecast skill (IC, hit rate of forecasts)</td><td>Not computed; the stored “hit rate” 0.533 is the share of positive days</td><td class="na">Missing</td></tr>
+        <tr><td>Untouched holdout</td><td>None; design choices saw the full sample</td><td class="na">Missing</td></tr>
+        <tr><td>Capacity</td><td>Not analysed</td><td class="na">Missing</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Limitations</h2>
+  <ul>
+    <li><strong>Design hindsight.</strong> The universe, the 21-session horizon, the features, the 25% cap and the 15% volatility target were fixed after seeing the whole history. The deflation statistics cover only the ridge penalty, so they understate the real search.</li>
+    <li><strong>No measure of forecast quality.</strong> Without an information coefficient it is impossible to tell whether the ridge forecasts carry any cross-sectional information, or whether the returns come entirely from being invested.</li>
+    <li><strong>Simplified execution.</strong> The model uses a flat cost rate, with no bid-ask spread by instrument, no market impact and no taxes. Live trading is disabled, and the order preview runs against a simulated broker. On the final date, two of 17 risk gates blocked the rebalance because of a notional limit.</li>
+    <li><strong>Simplified risk model.</strong> The volatility limit uses a diagonal covariance, so it ignores the equity–bond correlation that mattered most in 2022.</li>
+    <li><strong>Vendor data.</strong> Yahoo's adjusted prices are revised retroactively and are not a point-in-time record.</li>
+    <li><strong>Unused experiment platform.</strong> The experiment and Optuna tooling has no saved runs, and its configuration files point at a synthetic fixture. A dashboard mock-up in the repository shows that synthetic run (Sharpe 2.25); none of its numbers are used here.</li>
+  </ul>
+  <h3>What would change the verdict</h3>
+  <p>An edge claim would need four things the repository does not yet have. The first is a saved information coefficient for the forecasts, by date and by ETF. The second is a bootstrap interval on Sharpe and on alpha. The third is a deflation that counts every configuration actually tried. The fourth is a holdout period that no design decision has touched. Until then, the right comparison for this system is a volatility-matched SPY-and-cash mix, and against that mix it shows no difference.</p>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>ajaiupadhyaya/mltrade, commit 820ccdd, 16 Jun 2026. The working tree was clean when read.</dd>
+    <dt>Results file</dt><dd>web/public/data/dashboard.json (schema 2, generated 13 Jun 2026, data mode “real-frozen-snapshot”, synthetic = false). It holds the only saved real-data backtest; no other run records exist.</dd>
+    <dt>Market data</dt><dd>data/snapshots/real/daily_bars_2026-06-13: 48,920 rows, 10 ETFs, 3 Jan 2007 – 12 Jun 2026, content SHA-256 253a662c…4b45. Source: yfinance with auto-adjust.</dd>
+    <dt>Model</dt><dd>ridge-trend-v1 on features trend-momentum-v1. Universe mvp-etf-v1. Reference equity $1,000,000.</dd>
+    <dt>Code</dt><dd>features/definitions.py, models/walk_forward.py, portfolio/optimizer.py, backtest/engine.py, analytics/ (returns, attribution, overfitting).</dd>
+    <dt>Verification</dt><dd>The project notes report 430 passing tests (15 Jun 2026); they were not re-run for this report. The backtest was not re-run either.</dd>
+    <dt>This report</dt><dd>All four figures were redrawn from dashboard.json. Derived here from the same file: SPY's annualised return, which uses the formula that reproduces the strategy's 7.05% (checked); the Sharpe reconciliation; PBO recomputed from the logit histogram (checked); the number of positive windows; the year-by-year comparisons; the cost drag per basis point; and annual turnover.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 05 · October 2026 · Set in Charter, Archivo Black and Courier New.</div>
+</section>
+
+</body>
+</html>

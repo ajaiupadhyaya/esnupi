@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vitrine — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A browser extension that replaces the Canvas LMS home page with one calm screen of classes, deadlines and scores, painted from a local cache.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Vitrine"; }
+  .notes-list { counter-reset: n; list-style: none; padding-left: 0; }
+  .notes-list > li { counter-increment: n; position: relative; padding-left: 20pt; margin-bottom: 8pt; }
+  .notes-list > li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 1.5pt; font: 8pt/1 var(--mono); color: var(--blue); }
+  .arch__box { font-size: 7.4pt; }
+  .spec { break-inside: auto; }
+  td.k { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0212</span><span>November 2026</span></div>
+  <h1 class="cover__title">Vitrine: a calmer Canvas</h1>
+  <p class="cover__subtitle">A browser extension that replaces a university's Canvas home page with one quiet screen of classes, deadlines and scores, painted from a local cache before the network answers.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Vitrine is a Manifest V3 extension for Chrome and Firefox that takes over the Canvas LMS dashboard with a single designed page. The page shows the most urgent open assignment and what it needs, the rest of the week, a semester line, and every course with its next deadline and current score. It reads Canvas's own REST API with the student's session, caches responses per user in IndexedDB, and paints from that cache before revalidating six requests at a time. Built in one day on 18 October 2026 with WXT and Preact, the first plan, the Home view, has 231 test cases. An automated check against the author's live account passed 9 of 9: first paint from cache in 38 and 103 ms, and no frame of the stock page in 334 samples. The other planned views are not built, and the extension is not in any store.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 08</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Canvas spreads a student's week across course pages, modules and to-do lists, three clicks deep, with a full page load at each step. Vitrine is for one student who wanted all of it on one screen: every class, everything coming up, and whatever each item needs one step away.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">38 ms</div><div class="stat__label">First paint from cache on a live reload (103 ms on the second; target 300)</div></div>
+    <div class="stat"><div class="stat__value">9 of 9</div><div class="stat__label">Automated checks passed against a real Canvas account, 19 October 2026</div></div>
+    <div class="stat"><div class="stat__value">0 / 334</div><div class="stat__label">Sampled frames showing stock Canvas before Vitrine mounted</div></div>
+    <div class="stat"><div class="stat__value">231</div><div class="stat__label">Test cases in 22 files, for 1,892 lines of extension TypeScript</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>What it does</h3>
+    <ol>
+      <li><strong>One lead, set large.</strong> The soonest open assignment, quiz or graded discussion fills the top of the page, with its related files and links listed beneath it and a link to submit in Canvas. Work that is already submitted, excused, graded or marked done never takes the lead.</li>
+      <li><strong>Nothing hidden.</strong> Anything Canvas flags as missing appears as one red line under the lead, whatever its age. Red has exactly one meaning on the page: due within 24 hours, or missing.</li>
+      <li><strong>The shape of the term.</strong> A semester line built from Canvas's own term dates gives the week number and marks exams. A course index shows each class's next deadline, what is new since the last visit, and the current score.</li>
+      <li><strong>Always an exit.</strong> Only the dashboard is taken over. Quizzes, submissions and every other Canvas page stay completely stock, "Open in Canvas" is on screen, and a toolbar switch restores the native site at once.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>The product</h2>
+  <p>The look was chosen over three rounds of mockups against a brief of "Dieter Rams meets MoMA" and, above all, not looking machine-generated. The result is a white page, near-black ink, one grey, hairline rules and a single red. There are no cards, rounded corners, shadows, gradients, icons or colour-coded courses. Type is Libre Franklin, bundled with the extension rather than fetched at runtime.</p>
+  <figure class="bordered">
+    <img src="img/home.png" alt="The Vitrine home page: a date line reading Sunday 18 October, Week 9 of 18; a red Tonight, 11:59 pm label over a very large title, Chapter 9 Problem Set, with five numbered materials beneath it and a red 3 missing line; a right-hand column listing the rest of the week by day; a semester line of 18 week ticks with one exam square; and a course index of six rows with codes, names, next deadlines, new items and scores.">
+    <figcaption><b>Figure 1.</b> The Home view, rendered from the repository's own preview script with the test fixtures, so every course, title and score is invented. The title is the lead item; the materials under it are found automatically; the right column is the rest of the week; the tick line is the semester, with exams as squares.<span class="src">Source: vitrine/docs/design/home-preview.html (generated by scripts/preview-home.tsx), rendered at 1440 px with the bundled fonts.</span></figcaption>
+  </figure>
+  <p>Every figure on the page comes from Canvas data or a transparent calculation from it; "never invent numbers" is a written requirement. An early mockup showed "40% of your week", which no Canvas field supports, and it was cut. The same rule decides small things. The mockup's "Finals 8 Dec" label appears only if an item named "final" exists, and then carries that item's date.</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>How it is built</h2>
+  <p>The extension runs as a content script on the Canvas origin, so its requests are same-origin and carry the session cookie exactly as Canvas's own pages do. Nothing leaves the browser: there is no server, account or analytics, and the host permission covers one Canvas domain.</p>
+  <dl class="spec">
+    <dt>Extension</dt><dd>WXT 0.21, Manifest V3; one codebase builds Chrome and Firefox packages; permissions: storage plus one host</dd>
+    <dt>UI</dt><dd>Preact 11 rendered inside a Shadow DOM root, so Canvas's CSS cannot leak in and Vitrine's cannot leak out; 328 lines of CSS</dd>
+    <dt>Data</dt><dd>Canvas REST API (profile, courses with scores and terms, planner, modules, files, announcements) with Link-header pagination; idb over IndexedDB, one database per user</dd>
+    <dt>Testing</dt><dd>Vitest with happy-dom and fake-indexeddb against recorded API fixtures with personal data removed; a Playwright script for live checks</dd>
+    <dt>Process</dt><dd>A design spec, a twelve-task plan and a verification record, all from one day: 27 commits on 18 October 2026, design document just before 17:00, live verification at 21:13</dd>
+  </dl>
+  <div class="arch" role="img" aria-label="Flow: the content script hides the native page, paints from the per-user cache, confirms the signed-in user, revalidates through the API client, and re-renders; on any failure the native page is restored.">
+    <div class="arch__box hl"><b>Page start</b>At document_start: owned route? Hide the native body with one style rule; start a 2-second mount budget</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Cache paint</b>Read the last user's IndexedDB entries and render a stale Home immediately</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Revalidate</b>Confirm who is signed in; fetch everything in parallel, six requests at a time, with back-off</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Model</b>Pure functions choose the lead, missing items, the week, semester line and course rows</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Render or hand back</b>Re-render fresh; on timeout, error or logged-out session, remove the host and show Canvas</div>
+  </div>
+  <p class="table-note" style="margin-bottom:10pt">Figure 2. What happens when the dashboard loads. From entrypoints/canvas.content.ts, src/takeover/, src/data/loadHome.ts.</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+  <ol class="notes-list">
+    <li><strong>A takeover that can never strand the student.</strong> At <span class="mono">document_start</span> the script injects one style rule that hides the native body, then races the mount against a 2,000 ms timer. That budget covers both reading the on/off switch and the first paint. Any failure, whether a timeout, a render error or a missing session, aborts in-flight requests, removes the host and the hide rule, and leaves stock Canvas exactly as it was. Login and SSO paths are never owned, and a test pins which routes are.</li>
+    <li><strong>Detecting a lost session correctly.</strong> A logged-out request does not always fail. Canvas can answer 200 with its login page. The client therefore treats a 2xx response as valid only if it stayed under <span class="mono">/api/v1/</span> and is JSON. A 403 is split by its body: "Rate Limit Exceeded" triggers back-off at 1, 2 and 4 seconds, while anything else means the instructor has restricted that resource. The design spec found Files hidden in one of six courses.</li>
+    <li><strong>Speed from caching, not a faster server.</strong> Single Canvas requests took 100–530 ms, and fetching a dashboard's worth one after another took 5.3 s. The client runs a semaphore of six in-flight requests and releases a slot before any back-off sleep, so one throttled call never blocks the others. Cached entries are keyed per user. A cached planner counts only if its window still covers the coming week. The page re-renders once fresh data lands, and is marked stale until then.</li>
+    <li><strong>Choosing what matters with Canvas's own flags.</strong> "Open" means work with a due date in the future that is not submitted, excused, graded or marked complete. Real data contained items with <span class="mono">graded: true, submitted: false</span>, in-class work already scored, which must never take the lead. "Missing" is never inferred from a date, only from Canvas's flag. Related materials come first from links in the description, then from the same module, nearest first. Files posted the week before are a fallback only, and nothing is labelled "required", because Canvas cannot know that.</li>
+    <li><strong>The design rules are tests.</strong> One test file reads every UI source and fails the build on any non-zero <span class="mono">border-radius</span>, any <span class="mono">box-shadow</span>, any gradient, any emoji, or any colour outside the five-colour palette. Another check makes sure the CSS loads nothing remote. Link rendering rejects <span class="mono">javascript:</span>, <span class="mono">data:</span> and <span class="mono">vbscript:</span> URLs and malformed hosts.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Quality</h2>
+  <figure>
+    <img src="fig/timings.svg" alt="Horizontal bar chart on a log scale: home painted from cache in 38 and 103 milliseconds, fully refreshed in 1,575 and 2,145 milliseconds, against a 300 millisecond and a 3 second target, and 5,300 milliseconds for the same data fetched one request at a time.">
+    <figcaption><b>Figure 3.</b> Timings from the live check on the author's account (two reloads) against the spec's targets. The grey bar is the spec's measurement of the same dashboard data fetched serially, before anything was built.<span class="src">Source: vitrine/docs/verification/2026-10-plan1.md (timings); docs/superpowers/specs/2026-10-18-vitrine-design.md (5.3 s).</span></figcaption>
+  </figure>
+  <ul>
+    <li><strong>Unit and component tests.</strong> 231 test definitions in 22 files cover time and day keys, the API client, endpoints, the cache, classification, the semester line, related materials, course rows, the takeover, rendering and its error paths, links and the style rules. Some use table-driven <span class="mono">it.each</span>, so the run executes more cases than that. They were counted for this brief, not re-run.</li>
+    <li><strong>Live verification.</strong> <span class="mono">npm run live</span> drives a real browser against the author's account and records counts only, never titles, names or grades. Nine checks passed. The host mounted; the lead, all seven days, three missing items, six course rows and six of six scores matched native Canvas; the semester read week 9 of 18; timings were within target; and no flash appeared. Three exit routes landed on stock pages, and the toolbar switch turned the extension off and on.</li>
+    <li><strong>Known gaps.</strong> The Firefox package builds, but its manual check is still open in the verification record. Visual comparison with native Canvas and the "does it look designed" judgement are owner steps, not automated ones.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Status and limits</h2>
+  <p><strong>Working, private, unfinished by design.</strong> Plan 1, the Home view, is complete and verified on a live account. The extension is loaded unpacked for its one user and is not published to the Chrome Web Store or Firefox Add-ons.</p>
+  <ul>
+    <li><strong>Most of the spec is still ahead.</strong> The assignment view, course page, ⌘K search, materials library and grades calculator are designed but not built.</li>
+    <li><strong>One school, read-only.</strong> The host permission names a single Canvas domain, kept in one config value so others could be added. Vitrine never writes to Canvas: every action links to the native page.</li>
+    <li><strong>Rendering instructor HTML is deferred.</strong> The spec requires sanitising assignment descriptions before display. The Home view parses descriptions only to pull out their links, and never renders or keeps the HTML, so no sanitiser is included yet.</li>
+  </ul>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Sources</h2>
+  <dl>
+    <dt>Repository</dt><dd>~/Documents/vitrine at 973f4c6 (18 Oct 2026): src/, entrypoints/, tests/ (22 test files, 2,605 lines), scripts/, docs/superpowers/ (spec and plan), docs/verification/2026-10-plan1.md.</dd>
+    <dt>This brief</dt><dd>The screenshot is the repository's fixture preview, rendered with headless Chrome and the fonts from the built extension; it shows no real account data. The local browser profile used for live checks was not opened. The school is not named.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 08 · November 2026 · Set in Charter, Archivo Black and Courier New. All 27 commits in the repository carry a Claude co-author trailer.</div>
+</section>
+
+</body>
+</html>

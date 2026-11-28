@@ -1,0 +1,63 @@
+{
+  "id": "photoeditor",
+  "title": "PhotoEditor: film-first macOS editor",
+  "reportTitle": "PhotoEditor",
+  "year": "2026",
+  "role": "Image processing · GPU rendering · macOS app engineering",
+  "blurb": "A native macOS photo editor where film-negative conversion comes first: an enlarger-style print engine in Metal, a non-destructive edit stack and a SQLite catalog.",
+  "wallText": [
+    "PhotoEditor is a non-destructive photo editor for macOS, written in Swift and Metal for photographers who scan film. Negative conversion is stage 01 of fourteen. The print engine turns scan values into per-channel density, applies a separate paper gamma to each channel, then a soft-knee paper curve and a highlight rolloff that fades to white without shifting hue. A single colour matrix cannot remove crossover; this model removes it by construction.",
+    "One Auto button solves the whole conversion from the scan without searching. It discards pixels that can only be backlight, finds the film frame on a phone-over-lightbox scan, takes base, white point and shadow anchor from percentiles, and places exposure with one bisection. Frames on a roll share one solve; on one real roll, per-frame solving had let red gamma drift from 2.27 to 4.07.",
+    "Every edit is a JSON value replayed through one render path for preview and export; the colour tools collapse into a single 32-cubed lookup table, and originals are never written. The 19,902 lines of Swift carry 531 tests, and the last saved run passed 526 with 5 skipped. Four versions were released up to a notarized v2.0.0; the August engine work is unreleased and there is no CI."
+  ],
+  "tags": [
+    "Image processing",
+    "Film photography",
+    "Metal",
+    "macOS",
+    "AI-assisted"
+  ],
+  "tools": [
+    "Swift",
+    "SwiftUI",
+    "Core Image",
+    "Metal",
+    "Vision",
+    "GRDB",
+    "SQLite",
+    "XcodeGen"
+  ],
+  "status": "ongoing",
+  "links": [],
+  "report": {
+    "src": "/reports/photoeditor.pdf",
+    "date": "November 2026",
+    "pages": 7,
+    "title": "PhotoEditor",
+    "abstract": "A native macOS photo editor, 19,902 lines of Swift and 439 of Metal, that puts film-negative conversion first. Its print engine converts scans to per-channel density, gives each channel its own paper gamma and a soft toe and shoulder, and a deterministic Auto solves every setting from the scan. On the suite's crossover negative the old single-matrix converter leaves a 3.9% cast four stops above the median; the print engine leaves none. The last saved run passed 526 of 531 tests. The August work is unreleased."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/photoeditor/develop-crop.webp",
+      "alt": "PhotoEditor's develop workspace: a tool rail, a coastal sunset on the canvas, and a right-hand column with a histogram, clipping readouts and numbered develop sections with faders moved from neutral.",
+      "caption": "The develop workspace (version 2.1 interface); the sample photograph is a synthetic stand-in",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/photoeditor/conversion.webp",
+      "alt": "Three charts: the paper shoulder at three settings; green-channel tone for the single-matrix and print-engine converters; and colour cast by tone, which crosses zero only at the median for the matrix and is zero everywhere for the print engine.",
+      "caption": "Paper curve and crossover: single matrix against the print engine, on the suite's synthetic negative",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/photoeditor/before-after.webp",
+      "alt": "Before and after of a synthetic coastal sunset: the after image is warmer, with more contrast and saturation.",
+      "caption": "Before and after on a synthetic sample image",
+      "layout": "wide"
+    }
+  ],
+  "notes": "Screenshots: the README figures and design-QA captures mostly show a real film scan of a residential backyard and houses, and artifacts/ holds real conversions of personal photos with family members; none of those were used. The develop capture shows the synthetic sample-coast image, with the library sidebar cropped out (it contained a thumbnail of the backyard scan); the 15 px sliver left by the crop was filled with the rail colour. All captions say the sample photo is synthetic. Tests: 531 func test methods counted (README says 281, the 2.1-era count; inventory said 531 markers). Results come from the two saved xcresult bundles of 14 Aug 2026 (526 passed, 5 skipped, 0 failed, 137 s), read with xcresulttool; the suite was not re-run. Releases: gh shows v1.1.0, v1.2.0, v1.2.1, v2.0.0; the v2.0.0 zip in build/ was checked with spctl/stapler/codesign (Notarized Developer ID, hardened runtime, stapled). Changelog sections 2.1.0 and 2.2.0 were never tagged; README download line says 2.1.0; project.yml says 2.2.0. The 2.3.0 ship spec claims '389k lines of Swift', which is wrong (about 32k including tests). No CI. No ΔE parity numbers or catalog-sweep numbers exist. Figure 3 is a Python port of PaperResponse/FilmNegativeConverter/AutoInvert on the FilmSim synthetic negative with filtration at 0; the matrix gains are chosen to neutralise the median. signing/ (keys) and build/archive catalog backup were not opened. Status set to 'ongoing' because the August engine work is unreleased; change to 'complete' if preferred. 108 of 144 commits carry a Claude co-author trailer; one line is in the colophon. GitHub release link not included (site rule)."
+}

@@ -520,6 +520,32 @@
   text-transform: uppercase;
 }
 
+/* Project media are report figures and product screenshots, not photographs:
+   show each one whole on white, at its own aspect ratio, with the caption beneath. */
+.archive-media__item[data-layout] {
+  aspect-ratio: auto;
+  background: #fff;
+}
+.archive-media__item .archive-media__figure {
+  height: auto;
+}
+.archive-media__item .archive-media__img,
+.archive-media__item .archive-media__video {
+  position: static;
+  display: block;
+  height: auto;
+  max-height: 78vh;
+  object-fit: contain;
+}
+.archive-media__item .archive-media__cap {
+  position: static;
+  padding: 9px 12px 10px;
+  background: none;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  opacity: 0.78;
+}
+
 .archive-media__idx {
   position: absolute;
   top: 8px;
@@ -600,4 +626,10 @@
     grid-column: 1 / -1;
     aspect-ratio: 4 / 3;
   }
+}
+
+/* Figures carry their titles top-left; keep the plate number out of the way. */
+.archive-media__item .archive-media__idx {
+  left: auto;
+  right: 8px;
 }

@@ -1,30 +1,69 @@
 /**
- * Canonical project list — consumed by BOTH the in-desktop "System Profiler"
- * window (`WorkPanel`) and the full /archive page.
+ * Canonical project list — consumed by the home page, /publications, /archive
+ * and the in-desktop "System Profiler" window (`WorkPanel`).
  *
  * ─────────────────────────────────────────────────────────────────────────────
- *   TO ADD / REPLACE A PROJECT
+ *   THE PROJECTS ARRAY IS GENERATED — don't hand-edit it
  * ─────────────────────────────────────────────────────────────────────────────
- *   1. Copy any existing entry below as a template.
- *   2. Replace the placeholder copy and Unsplash image URLs (marked TODO).
- *      For local images: `import foo from "@/assets/icons/foo.jpg"` at the top
- *      of this file, then set `src: foo`.
- *   3. `id` becomes the URL anchor — `/archive#project-<id>` — so keep it
- *      slug-safe (lowercase, hyphens, no spaces).
- *   4. `accession` is the wall-label number (e.g. "Esn-0001"). It is decorative,
- *      but it is ALSO the invisible thread that holds a MoMA-ish catalog
- *      together — keep them unique and sequential.
- *   5. `index` is the 2-digit display number on the archive index (e.g. "01").
- *      Order of the array IS the order on the page.
- *   6. `kind` decides which column it shows up under in the System Profiler:
- *         "drive" → Works (the finished things)
- *         "kext"  → Experiments (the loose, weird, in-progress things)
+ *   Every project is a publication: a PDF report, note or technical brief built
+ *   in `reports-src/<id>/` (see reports-src/BRIEF.md). Its site copy lives in
+ *   `reports-src/<id>/entry.json`; its order, section, serial and accession live
+ *   in `reports-src/catalog.json`. After changing either, run
+ *
+ *     python3 reports-src/build_catalog.py
+ *
+ *   which rewrites the block between the catalog markers below.
+ *
+ *   - `id` is the URL anchor: `/publications#<id>`, `/archive#project-<id>`.
+ *   - `index` is the serial printed on the PDF cover ("No. 30") and shown in lists.
+ *   - `section` groups /publications: research reports, short notes, software briefs.
+ *   - `kind` decides the System Profiler column: "drive" → Works, "kext" → Experiments.
+ *   - Link to a project with `publicationHref(id)` — never straight to GitHub.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
 import gpuDepreciation from "@/assets/gpu_depreciation.mp4";
-import { CASE_STUDY_GITHUB, CASE_STUDY_URL } from "@/lib/caseStudyUrl";
+import { CASE_STUDY_URL } from "@/lib/caseStudyUrl";
 export type ProjectKind = "drive" | "kext";
+export type ProjectSection = "research" | "note" | "software";
+
+/** How each section is named on /publications and on PDF covers. */
+export const SECTIONS: Record<ProjectSection, { title: string; singular: string; description: string }> = {
+  research: {
+    title: "Research",
+    singular: "Report",
+    description: "Full reports: a question, the data, the method, and what the evidence does and does not show.",
+  },
+  note: {
+    title: "Notes",
+    singular: "Note",
+    description: "Short research notes, including studies that stopped themselves and models that were not trusted.",
+  },
+  software: {
+    title: "Software",
+    singular: "Technical brief",
+    description: "Technical briefs on apps and tools: what each does, how it is built, and how it is tested.",
+  },
+};
+export const SECTION_ORDER: ProjectSection[] = ["research", "note", "software"];
+
+/** Where a project's report lives on this site: /publications, opened at that project. */
+export function publicationHref(id: string) {
+  return `/publications#${id}`;
+}
+
+/** The PDF shown for a project on /publications. */
+export type ProjectReport = {
+  /** Root-relative path to the PDF in `public/`, e.g. "/reports/private-credit-modeling.pdf". */
+  src: string;
+  /** Cover title, if it differs from the project title. */
+  title?: string;
+  /** Publication date as it should read on the page, e.g. "October 2026". */
+  date?: string;
+  pages?: number;
+  /** One-paragraph abstract; falls back to the project's `blurb`. */
+  abstract?: string;
+};
 
 export type ProjectLink = {
   label: string;
@@ -59,12 +98,15 @@ export type ProjectMedia =
 export type Project = {
   /** URL-safe slug, used as `#project-<id>` anchor. */
   id: string;
-  /** 2-digit display number shown on the index. */
+  /** Serial number: printed on the PDF cover and shown in lists. */
   index: string;
   /** Wall-label serial — decorative but please keep unique. */
   accession: string;
+  section: ProjectSection;
   /** Drives = finished works, kexts = experiments / loose tools. */
   kind: ProjectKind;
+  /** Listed on the home page. */
+  featured?: boolean;
   title: string;
   year: string;
   role: string;
@@ -76,343 +118,1625 @@ export type Project = {
   tools: string[];
   collaborators?: string[];
   links: ProjectLink[];
+  /** The published PDF. */
+  report?: ProjectReport;
   media: ProjectMedia[];
   status?: "complete" | "ongoing" | "shelved";
   /** Purely for the decorative hex-dump effect in the Profiler window. */
   hex?: string;
 };
 
-/* ────────────────────────────────────────────────────────────────────────── */
-/*   PLACEHOLDER DATA — replace freely. All Unsplash URLs are marked TODO.    */
-/* ────────────────────────────────────────────────────────────────────────── */
-
 export const PROJECTS: Project[] = [
+  // <catalog:begin> generated by reports-src/build_catalog.py — edit entry.json, not this block
+  {
+    id: "delegating-to-the-machine",
+    index: "30",
+    accession: "Esn-0005",
+    section: "research",
+    kind: "drive",
+    featured: true,
+    title: "Delegating to the Machine",
+    year: "2026",
+    role: "Empirical economics · Pre-registration · Asset pricing",
+    blurb: "A pre-registered study of how people hand tasks to an AI model, across six Anthropic Economic Index releases, and whether industry stock returns priced it.",
+    wallText: [
+      "Most measures of AI exposure score what a language model could do. This paper studies what people actually hand to one. It joins six Anthropic Economic Index releases, which classify Claude conversations to O*NET tasks and record whether the user handed the task over or worked through it, to occupations, employment weights, 113 countries and the 49 Fama–French industries. Every hypothesis, test and decision rule was fixed in a signed pre-analysis plan, frozen as a git tag, before the confirmatory outcomes were read.",
+      "Of four behavioural hypotheses, one is supported: holding task mix fixed, countries with higher usage and income delegate less (joint p < 0.001). Delegation does not fall with education or wages. The apparent rise over time, 4.98 percentage points a year, is a single step at a change in how conversations were classified, and it fails the pre-registered release-level test (p = 0.927). Checking is not more common where errors are costly. Observed delegation and human-rated theoretical exposure rank industries similarly, with a Spearman correlation of 0.716.",
+      "The market test asks whether more delegation-exposed industries earned unusual six-factor alpha from April 2025 to August 2026. The slope, 1.96 pp per standard deviation, sits near its 1990–2022 average, and neither H5 nor H5b is rejected. The plan's own power analysis showed the test could only detect departures of 7.43 pp or more, so a pre-set rule reports the market evidence as what it can and cannot yet say. The paper, the frozen plan, 38 robustness rows and a replication package that rebuilds every number are public.",
+    ],
+    tags: ["AI and work", "Pre-registration", "Empirical economics", "Asset pricing", "Reproducibility"],
+    tools: ["Python", "polars", "statsmodels", "SciPy", "NumPy", "pytest", "Quarto"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the report",
+        href: "/publications#delegating-to-the-machine",
+        kind: "writeup",
+      },
+      {
+        label: "SSRN preprint",
+        href: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7667658",
+        kind: "writeup",
+      },
+      {
+        label: "Replication package (Zenodo DOI)",
+        href: "https://doi.org/10.5281/zenodo.23631272",
+        kind: "external",
+      },
+    ],
+    report: {
+      src: "/reports/delegating-to-the-machine.pdf",
+      date: "November 2026",
+      pages: 12,
+      abstract: "Most AI-exposure measures score what models could do; this pre-registered study asks what people hand to one. Across six Anthropic Economic Index releases matched to O*NET tasks, one of four behavioural hypotheses is supported: countries differ in delegation beyond task mix. Delegation does not fall with education or wages, and its apparent rise is one step at a classification change. Observed and theoretical exposure rank industries alike (Spearman 0.716). Industry returns did not depart from history, but the test could only detect effects of 7.43 pp per SD or more.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/delegating-to-the-machine/market.webp",
+        alt: "Left: the slope of industry alpha on delegation exposure in each of 378 historical 17-month windows from 1990 to 2021, ranging from about −3.6 to 7.4 pp, inside a shaded band of the historical mean plus or minus the 7.43 pp minimum detectable effect, with the 2025–26 estimate of 1.96 and its interval at the right. Right: H5 and H5b slopes with intervals under the primary and six other specifications.",
+        caption: "The market test against its own history: the 2025–26 slope sits well inside what the test could detect.",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/delegating-to-the-machine/could_does.webp",
+        alt: "Two scatter plots, one point per Fama–French industry, of observed delegation exposure against two theoretical exposure scores; most industries lie along an increasing band, Software far above the rest, finance and real estate to the right of the band and textiles above it.",
+        caption: "Could versus does: observed delegation against theoretical exposure across 49 industries.",
+        layout: "wide",
+      },
+    ],
+    hex: "42 ed 7a 11 6d 70 f8 28 15 1a f3 56 49 e2 41 a2",
+  },
+  {
+    id: "are-prediction-markets-sharp",
+    index: "29",
+    accession: "Esn-0006",
+    section: "research",
+    kind: "drive",
+    featured: true,
+    title: "Are Prediction Markets Sharp?",
+    year: "2026",
+    role: "Forecast evaluation · Pre-registration · Market microstructure",
+    blurb: "A registered report testing Kalshi and Polymarket against the Betfair closing line in European football: indistinguishable in 2025–26, with the pre-registered test due after June 2027.",
+    wallText: [
+      "Sport is now most of the volume on Kalshi and Polymarket, but studies of these venues score prices only against outcomes. This project compares them with the benchmark sports bettors use, the Betfair Exchange closing line. Across 18 European football leagues in 2025–26, 3,426 Kalshi and 3,851 Polymarket match-winner markets were matched to fixtures and paired with Betfair's closing odds on the same matches, so most match-level noise cancels.",
+      "In that exploratory season the paired log-score difference is −0.0003 nats per match for Kalshi (s.e. 0.0004) and −0.0005 for Polymarket (s.e. 0.0006): both indistinguishable from the exchange, while the ordinary bookmaker average trails it by 0.0022. At kickoff both venues price slightly more extremely than Betfair. Read an hour earlier, Polymarket's gap disappears and Kalshi's shrinks by about 40%, which points to late team news more than to bias.",
+      "The study is a registered report. A signed pre-analysis plan, frozen as a git tag on 25 October 2026 before any of its matches were played, sets one confirmatory test: that Kalshi is within ±0.002 nats per match of the Betfair close on 2026–27 matches. A script bound to the tag runs it once after the window closes on 30 June 2027. That result is not yet in and will be added then.",
+    ],
+    tags: ["Prediction markets", "Registered report", "Forecast evaluation", "Sports betting"],
+    tools: ["Python", "polars", "NumPy", "SciPy", "pytest", "LaTeX"],
+    status: "ongoing",
+    links: [
+      {
+        label: "Read the report",
+        href: "/publications#are-prediction-markets-sharp",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/are-prediction-markets-sharp.pdf",
+      date: "November 2026",
+      pages: 12,
+      abstract: "Do Kalshi and Polymarket price European football as well as the Betfair Exchange closing line? Across 18 leagues in 2025–26, paired log-score differences are −0.0003 nats per match for Kalshi (s.e. 0.0004, 3,426 matches) and −0.0005 for Polymarket: indistinguishable from the exchange, while ordinary bookmakers trail by 0.0022. At kickoff both venues are slightly more extreme, mostly from late team news. All of this is exploratory: the pre-registered equivalence test on 2026–27 matches runs once after 30 June 2027, and its result is not yet in.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/are-prediction-markets-sharp/equivalence.webp",
+        alt: "Forest plot of mean paired score differences against the Betfair close with 90% intervals for ten specifications, against a shaded ±0.002 equivalence band. Kalshi's primary interval and most variants lie inside; Kalshi read an hour or more early and the bookmaker average fall outside.",
+        caption: "The pre-registered equivalence test run on the exploratory 2025–26 season.",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/are-prediction-markets-sharp/timing.webp",
+        alt: "Two panels by minutes before kickoff: the calibration-slope gap to Betfair, where Polymarket's gap goes to zero when read earlier and Kalshi's shrinks but stays negative; and log-score differences, which stay near zero at every read time.",
+        caption: "Reading the venues earlier: the kickoff gap is mostly late information.",
+        layout: "wide",
+      },
+    ],
+    hex: "dd 65 c7 e2 d4 6a db cf a7 58 ec 74 77 ce 08 59",
+  },
+  {
+    id: "ohcamel-risk-engine",
+    index: "28",
+    accession: "Esn-0007",
+    section: "research",
+    kind: "drive",
+    featured: true,
+    title: "OhCamel: a reactive risk engine in OCaml",
+    year: "2026",
+    role: "Systems engineering · Risk model validation · Research design",
+    blurb: "A real-time risk and limits engine in OCaml on Jane Street's Incremental, where a price tick recomputes only what depends on it: 492 µs against 79 ms at 400 names.",
+    wallText: [
+      "OhCamel is a real-time risk and limits engine written in OCaml on Jane Street's Incremental library. Positions and prices are input cells; exposure, VaR, expected shortfall, beta, drawdown and every limit are nodes with declared edges, so a market tick recomputes only what lies downstream of it. Risk is split exactly across positions by an Euler decomposition, scenarios and the pre-trade limit check run on a copy of the live graph, and a paper-trading desk sends orders only after that check. It runs with a public research site on one $24-a-month server.",
+      "At 400 names a tick reaches about 26 nodes and took 492 µs, against 79.4 ms to recompute everything: about 160 times faster on one laptop benchmark, or about 112 times once a redundant check that slows only the baseline is set aside. Backtested on the 2008, 2020 and 2022 crises, the VaR passed the joint coverage test in all nine configurations, yet in 2020 the equal-weighted model breached ten times in 21 sessions. Only a Weibull duration test caught it, which is why the engine reports four statistics rather than one verdict.",
+      "The same project ran two pre-registered tests under a charter whose stated aim is a defensible number, not a profitable one. A 200-day moving-average rule failed on SPY, where it made money only in the calm years 2023 and 2024, and on TLT, which failed every gate. The Kronos foundation model, tested as a volatility forecaster on nine ETFs, ranked last of five on average and overstated variance on every name. Both failures are reported as findings.",
+    ],
+    tags: ["Risk engine", "OCaml", "VaR backtesting", "Pre-registration", "Negative results"],
+    tools: ["OCaml", "Jane Street Incremental", "Core and Async", "Owl", "Python", "FastAPI", "Rust", "Docker"],
+    status: "ongoing",
+    links: [
+      {
+        label: "Read the report",
+        href: "/publications#ohcamel-risk-engine",
+        kind: "writeup",
+      },
+      {
+        label: "Live site",
+        href: "https://ohcamel.ajaiupadhyaya.com",
+        kind: "demo",
+      },
+    ],
+    report: {
+      src: "/reports/ohcamel-risk-engine.pdf",
+      title: "OhCamel: Risk as a Dependency Graph",
+      date: "November 2026",
+      pages: 12,
+      abstract: "OhCamel is a real-time risk and limits engine in OCaml on Jane Street's Incremental: exposure, VaR, beta, drawdown and limit breaches are nodes in a dependency graph, so a price tick recomputes only what depends on it. At 400 names a tick took 492 µs against 79.4 ms for a full recompute (one laptop benchmark). On three crises the VaR passed every joint coverage test, yet breached ten times in 21 sessions in 2020. Two pre-registered tests, a moving-average rule and the Kronos model, both failed.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/ohcamel-risk-engine/dependency-graph.webp",
+        alt: "Diagram of the engine's dependency graph from input cells through per-name exposure, aggregates and estimators to limits. The nodes one price tick recomputes are blue; the two covariance matrices, recomputed only when a daily bar closes, are orange.",
+        caption: "What one price tick recomputes: 27 of 106 named nodes on a nine-ETF book.",
+        layout: "full",
+      },
+      {
+        kind: "image",
+        src: "/work/ohcamel-risk-engine/latency-scaling.webp",
+        alt: "Two log-scale charts. Nodes recomputed per tick stay near 26 as the graph grows from 63 to 1,272 nodes. Time per event rises from 20 to 492 microseconds incrementally, against 72 microseconds to 79 milliseconds for a full recompute.",
+        caption: "Incremental against full recompute, 10 to 400 names (laptop benchmark, 30 October 2026).",
+        layout: "wide",
+      },
+    ],
+    hex: "45 98 6f 32 ce 6e d8 93 d6 09 6d b4 71 ae 92 a0",
+  },
   {
     id: "private-credit-modeling",
     index: "01",
     accession: "Esn-0001",
+    section: "research",
     kind: "drive",
+    featured: true,
     title: "Private Credit Modeling",
     year: "2026",
-    role: "Macroecononmic Trends · Financial Modeling · Writing",
-    blurb: "Independent investigation into the rapidly growing private credit market and its importance into the financing sources of firms.",
+    role: "Credit markets · Default modelling · Liquidity",
+    blurb: "Where private credit becomes fragile: a listed-BDC market proxy, a leakage-free default model on a 50,000-loan book, and the arithmetic of redemption gates.",
     wallText: [
-      "Private credit is a rapidly growing market that is becoming increasingly important in the financing sources of firms. The model I created is a comprehensive analysis of the private credit market and its importance into the financing sources of firms.",
+      "Private credit is hard to study from outside: loans are unlisted, marks are quarterly and borrower data is private. The study works with what can be measured honestly and labels every stream by its grade of evidence: real listed-market prices, a synthetic loan book, and a deterministic liquidity model.",
+      "An equal-weight basket of five listed BDCs fell 54.2% into March 2020 and ended March 2026 24.6% below its February 2025 high. On the loan book, two prespecified classifiers rank later-cohort defaults well once outcome-adjacent fields are removed (holdout AUC 0.877 and 0.882), but overstate the level of default two- to threefold.",
+      "A redemption model then shows that a quarterly gate decides how long investors wait, while the realised sale price alone decides how much the investors who stay lose.",
     ],
-    tags: ["Blue Owl", "Interest Rates", "Regulation", "2026"],
-    tools: ["Python", "Pandas", "Matplotlib", "Seaborn", "Plotly"],
-    collaborators: [],
+    tags: ["Private credit", "BDCs", "Default risk", "Liquidity"],
+    tools: ["Python", "pandas", "scikit-learn", "SQLite", "Plotly", "matplotlib"],
     status: "complete",
-    hex: "7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00",
     links: [
       {
-        label: "Read writeup",
-        href: "/archive#project-private-credit-modeling",
+        label: "Read the report",
+        href: "/publications#private-credit-modeling",
         kind: "writeup",
       },
-      { label: "GitHub", href: "https://github.com/ajaiupadhyaya", kind: "github" },
     ],
-    // TODO: Replace Unsplash placeholders with your own photographs.
+    report: {
+      src: "/reports/private-credit-modeling.pdf",
+      date: "October 2026",
+      pages: 10,
+      abstract: "Private credit is hard to see from outside, so this study works with what can be measured honestly. A five-name listed BDC basket fell 54.2% into March 2020 and ended March 2026 24.6% below its peak. On a synthetic 50,000-loan book, leakage-free classifiers rank later defaults well (holdout AUC 0.88) but overstate their level. A redemption model shows that gates set how long investors wait; the sale haircut sets what those who stay lose.",
+    },
     media: [
       {
         kind: "image",
+        src: "/work/private-credit-modeling/basket.webp",
+        alt: "Line chart of an equal-weight basket of five listed BDCs from 2019 to 2026, with a drawdown panel showing a 54.2% fall into March 2020.",
+        caption: "Equal-weight BDC basket and its drawdown, July 2019 to March 2026.",
         layout: "full",
-        src: "https://images.unsplash.com/photo-1505761671935-60b3a7427bad?auto=format&fit=max&w=2400&q=85",
-        alt: "A dim industrial interior.",
-        caption: "Install view, Room B, night of opening.",
       },
       {
         kind: "image",
-        layout: "half",
-        src: "https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=max&w=1600&q=85",
-        alt: "Detail of a small machined device on a concrete surface.",
-      },
-      {
-        kind: "image",
-        layout: "half",
-        src: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=max&w=1600&q=85",
-        alt: "Circuitry close-up, selectively lit.",
-        caption: "Prototype v3 — sensor stack with custom carrier board.",
-      },
-      {
-        kind: "image",
+        src: "/work/private-credit-modeling/roc_calibration.webp",
+        alt: "ROC curves and a calibration plot for two default classifiers on the holdout cohort.",
+        caption: "Holdout ROC curves (left) and calibration (right): ranking survives, calibration does not.",
         layout: "wide",
-        src: "https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=max&w=2400&q=85",
-        alt: "Low-angle shot of an empty gallery at night.",
-        caption: "The show, as visitors were instructed to leave it.",
       },
     ],
+    hex: "3d 3a 31 b1 e7 29 63 d2 90 15 5c 1e e4 a5 ab 28",
   },
   {
-    id: "gpu-depreciation-cycle",
-    index: "02",
-    accession: "Esn-0002",
+    id: "federated-learning-privacy-audit",
+    index: "27",
+    accession: "Esn-0008",
+    section: "research",
     kind: "drive",
-    title: "GPU Depreciation Cycle",
+    featured: true,
+    title: "Federated Learning Privacy Audit",
     year: "2026",
-    role: "Data Centers · AI · Investor Relations",
-    blurb: "Independent Op-ed publication analyzing the rapidly depreciating value of GPUs in the data center and the impact on AI and investors.",
+    role: "Privacy auditing · Federated learning · Experimental design",
+    blurb: "A pre-registered membership-inference audit of simulated federated learning on PathMNIST: a curious server learns more than a black-box attacker, and DP-SGD pushes leakage to chance.",
     wallText: [
-      "The GPU market is experiencing a rapid depreciation cycle, with the value of GPUs decreasing by 50% in the last year. This is due to the rapid adoption of AI and the increasing demand for GPUs in the data center.",
-      "This is a major concern for investors, as the value of GPUs is a major factor in the valuation of AI companies.",
+      "Glassbox asks whether federated learning and differential privacy deliver the privacy hospitals are promised. It simulates five hospitals training a shared classifier on PathMNIST, a public set of 107,180 colon-pathology patches, then attacks the result with membership-inference methods (loss threshold, LiRA, RMIA) judged at low false-positive rates rather than AUC. Five hypotheses, a threat model and twelve prohibitions were frozen in the first commit, and each of six phase gates had to pass before the next phase began.",
+      "A server that sees each hospital's updates identified 118 of 3,500 training images at a 1% false-positive rate; an attacker with only the final model found 48, barely above chance. Retraining with DP-SGD at epsilon 8, 3 and 1 left no attack distinguishable from chance and cut held-out accuracy from 0.69 to 0.34-0.44. The audited lower bound on epsilon was zero at all three budgets, against proven ceilings of 8, 3 and 1.",
+      "The report is explicit about what that zero means: these attacks found nothing, which is not proof that the model is safe, and at this sample size the audit could not have certified more than about epsilon 6.5 even against a model that leaked every member. Heterogeneity across hospitals did not raise leakage as predicted. All results are single-seed, DP was applied to a centralised model rather than inside the federation, and the fairness test used tissue classes as stand-ins for patient groups.",
     ],
-    tags: ["GPUs", "Data Centers", "AI", "Investor Relations"],
-    tools: ["Python", "Pandas", "Matplotlib", "Seaborn", "Plotly"],
-    collaborators: [],
+    tags: ["Differential privacy", "Federated learning", "Membership inference", "Medical imaging", "Pre-registration"],
+    tools: ["Python", "PyTorch", "Opacus", "NumPy", "SciPy", "MedMNIST", "pytest", "Matplotlib"],
     status: "complete",
-    hex: "c0 ff ee c0 ff ee 00 00 01 00 00 00 00 00 00 00",
     links: [
       {
-        label: "Visual report",
-        href: "/archive#project-gpu-depreciation-cycle",
-        kind: "demo",
-      },
-      { label: "Process notes", href: "https://github.com/ajaiupadhyaya", kind: "writeup" },
-    ],
-    media: [
-      {
-        kind: "video",
-        layout: "full",
-        src: gpuDepreciation,
-        caption: "GPU depreciation report visual summary.",
-      },
-      {
-        kind: "image",
-        layout: "tall",
-        src: "https://images.unsplash.com/photo-1529068755536-a5ade0dcb4e8?auto=format&fit=max&w=1400&q=85",
-        alt: "Close-up of stitched wool texture.",
-      },
-      {
-        kind: "image",
-        layout: "tall",
-        src: "https://images.unsplash.com/photo-1526045612212-70caf35c14df?auto=format&fit=max&w=1400&q=85",
-        alt: "Cursor placed on a desk beside a keyboard.",
-        caption: "In use. The cursor has opinions.",
-      },
-    ],
-  },
-  {
-    id: "computer-vision-investment-research",
-    index: "03",
-    accession: "Esn-0003",
-    kind: "drive",
-    title: "Computer Vision for Investment Research",
-    year: "2026",
-    role: "Computer Vision · Investment Research · Writing",
-    blurb: "Independent investigation into the use of computer vision for investment research and the impact on the investment industry.",
-    wallText: [
-      "The use of computer vision for investment research is a rapidly growing field, with the number of companies using computer vision for investment research increasing by 50% in the last year. This is due to the rapid adoption of AI and the increasing demand for computer vision for investment research.",
-    ],
-    tags: ["Computer Vision", "Investment Research", "2026"],
-    tools: ["Python", "Pandas", "Matplotlib", "Seaborn", "Plotly"],
-    status: "complete",
-    hex: "de ad be ef 00 00 00 10 fa ce b0 0c 00 00 00 01",
-    links: [
-      { label: "Visit the room", href: "/gallery", kind: "demo" },
-      {
-        label: "Press",
-        href: "https://www.linkedin.com/in/ajai-u/",
-        kind: "press",
-      },
-    ],
-    media: [
-      {
-        kind: "image",
-        layout: "full",
-        src: "https://images.unsplash.com/photo-1545231027-637d2f6210f8?auto=format&fit=max&w=2400&q=85",
-        alt: "An empty white gallery room seen through a doorway.",
-        caption: "The subject of the piece — the room itself.",
-      },
-      {
-        kind: "image",
-        layout: "wide",
-        src: "https://images.unsplash.com/photo-1520697222860-fadff64f1155?auto=format&fit=max&w=2400&q=85",
-        alt: "A window casting a patch of light onto a gallery floor.",
-      },
-      {
-        kind: "image",
-        layout: "half",
-        src: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=max&w=1600&q=85",
-        alt: "A visitor reflected in a gallery window.",
-      },
-      {
-        kind: "image",
-        layout: "half",
-        src: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=max&w=1600&q=85",
-        alt: "Late afternoon light across polished concrete.",
-        caption: "Stream still, 16:42 local.",
-      },
-    ],
-  },
-  {
-    id: "case-study-dashboard",
-    index: "04",
-    accession: "Esn-0004",
-    kind: "drive",
-    title: "Case Study Dashboard",
-    year: "2026",
-    role: "Applied financial math · decision-making · writing",
-    blurb:
-      "Interactive dashboard of applied finance case studies — models, writeups, and outcomes collected in one place.",
-    wallText: [
-      "Applied Financial Math for Decision-Making: a living catalog of case studies built as its own app. Each entry is a self-contained investigation; the dashboard is the reading room.",
-      "Open the live dashboard from the in-desktop Browser (home page) or use the links below. Individual studies are maintained there so this archive entry stays a hub, not a duplicate of every writeup.",
-    ],
-    tags: ["Finance", "Modeling", "Dashboard", "2026"],
-    tools: ["React", "TypeScript", "Vercel"],
-    collaborators: [],
-    status: "complete",
-    hex: "ca 5e 0d 15 74 75 64 79 20 64 61 73 68 62 6f 61",
-    links: [
-      { label: "Open dashboard", href: CASE_STUDY_URL, kind: "demo" },
-      {
-        label: "Hub on this site",
-        href: "/archive#project-case-study-dashboard",
+        label: "Read the report",
+        href: "/publications#federated-learning-privacy-audit",
         kind: "writeup",
       },
-      { label: "GitHub", href: CASE_STUDY_GITHUB, kind: "github" },
+      {
+        label: "PathMNIST dataset (MedMNIST v2)",
+        href: "https://medmnist.com/",
+        kind: "external",
+      },
     ],
+    report: {
+      src: "/reports/federated-learning-privacy-audit.pdf",
+      date: "November 2026",
+      pages: 12,
+      abstract: "A pre-registered audit of membership-inference leakage in a simulated five-hospital federation on PathMNIST colon-pathology images. A server that sees each hospital's updates flags 3.4% of training members at a 1% false-positive rate, against 1.4% for a black-box attacker. With DP-SGD at ε = 8, 3 or 1, no attack beats chance and the audited lower bound on ε is zero, at a cost of 25–35 points of accuracy. Finding no leakage is not proof of privacy; results are single-seed, and the fairness test used tissue classes as stand-ins.",
+    },
     media: [
       {
         kind: "image",
-        layout: "full",
-        src: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=max&w=2400&q=85",
-        alt: "Analytics charts on a laptop screen.",
-        caption: "Dashboard hub — detail lives at case-study.vercel.app.",
+        src: "/work/federated-learning-privacy-audit/audit.webp",
+        alt: "Two-panel chart. Left: for no DP and DP budgets of 8, 3 and 1, a band from the audited lower bound on epsilon (2.72, then 0, 0, 0) to the proven upper bound (infinity, 8, 3, 1). Right: on a log scale, the most true-positive rate each guarantee allows at a 1% false-positive rate against what the strongest attack achieved (23.4%, 1.5%, 1.1%, 0.9%).",
+        caption: "The audit: proven ceilings on privacy loss against the audited floor, and what each guarantee allows versus what attacks achieved.",
+        layout: "wide",
       },
       {
         kind: "image",
+        src: "/work/federated-learning-privacy-audit/federation.webp",
+        alt: "Two-panel chart. Left: log-log ROC curves; the server attacker's curve sits above the black-box curve at low false-positive rates. Right: server true-positive rate at 1% false-positive rate by class skew: 3.4%, 3.4% and 1.1%.",
+        caption: "A curious server identifies more training members than a black-box attacker; stronger class skew did not increase leakage.",
         layout: "wide",
-        src: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=max&w=2400&q=85",
-        alt: "Spreadsheet and charts on a desk.",
       },
     ],
+    hex: "fe d6 e0 a5 0f 9f ff 07 d3 43 38 58 38 0f f1 43",
+  },
+  {
+    id: "five-dollar-quant",
+    index: "26",
+    accession: "Esn-0009",
+    section: "research",
+    kind: "drive",
+    featured: true,
+    title: "Five Dollar Quant",
+    year: "2026",
+    role: "Execution-cost modelling · Backtesting · Overfitting statistics",
+    blurb: "Standard quant strategies run from $50,000 down to $5 under a retail cost model: holding survives, but a z-score rule on SPY goes from +3.67% to −2.06% a year.",
+    wallText: [
+      "How do institutional quant methods degrade as the account shrinks toward zero? The project answers by simulation. A Python engine, fdq, carries a versioned model of retail execution: bid-ask spread, SEC and FINRA fees with one-cent floors, a $1 minimum order, T+1 settlement and next-open fills. The same strategies run at $5, $50, $500, $5,000 and $50,000 on real daily ETF bars from 2016 to 2022, with parameters chosen walk-forward and every result deflated for the number of settings tried.",
+      "Holding is unaffected by size: buy-and-hold SPY returns 11.02% a year at every tier. Trading is not. Every sale pays at least two cents, 0.44% of the $4.50 a $5 account can hold, and across eight rules the return lost tracks the number of exits almost exactly. A z-score reversion rule on SPY goes from +3.67% at $50,000 to −2.06% at $5; trend rules lose 0.4 to 1.6 points. Friction also changes which settings win in training, and the $5 choices lose money even before costs.",
+      "A monthly 60/40 at $5 has 141 orders rejected and executes four trades in six years, yet the $1 minimum protects it: without the minimum, fee floors take a third of its capital. No rule passes the project's deflated-Sharpe gate, and no Sharpe ratio is distinguishable from zero over the 4.8-year test. Paper trading and the machine-learning phase are planned but not built.",
+    ],
+    tags: ["Market microstructure", "Transaction costs", "Backtesting", "Negative result"],
+    tools: ["Python", "pandas", "NumPy", "SciPy", "Alpaca API", "pytest", "mypy", "matplotlib"],
+    status: "ongoing",
+    links: [
+      {
+        label: "Read the report",
+        href: "/publications#five-dollar-quant",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/five-dollar-quant.pdf",
+      date: "November 2026",
+      pages: 12,
+      abstract: "Standard quant strategies run through a model of retail costs (spread, one-cent SEC and FINRA fee floors, a $1 minimum order, T+1 settlement) at capitals from $5 to $50,000, on real 2016–2022 ETF data. Holding is unaffected by size. A z-score reversion rule on SPY earns 3.67% a year out of sample at $50,000 and loses 2.06% at $5, because each sale pays at least two cents. A 60/40 rebalance at $5 has 141 orders rejected. No rule passes the deflated-Sharpe gate, and no Sharpe ratio is distinguishable from zero.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/five-dollar-quant/capital-sweep.webp",
+        alt: "Line chart of net annual return against starting capital on a log scale from $2 to $50,000 for three SPY rules. Donchian and moving-average crossover sit near 7.4–7.8% above $50 and dip at small capital; z-score reversion falls from 3.67% to −2.06% at $5 and crosses zero between $10 and $15. A dashed line marks buy-and-hold SPY at 10.70%.",
+        caption: "Net return against starting capital for three SPY rules, out of sample, 2017–2022.",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/five-dollar-quant/fee-floor.webp",
+        alt: "Left: round-trip cost on SPY in basis points against position size, falling from 46 bp at $4.50 to 2.5 bp at $450. Right: for eight strategies, return lost to the fee floor at $5 against exits per year, lying along a line of about 0.44 points per exit.",
+        caption: "The two-cent fee floor per sale, and the return it costs eight strategies at $5.",
+        layout: "wide",
+      },
+    ],
+    hex: "e6 3a 01 02 10 35 8b 63 98 25 c1 97 84 43 69 19",
   },
   {
     id: "machine-learning-investment-research",
     index: "05",
     accession: "Esn-0101",
-    kind: "kext",
-    title: "Machine Learning strategies for investment research",
+    section: "research",
+    kind: "drive",
+    title: "A Walk-Forward Ridge Forecaster for Ten ETFs",
     year: "2026",
-    role: "Machine Learning · Investment Research · Writing",
-    blurb: "Independent investigation into the use of machine learning for investment research and the impact on the investment industry.",
+    role: "Machine learning · Backtesting · Overfitting control",
+    blurb: "A ridge regression forecasting monthly returns for ten liquid ETFs, tested walk-forward on 2009–2026 data with an embargo, next-open fills and costs. Verdict: risk premia, not alpha.",
     wallText: [
-      "The use of machine learning for investment research is a rapidly growing field, with the number of companies using machine learning for investment research increasing by 50% in the last year. This is due to the rapid adoption of AI and the increasing demand for machine learning for investment research.",
+      "The project tests a machine-learning allocation the way it would have to survive in practice: walk-forward on real data from 2009 to 2026, overlapping labels purged with a 21-session embargo, fills at the next open, and 5 bps charged on every trade.",
+      "It returned 7.05% a year against 14.7% for SPY and 9.3% for an equal-weight basket of the same ETFs, with a Sharpe ratio of 0.72. Alpha against SPY is not significant (t = 0.49), and five macro factors explain 70% of its daily variance. The deflated Sharpe ratio (0.998) and PBO (0.21) look clean, but they deflate only over ten ridge penalties.",
+      "The conclusion is stated plainly: a lower-risk, risk-premia allocation, not an edge.",
     ],
-    tags: ["Machine Learning", "Investment Research", "2026"],
-    tools: ["Python", "Pandas", "Matplotlib", "Seaborn", "Plotly"],
-    status: "ongoing",
-    hex: "55 aa 55 aa 00 ff 11 ee 22 dd 33 cc 44 bb 55 aa",
+    tags: ["Machine learning", "Walk-forward", "ETFs", "Overfitting"],
+    tools: ["Python", "NumPy", "pandas", "Pydantic", "SQLAlchemy", "pytest"],
+    status: "complete",
     links: [
-      { label: "GitHub", href: "https://github.com/ajaiupadhyaya", kind: "github" },
-      { label: "Essay — 'Memory as UI'", href: "/archive", kind: "writeup" },
+      {
+        label: "Read the report",
+        href: "/publications#machine-learning-investment-research",
+        kind: "writeup",
+      },
     ],
+    report: {
+      src: "/reports/machine-learning-investment-research.pdf",
+      date: "October 2026",
+      pages: 10,
+      abstract: "A ridge regression forecasts monthly returns for ten liquid ETFs and is tested walk-forward on real data from 2009 to 2026, with an embargo, next-open fills and 5 bps costs. It returned 7.05% a year against 14.7% for SPY and 9.3% for an equal-weight basket, with a Sharpe ratio of 0.72. Alpha against SPY is not significant (t = 0.49). The overfitting statistics are benign (PBO 0.21) but narrow. It is a risk-premia allocation, not an edge.",
+    },
     media: [
       {
         kind: "image",
-        layout: "wide",
-        src: "https://images.unsplash.com/photo-1456081445129-830eb8d4bfc6?auto=format&fit=max&w=2400&q=85",
-        alt: "An old library shelf, warm light.",
-        caption: "The ancestor of every search engine.",
+        src: "/work/machine-learning-investment-research/growth.webp",
+        alt: "Log-scale growth of 100 and drawdown for the ridge strategy against SPY buy-and-hold, 2009 to 2026.",
+        caption: "Growth of 100 and drawdown, strategy net of costs against SPY.",
+        layout: "full",
       },
       {
         kind: "image",
-        layout: "full",
-        src: "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=max&w=2400&q=85",
-        alt: "Stacked reading material and handwritten notes on a desk.",
+        src: "/work/machine-learning-investment-research/factors_pbo.webp",
+        alt: "Factor betas with t-statistics and a probability-of-backtest-overfitting chart.",
+        caption: "Macro-factor exposures (left) and the overfitting check (right).",
+        layout: "wide",
       },
     ],
+    hex: "1a da b4 07 07 02 81 3f 76 5c 04 f0 23 7b b7 c1",
   },
   {
-    id: "financial-modeling-wealth-management",
-    index: "06",
-    accession: "Esn-0102",
+    id: "chess-tilt",
+    index: "25",
+    accession: "Esn-0010",
+    section: "research",
     kind: "kext",
-    title: "Financial Modeling for Wealth Management",
+    title: "Chess Tilt: Replication and Validation",
     year: "2026",
-    role: "Wealth Management · Financial Modeling · Writing",
-    blurb: "Independent investigation into the use of financial modeling for wealth management and the impact on the wealth management industry.",
+    role: "Causal inference · Replication · Data engineering",
+    blurb: "Exact replication of a public 11.3-million-game chess-tilt study, a Lichess-exact accuracy measure, and a time-scramble design to separate tilt from off days. Causal phase not yet run.",
     wallText: [
-      "The use of financial modeling for wealth management is a rapidly growing field, with the number of companies using financial modeling for wealth management increasing by 50% in the last year. This is due to the rapid adoption of AI and the increasing demand for financial modeling for wealth management.",
+      "Chess players say a loss puts them on tilt. But a loss is also a symptom of an off day, and ordinary data cannot separate the two. This project builds a study that can, using the Lichess open database. It is paused partway through the third of seven phases. What exists so far is an exact replication of the conventional estimate, an outcome measure checked against Lichess to the digit, and a written, tested plan for the causal test.",
+      "Independently written code reproduces a public analysis of 11,348,506 games from April 2017 at every filtering step and to every reported coefficient: after a loss, players score 6.9 rating points below forecast. Restricting the rating control to past games removes look-ahead and almost halves the effect, to 3.7 points; with no control the sign flips to +4.4. A loss two games back predicts the next game at least as strongly as the most recent one, which looks more like a bad session than a short-lived reaction.",
+      "A line-by-line port of Lichess's accuracy formulas matches its displayed figures on 600 of 600 player-games, and local Stockfish 19 ranks accuracy with r = 0.951 against Lichess's 2017 analysis. The causal design uses time scrambles, where both clocks are nearly out and the result is close to a coin flip; one month holds 555,288 such game pairs. The expected-score model, balance and placebo checks and power analysis are written and tested but not run, so there is no causal estimate yet.",
     ],
-    tags: ["Wealth Management", "Financial Modeling", "2026"],
-    tools: ["Python", "Pandas", "Matplotlib", "Seaborn", "Plotly"],
+    tags: ["Causal inference", "Replication", "Chess", "Behavioural economics", "2026"],
+    tools: ["Python", "DuckDB", "pyfixest", "python-chess", "Stockfish 19", "scikit-learn", "pytest", "uv"],
     status: "ongoing",
-    hex: "00 11 22 33 44 55 66 77 88 99 aa bb cc dd ee ff",
     links: [
-      { label: "Tune in", href: "/feltmoon", kind: "demo" },
-      { label: "Archive", href: "/archive", kind: "writeup" },
+      {
+        label: "Read the report",
+        href: "/publications#chess-tilt",
+        kind: "writeup",
+      },
     ],
+    report: {
+      src: "/reports/chess-tilt.pdf",
+      title: "Tilt or an Off Day?",
+      date: "November 2026",
+      pages: 12,
+      abstract: "Does a chess loss make the next game worse, or do losses and bad games share a cause? Independent code reproduces a public analysis of 11.3 million Lichess games to every reported digit: a loss precedes a score 6.9 rating points below forecast, 3.7 once the rating control stops looking ahead, and a loss two games back predicts as strongly as the last. Lichess's accuracy formulas are matched on 600 of 600 player-games. The near-random-loss test that would separate tilt from off days is built but not yet run.",
+    },
     media: [
       {
         kind: "image",
-        layout: "full",
-        src: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=max&w=2400&q=85",
-        alt: "A glowing television set in a dark room.",
-        caption: "Channel on, 03:17.",
+        src: "/work/chess-tilt/lookahead.webp",
+        alt: "Two bar charts. Left: the effect of a loss is +4.4 rating points with no rating control, −6.9 with a monthly-average control and −3.7 with a past-only control. Right: a loss two games back predicts −5.0 against −4.5 for the most recent loss.",
+        caption: "The conventional tilt estimate under three rating controls, and the placebo that points to off days.",
+        layout: "wide",
       },
       {
         kind: "image",
-        layout: "tall",
-        src: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=max&w=1400&q=85",
-        alt: "Abstract analog video noise.",
-      },
-      {
-        kind: "image",
-        layout: "tall",
-        src: "https://images.unsplash.com/photo-1518676590629-3dcba9c5a555?auto=format&fit=max&w=1400&q=85",
-        alt: "A silent city block at 4am.",
+        src: "/work/chess-tilt/validation.webp",
+        alt: "Two scatter plots of 600 player-game accuracies: ours against Lichess's displayed figures on the diagonal, and every difference inside the ±0.5 rounding band.",
+        caption: "Our accuracy against Lichess's: 600 of 600 player-games inside the rounding band.",
+        layout: "wide",
       },
     ],
+    hex: "e3 9d a2 89 24 27 e8 95 1c 84 f6 f4 26 c0 3d cd",
+  },
+  {
+    id: "gpu-depreciation-cycle",
+    index: "02",
+    accession: "Esn-0002",
+    section: "research",
+    kind: "drive",
+    featured: true,
+    title: "GPU Depreciation Cycle",
+    year: "2026",
+    role: "AI infrastructure · Scenario modelling · Writing",
+    blurb: "An illustrative scenario model of how fast data-centre GPUs lose value, and why the useful-life assumption matters as much as the decay rate.",
+    wallText: [
+      "How quickly does an AI accelerator lose its value, and what follows if the books assume it lasts longer? The model behind a Substack piece answers both inside one framework. Every input is an assumption rather than market data, so the report's job is to make each assumption's consequence explicit and arguable.",
+      "In the base cases an H100 loses 30.2% of its value in year one and an A100 38.1%. The model's twelve decay assumptions imply first-year losses from 22% to 47%. Because exponential decay front-loads the loss, a six-year straight-line schedule holds H100 book value up to 18 points above modelled value; the life that matches the first-year loss is 3.3 years.",
+      "Utilisation dominates the unit economics: renting at the model's mean hyperscaler rate, a reseller needs $10.09 of revenue per GPU-hour at 50% utilisation and $5.05 at full utilisation.",
+    ],
+    tags: ["GPUs", "Depreciation", "AI infrastructure", "Scenario model"],
+    tools: ["Python", "pandas", "NumPy", "matplotlib", "Plotly", "D3"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the report",
+        href: "/publications#gpu-depreciation-cycle",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/gpu-depreciation-cycle.pdf",
+      date: "October 2026",
+      pages: 10,
+      abstract: "An illustrative scenario model of GPU value decay; every input is an assumption, not market data. In the base cases an H100 loses 30.2% of its value in year one and an A100 38.1%. The model's twelve decay assumptions imply first-year losses from 22% to 47%. Because exponential decay front-loads the loss, a six-year straight-line schedule would hold H100 book value up to 18 points above modelled value; the life matching first-year loss is 3.3 years.",
+    },
+    media: [
+      {
+        kind: "video",
+        src: gpuDepreciation,
+        caption: "GPU depreciation report, visual summary.",
+        layout: "full",
+      },
+      {
+        kind: "image",
+        src: "/work/gpu-depreciation-cycle/scenarios.webp",
+        alt: "Residual-value curves for H100 and A100 GPUs under base, bull and stress scenarios, all crossing half of new value within 24 months.",
+        caption: "Residual-value scenarios, new = 100.",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/gpu-depreciation-cycle/book_vs_economic.webp",
+        alt: "Straight-line book value for three- to six-year lives plotted against modelled GPU value paths.",
+        caption: "Straight-line book value against modelled value: the gap a six-year life opens.",
+        layout: "wide",
+      },
+    ],
+    hex: "ef 57 3b eb 96 61 14 6a 51 8f 16 f5 86 c1 87 52",
   },
   {
     id: "autonomous-option-pricing-model",
     index: "07",
     accession: "Esn-0103",
-    kind: "kext",
+    section: "research",
+    kind: "drive",
     title: "Autonomous Option Pricing Model",
     year: "2026",
-    role: "Option Pricing · Autonomous Systems · Writing",
-    blurb: "Independent investigation into the use of autonomous option pricing models and the impact on the option pricing industry.",
+    role: "Derivatives pricing · Testing · Risk overlays",
+    blurb: "The options layer of a quant-trading platform: a tested Black–Scholes–Merton pricer that prices hedges offline and reads live SPY volatility for an engine built never to trade.",
     wallText: [
-      "The use of autonomous option pricing models is a rapidly growing field, with the number of companies using autonomous option pricing models increasing by 50% in the last year. This is due to the rapid adoption of AI and the increasing demand for autonomous option pricing models.",
+      "The options layer of the quant-trading project is a 932-line Black–Scholes–Merton module covering prices, Greeks and implied volatility, pinned by 46 tests. It prices hedges for an offline overlay and reads live SPY implied volatility for an always-on engine that monitors markets and, by design, never trades.",
+      "Re-running the code shows implied-volatility round trips accurate to about 2.5×10⁻⁹ and analytic Greeks that agree with finite differences. On matched synthetic paths, a rolling 5%-OTM put cuts a 15-day crash's drawdown from 28.1% to 13.0% but barely touches a slow 120-day decline.",
+      "The report is candid about the gaps: the live read solves against a stale daily close, and none of the 319 saved research experiments is a hedge run.",
     ],
-    tags: ["Option Pricing", "Autonomous Systems", "2026"],
-    tools: ["Python", "Pandas", "Matplotlib", "Seaborn", "Plotly"],
+    tags: ["Options", "Black–Scholes", "Greeks", "Hedging"],
+    tools: ["Python", "NumPy", "pandas", "SciPy", "pytest", "Hypothesis"],
     status: "complete",
-    hex: "fa de d1 0b ff ff 00 00 aa 55 aa 55 99 99 00 00",
     links: [
-      { label: "Open related exhibition →", href: "/gallery", kind: "external" },
+      {
+        label: "Read the report",
+        href: "/publications#autonomous-option-pricing-model",
+        kind: "writeup",
+      },
     ],
+    report: {
+      src: "/reports/autonomous-option-pricing-model.pdf",
+      date: "October 2026",
+      pages: 9,
+      abstract: "The options layer of the quant-trading project is a 932-line Black–Scholes–Merton module (prices, Greeks, implied volatility) pinned by 46 tests. It prices hedges for an offline overlay and reads live SPY implied volatility for an always-on engine that never trades. Re-running the code shows round-trip accuracy near 2.5×10⁻⁹. On matched synthetic paths a 5%-OTM put cuts a 15-day crash's drawdown from 28.1% to 13.0% but barely touches a slow decline. The live read solves against a stale price.",
+    },
     media: [
       {
         kind: "image",
-        layout: "full",
-        src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=max&w=2400&q=85",
-        alt: "Soft mountain tones dissolving into sky.",
-        caption: "Altitude, 2022.",
+        src: "/work/autonomous-option-pricing-model/overlay.webp",
+        alt: "Equity curves of an unhedged book and three hedged books through a synthetic decline.",
+        caption: "Unhedged and hedged books through the same synthetic decline.",
+        layout: "wide",
       },
       {
         kind: "image",
-        layout: "half",
-        src: "https://images.unsplash.com/photo-1618005182384-a83a8bd57f90?auto=format&fit=max&w=1600&q=85",
-        alt: "Abstract pale surface with shadow.",
-      },
-      {
-        kind: "image",
-        layout: "half",
-        src: "https://images.unsplash.com/photo-1500534314211-6a8a052b84e0?auto=format&fit=max&w=1600&q=85",
-        alt: "Forest edge at daybreak.",
+        src: "/work/autonomous-option-pricing-model/verification.webp",
+        alt: "Error between analytic Greeks and finite differences by step size, and implied-volatility round-trip error.",
+        caption: "Verification: analytic Greeks against finite differences, and IV round trips.",
+        layout: "wide",
       },
     ],
+    hex: "ff bd 6d 88 e3 2d a9 eb 4a e4 46 9a 56 5f ad 8f",
   },
+  {
+    id: "ohtani-effect",
+    index: "24",
+    accession: "Esn-0011",
+    section: "research",
+    kind: "kext",
+    title: "The Ohtani Effect",
+    year: "2026",
+    role: "Alternative data · Backtesting · Multiple-testing control",
+    blurb: "Does Shohei Ohtani's play predict next-day returns? Across 1,111 games and eight assets, one Sharpe ratio came out positive; 38% of random shuffles match it, and the holdout reverses it.",
+    wallText: [
+      "A playful question, tested seriously: do Shohei Ohtani's games predict the next session's returns in eight assets with a story about baseball attention, from SPY and the Japan ETF EWJ to Nike, Sony, DraftKings and FanDuel's parent? The pipeline pulled 1,111 games of Statcast data from 2018 to 2025, mapped each one to the next NYSE session so nothing could leak ahead, and backtested a long-only rule that buys after top-quintile performances and pays 7 bps a trade.",
+      "One asset in eight finished positive: DraftKings, with a Sharpe ratio of 0.22. The report adds the checks the saved run lacked, all recomputed from its saved files. Random shuffles of the games give at least one positive asset 58% of the time, and a best asset at least as good 38% of the time. The deflated Sharpe ratio is 0.18. With the threshold fitted on the Angels years, DraftKings falls from 0.91 to −1.28 in the Dodgers years.",
+      "The audit also shows why the signal was muddy. Weekend games were summed into a single Monday date, so most trading days followed a weekend series, and two of the index's terms recorded the team's runs rather than Ohtani's. The report closes with what a fair retest would need: a clean index and one pre-registered test on an untouched season.",
+    ],
+    tags: ["Alternative data", "Negative result", "Multiple testing", "Backtesting", "Baseball"],
+    tools: ["Python", "pandas", "NumPy", "pybaseball", "yfinance", "pandas-market-calendars", "matplotlib", "Streamlit"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the report",
+        href: "/publications#ohtani-effect",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/ohtani-effect.pdf",
+      date: "November 2026",
+      pages: 10,
+      abstract: "Does a big night for Shohei Ohtani predict next-day returns? Across 1,111 games from 2018 to 2025 and eight assets, a rule that buys after top-quintile performances left one asset positive after costs: DraftKings, with a Sharpe ratio of 0.22. Random shuffles of the games do at least as well 38% of the time, and the deflated Sharpe ratio is 0.18. With the threshold fitted on 2018–23, DraftKings falls to −1.28 in 2024–25. The index also tracks team scoring more than Ohtani. There is no evidence of an effect.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/ohtani-effect/permutation.webp",
+        alt: "Two histograms from 10,000 random shuffles of Ohtani's games across dates. Left: how many of eight assets come out positive, 42% none and 27% exactly one, with the observed one highlighted. Right: the best Sharpe of eight per shuffle, with 38% at or above DraftKings' observed 0.22.",
+        caption: "One positive asset in eight is what random shuffles of the games produce.",
+        layout: "full",
+      },
+      {
+        kind: "image",
+        src: "/work/ohtani-effect/holdout.webp",
+        alt: "Dumbbell chart of Sharpe ratios for eight assets in 2018–23 and 2024–25. DraftKings falls from 0.91 to −1.28; QQQ rises from −0.62 to 0.35; every other asset is negative in both periods.",
+        caption: "Threshold fitted on the Angels years (blue), tested on the Dodgers years (orange).",
+        layout: "wide",
+      },
+    ],
+    hex: "71 3e 13 95 ff 65 bd 99 b0 d3 41 60 e2 0d 4f d6",
+  },
+  {
+    id: "tidewater-nowcast",
+    index: "23",
+    accession: "Esn-0012",
+    section: "research",
+    kind: "kext",
+    title: "Tidewater shipping nowcast",
+    year: "2026",
+    role: "Nowcast design · Point-in-time data audit · Systems engineering",
+    blurb: "A pre-registered nowcast of Maersk's quarterly volume and freight-rate growth from IMF PortWatch port and chokepoint data, with a point-in-time audit and C, C++ and OCaml replay.",
+    wallText: [
+      "Tidewater is a research platform for one question that can be answered wrong: can container shipping activity, observed while a quarter is still running, estimate Maersk's reported Ocean loaded volume and freight-rate growth better than repeating last quarter's growth? It draws on IMF PortWatch daily port calls for 19 candidate ports and transit counts for six chokepoints from January 2019, plus live AIS from two regional streams. The test was written into the project's first commit, before the history was loaded: a fixed ridge regression against a naive baseline, with no tuning.",
+      "The audit is the main result so far. Every record carries the day it happened and the moment it was captured, and the project's point-in-time query returns nothing at any of the 28 historical decision times, because the whole panel was captured on 8 October 2026. Any retrospective score must therefore be labelled revision-exposed. The registered design can score at most eight quarters per target, and none of the 56 issuer-derived target rows has yet cleared admission review.",
+      "The engineering is further along: hashed, resumable captures into a DuckDB vintage warehouse, a forecast ledger that refuses late or look-ahead records, and a paper-replay layer with a C risk gate, a C++20 engine and an independent OCaml auditor. All 81 Python tests pass. No model has been fitted to real data and no forecast has been scored; that belongs to a later edition.",
+    ],
+    tags: ["Nowcasting", "Pre-registration", "Shipping data", "Point-in-time", "Maersk"],
+    tools: ["Python", "DuckDB", "scikit-learn", "C", "C++20", "OCaml", "React"],
+    status: "ongoing",
+    links: [
+      {
+        label: "Read the report",
+        href: "/publications#tidewater-nowcast",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/tidewater-nowcast.pdf",
+      title: "Tidewater: A Pre-registered Shipping Nowcast",
+      date: "November 2026",
+      pages: 10,
+      abstract: "Tidewater asks whether public IMF PortWatch port and chokepoint activity can estimate the YoY growth in Maersk's Ocean loaded volume and freight rate better than repeating last quarter's figure. This pre-registration and data audit comes before any answer: the 53,808 port-day and 17,004 chokepoint-day panel is complete from 2019 but was captured on 8 October 2026, so none of it was visible at the 28 historical decision times. The registered ridge-versus-baseline test can score at most eight quarters per target. No forecast has been scored.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/tidewater-nowcast/chokepoints.webp",
+        alt: "Six small line charts of daily container transits from 2019 to October 2026: Bab el-Mandeb and Suez drop sharply in December 2023 as the Cape of Good Hope triples, and the Strait of Hormuz falls to near zero in 2026.",
+        caption: "Container transits per day at six chokepoints, 28-day mean, IMF PortWatch 2019–2026.",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/tidewater-nowcast/port_heatmap.webp",
+        alt: "Heat map of year-on-year change in quarterly container port calls for 19 Asian and European ports from 2020 to 2026Q3, orange for falls and blue for rises.",
+        caption: "YoY change in container port calls, 19 candidate ports, 2020Q1–2026Q3.",
+        layout: "wide",
+      },
+    ],
+    hex: "e8 90 13 76 d8 16 92 69 32 f8 c3 bb 50 b6 b4 02",
+  },
+  {
+    id: "computer-vision-investment-research",
+    index: "03",
+    accession: "Esn-0003",
+    section: "research",
+    kind: "drive",
+    title: "Tracking the NBA Finals with YOLOv8",
+    year: "2025",
+    role: "Computer vision · Sports analytics · Evaluation",
+    blurb: "What a general-purpose person detector can and cannot recover from broadcast highlights of the 2025 NBA Finals, and how to tell whether it is right.",
+    wallText: [
+      "An exploratory pipeline ran YOLOv8 over about twelve minutes of 2025 NBA Finals Game 1 highlights, logging 236,658 person boxes, then derived possessions, shot locations, an expected-field-goal model and movement zones from those boxes alone.",
+      "Detection is the strong stage, with a median of 11 people found per frame, but only 30% of boxes clear the 0.6 confidence cut. The possession heuristic over-segments, yielding 3,352 segments of which 1,307 are zero frames long. The xFG model's 0.997 AUC comes from fitting labels that a rule generated from its own inputs, so it measures the rule, not shooting.",
+      "The report maps what turning broadcast video into trustworthy data still needs: camera calibration, persistent player identity, and labels that come from the game rather than from the features.",
+    ],
+    tags: ["Computer vision", "YOLOv8", "Sports analytics", "Evaluation"],
+    tools: ["Python", "Ultralytics YOLOv8", "OpenCV", "pandas", "scikit-learn", "matplotlib"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the report",
+        href: "/publications#computer-vision-investment-research",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/computer-vision-investment-research.pdf",
+      title: "Tracking the 2025 NBA Finals with YOLOv8",
+      date: "October 2026",
+      pages: 8,
+      abstract: "An exploratory pipeline ran YOLOv8 over about 12 minutes of 2025 NBA Finals Game 1 highlights, logging 236,658 person boxes, then derived possessions, shot locations, an xFG model and movement zones from those boxes alone. Only 30% of boxes clear the 0.6 confidence cut. The possession heuristic yields 3,352 segments, 1,307 of them zero frames long. The xFG model's 0.997 AUC comes from fitting labels generated from its own inputs. The report maps what turning video into data still needs.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/computer-vision-investment-research/detections.webp",
+        alt: "Histogram of detection confidence and a time series of person boxes per frame through the highlight clip.",
+        caption: "Detection confidence and boxes per frame through the clip.",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/computer-vision-investment-research/screen_density.webp",
+        alt: "Heat map of confident detection centres in screen coordinates with six k-means movement zones.",
+        caption: "Where confident detections fall on screen, with the six movement zones.",
+        layout: "wide",
+      },
+    ],
+    hex: "af f9 df 49 61 1e 76 98 85 57 05 94 3c 58 d7 33",
+  },
+  {
+    id: "case-study-dashboard",
+    index: "04",
+    accession: "Esn-0004",
+    section: "research",
+    kind: "drive",
+    title: "Applied Financial Math for Decision-Making",
+    year: "2026",
+    role: "Financial mathematics · TypeScript · Data presentation",
+    blurb: "Five client decisions from an applied financial-math course, solved by a TypeScript engine, re-derived from the workbook, and published as a live dashboard.",
+    wallText: [
+      "A course case study set at a fictional wealth manager asks five client questions from a supplied Excel workbook: annuities, fund returns, capital budgeting, bonds and money-market yields. The work goes past the workbook: a small TypeScript engine solves every case, a Next.js dashboard presents the answers, and a LaTeX memo is typeset from the same computed numbers.",
+      "All five answers reproduce from the workbook cells to within rounding. Plan C's growing perpetuity ($500,000) beats two annuities; OceanBlue's time-weighted return (9.16%) exceeds its money-weighted return (8.11%); facility Type B has the highest NPV ($1.72M); Bond C the highest current yield (7.85%); Investment C the highest effective annual yield (20.71%).",
+      "The report also flags where an answer rests on an input rather than the maths: at the brief's $15,000 first payment, rather than the workbook's $20,000, Plan A wins Case 1.",
+    ],
+    tags: ["Financial math", "Capital budgeting", "Fixed income", "Dashboard"],
+    tools: ["TypeScript", "Next.js", "React", "Recharts", "LaTeX", "Vercel"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the report",
+        href: "/publications#case-study-dashboard",
+        kind: "writeup",
+      },
+      {
+        label: "Open the dashboard",
+        href: CASE_STUDY_URL,
+        kind: "demo",
+      },
+    ],
+    report: {
+      src: "/reports/case-study-dashboard.pdf",
+      date: "October 2026",
+      pages: 9,
+      abstract: "A course case study at a fictional wealth manager, solved by a TypeScript engine and published as a dashboard. All five answers reproduce from the workbook: Plan C's growing perpetuity ($500,000) beats two annuities; OceanBlue's time-weighted return (9.16%) exceeds its money-weighted return (8.11%); facility Type B has the highest NPV ($1.72M); Bond C the highest current yield (7.85%); Investment C the highest effective annual yield (20.71%). Case 1 hinges on an input conflict: at the brief's $15,000, Plan A wins.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/case-study-dashboard/case2_returns.webp",
+        alt: "Bar chart of a fund's annual returns and capital, showing it held the most money in its one losing year.",
+        caption: "Why money-weighted return trails time-weighted return for OceanBlue.",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/case-study-dashboard/case3_npv.webp",
+        alt: "NPV profiles for three facility types across discount rates.",
+        caption: "NPV profiles: Type B leads at every positive discount rate.",
+        layout: "wide",
+      },
+    ],
+    hex: "c4 84 b4 69 33 10 9f 61 31 02 0a c1 25 2b 0e 06",
+  },
+  {
+    id: "italy-chatgpt-ban",
+    index: "22",
+    accession: "Esn-0104",
+    section: "note",
+    kind: "kext",
+    title: "When ChatGPT Went Dark",
+    year: "2026",
+    role: "Causal inference · Power analysis · Pre-registration",
+    blurb: "Italy's 2023 ChatGPT ban against Wikipedia reading: a sealed power check showed the design could not detect a plausible effect, so the study stopped before looking.",
+    wallText: [
+      "Italy's data-protection authority took ChatGPT offline for four weeks in spring 2023, a block that switched on and then off. The study asked whether Italians read more Wikipedia without the chatbot, or less, comparing the same Wikidata concept across languages with 27 European countries as controls. Everything after 31 December 2022 was sealed: no module will read a later date, so a pre-registered plan could still be written blind.",
+      "Before writing that plan, it measured how noisy the answer would be. The 2023 window was laid over 50 periods of 2017–2022 in which nothing happened, and the spread of those placebo effects set the minimum detectable effect: about 15% for the concept-matched design and 20% for the primary contrast of explanatory against news pages. The noise is an Italy-wide shock, 3.7 times what page sampling explains, so more data would barely help.",
+      "A believable effect from a chatbot four months old and reachable by VPN is a few percent. The stop rule, written before the check ran, applied, and the study stopped. The note documents the design, the power check and why stopping was correct; a pre-registered bounding exercise remains possible because the seal holds.",
+    ],
+    tags: ["Natural experiment", "Power analysis", "Pre-registration", "Wikipedia", "Null result"],
+    tools: ["Python", "polars", "NumPy", "SciPy", "pytest", "uv"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the note",
+        href: "/publications#italy-chatgpt-ban",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/italy-chatgpt-ban.pdf",
+      date: "November 2026",
+      pages: 5,
+      abstract: "Italy blocked ChatGPT from 31 March to 28 April 2023. This study asked whether that changed Italian Wikipedia reading, using Wikimedia's differentially private pageviews with 27 European controls. Before writing a plan or touching 2023, it measured noise on sealed 2017–2022 data with 50 placebo bans. The smallest detectable effect was about 15% for the concept-matched design and 20% for the primary topic contrast, with a floor near 16% however much data 2023 adds. Plausible effects are a few percent, so the study stopped by its own rule.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/italy-chatgpt-ban/placebos.webp",
+        alt: "Dot chart of Italy's placebo ban effects on Wikipedia reading for 71 periods from 2017 to 2022. The 50 periods used scatter between about −10% and +13%; dashed lines mark the detectable thresholds at +15.3% and −13.3%; COVID-period blocks, shown hollow, are excluded.",
+        caption: "Placebo 'ban effects' in years with no ban: the noise the real estimate would carry.",
+        layout: "full",
+      },
+    ],
+    hex: "12 cd 46 2b 7e 6b 17 59 8d 74 9d 63 a7 20 aa c3",
+  },
+  {
+    id: "aapl-intraday-direction",
+    index: "21",
+    accession: "Esn-0105",
+    section: "note",
+    kind: "kext",
+    title: "Three Rounds, No Edge",
+    year: "2026",
+    role: "Machine learning · Backtesting · Model validation",
+    blurb: "An XGBoost classifier for AAPL's direction an hour ahead, tuned three times on 5-minute bars, found no edge on a 12-trading-day test window: AUC 0.49, below the majority baseline.",
+    wallText: [
+      "The question was narrow: from the last few hours of 5-minute bars for AAPL, SPY and QQQ, will AAPL be up, down or flat an hour from now? An XGBoost classifier was trained on the first 80% of the 60 days of intraday history the free yfinance feed serves, and scored on the last 20%: 891 bars, 5–23 February 2026, only 12 trading days.",
+      "The baseline scored a one-vs-rest AUC of 0.495 and an accuracy of 44.7%, below the 47.3% from always predicting flat. Its long/short rule lost 8.3% after costs against 2.9% for buy-and-hold. Three further rounds added class weights, purged walk-forward selection, sigmoid calibration and regime features; AUC never rose above 0.49 and no version beat staying out of the market.",
+      "The note explains why none of it was trusted: a window worth about 74 independent hours, one split and one seed, a holdout reused across rounds, a training period calmer than the test, and a strategy that traded a different horizon from the one it predicted. It ends with what would settle the question: months of licensed intraday data, many walk-forward windows, and one pre-specified model scored once.",
+    ],
+    tags: ["Machine learning", "Intraday", "Negative result", "Backtesting"],
+    tools: ["Python", "XGBoost", "scikit-learn", "pandas", "ta", "yfinance", "matplotlib"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the note",
+        href: "/publications#aapl-intraday-direction",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/aapl-intraday-direction.pdf",
+      date: "November 2026",
+      pages: 5,
+      abstract: "Can a gradient-boosted classifier call AAPL's direction an hour ahead from 5-minute bars? Three rounds of tuning said no. On a test window of only 12 trading days (5–23 February 2026), the baseline scored a one-vs-rest AUC of 0.495 and an accuracy of 44.7%, below the 47.3% from always predicting flat, and its long/short rule lost 8.3% after costs against 2.9% for buy-and-hold. Purged validation, calibration and regime features never lifted AUC above chance.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/aapl-intraday-direction/curves.webp",
+        alt: "Four small line charts of cumulative return from 5 to 23 February 2026, one per model version. Each blue strategy line ends below zero (−8.3%, −2.9%, −9.3%, −2.3%); grey buy-and-hold lines end at −2.9%, or −4.5% over round 3's shorter window.",
+        caption: "Strategy after costs against buy-and-hold on the 12-day test window, for all four versions.",
+        layout: "full",
+      },
+    ],
+    hex: "29 39 af 3d f6 75 ab fa 71 a6 6c b4 72 e3 57 3a",
+  },
+  {
+    id: "gpu-rental-prices",
+    index: "20",
+    accession: "Esn-0106",
+    section: "note",
+    kind: "kext",
+    title: "What GPU Rents Actually Did",
+    year: "2026",
+    role: "Data engineering · AI infrastructure · Price measurement",
+    blurb: "A 35,733-row panel of posted GPU rental prices, 2017–2026, built to estimate how fast AI accelerators lose value; so far, it shows that most list prices barely move.",
+    wallText: [
+      "Report No. 02 modelled how fast data-centre GPUs lose value from assumed inputs. This follow-up builds the observed side: 35,733 posted rental prices for eight chip types at six cloud providers, October 2017 to October 2026, from AWS's official price files, an open-source catalog's commit history and 285 archived pricing pages. Lambda's archived prices matched the catalog in 270 of 278 overlapping chip-months, and a 40-row hand-check found no errors.",
+      "No estimate has been run yet, but the panel already shows how prices behave. AWS charged $3.06 an hour for a V100 in every monthly file for nine years. On-demand prices changed at 6 of 44 sampled intervals against 20 of 21 for AWS spot; across the full panel, AWS on-demand changed in 4 of 678 monthly observations. When AWS did reprice, it cut H100 by 44% and A100 by 33% in one step in mid-2025, while Lambda raised its A100 rate 81%.",
+      "The note sets out what estimating economic life would take: using prices that clear rather than list prices that sit, separating age from calendar time, turning rents into values net of power and utilisation, and reading reserved-term prices as the market's forecast. Vendor terms restrict raw pages, so only aggregates are published.",
+    ],
+    tags: ["GPUs", "AI infrastructure", "Price data", "Depreciation", "Data note"],
+    tools: ["Python", "polars", "selectolax", "httpx", "pytest", "matplotlib", "uv"],
+    status: "ongoing",
+    links: [
+      {
+        label: "Read the note",
+        href: "/publications#gpu-rental-prices",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/gpu-rental-prices.pdf",
+      date: "November 2026",
+      pages: 5,
+      abstract: "Report No. 02 modelled GPU value decay from assumed inputs; this note starts from observed prices. A panel of 35,733 posted rental prices for eight chip types at six providers, October 2017 to October 2026, was built from AWS price files, a catalog history and 285 archived pages, and checked by hand. No estimate has been run yet. List prices rarely move: AWS charged $3.06 an hour for a V100 for nine years, and on-demand prices changed at 6 of 44 sampled intervals against 20 of 21 for spot.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/gpu-rental-prices/paths.webp",
+        alt: "Four step charts of price per GPU-hour. AWS H100 on-demand flat at $12.29, then one step to $6.88 in mid-2025 while spot swings down to $2.64; AWS A100 on-demand steps from $4.10 to $2.74; AWS V100 on-demand flat at $3.06 from 2017 while spot falls to $0.37; Lambda A100 on-demand rises from $1.10 to $1.99.",
+        caption: "List prices step, spot prices float: monthly prices for four named instances.",
+        layout: "full",
+      },
+    ],
+    hex: "f1 29 62 7d 04 67 b1 97 18 89 e3 b4 20 b6 b6 34",
+  },
+  {
+    id: "photoeditor",
+    index: "19",
+    accession: "Esn-0201",
+    section: "software",
+    kind: "drive",
+    featured: true,
+    title: "PhotoEditor: film-first macOS editor",
+    year: "2026",
+    role: "Image processing · GPU rendering · macOS app engineering",
+    blurb: "A native macOS photo editor where film-negative conversion comes first: an enlarger-style print engine in Metal, a non-destructive edit stack and a SQLite catalog.",
+    wallText: [
+      "PhotoEditor is a non-destructive photo editor for macOS, written in Swift and Metal for photographers who scan film. Negative conversion is stage 01 of fourteen. The print engine turns scan values into per-channel density, applies a separate paper gamma to each channel, then a soft-knee paper curve and a highlight rolloff that fades to white without shifting hue. A single colour matrix cannot remove crossover; this model removes it by construction.",
+      "One Auto button solves the whole conversion from the scan without searching. It discards pixels that can only be backlight, finds the film frame on a phone-over-lightbox scan, takes base, white point and shadow anchor from percentiles, and places exposure with one bisection. Frames on a roll share one solve; on one real roll, per-frame solving had let red gamma drift from 2.27 to 4.07.",
+      "Every edit is a JSON value replayed through one render path for preview and export; the colour tools collapse into a single 32-cubed lookup table, and originals are never written. The 19,902 lines of Swift carry 531 tests, and the last saved run passed 526 with 5 skipped. Four versions were released up to a notarized v2.0.0; the August engine work is unreleased and there is no CI.",
+    ],
+    tags: ["Image processing", "Film photography", "Metal", "macOS", "AI-assisted"],
+    tools: ["Swift", "SwiftUI", "Core Image", "Metal", "Vision", "GRDB", "SQLite", "XcodeGen"],
+    status: "ongoing",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#photoeditor",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/photoeditor.pdf",
+      title: "PhotoEditor",
+      date: "November 2026",
+      pages: 7,
+      abstract: "A native macOS photo editor, 19,902 lines of Swift and 439 of Metal, that puts film-negative conversion first. Its print engine converts scans to per-channel density, gives each channel its own paper gamma and a soft toe and shoulder, and a deterministic Auto solves every setting from the scan. On the suite's crossover negative the old single-matrix converter leaves a 3.9% cast four stops above the median; the print engine leaves none. The last saved run passed 526 of 531 tests. The August work is unreleased.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/photoeditor/develop-crop.webp",
+        alt: "PhotoEditor's develop workspace: a tool rail, a coastal sunset on the canvas, and a right-hand column with a histogram, clipping readouts and numbered develop sections with faders moved from neutral.",
+        caption: "The develop workspace (version 2.1 interface); the sample photograph is a synthetic stand-in",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/photoeditor/conversion.webp",
+        alt: "Three charts: the paper shoulder at three settings; green-channel tone for the single-matrix and print-engine converters; and colour cast by tone, which crosses zero only at the median for the matrix and is zero everywhere for the print engine.",
+        caption: "Paper curve and crossover: single matrix against the print engine, on the suite's synthetic negative",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/photoeditor/before-after.webp",
+        alt: "Before and after of a synthetic coastal sunset: the after image is warmer, with more contrast and saturation.",
+        caption: "Before and after on a synthetic sample image",
+        layout: "wide",
+      },
+    ],
+    hex: "c0 2a c4 ed 3f 5c 11 0b 81 10 78 2c 59 a9 62 87",
+  },
+  {
+    id: "slidecheck",
+    index: "18",
+    accession: "Esn-0202",
+    section: "software",
+    kind: "drive",
+    featured: true,
+    title: "SlideCheck: PowerPoint accessibility",
+    year: "2026",
+    role: "Accessibility engineering · Python web services · Document tooling",
+    blurb: "Checks PowerPoint decks against WCAG 2.1 AA and Section 508, drafts fixes, and writes only the fixes a person approves into a separate copy.",
+    wallText: [
+      "SlideCheck reads a .pptx file the way a screen reader would and checks it against a catalogue of 25 WCAG success criteria: alt text, contrast, text size, slide titles, tables, link text, reading order, media, motion and colour. Contrast is measured against the background a viewer actually sees, found by walking shape, group, slide, layout and master fills, and text size is resolved through PowerPoint's own inheritance chain.",
+      "In the web studio each problem becomes a card with a proposed fix. Colour and size fixes are computed; alt text, titles and link text are drafted by Claude vision. The user accepts, edits or skips each one, and nine deterministic appliers write exactly those edits into a copy, which is then reopened and rechecked. Criteria the tool cannot verify are marked for human review, never passed.",
+      "One 3,391-line Python engine serves the web studio (FastAPI and vanilla JavaScript on Fly.io), a Windows desktop app and a command line, with 279 test functions. It was built for a university instructor and runs privately behind a password. The deployed build predates the compliance gate added on 28 June, and no accuracy study on real decks has been recorded.",
+    ],
+    tags: ["Accessibility", "WCAG", "FastAPI", "Document processing", "AI-assisted"],
+    tools: ["Python", "python-pptx", "lxml", "FastAPI", "JavaScript", "Claude API", "Docker", "Fly.io"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#slidecheck",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/slidecheck.pdf",
+      title: "SlideCheck",
+      date: "November 2026",
+      pages: 7,
+      abstract: "A PowerPoint accessibility scanner: 13 checks test a deck against 25 catalogued WCAG criteria, each problem gets a computed or Claude-drafted fix, and nine deterministic appliers write only the approved fixes into a copy that is then rechecked. One 3,391-line Python engine serves a web studio, a Windows app and a command line, with 279 test functions. It runs privately on Fly.io for a university instructor; the deployed build predates the compliance gate, six criteria can only be marked for review, and accuracy on real decks is unmeasured.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/slidecheck/contrast.webp",
+        alt: "Rows of 'Aa' text swatches darkening in 5% steps from low-contrast grey, orange, light blue and gold until an outlined swatch meets the WCAG contrast target, with the ratio under each swatch.",
+        caption: "The contrast fix: the smallest colour change that meets the target",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/slidecheck/coverage.webp",
+        alt: "Four columns of WCAG criteria tiles: 10 checked and able to pass, 3 flagged but needing a person to pass, 6 review-only, and 6 not applicable to slides.",
+        caption: "What the tool can conclude about each of the 25 criteria",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/slidecheck/studio-gate.webp",
+        alt: "SlideCheck web studio entry screen: a white card headed 'A quiet place to make slides accessible' with an access-password field.",
+        caption: "The web studio's entry screen, November 2026",
+        layout: "half",
+      },
+    ],
+    hex: "19 47 e9 36 c2 81 2a 03 fc 88 90 10 94 b8 b8 12",
+  },
+  {
+    id: "floodlit",
+    index: "17",
+    accession: "Esn-0203",
+    section: "software",
+    kind: "drive",
+    title: "Floodlit: World Cup dashboard and model",
+    year: "2026",
+    role: "Full-stack web · Sports forecasting · Model evaluation",
+    blurb: "A live Next.js dashboard for the 2026 World Cup, backed by a Dixon–Coles model that re-simulated the tournament 10,000 times every six hours.",
+    wallText: [
+      "Floodlit is a public dashboard for the 2026 World Cup, built in Next.js between 20 and 28 June 2026 and still live. It has live scores, group tables, match pages with stats and lineups, an interactive knockout bracket and shareable cards. Data comes from ESPN's open endpoints through a typed, cached and rate-limited layer that falls back cleanly when a source fails, and every response says where its data came from.",
+      "Behind it, a 1,191-line Python model fits Elo-seeded Dixon–Coles ratings for 335 national teams to 49,441 international results. It then simulates the 48-team format 10,000 times, including FIFA's best-third table, tiebreakers, extra time and penalties. A scheduled job re-ran it every six hours and committed 219 snapshots, and validation gates stopped any run that broke probability rules or regressed its own calibration from being published.",
+      "On 954 held-out matches the model scores a Brier of 0.532 and is well calibrated. A plain Elo baseline computed for this brief scores better (0.508), with the whole gap in friendlies. Knockout results were never fed back into the model, so its bracket stayed frozen at the round of 32 and the forecasts were never scored against the tournament.",
+    ],
+    tags: ["Next.js", "Forecasting", "Dixon–Coles", "Monte Carlo", "Live data"],
+    tools: ["TypeScript", "Next.js", "React", "Tailwind CSS", "Python", "NumPy", "SciPy", "GitHub Actions"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#floodlit",
+        kind: "writeup",
+      },
+      {
+        label: "Live site",
+        href: "https://worldcup-sable.vercel.app",
+        kind: "demo",
+      },
+    ],
+    report: {
+      src: "/reports/floodlit.pdf",
+      title: "Floodlit: a World Cup dashboard and match model",
+      date: "November 2026",
+      pages: 7,
+      abstract: "A public Next.js dashboard for the 2026 World Cup, fed by ESPN's open endpoints, with a Python model that fits Dixon–Coles ratings to 49,441 internationals and simulates the tournament 10,000 times. On 954 held-out matches it scores a Brier of 0.532 and a log-loss of 0.902 and is well calibrated, but a plain Elo baseline scores better (0.508), with the gap in friendlies. Knockout results were never ingested, so the forecasts were never scored against the tournament.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/floodlit/home.webp",
+        alt: "Floodlit home page with a large serif WORLD CUP masthead in white and red on black and a featured match result.",
+        caption: "Home page, captured from the live site in November 2026",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/floodlit/bracket.webp",
+        alt: "The Draw page: a projected-champion panel, a title-odds list and the start of the knockout bracket with each team's probability of winning its slot.",
+        caption: "The Draw: knockout bracket of simulated probabilities",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/floodlit/calibration.webp",
+        alt: "Reliability diagram with ten points close to the diagonal, next to a bar chart of forecasts per probability bin.",
+        caption: "Calibration on 954 held-out matches",
+        layout: "wide",
+      },
+    ],
+    hex: "d2 b7 1e f4 e0 1c 1a 34 3d af 4c 1b 52 c7 6e 95",
+  },
+  {
+    id: "prism-rush",
+    index: "16",
+    accession: "Esn-0204",
+    section: "software",
+    kind: "drive",
+    featured: true,
+    title: "PRISM RUSH: a game-feel testbed",
+    year: "2026",
+    role: "Real-time rendering · Audio and haptics · Game feel",
+    blurb: "A one-thumb rhythm arcade game for iPhone built to test game feel: 120 Hz Metal rendering, gameplay on the audio clock, and Core Haptics fired with every sound.",
+    wallText: [
+      "PRISM RUSH is a portrait iPhone game in Swift and Metal. You steer a comet up a tunnel with one thumb, collect crystals that match your colour and dodge shards while the music builds with your chain. The rules are small on purpose; the work is in the feedback, where one table sends every game event to visuals, camera, time, sound, haptics and HUD at once.",
+      "A pure, deterministic simulation steps at a fixed 120 Hz and the renderer interpolates between steps. On an iPhone 15 Pro Max the first renderer measured 118 to 120 fps with an 8.34 ms 95th-percentile frame interval and under 0.7 ms of CPU per frame. Musical time starts when the first audio sample is heard, and crystals are scheduled so a head-on hit lands within 45 ms of the beat.",
+      "Thirteen haptic patterns are written once as Swift data and generated into AHAP files, with a 25-per-second fatigue cap. All 149 tests passed in the last saved run. The current risograph-style renderer has not been measured on a device, the research telemetry has no recorded sessions, and the game is not on the App Store.",
+    ],
+    tags: ["iOS", "Metal", "Game feel", "Haptics", "AI-assisted"],
+    tools: ["Swift", "Metal", "Core Haptics", "AVAudioEngine", "Core Motion", "SwiftUI", "XcodeGen", "Swift Testing"],
+    status: "ongoing",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#prism-rush",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/prism-rush.pdf",
+      title: "PRISM RUSH",
+      date: "November 2026",
+      pages: 7,
+      abstract: "A one-thumb iPhone rhythm game built to test game feel, in 7,355 lines of Swift and 659 of Metal. A deterministic simulation steps at 120 Hz on a musical clock anchored to when the first audio sample is heard, and one table sends every event to visuals, sound and haptics together. The first renderer measured 118–120 fps on an iPhone 15 Pro Max (p95 frame interval 8.34 ms). All 149 tests passed. The new print-style renderer is unmeasured on device, the telemetry has no data, and the game is unreleased.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/prism-rush/phase1-run.webp",
+        alt: "PRISM RUSH in its risograph look: score 15650 and a x4 multiplier in a pink box, magenta diamond crystals ahead of a pink comet in a cyan halftone tunnel.",
+        caption: "A run in the magenta ink at the x4 multiplier (simulator capture)",
+        layout: "tall",
+      },
+      {
+        kind: "image",
+        src: "/work/prism-rush/phase1-run-high.webp",
+        alt: "PRISM RUSH run in the cyan ink: score 12900, multiplier x1, chain 7, cyan crystals approaching a cyan comet down a halftone tunnel.",
+        caption: "Cyan ink at the High quality tier (simulator capture)",
+        layout: "tall",
+      },
+      {
+        kind: "image",
+        src: "/work/prism-rush/phase1-attract.webp",
+        alt: "PRISM RUSH title screen over a pink and grey halftone tunnel, with Daily Run, Collection and Settings buttons.",
+        caption: "Attract mode: the autopilot bot plays under the title",
+        layout: "tall",
+      },
+    ],
+    hex: "c8 47 97 36 c6 e9 2f dc b5 1f 8c 2d 59 26 04 d1",
+  },
+  {
+    id: "lumi",
+    index: "15",
+    accession: "Esn-0205",
+    section: "software",
+    kind: "kext",
+    title: "Lumi: a light meter for film cameras",
+    year: "2026",
+    role: "Exposure maths · iOS engineering · Camera pipelines",
+    blurb: "An offline iPhone light meter for film photographers that turns the phone's auto-exposure into a physical EV and recommends settings a real film camera can be set to.",
+    wallText: [
+      "Lumi is an iPhone light meter for people shooting film cameras with no working meter. It reads the camera's own auto-exposure settings as an absolute exposure value at ISO 100, offsets it by how many stops the metered patch sits from middle grey in linear light, and applies the film's ISO and the photographer's compensation. Average, centre-weighted, spot and matrix modes are built in, with 23 film and 12 camera profiles.",
+      "A cost-based solver then chooses among the settings that exist on the chosen camera. Inside a third of a stop error is free, underexposure costs three times overexposure, and a shutter too slow to hand-hold costs most. On a Lubitel 166 with Portra 160 in dim light (EV 10) it returns f/4.5 at 1/60, where ranking by exposure error alone picked a shaky 1/15. Long exposures get per-film reciprocity correction.",
+      "The 54 unit tests passed in the last saved run, and a support and privacy site is live, but Lumi is not on the App Store and its accuracy against a reference meter has not been measured. It grew out of Lubitel Meter, an earlier app for one camera that adds a LiDAR focus readout and depth-of-field zones; whether depth arrives on the device is still unconfirmed.",
+    ],
+    tags: ["iOS", "Film photography", "Exposure", "Computational photography", "AI-assisted"],
+    tools: ["Swift", "SwiftUI", "AVFoundation", "Vision", "Core Motion", "XcodeGen", "XCTest", "Vercel"],
+    status: "ongoing",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#lumi",
+        kind: "writeup",
+      },
+      {
+        label: "Support and privacy site",
+        href: "https://lumi-meter.vercel.app",
+        kind: "external",
+      },
+    ],
+    report: {
+      src: "/reports/lumi.pdf",
+      title: "Lumi",
+      date: "November 2026",
+      pages: 7,
+      abstract: "An offline iPhone light meter for film cameras, in 3,630 lines of Swift 6. It turns the phone's auto-exposure settings into an absolute EV, offsets it by where the metered patch sits from middle grey, and picks a dial setting by cost: underexposure weighs three times overexposure, and an unholdable shutter weighs most. All 54 unit tests passed. A support site is live, but Lumi is not on the App Store and its accuracy is unmeasured. A predecessor adds a LiDAR focus readout for a Lubitel 166, unconfirmed on device.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/lumi/01-live-meter.webp",
+        alt: "Lumi live meter: f/11 at 1/60 in large type over a gradient scene, ISO 160 and EV 12.7 beneath, a histogram, metering modes, and Portra 160 with a Lubitel Universal 166 selected.",
+        caption: "The live meter in screenshot-demo mode (staged reading, not a measurement)",
+        layout: "tall",
+      },
+      {
+        kind: "image",
+        src: "/work/lumi/02-spot-metering.webp",
+        alt: "Lumi in spot mode, a yellow circle marking the metered spot, with the same f/11 at 1/60 readout.",
+        caption: "Spot metering: a 5% circle placed by tapping",
+        layout: "tall",
+      },
+      {
+        kind: "image",
+        src: "/work/lumi/03-film-picker.webp",
+        alt: "Lumi's film stock picker listing CineStill, Fomapan, Fujifilm Acros and Provia stocks with their bias and dynamic range.",
+        caption: "Film profiles carry ISO, bias, latitude and reciprocity",
+        layout: "tall",
+      },
+    ],
+    hex: "d0 89 99 31 af da 16 78 c8 a2 4c 47 55 01 be 3a",
+  },
+  {
+    id: "intmacro",
+    index: "14",
+    accession: "Esn-0206",
+    section: "software",
+    kind: "drive",
+    title: "Interactive macroeconomics textbook",
+    year: "2026",
+    role: "Interactive explainers · Economic modelling · Static-site engineering",
+    blurb: "A 28-chapter interactive textbook for intermediate macroeconomics, where every model runs as a live simulator in the browser.",
+    wallText: [
+      "A study companion for intermediate macroeconomics, built while taking the course and live on GitHub Pages. Each of its 28 chapters centres on one model, from Solow and Romer growth to the IS curve, dynamic AD-AS with a Taylor rule and a real business cycle. A simulator sits above the fold, then the intuition, the derivation behind a toggle, common confusions and self-check questions.",
+      "The site is built in Quarto with Observable JS: 149 sliders across 45 cells recompute each model in the reader's browser, with no server or Python kernel. It is the fourth version of the idea. The earlier notebook versions needed a running kernel, so the models were ported line for line into JavaScript. Prerequisite chips, a glossary with keyboard-accessible tooltips and track maps are generated from two YAML files.",
+      "A full audit in September 2026 found that the AD-AS simulator's policy rule taught the opposite of the Taylor principle, diverging at the textbook setting. It also found eight chapters whose chart labels silently drew nothing. Both were fixed and verified by hand. Eight build-script tests gate every deploy, but the simulator maths has no automated tests.",
+    ],
+    tags: ["Economics", "Interactive", "Quarto", "Education", "Data visualisation"],
+    tools: ["Quarto", "Observable JS", "Observable Plot", "SCSS", "Python", "pytest", "GitHub Actions"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#intmacro",
+        kind: "writeup",
+      },
+      {
+        label: "Live site",
+        href: "https://ajaiupadhyaya.github.io/intmacro/",
+        kind: "demo",
+      },
+    ],
+    report: {
+      src: "/reports/intmacro.pdf",
+      title: "An Interactive Macroeconomics Textbook",
+      date: "November 2026",
+      pages: 6,
+      abstract: "A 28-chapter interactive companion for intermediate macroeconomics, live on GitHub Pages. Every chapter centres on one model with a simulator: 149 sliders across 45 Observable JS cells, recomputed in the browser with no server or kernel. The models were ported line for line from Python notebooks that needed a live kernel. A September audit fixed an AD-AS policy rule that diverged at the textbook setting and eight charts whose labels drew nothing. Build scripts are tested; the simulator maths is not.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/intmacro/landing.webp",
+        alt: "Landing page with the title Intermediate Macroeconomics, two buttons and a line drawing of the Solow diagram with the steady state marked in red.",
+        caption: "Landing page, live site, November 2026",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/intmacro/solow.webp",
+        alt: "Solow simulator with five parameter sliders above a chart of capital per effective worker rising to a dashed steady-state line at 3.95.",
+        caption: "Solow model simulator at its defaults",
+        layout: "half",
+      },
+      {
+        kind: "image",
+        src: "/work/intmacro/adas.webp",
+        alt: "Dynamic AD-AS simulator with six sliders above a chart in which inflation and the real rate settle at 2 and the output gap closes to zero.",
+        caption: "Dynamic AD-AS with a Taylor rule",
+        layout: "half",
+      },
+    ],
+    hex: "0e d1 53 64 b7 c7 89 78 8d d1 cd 9e 25 3e fb df",
+  },
+  {
+    id: "linkedout",
+    index: "11",
+    accession: "Esn-0209",
+    section: "software",
+    kind: "drive",
+    title: "LunkedIn: a social app for career Ls",
+    year: "2026",
+    role: "Full-stack product · iOS engineering · Database security",
+    blurb: "A satirical social app for posting career setbacks: a native SwiftUI iPhone app and a live Next.js web app sharing one Supabase backend.",
+    wallText: [
+      "LunkedIn turns the professional-network brag inside out. People post an \"L\" (a layoff, a rejection, a failed launch), others pay respects with original reactions, a mock 0–999 L Score ranks how badly it went, and a daily puzzle sorts corporate euphemisms into groups. It is built twice, natively: a 7,578-line SwiftUI iPhone app and a Next.js 16 web app, on one Supabase Postgres backend.",
+      "Because the iPhone app talks to the database directly, every rule lives in Postgres: row-level security on every table, guard triggers, notifications created only by triggers, server-side content filtering before anything is published, reporting, blocking and complete account deletion. 118 database assertions test that layer, and the native app has 118 unit tests, including one that pins the puzzle's shuffle to the web's JavaScript bit for bit.",
+      "The release work went as far as signed builds uploaded to App Store Connect, with a privacy manifest and Apple's account-deletion, blocking and reporting requirements. It is not released: a name and trademark review, a staffed moderation queue and a blocked upload remain. The web app is live, though its public feed was empty when checked in November 2026.",
+    ],
+    tags: ["iOS", "SwiftUI", "Next.js", "Supabase", "Social"],
+    tools: ["Swift", "SwiftUI", "TypeScript", "Next.js", "React", "PostgreSQL", "Supabase", "Vercel"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#linkedout",
+        kind: "writeup",
+      },
+      {
+        label: "Live web app",
+        href: "https://linkedout-silk.vercel.app",
+        kind: "demo",
+      },
+    ],
+    report: {
+      src: "/reports/linkedout.pdf",
+      title: "LunkedIn",
+      date: "November 2026",
+      pages: 7,
+      abstract: "A satirical social app for posting career setbacks, built as a native SwiftUI iPhone app (118 unit tests) and a live Next.js web app on one Supabase backend. Because the phone talks to the database directly, authorization, content filtering, blocking and notifications are enforced in Postgres and covered by 118 database assertions. Signed builds were uploaded to App Store Connect, but the app is unreleased pending a trademark review, staffed moderation and a blocked upload; the live site's public feed was empty on 4 November 2026.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/linkedout/01-feed.webp",
+        alt: "iPhone feed with an 'L of the Day' prompt and fictional posts such as Priya Raman announcing she is 'open to work', each with Pay respects, Console, Repost and Share actions.",
+        caption: "The native iPhone feed (fictional seed posts)",
+        layout: "tall",
+      },
+      {
+        kind: "image",
+        src: "/work/linkedout/02-ranks.webp",
+        alt: "iPhone Biggest Losers leaderboard with rank-by and timeframe filters and the biggest L of the week.",
+        caption: "Biggest Losers leaderboard",
+        layout: "tall",
+      },
+      {
+        kind: "image",
+        src: "/work/linkedout/web-games.webp",
+        alt: "The LunkedIn web app showing the Layoff Lexicon daily puzzle between a navigation rail and side cards.",
+        caption: "The live web app's daily puzzle, November 2026",
+        layout: "wide",
+      },
+    ],
+    hex: "7f fc 36 9b bf 16 e6 f2 27 72 bd a3 25 cd 5d 00",
+  },
+  {
+    id: "faders",
+    index: "12",
+    accession: "Esn-0208",
+    section: "software",
+    kind: "drive",
+    title: "Faders: per-app volume for macOS",
+    year: "2026",
+    role: "Systems audio · Real-time C · macOS engineering",
+    blurb: "A macOS menu-bar app that gives every app its own volume, mute, 200% boost and output device, using Core Audio process taps and a real-time C gain core.",
+    wallText: [
+      "Faders puts a slider for every app that is playing sound in the macOS menu bar. Each adjusted app's audio is captured with a Core Audio process tap, scaled by a small C gain stage and played through a private aggregate device on the chosen output. Apps left at their defaults are never tapped, so they cost nothing.",
+      "Only C runs on the audio thread: no allocation, locks or runtime calls. Every gain change ramps over 10 ms, mute writes exact zeros, unity passes audio through bit for bit, and boost goes through a soft limiter. The Swift layer plans taps as a pure diff, rebuilds them make-before-break, keeps headset microphones out of the output, and stops every tap if the audio permission is withdrawn.",
+      "A built-in self-test measures the result with an independent tap. A gain of 0.25 came out at 0.2505–0.2545 across five logged runs, mute was exactly silent, and the boosted peak matched the limiter's formula. It idles at 15 MB and 0.0% CPU, with 86 unit tests. It has not been published: no remote, no CI run yet, and active-tap cost is unmeasured.",
+    ],
+    tags: ["macOS", "Core Audio", "Real-time audio", "Swift", "C"],
+    tools: ["Swift", "SwiftUI", "C11", "Core Audio", "XcodeGen", "Swift Testing", "GitHub Actions"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#faders",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/faders.pdf",
+      title: "Faders",
+      date: "November 2026",
+      pages: 7,
+      abstract: "A macOS menu-bar app for per-app volume, mute, 200% boost and output routing, built on Core Audio process taps and a 168-line real-time C gain stage that ramps changes over 10 ms and soft-limits boost. An end-to-end self-test with an independent tap measured a 0.25 gain at 0.2505–0.2545 across five logged runs, exact silence on mute, and a boost peak of 0.99999. It idles at 15 MB and 0.0% CPU and has 86 unit tests, but it is unpublished: CI has never run and active-tap cost is unmeasured.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/faders/dsp.webp",
+        alt: "Three charts: the cubic slider-to-gain curve with linear boost above 100%, a 440 Hz sine whose envelope ramps from 1.0 to 0.25 gain over 10 milliseconds, and the soft limiter curve bending toward 1.0 above a 0.9 knee.",
+        caption: "The gain maths: slider curve, 10 ms ramp and soft limiter",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/faders/icon.webp",
+        alt: "The Faders app icon: three white mixing-desk fader knobs on a blue-to-violet rounded square.",
+        caption: "The Faders app icon",
+        layout: "half",
+      },
+    ],
+    hex: "ce f0 81 19 ca 97 bc 5e 37 19 3d 96 2b 10 ed c3",
+  },
+  {
+    id: "cadence",
+    index: "13",
+    accession: "Esn-0207",
+    section: "software",
+    kind: "kext",
+    title: "Cadence: habits and calories, on device",
+    year: "2026",
+    role: "Design systems · iOS engineering · Data modelling",
+    blurb: "An on-device SwiftUI habit and calorie tracker built on one strict design rule: interface chrome is achromatic, and colour appears only where it encodes data.",
+    wallText: [
+      "Cadence tracks habits, food, water, activity and weight on one iPhone, with nothing sent anywhere. Its design system, Control Surface, splits the palette into neutral chrome tokens and hued data tokens, generated in light and dark from one table. No view uses a colour literal, and measured here the chrome greys carry at most a sixth of the chroma of the least saturated data colour.",
+      "The components behave like instruments. Each habit is a seven-tick strip with today rightmost and tappable, the calorie dial stays graphite until you go over budget, and readouts use compressed numerals that never reflow. SwiftData stores schedules flattened into queryable fields and hues by name, so the palette can grow without a migration.",
+      "Streak and energy logic are pure functions that never call a rest day a failure and never promise a goal date, and all 72 tests passed in the saved runs. The app was never shipped: it has no App Store build, widget or sync, and two light-mode data hues fall below the WCAG 3:1 guideline for graphics.",
+    ],
+    tags: ["iOS", "Design systems", "SwiftData", "Accessibility", "AI-assisted"],
+    tools: ["Swift", "SwiftUI", "SwiftData", "Swift Charts", "HealthKit", "Swift Testing", "Figma", "Python"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#cadence",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/cadence.pdf",
+      title: "Cadence",
+      date: "November 2026",
+      pages: 7,
+      abstract: "An on-device iPhone habit and calorie tracker, 9,744 lines of Swift, built on a design system whose rule is that chrome is achromatic and colour is data. Tokens are generated from one table and no view uses a colour literal; measured here, chrome greys carry an OKLCH chroma of at most 0.019 against at least 0.110 for data hues. Streak and energy logic are pure, tested functions, and all 72 tests passed. It was never shipped, and two light-mode data hues fall below WCAG's 3:1 graphics guideline.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/cadence/02-today.webp",
+        alt: "Cadence Today screen: a graphite tick dial reading 1,737 kcal left, with eaten, burned and target figures, macro bars and habit strips.",
+        caption: "Today: the calorie dial stays graphite until you go over budget (demo data)",
+        layout: "tall",
+      },
+      {
+        kind: "image",
+        src: "/work/cadence/03-habits.webp",
+        alt: "Cadence Habits screen: five habits each with a strip of seven coloured ticks, today's tick at the right, on white panels.",
+        caption: "Habits as seven-tick strips, today rightmost (demo data)",
+        layout: "tall",
+      },
+      {
+        kind: "image",
+        src: "/work/cadence/03-insights.webp",
+        alt: "Cadence Insights screen: a 30-day weight line toward a goal and a daily energy bar chart in black with two over-target days in colour.",
+        caption: "Insights: colour marks only the days over target (demo data)",
+        layout: "tall",
+      },
+    ],
+    hex: "bf 93 8f 8d 8c d1 ff a0 a4 be 8d e9 a4 4b 81 b2",
+  },
+  {
+    id: "news-dashboard",
+    index: "10",
+    accession: "Esn-0210",
+    section: "software",
+    kind: "kext",
+    title: "News and markets dashboard",
+    year: "2026",
+    role: "Full-stack engineering · Data pipelines · Backtesting",
+    blurb: "A personal dashboard for news, markets and the economy, with a nine-strategy Quant Lab, built and deployed in four days with 293 backend tests.",
+    wallText: [
+      "A single-user dashboard for news, markets and economics, built between 20 and 23 May 2026 from written specs and test-first plans. It is deployed behind a password on Fly.io, Vercel and Supabase. A FastAPI backend fetches and pre-computes everything on a schedule, so the React front end never waits on a third-party API. It covers 20 FRED indicators, market data, and 22 news feeds grouped into stories by a small local embedding model.",
+      "Its Quant Lab runs nine strategies, from moving-average and momentum classics to signals built on the dashboard's own news and FRED data. Each goes through walk-forward backtests: parameters are chosen on three years, tested on the next, and only the out-of-sample years are stitched into the curve. A nightly job extends every curve by one day, idempotently. Engineering fixes along the way include a vectorbt memory leak (2,334 MB down to 639 MB) and a Postgres overflow the SQLite tests could not catch.",
+      "The repository holds 293 backend tests, 242 front-end unit tests and four end-to-end specs. Re-run today, 291 backend tests pass; two fail after a pandas 3 change, because versions are unpinned. Politics and the AI briefing were never built, and no backtest results were exported. The Quant Lab became the separate quant-trading project.",
+    ],
+    tags: ["Dashboard", "FastAPI", "React", "Backtesting", "News clustering"],
+    tools: ["Python", "FastAPI", "PostgreSQL", "vectorbt", "TypeScript", "React", "D3", "Playwright"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#news-dashboard",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/news-dashboard.pdf",
+      title: "News and Markets Dashboard",
+      date: "November 2026",
+      pages: 6,
+      abstract: "A single-user dashboard for news, markets and economics, built in four days and deployed behind a password. A FastAPI backend pre-computes everything on a schedule: 20 FRED series, market data, and 22 news feeds clustered by local embeddings. A Quant Lab runs nine strategies through walk-forward backtests and extends each curve nightly. There are 293 backend and 242 front-end tests; re-run today, two backend tests fail after a pandas 3 change. No backtest results were exported. The Quant Lab became report No. 07.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/news-dashboard/walkforward.webp",
+        alt: "Thirteen staggered bars from 2015 to 2025, each a three-year training period followed by a one-year orange test period, shifted six months apart.",
+        caption: "The Quant Lab's walk-forward windows, computed with the project's own code",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/news-dashboard/tests.webp",
+        alt: "Bar chart of 293 backend tests by area: Quant Lab 124, platform 63, finance 40, economics 36, news 30.",
+        caption: "Backend tests by area",
+        layout: "wide",
+      },
+    ],
+    hex: "f9 f5 b3 c6 bc 2f 74 b5 57 2a a8 37 1b 2a 06 80",
+  },
+  {
+    id: "bernabeu",
+    index: "09",
+    accession: "Esn-0211",
+    section: "software",
+    kind: "drive",
+    title: "The Bernabéu Bet",
+    year: "2026",
+    role: "Data journalism · Financial analysis · Front-end engineering",
+    blurb: "A scroll-driven data story on how Real Madrid financed the Bernabéu renovation: €1.17bn borrowed against €1.347bn spent, in one self-contained HTML file.",
+    wallText: [
+      "A finished editorial data story about how Real Madrid paid for the Santiago Bernabéu renovation, told as a cold open, four acts and a coda. Its argument rests on two of the club's own figures: €1.17bn borrowed in three loans against €1.347bn invested by June 2025. The roughly €177m gap is why the 2022 Sixth Street deal, €360m for 30% of new stadium businesses for twenty years, reads as necessity rather than flourish.",
+      "The reporting came first. Every figure lives in one data file with a source tag. Checking the planning brief against the FY2024/25 accounts replaced its revenue, EBITDA and profit figures and untangled two loans whose terms had been merged. The revenue series uses a single reporting basis rather than mixing in Deloitte's.",
+      "The page is plain HTML, CSS and JavaScript with no dependencies, built into one 81 KB file. It has four hand-drawn SVG charts, each with a data table, and an opening wall of steel louvers that echoes the stadium's façade. It supports light and dark mode and reduced motion, and passes WCAG AA contrast. It has not yet been published.",
+    ],
+    tags: ["Data journalism", "Scrollytelling", "Finance", "SVG", "Accessibility"],
+    tools: ["HTML", "CSS", "JavaScript", "SVG", "Node.js"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#bernabeu",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/bernabeu.pdf",
+      date: "November 2026",
+      pages: 6,
+      abstract: "A finished scroll-driven data story on how Real Madrid financed the Bernabéu renovation. Two of the club's own figures carry the argument: €1.17bn borrowed in three loans against €1.347bn invested by June 2025, a gap of about €177m that the 2022 Sixth Street deal helped close. Checking the planning brief against the accounts corrected four of five figures. The page is one 81 KB file with four hand-drawn SVG charts, each with a data table. It has not been published.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/bernabeu/hero.webp",
+        alt: "Opening screen: the title The Bernabéu Bet over a pale wall of steel louvers, with 575 million euros borrowed in 2019 and 1.347 billion euros invested by June 2025.",
+        caption: "The cold open",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/bernabeu/escalation.webp",
+        alt: "Step chart of the committed loan facility rising to 1.17 billion euros, with capital invested climbing past it to 1.347 billion.",
+        caption: "The ceiling, and the spending that went through it",
+        layout: "half",
+      },
+      {
+        kind: "image",
+        src: "/work/bernabeu/revenue.webp",
+        alt: "Bar chart of Real Madrid operating revenue by season from 2018/19 to 2024/25, dipping to 653 million and rising to 1,184.7 million, with construction years shaded.",
+        caption: "Revenue while the stadium was a building site",
+        layout: "half",
+      },
+    ],
+    hex: "bd c7 ec 1e 1a 7e aa a5 7d 7e 38 35 45 46 f5 48",
+  },
+  {
+    id: "vitrine",
+    index: "08",
+    accession: "Esn-0212",
+    section: "software",
+    kind: "kext",
+    title: "Vitrine: a calmer Canvas",
+    year: "2026",
+    role: "Browser extensions · Interface design · Front-end performance",
+    blurb: "A Chrome and Firefox extension that replaces the Canvas LMS home page with one calm screen of classes, deadlines and scores, painted from cache in 38 ms.",
+    wallText: [
+      "Vitrine is a Manifest V3 browser extension that takes over the Canvas LMS dashboard with one designed page. It shows the most urgent open assignment set large with the materials it needs, then the rest of the week, a semester line from Canvas's own term dates, and every course with its next deadline and current score. Every other Canvas page stays stock, and a toolbar switch restores the native site at once.",
+      "It runs on the Canvas origin with the student's own session, reads the REST API six requests at a time, and caches responses per user in IndexedDB, so the page paints before the network answers. The design rules (no cards, shadows, gradients or icons; one red that means only 'due soon or missing'; never an invented number) are enforced by tests.",
+      "Built in one day with WXT and Preact, the Home view has 231 test cases. An automated check on a live account passed 9 of 9: first paint from cache in 38 and 103 ms and no flash of the stock page in 334 frames. The other planned views are not built, and it is not in any store.",
+    ],
+    tags: ["Browser extension", "UX design", "Performance", "Caching", "Accessibility"],
+    tools: ["TypeScript", "Preact", "WXT", "IndexedDB", "Vitest", "Playwright"],
+    status: "ongoing",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#vitrine",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/vitrine.pdf",
+      date: "November 2026",
+      pages: 6,
+      abstract: "A Manifest V3 extension for Chrome and Firefox that replaces the Canvas LMS dashboard with one designed page: the most urgent open work, the week, the semester and every course with its score. It reads Canvas's API with the student's session, caches per user in IndexedDB and paints before revalidating. The Home view has 231 tests, and a live check passed 9 of 9, with first paint in 38 and 103 ms. The other planned views are unbuilt; it is not in any store.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/vitrine/home.webp",
+        alt: "The Vitrine home page with invented fixture data: a very large lead assignment title in black with a red due-tonight label, its materials listed beneath, the rest of the week in a right-hand column, a semester tick line, and a six-row course index with scores.",
+        caption: "The Home view, rendered with the project's test fixtures",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/vitrine/timings.webp",
+        alt: "Bar chart on a log scale: painted from cache in 38 and 103 milliseconds, fully refreshed in 1,575 and 2,145 milliseconds, against 300 millisecond and 3 second targets.",
+        caption: "Measured load times on a live account",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/vitrine/home-narrow.webp",
+        alt: "The same home page at a narrower window width, with the course index wrapping into two-line rows.",
+        caption: "The Home view at 800 px",
+        layout: "tall",
+      },
+    ],
+    hex: "d8 a6 41 25 41 1d ba 36 e4 72 73 52 e0 e1 00 3e",
+  },
+  {
+    id: "sheettalk",
+    index: "06",
+    accession: "Esn-0213",
+    section: "software",
+    kind: "kext",
+    title: "SheetTalk: edit spreadsheets in plain English",
+    year: "2026",
+    role: "LLM tool use · Parsers and validation · Full-stack prototyping",
+    blurb: "Describe a spreadsheet change in English; Claude proposes structured actions, a hand-written Excel formula parser validates them, and only approved actions reach the .xlsx.",
+    wallText: [
+      "SheetTalk turns requests such as \"add a profit column and highlight the losses\" into formulas, formatting, charts and reviewable VBA. Its one rule is that Claude never writes into the file: the model can only call a single tool, propose_excel_action, which returns structured JSON actions, or ask a clarifying question in plain text.",
+      "Every action goes through one validation function backed by a hand-written Excel tokenizer and recursive-descent parser, a catalogue of 290 functions with their argument limits, and 19 named checks for problems such as unknown functions, circular references, overwrites and Excel-version clashes. Failures go back to Claude once with the exact errors. Valid actions are previewed live in the browser with HyperFormula, and the download replays only the approved history onto the original workbook with openpyxl.",
+      "Macros get the most friction: VBA is generated as text only, scanned for 14 risky patterns, and delivered as .bas files the user imports by hand. The FastAPI backend has 187 test functions that run as 226 cases, with Claude stubbed out. It is a one-commit prototype from July 2026: never deployed, no screenshots, and no recorded run against the live API.",
+    ],
+    tags: ["LLM tool use", "Spreadsheets", "Parsing", "FastAPI", "Prototype"],
+    tools: ["Python", "FastAPI", "Claude API", "openpyxl", "TypeScript", "Next.js", "HyperFormula", "pytest"],
+    status: "complete",
+    links: [
+      {
+        label: "Read the brief",
+        href: "/publications#sheettalk",
+        kind: "writeup",
+      },
+    ],
+    report: {
+      src: "/reports/sheettalk.pdf",
+      title: "SheetTalk",
+      date: "November 2026",
+      pages: 6,
+      abstract: "Edit a spreadsheet in plain English without letting the model touch the file. Claude can only propose structured actions through one tool; a hand-written Excel formula parser, a 290-function catalogue and 19 named checks validate each action against the real data, with one retry on failure; HyperFormula previews results live; and openpyxl replays only the approved history into the .xlsx. The backend's 187 test functions run as 226 cases with Claude stubbed. It is a single-commit, never-deployed prototype with no recorded live-API run.",
+    },
+    media: [
+      {
+        kind: "image",
+        src: "/work/sheettalk/turn.webp",
+        alt: "Five boxes, Ingest, Propose, Validate, Preview and Replay, joined by arrows, above two JSON tool calls: a valid formula action that fills seven cells and an invalid one rejected for an unknown function.",
+        caption: "How a turn works, with a valid and an invalid proposal from the tests",
+        layout: "wide",
+      },
+      {
+        kind: "image",
+        src: "/work/sheettalk/checks.webp",
+        alt: "Table of formula validation codes such as formula_syntax, unknown_function and circular_reference, each marked as error or warning with what it catches.",
+        caption: "The formula checks: errors block, warnings inform",
+        layout: "wide",
+      },
+    ],
+    hex: "88 3a 84 d9 84 58 70 29 f8 ce f0 a6 c0 1d 50 d3",
+  },
+  // <catalog:end>
 ];
 
 /** Utility: grouped by kind for the Profiler window. */
 export const PROJECTS_BY_KIND: Record<ProjectKind, Project[]> = {
   drive: PROJECTS.filter((p) => p.kind === "drive"),
   kext: PROJECTS.filter((p) => p.kind === "kext"),
+};
+
+/** Utility: grouped by section for /publications, in catalog order. */
+export const PROJECTS_BY_SECTION: Record<ProjectSection, Project[]> = {
+  research: PROJECTS.filter((p) => p.section === "research"),
+  note: PROJECTS.filter((p) => p.section === "note"),
+  software: PROJECTS.filter((p) => p.section === "software"),
 };
 
 export function findProject(id: string | undefined | null): Project | undefined {

@@ -1,0 +1,39 @@
+{
+  "id": "five-dollar-quant",
+  "title": "Five Dollar Quant",
+  "year": "2026",
+  "role": "Execution-cost modelling · Backtesting · Overfitting statistics",
+  "blurb": "Standard quant strategies run from $50,000 down to $5 under a retail cost model: holding survives, but a z-score rule on SPY goes from +3.67% to −2.06% a year.",
+  "wallText": [
+    "How do institutional quant methods degrade as the account shrinks toward zero? The project answers by simulation. A Python engine, fdq, carries a versioned model of retail execution: bid-ask spread, SEC and FINRA fees with one-cent floors, a $1 minimum order, T+1 settlement and next-open fills. The same strategies run at $5, $50, $500, $5,000 and $50,000 on real daily ETF bars from 2016 to 2022, with parameters chosen walk-forward and every result deflated for the number of settings tried.",
+    "Holding is unaffected by size: buy-and-hold SPY returns 11.02% a year at every tier. Trading is not. Every sale pays at least two cents, 0.44% of the $4.50 a $5 account can hold, and across eight rules the return lost tracks the number of exits almost exactly. A z-score reversion rule on SPY goes from +3.67% at $50,000 to −2.06% at $5; trend rules lose 0.4 to 1.6 points. Friction also changes which settings win in training, and the $5 choices lose money even before costs.",
+    "A monthly 60/40 at $5 has 141 orders rejected and executes four trades in six years, yet the $1 minimum protects it: without the minimum, fee floors take a third of its capital. No rule passes the project's deflated-Sharpe gate, and no Sharpe ratio is distinguishable from zero over the 4.8-year test. Paper trading and the machine-learning phase are planned but not built."
+  ],
+  "tags": ["Market microstructure", "Transaction costs", "Backtesting", "Negative result"],
+  "tools": ["Python", "pandas", "NumPy", "SciPy", "Alpaca API", "pytest", "mypy", "matplotlib"],
+  "status": "ongoing",
+  "links": [],
+  "report": {
+    "src": "/reports/five-dollar-quant.pdf",
+    "date": "November 2026",
+    "pages": 12,
+    "abstract": "Standard quant strategies run through a model of retail costs (spread, one-cent SEC and FINRA fee floors, a $1 minimum order, T+1 settlement) at capitals from $5 to $50,000, on real 2016–2022 ETF data. Holding is unaffected by size. A z-score reversion rule on SPY earns 3.67% a year out of sample at $50,000 and loses 2.06% at $5, because each sale pays at least two cents. A 60/40 rebalance at $5 has 141 orders rejected. No rule passes the deflated-Sharpe gate, and no Sharpe ratio is distinguishable from zero."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/five-dollar-quant/capital-sweep.webp",
+      "alt": "Line chart of net annual return against starting capital on a log scale from $2 to $50,000 for three SPY rules. Donchian and moving-average crossover sit near 7.4–7.8% above $50 and dip at small capital; z-score reversion falls from 3.67% to −2.06% at $5 and crosses zero between $10 and $15. A dashed line marks buy-and-hold SPY at 10.70%.",
+      "caption": "Net return against starting capital for three SPY rules, out of sample, 2017–2022.",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/five-dollar-quant/fee-floor.webp",
+      "alt": "Left: round-trip cost on SPY in basis points against position size, falling from 46 bp at $4.50 to 2.5 bp at $450. Right: for eight strategies, return lost to the fee floor at $5 against exits per year, lying along a line of about 0.44 points per exit.",
+      "caption": "The two-cent fee floor per sale, and the return it costs eight strategies at $5.",
+      "layout": "wide"
+    }
+  ],
+  "notes": "Discrepancy with the brief/résumé: the repository does NOT contain triple-barrier labels, purged combinatorial CV or Alpaca paper trading. fdq/ml and fdq/paper are one-line placeholder modules (Phase 3 and 4 of updatedplan.md); Alpaca is used only to download historical bars. What exists: friction model v1.0.0, backtest engine, trend and mean-reversion rules, expanding walk-forward (4 folds, no purge needed for rule-based signals), DSR, CSCV PBO, block bootstrap, pre-registered power. The report says 'planned, not built' and the résumé line may want updating. Verified in files: +3.67% at $50k vs −2.06% at $5 (EXP-003) and 141 rejections for 60/40 at $5 (EXP-001). All three experiments were re-run in reports-src/five-dollar-quant/_work from cached bars with the unchanged engine, config and seed; every saved CAGR, Sharpe, DSR, PBO, trade and rejection count reproduced exactly (charts.py asserts it). New analysis in the report, labelled as such: component decomposition, 19-tier sweep, buy-and-hold over the test folds, 2x/5x stress for EXP-002/003, PBO at $50k, 60/40 drift. Findings worth knowing: (1) Alpaca bars were fetched unadjusted, so all returns exclude dividends and cash earns no interest; (2) 70 of the 60/40 rejections at $5k/$50k are an engine artefact (sale fills at the bid, then a sub-$1 top-up buy is refused); (3) the stress multiplier scales only the spread, not the fee floors, despite fdq/frictions/README.md; (4) the DSR deflates over grid size (9/2/3), not the 36/8/12 'trials' shown in the saved tables; (5) two grid points never trade (z-score 5-day/2.0; MA 50/50); (6) friction_v1.yaml calls spreads 'half-spread' but the code halves them again. Repo's 50 tests pass on a copy (4 Nov 2026). Raw Alpaca/FRED bars not published; only aggregates and a derived portfolio-weight series. .env was never opened. AI-assistance line carried into the colophon from the design spec ('with Claude') and Co-Authored-By commit trailers. No links: no live demo, and GitHub is excluded by site rule. Status set to 'ongoing' because the plan's later phases are unbuilt; change to 'complete' if you prefer to present the three experiments as finished."
+}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Floodlit: World Cup Dashboard and Match Model — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A live Next.js dashboard for the 2026 World Cup, backed by an Elo-seeded Dixon–Coles model that re-simulated the tournament 10,000 times every six hours.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Floodlit"; }
+  .arch-group { break-inside: avoid; }
+  .spec { break-inside: auto; }
+  .arch-row { margin: 10pt 0 2pt; font: 7.5pt/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .arch { margin-top: 4pt; }
+  .arch__box { font-size: 7.4pt; }
+  .shots { --cols: 2; }
+  .notes-list { counter-reset: n; list-style: none; padding-left: 0; }
+  .notes-list > li { counter-increment: n; position: relative; padding-left: 20pt; margin-bottom: 8pt; }
+  .notes-list > li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 1.5pt; font: 8pt/1 var(--mono); color: var(--blue); }
+  td.dim { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0203</span><span>November 2026</span></div>
+  <h1 class="cover__title">Floodlit: a World Cup dashboard and match model</h1>
+  <p class="cover__subtitle">A public Next.js dashboard for the 2026 World Cup, backed by an Elo-seeded Dixon–Coles model that re-simulated the whole tournament 10,000 times every six hours.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Floodlit is a public dashboard for the 2026 World Cup, built in Next.js between 20 and 28 June 2026 and still live: scores, group tables, match pages, a knockout bracket and shareable cards, fed by ESPN's open endpoints through a cached, rate-limited data layer. Behind it, a 1,191-line Python model fits Dixon–Coles team strengths to 49,441 international results and simulates the 48-team tournament 10,000 times; a scheduled job re-ran it every six hours and committed 219 snapshots. On 954 held-out matches it scores a Brier of 0.532 and a log-loss of 0.902, and its probabilities are well calibrated. A plain Elo baseline computed for this brief scores better (0.508), with the whole gap in friendlies. Knockout results were never fed back into the model, so its forecasts were never scored against the tournament.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 17</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Floodlit is a free, public dashboard for following the 2026 World Cup as it happened: live scores, group tables, match pages and a bracket of model probabilities. It is for fans who want the numbers behind a tournament, and it is built so every figure on the page says where it came from.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">0.532</div><div class="stat__label">Brier score on 954 held-out matches (log-loss 0.902); reproduced for this brief</div></div>
+    <div class="stat"><div class="stat__value">135</div><div class="stat__label">Tests: 70 pytest (all pass on re-run) and 65 Vitest</div></div>
+    <div class="stat"><div class="stat__value">219</div><div class="stat__label">Prediction snapshots committed by the six-hourly job, 20 Jun–14 Aug</div></div>
+    <div class="stat"><div class="stat__value">8.3k</div><div class="stat__label">Lines of source: 7,131 TypeScript, 1,191 Python (tests excluded)</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>What it does</h3>
+    <ol>
+      <li><strong>Follows the tournament live.</strong> Fourteen API routes and seven pages cover fixtures, live matches, group tables, match detail with stats, lineups and events, and an interactive knockout bracket. Every response carries its source and whether it was cached.</li>
+      <li><strong>Forecasts the whole tournament.</strong> The model fits attack and defence ratings for 335 national teams, simulates every remaining group match, applies FIFA's tiebreakers and best-third rules, and plays out the knockout rounds, including extra time and penalties.</li>
+      <li><strong>Refuses to publish a bad run.</strong> Each snapshot must pass probability, nesting and conservation checks, and the out-of-sample Brier and log-loss must not slip more than 0.02 from a recorded baseline. If a check fails, the scheduled job fails instead of committing.</li>
+      <li><strong>Runs without paid services.</strong> The first build used Claude for match write-ups and for reading tactical shapes from uploaded frames. Five days in, both were replaced by a deterministic rules engine and a manual checklist, so the public site needs no paid API key.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>The product</h2>
+  <p>The design direction is an editorial sports annual: high-contrast serif display type, monospaced data and a single red accent. The screenshots below were taken from the live site on 4 November 2026, after the tournament had ended. The live feed now holds only the final, and the model pages show the last snapshot the job produced.</p>
+  <figure>
+    <div class="shots">
+      <img src="img/home.png" alt="Floodlit home page: a large serif WORLD CUP masthead in white and red on black, a featured tie showing the final result, and a red results ticker.">
+      <img src="img/predict.png" alt="The Predict page: a header card with snapshot time, 10,000 simulations and Brier and log-loss of 0.532 and 0.902, above a leaderboard of title odds led by Argentina at 22 percent.">
+      <img src="img/bracket.png" alt="The Draw page: a projected-champion panel, a title-odds list, and the start of a knockout bracket with each team's probability of winning its slot.">
+      <img src="img/standings.png" alt="The group tables page: large italic group letters with four-team tables, qualified teams in red, and a model qualification probability beside each team.">
+    </div>
+    <figcaption><b>Figure 1.</b> Home page (top left); the forecast page with the model's calibration scores in its header (top right); <i>The Draw</i>, the knockout bracket, where each slot shows the simulated chance that each team fills it (bottom left); group tables with qualification probabilities (bottom right). Desktop captures at 1440 px, cropped.<span class="src">Source: worldcup-sable.vercel.app, captured 4 Nov 2026 with headless Chrome.</span></figcaption>
+  </figure>
+  <p>A visitor can open any match for stats, lineups, a formation diagram that draws itself in chalk, and the event log, or ask the match page a question. The bracket is keyboard- and touch-navigable: selecting a team traces its path through every round, and a reduced-motion mode disables the animation. Each match and the bracket render a 1200 × 630 share card through <span class="mono">next/og</span>.</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>How it is built</h2>
+  <p>Two independent halves meet at a set of JSON files. The model runs offline on a schedule and commits its output to the repository. The web app reads those files at build and request time, and fetches live match data itself.</p>
+  <dl class="spec">
+    <dt>Web</dt><dd>Next.js 16.2 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4, TanStack Query; 38 components</dd>
+    <dt>Model</dt><dd>Python 3.12 with NumPy and SciPy only (L-BFGS-B for the fit); managed with uv</dd>
+    <dt>Data</dt><dd>A public dataset of international results for history; ESPN's open scoreboard and summary endpoints for live data; the verified FIFA Annex C table (495 rows) for third-place slotting</dd>
+    <dt>State</dt><dd>Upstash Redis REST for shared cache and rate limits, with an in-memory fallback</dd>
+    <dt>Deployment</dt><dd>Vercel, auto-deploying from main; GitHub Actions for the six-hourly model run and a web CI gate (lint, type-check, build)</dd>
+    <dt>Timeline</dt><dd>312 commits, 20 June to 14 August 2026: 97 by hand, 215 automated snapshot refreshes</dd>
+  </dl>
+  <div class="arch-group">
+  <div class="arch-row">Offline model · Python, every 6 hours on GitHub Actions</div>
+  <div class="arch" role="img" aria-label="Model pipeline: results history to strength fit to Monte Carlo to validation gates to committed JSON snapshots.">
+    <div class="arch__box"><b>History</b>results.csv: 49,441 scored internationals since 1872, plus live ESPN fixtures</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Strength fit</b>Elo-seeded Dixon–Coles, 365-day half-life, friendlies at 0.4 weight</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Simulation</b>10,000 tournaments, seed 42: groups, best thirds, Annex C, knockouts</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Gates</b>Range, nesting and conservation checks; calibration non-regression</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Snapshots</b>predictions, ratings, calibration and topology JSON, committed by a bot</div>
+  </div>
+  <div class="arch-row">Web app · Next.js 16 on Vercel</div>
+  <div class="arch" role="img" aria-label="Web pipeline: ESPN or API-Football to the data orchestrator to the cache to route handlers and pages, which also read the snapshots.">
+    <div class="arch__box"><b>Providers</b>ESPN open endpoints (default); API-Football free tier if a key is set</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>lib/data.ts</b>Normalises both into one type contract; falls back to ESPN on any error</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Cache</b>In-memory L1, Upstash Redis when configured; TTL 60 s live, 5 min tables, 1 h finished</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Routes and pages</b>14 API routes, 7 pages, share cards; rate-limited analysis</div>
+  </div>
+  <p class="table-note" style="margin-bottom:10pt">Figure 2. System overview. Counts and settings from the source files.</p>
+  </div>
+
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+  <ol class="notes-list">
+    <li><strong>Fitting 335 teams without leaking the future.</strong> Each team gets an attack and a defence parameter, with sum-to-zero constraints, a shared home advantage and the Dixon–Coles low-score correction ρ. The likelihood decays with a 365-day half-life. <span class="mono">fit_strengths</span> drops every match after its <span class="mono">as_of</span> date before computing anything, including the Elo prior, so a backtest cannot see later results. Teams with few matches are anchored by an Elo prior, scaled to the size of the likelihood so it acts as a fixed number of pseudo-matches per team rather than vanishing. ρ is bounded at or below zero, and the score matrix is clamped and renormalised, because a positive ρ can push corrected low-score cells negative.</li>
+    <li><strong>Simulating the new 48-team format exactly.</strong> 2026 has twelve groups of four, and the eight best third-placed teams advance. Which group's third-placed team meets which group winner depends on which eight groups supply them: FIFA's Annex C, a 495-row table. The repository installs a verified copy and validates it on load. A combination it cannot find is treated as a data error and stops the run rather than guessing. Group standings apply FIFA's tiebreakers, including head-to-head among tied teams. Drawn knockout ties go to extra time at a third of the normal scoring rate, then to penalties decided by a coin weighted by the two teams' overall strength.</li>
+    <li><strong>Keeping a million draws cheap.</strong> One run samples on the order of a million scorelines, but the number of distinct pairs of expected goals is bounded by the fixtures, so the corrected score matrix for each pair is computed once and cached (<span class="mono">lru_cache</span> on λ<sub>home</sub>, λ<sub>away</sub> and ρ). The calibration backtest is capped at the latest 3,000 eligible matches to keep the scheduled job's runtime bounded.</li>
+    <li><strong>Gates before publishing.</strong> <span class="mono">validate_predictions</span> rejects a snapshot when any probability leaves [0, 1], when a team's chance of reaching a later round exceeds its chance of reaching an earlier one, or when the totals for a round exceed the number of places in it. The calibration check compares each run with <span class="mono">calibration_baseline.json</span> and fails if Brier or log-loss worsens by more than 0.02. Regression tests lock in two fixes from 28 June: normalising the cached score matrix, and the conservation guard for a partly decided field.</li>
+    <li><strong>A data layer that degrades instead of breaking.</strong> Both providers are mapped into one set of types, so nothing downstream sees a raw payload. Matches that kick off soon switch to the 60-second live TTL, so the change from scheduled to live appears within about a minute. One review pass applied 42 findings in a single commit. These gated the cache-bypass flag behind an admin token, stopped error responses from echoing internal URLs, parsed stoppage-time clocks such as 45'+2, and hid stat bars a source omitted instead of drawing a false 0–0. The same habit shows in frame review: once the paid vision step was retired, the upload route stopped claiming to see the image and now returns a match-specific checklist that says it performs no computer vision.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Model evaluation</h2>
+  <p>The model scores itself on every run with a frozen-cutoff backtest: it fits strengths once on all matches up to a year before the latest result, then predicts every later match between two teams it knows. In the committed data that window runs from 21 June 2025 to 20 June 2026 and holds 954 matches (458 home wins, 224 draws, 272 away wins), including the first 36 matches of the World Cup. Brier sums the squared error over the three outcomes, so a uniform guess scores 0.667. Re-running the backtest for this brief from a copy of the repository reproduced the saved scores to every digit: Brier 0.531633, log-loss 0.901719.</p>
+  <figure>
+    <img src="fig/calibration.svg" alt="Left: reliability diagram with ten points close to the diagonal, from 5 percent predicted and observed up to 95 percent predicted and observed; the largest gap is 55 percent predicted against 50 percent observed. Right: bar chart of how many forecasts fall in each probability bin, peaking at 746 in the 20 to 30 percent bin.">
+    <figcaption><b>Figure 3.</b> Left: each match contributes three forecasts (home, draw, away), binned by predicted probability; the dot is the bin's mean prediction against how often that outcome happened, sized by count. The dashed diagonal is perfect calibration. Right: forecasts per bin. The largest miss is the 50–60% bin (55% predicted, 50% observed, n = 179).<span class="src">Source: worldcup/data/predictions/calibration.json (generated 14 Aug 2026).</span></figcaption>
+  </figure>
+  <p>Calibration is good: where the model says 25%, the outcome happened 27% of the time over 746 forecasts. But calibration shows only that the probabilities are honest, not that they are sharp, and the project never compared its model with a simpler one. Table 1 adds that comparison.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> The same 954 held-out matches scored by four forecasters. Lower is better for Brier and log-loss. Hit rate is how often the most likely outcome happened.</caption>
+      <thead><tr><th>Forecaster</th><th class="num">Brier</th><th class="num">Log-loss</th><th class="num">Hit rate</th></tr></thead>
+      <tbody>
+        <tr><td>Uniform, one third each</td><td class="num">0.667</td><td class="num">1.099</td><td class="num dim">—</td></tr>
+        <tr><td>Base rates from the four years before the cutoff</td><td class="num">0.633</td><td class="num">1.051</td><td class="num">48.0%</td></tr>
+        <tr class="hl"><td>Dixon–Coles as shipped (friendlies weighted 0.4)</td><td class="num">0.532</td><td class="num">0.902</td><td class="num">57.8%</td></tr>
+        <tr><td>Dixon–Coles before the friendly down-weight (saved note)</td><td class="num">0.523</td><td class="num">0.886</td><td class="num dim">—</td></tr>
+        <tr><td>The model's own Elo ratings, draw share fixed at 22.9%</td><td class="num">0.508</td><td class="num">0.870</td><td class="num">62.2%</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Competitive matches only (629): Dixon–Coles 0.502, Elo 0.500. Friendlies (325): 0.590 against 0.525. Baselines computed for this brief with the repository's own elo.py, frozen at the same cutoff.</div>
+  </div>
+  <p>The comparison is a useful negative result. A plain Elo forecast, built from the ratings the model already computes as its prior, beats the full model overall. The gap sits entirely in friendlies (0.065 apart); on the 629 competitive matches the two are level. That fits a recorded choice: on 27 June the friendly weight was cut to 0.4, accepting a Brier cost of about 0.009 to stop the title odds concentrating on one team. Tuning that weight against this baseline is the obvious next step, and one frozen window is a thin basis for either verdict.</p>
+  <figure>
+    <img src="fig/title_odds.svg" alt="Line chart of the probability of winning the Cup for Argentina, Morocco and Spain across 218 snapshots from 21 June to 14 August. Argentina rises from 25 to about 36 percent during the group stage, drops to 24 percent on 28 June when the model changed, then stays flat near 23 percent for seven weeks.">
+    <figcaption><b>Figure 4.</b> Title odds in every saved snapshot. The drop on 28 June is a model change, not a result; one scheduled run that day still used the old code, causing the spike. After the group stage the lines go flat: the simulator conditions on settled group matches but has no path for settled knockout ties, so every later run restarted from the round of 32.<span class="src">Source: worldcup/data/predictions/history/*.json (218 non-empty snapshots).</span></figcaption>
+  </figure>
+  <p>Figure 4 shows the model's main gap. Group results flowed in through the live feed and the odds moved as they should; knockout results never did. The job kept running for seven more weeks, publishing a bracket frozen at the round of 32, and the live site still serves a 15 September snapshot with Argentina at 22% to win. The 219 snapshots would support scoring each pre-match forecast against the real results, but that has not been done, so there is no post-tournament evaluation.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Quality</h2>
+  <ul>
+    <li><strong>Model tests.</strong> 70 pytest functions in 15 files cover Elo, the strength fit and its leak guard, the score matrix, tiebreakers, Annex C slotting, knockouts, snapshot validation and an end-to-end run on a small fixture. Run on a copy for this brief: 70 passed in 20 seconds.</li>
+    <li><strong>Web tests.</strong> 65 Vitest cases in 9 files cover the bracket tree and path tracing, the topology contract, qualification maths, prediction joins, share cards, the cache and the rate limiter (counted, not re-run).</li>
+    <li><strong>CI and gaps.</strong> A web workflow runs lint, type-check and a production build on every push that touches the app, and the model's validation gates stop a bad snapshot reaching the site. No tests cover the React components or pages, and nothing measures front-end performance. The ESPN endpoints are undocumented and can change without notice. xG is not available from the free source, and the UI says so rather than showing zeros.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Status and limits</h2>
+  <p><strong>Deployed and public</strong> at <a href="https://worldcup-sable.vercel.app">worldcup-sable.vercel.app</a>. All five planned phases shipped (data layer, analysis, frame review, share cards, public app), and the bracket followed on 28 June, when development stopped.</p>
+  <ul>
+    <li><strong>The forecasts were never scored against the tournament.</strong> Knockout results were never ingested and the history file stops at 20 June, so the model never learned from the tournament's later matches.</li>
+    <li><strong>The analysis text is rule-based.</strong> Since 25 June, match write-ups come from templates driven by score state, formations, stat differences and event timing. They are free and auditable, but generic. The Claude-backed versions and the vision step exist only in the git history.</li>
+    <li><strong>The model is simple by design.</strong> It uses goals only (no xG, lineups or injuries), and the bookmaker-blend code path is wired in but has no market data. Every simulated match is treated as neutral, including the host nations' home games.</li>
+  </ul>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Sources and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>~/Documents/worldcup, last commit 8e66824 (14 Aug 2026). Planning spec ~/Documents/handofffileworldcupproject.md (20 Jun 2026).</dd>
+    <dt>Code read</dt><dd>model/model/ (fit, simulation, backtest, snapshot gates); lib/ (data, cache, espn, free-analysis, rateLimit, bracket); app/api/; .github/workflows/.</dd>
+    <dt>This brief</dt><dd>Backtest and baselines recomputed from a copy of model/ in a scratch folder (saved outputs: calibration.json, calibration_baseline.json, 219 snapshots). Nothing was written to the repository; its key file was not opened.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 17 · November 2026 · Set in Charter, Archivo Black and Courier New. 64 of the repository's 97 hand-made commits carry a Claude Code co-author trailer.</div>
+</section>
+
+</body>
+</html>

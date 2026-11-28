@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>When ChatGPT Went Dark — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="Italy's 2023 ChatGPT ban and Wikipedia reading: a sealed power check showed the design could not detect a plausible effect, so the study stopped before looking at the outcome.">
+<link rel="stylesheet" href="../report.css">
+<style>
+:root { --running-title: "When ChatGPT Went Dark"; }
+.eq .where { display: block; margin-top: 3pt; font: normal 8pt/1.4 var(--sans); color: var(--muted); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Note · Esn-0104</span><span>November 2026</span></div>
+  <h1 class="cover__title">When ChatGPT Went Dark</h1>
+  <p class="cover__subtitle">Italy's 2023 ChatGPT ban and Wikipedia reading: a study built to stop if its sealed power check said it could not see a plausible effect. It stopped.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>For four weeks in spring 2023 Italy blocked ChatGPT. This study asked whether that changed how much Italians read Wikipedia, using Wikimedia's differentially private pageviews with 27 European countries as controls. Before writing a plan or looking at 2023, it ran a power check on sealed 2017–2022 data: 50 placebo bans laid over years in which nothing happened. The smallest detectable effect was about 15% for the concept-matched design and 20% for the primary topic contrast, far above any plausible effect. By its own stop rule, the study stopped.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 22</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Italy's data-protection authority ordered ChatGPT offline on 31 March 2023, and access returned on 28 April. A block that switches on and then off is a rare natural experiment. The question was whether Italians read more Wikipedia without the chatbot, or less. This note's answer is that the available data cannot tell, and that the study established this before it looked.</p>
+
+  <div class="stats" style="--cols:3">
+    <div class="stat"><div class="stat__value">+15.3%</div><div class="stat__label">Smallest detectable effect, concept-matched design (80% power, 5% two-sided)</div></div>
+    <div class="stat"><div class="stat__value">+20.1%</div><div class="stat__label">Smallest detectable effect, primary contrast of explanatory against news pages</div></div>
+    <div class="stat"><div class="stat__value">3.7×</div><div class="stat__label">Noise across placebo periods relative to what page sampling explains</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>The outcome stayed sealed.</strong> Every module refuses dates after 31 December 2022. The only 2023 data ever touched was one day, downloaded during scoping to count published rows and then deleted. A pre-registered plan written today could still be blind.</li>
+      <li><strong>The noise is too large for the question.</strong> Laid over 50 periods of 2017–2022 with no ban, the 2023 window gives Italy placebo "effects" with a standard deviation of 0.050 log points on the best outcome. A real effect would need to exceed about 15% to be detected with 80% power.</li>
+      <li><strong>More data would not fix it.</strong> The noise is a shock to Italian reading as a whole, 3.7 times what page sampling explains. In the topic contrast about two-thirds of it is shared by whole topics, which leaves a floor of about 16% however many pages 2023 adds.</li>
+      <li><strong>Stopping followed a rule set in advance.</strong> The scoping memo wrote the stop rule before the check ran. A believable effect is a few percent; every design needs 13% or more. An earlier, more hopeful projection of 7–8% was tested, rejected and marked superseded.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>What was done</h2>
+  <p><strong>The shock.</strong> After a data breach, Italy's Garante ordered a halt on 31 March 2023 and OpenAI geoblocked the country that evening; access returned on 28 April. Only ChatGPT was blocked (the API, Bing Chat and VPNs stayed open), so any estimate is the effect of losing easy access. A novelty check found six papers using the ban, on GitHub, Stack Overflow, analyst forecasts, stock returns and hotel reviews, and none on Wikipedia reading. Theory gives no sign: ChatGPT may have stood in for Wikipedia, or sent readers to it.</p>
+  <p><strong>Data.</strong> Wikimedia publishes daily pageviews by country, project and page, with differential-privacy noise added and small rows withheld. The study downloaded the pre-2023 release only up to the seal: 2,147 days from 9 February 2017 to 31 December 2022, for Italy and 27 European donors where ChatGPT was available in 2023. Italy averages 3,789 published page rows a day. A manifest records every file's URL, retrieval time and SHA-256.</p>
+  <p><strong>Design.</strong> The planned estimate compares the same concept across languages: pages are matched by Wikidata item, so Italians reading <i>Fotosintesi clorofilliana</i> are set against the French reading <i>Photosynthèse</i> on the same days. For a block split into pre, ban and post periods, Italy's ban effect is a difference in differences of mean log views:</p>
+  <div class="eq">β = (m<sub>IT,ban</sub> − m<sub>IT,pre</sub>) − mean<sub>c</sub>(m<sub>c,ban</sub> − m<sub>c,pre</sub>)<span class="lbl">(1)</span><span class="where">per item held by Italy and at least three donors c, then averaged over items</span></div>
+  <p>Two simpler outcomes, total views and views on always-published pages, were also candidates. A sharper secondary test was a triple difference inside Italy: pages a 2023 chatbot answers well (science, maths, history, philosophy) against pages read because something just happened (media, sport, biographies). Topic labels came from Wikimedia's topic model, which reads an article's links, not its traffic, so labelling was blind to the outcome.</p>
+  <p><strong>The power check.</strong> With one treated country, clustered standard errors mean little, so the noise has to be measured. The 2023 layout (53 pre-days, 29 ban days, 26 post-days) was laid over the sealed years as placebo blocks stepped 29 days apart, so no two share a ban window. Nothing happened in those blocks; every β is noise, and its spread is the noise the real estimate would carry. Blocks touching Italy's COVID period (21 February 2020 to 27 June 2021) were left out, leaving 50 of 71. Then</p>
+  <div class="eq">MDE = (t<sub>0.975, n−1</sub> + t<sub>0.80, n−1</sub>) · sd(β<sub>placebo</sub>), &nbsp; n = 50<span class="lbl">(2)</span></div>
+  <p>The scoping memo set the rule first: if the detectable effect exceeds any plausible share of Italian information-seeking that ChatGPT held in spring 2023, stop or reshape the study before results, not after.</p>
+</section>
+
+<section class="major">
+  <h2><span class="n">03</span>Result</h2>
+  <p>On the concept-matched outcome, Italy's 50 placebo estimates have a standard deviation of 0.0498 log points, which Equation (2) turns into a minimum detectable effect of +15.3% in views. Several placebos, in years with no ban, exceed anything a four-month-old chatbot could plausibly have done (Figure 1). The other designs fare worse (Figure 2): total views need +50.1%, and the rank test the plan would use, where Italy must post the largest estimate of all 28 countries, needs +17.3%.</p>
+
+  <figure>
+    <img src="fig/placebos.svg" alt="Dot chart of 71 placebo ban effects for Italy from 2017 to 2022. The 50 used blocks scatter between about −10% and +13%, many outside a ±5% band. Dashed lines mark the detectable thresholds at +15.3% and −13.3%. The 21 COVID-period blocks, shown hollow, range from −21% to +32%.">
+    <figcaption><b>Figure 1.</b> Italy's placebo "ban effects" on the concept-matched outcome: the 2023 window laid over 2017–2022, dated by each placebo ban's start. Dashed: the minimum detectable effect in each direction. Shaded: ±5%, standing in for the "few percent" the power memo judged believable.<span class="src">Source: italy-chatgpt-ban/data/derived/placebos.parquet (outcome C, Italy); MDE recomputed and matched to docs/power.md.</span></figcaption>
+  </figure>
+
+  <figure>
+    <img src="fig/mde.svg" alt="Horizontal bar chart of minimum detectable effects: aggregate views 50.1%, core pages 41.0%, concept-matched 15.3% and 13.0%, substitutable vs news 20.1%, STEM vs news 23.3%, humanities vs news 28.8%. Black ticks on the topic bars mark floors of 16.2%, 16.8% and 23.5%. A shaded band from 0 to 5% sits left of every bar.">
+    <figcaption><b>Figure 2.</b> Minimum detectable effect by design. Blue: Italy against donors. Orange: topic contrasts inside Italy; the black tick is the floor if 2023 supplied unlimited pages.<span class="src">Source: italy-chatgpt-ban/docs/power.md (generated tables, 25 Oct 2026); A–C recomputed from data/derived/placebos.parquet.</span></figcaption>
+  </figure>
+
+  <p><strong>Why more data does not help.</strong> If pages varied independently, the item average in a block would have a standard error of 0.0114; across blocks it varies by 0.0427. That shock is common to all Italian reading, so the 2023 release's four times as many rows cannot average it away. A topic contrast should difference it out, and a random page split would reach +6.8%, but real topics carry shocks of their own, 1.73 times the item-level noise. A nine-block run on 2022 missed this and projected 7–8%; the record marks that figure superseded.</p>
+</section>
+
+<section class="major">
+  <h2><span class="n">04</span>Limits and what it shows</h2>
+  <p><strong>Why stopping was correct.</strong> A 13% overall move would mean the ban changed about one Italian article view in eight. A 16% move on explanatory pages would mean they gained a sixth in four weeks, against a chatbot four months old and easy to reach through a VPN. The closest evidence, on GitHub output, found a drop of about half that lasted two business days. Effects of a few percent are believable, and this data cannot see them. Running the study anyway would have produced an interval spanning every plausible answer, and a temptation to report whichever subgroup crossed a line.</p>
+
+  <div class="note"><b>Scope and grade of evidence</b>Real, public data (Wikimedia's differentially private pageviews), 2017–2022 only. Every estimate here is a placebo, noise by construction. No effect of the ban was estimated and no pre-analysis plan was signed.</div>
+
+  <ul>
+    <li><strong>"Plausible" is a judgment,</strong> reasoned from ChatGPT's reach in spring 2023, not measured. The thresholds sit far enough above a few percent that the verdict does not hinge on the exact line.</li>
+    <li><strong>The noise estimate has its own error.</strong> A standard deviation from 50 blocks has a 95% range of about 0.84 to 1.25 times its value; at the low end the concept-matched threshold is still about 13%.</li>
+    <li><strong>2023 data are released differently,</strong> with Gaussian noise and a 90-view threshold against Laplace noise and 450 views before. The check projects that change; it cannot test it without breaking the seal.</li>
+    <li><strong>The COVID rule was checked both ways.</strong> Including those 21 blocks raises the concept-matched standard deviation from 0.050 to 0.073, so the rule removes Italy-specific noise rather than flattering the result.</li>
+  </ul>
+
+  <p><strong>What remains possible.</strong> Because nothing has seen 2023, two honest follow-ups stay open: a pre-registered bounding note reporting the effects the concept-matched estimate rules out (roughly anything beyond ±10% at 95%), or a less noisy outcome, such as editing activity, with its own sealed power check.</p>
+
+  <div class="appendix">
+    <h3>Data and reproducibility</h3>
+    <dl>
+      <dt>Repository</dt><dd>italy-chatgpt-ban (package wikiban), one commit, af4f8e9, 25 Oct 2026; not public. Recorded as stopped the same day.</dd>
+      <dt>Data</dt><dd>Wikimedia country_project_page_historical, 9 Feb 2017 – 31 Dec 2022, about 5.9 GB raw, retrieved 25 Oct 2026; data/raw/MANIFEST.json has a SHA-256 for every file. Not redistributed.</dd>
+      <dt>Outputs</dt><dd>docs/power.md (verdict and generated tables); data/derived/placebos.parquet (β for every outcome, block and country).</dd>
+      <dt>Tests</dt><dd>13 tests (15 cases) in tests/test_power.py: estimators recover planted effects on synthetic panels; every module refuses dates after the seal.</dd>
+      <dt>Software</dt><dd>Python 3.12, polars 2.0, numpy 2.5, scipy 1.18.</dd>
+      <dt>This note</dt><dd>Both figures redrawn from placebos.parquet; the A–C thresholds recomputed and asserted equal to docs/power.md; topic-contrast values copied from its generated tables.</dd>
+    </dl>
+  </div>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 22 · November 2026 · Set in Charter, Archivo Black and Courier New. The repository's commit record credits AI coding assistance (Claude).</div>
+</section>
+
+</body>
+</html>

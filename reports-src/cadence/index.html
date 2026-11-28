@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cadence — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="An on-device SwiftUI habit and calorie tracker built on a strict design system, Control Surface: chrome is achromatic, colour is data.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Cadence"; }
+  .arch2 { margin: 12pt 0 4pt; font: 7.6pt/1.38 var(--sans); break-inside: avoid; }
+  .arch2 .row { display: flex; align-items: stretch; }
+  .arch2 .box { flex: 1; padding: 6pt 7pt; border: 0.75pt solid var(--ink); background: #fff; }
+  .arch2 .box.hl { background: var(--wash); border-color: var(--blue); }
+  .arch2 .box.quiet { border-color: var(--rule); }
+  .arch2 .box b { display: block; margin-bottom: 2pt; font: 7.2pt/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--blue); }
+  .arch2 .box.quiet b { color: var(--muted); }
+  .arch2 .arrow { flex: 0 0 13pt; align-self: center; text-align: center; color: var(--blue); font: 10pt/1 var(--sans); }
+  .arch2 .down { display: flex; padding: 1pt 0; color: var(--blue); font: 10pt/1.2 var(--sans); }
+  .arch2 .down span { flex: 1; text-align: center; }
+  h3 .k { font: 8pt/1 var(--mono); color: var(--blue); margin-right: 5pt; letter-spacing: .04em; }
+  .shots.phone { gap: 9pt; }
+  .shots.three { --cols: 3; width: 74%; margin-left: auto; margin-right: auto; }
+  .shotlabels { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 9pt; margin-top: 4pt; font: 7.2pt/1.35 var(--mono); color: var(--muted); }
+  .shotlabels.three { --cols: 3; width: 74%; margin-left: auto; margin-right: auto; }
+  .sw { display: inline-block; width: 15pt; height: 9pt; vertical-align: -1pt; border: 0.5pt solid var(--rule); margin-right: 3pt; }
+  .sw.d { margin-right: 0; }
+  td.hex { font: 7.4pt/1.35 var(--mono); color: var(--muted); }
+  td.warn { color: #b8401a; }
+  .eq { font-size: 10pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0207</span><span>November 2026</span></div>
+  <h1 class="cover__title">Cadence</h1>
+  <p class="cover__subtitle">An iPhone habit and calorie tracker that keeps everything on the device, built on one strict design rule: chrome is achromatic, and colour appears only where it encodes a measurement.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Cadence is a SwiftUI app with SwiftData storage, HealthKit integration and a barcode scanner: 9,744 lines of Swift in 57 files, plus 710 lines of tests. Its design system, Control Surface, splits the palette into neutral chrome tokens and hued data tokens. Both are generated from one table in light and dark versions, and no view in the app uses a colour literal. Measured for this brief, the chrome tokens carry an OKLCH chroma of at most 0.019, against at least 0.110 for every data colour. Streak and energy logic are pure functions that refuse to call a rest day a failure or promise a goal date. All 72 tests passed in the saved runs of 9 July 2026. The app was never shipped: it has no App Store build, widget or sync, and two light-mode data hues fall below the WCAG 3:1 guideline for graphics.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 13</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Cadence tracks habits, food, water, activity and weight for one person, on one phone, with nothing sent anywhere. It is built like an instrument rather than a coach. The interface is graphite on chalk, numbers print tall and narrow, and colour turns up only when it is saying something.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">72</div><div class="stat__label">Swift Testing tests; both saved runs (9 Jul 2026) passed all 72</div></div>
+    <div class="stat"><div class="stat__value">10,454</div><div class="stat__label">Lines of Swift: 9,744 in the app (57 files) plus 710 in tests</div></div>
+    <div class="stat"><div class="stat__value">0</div><div class="stat__label">Colour literals in views; 360 references go through Palette</div></div>
+    <div class="stat"><div class="stat__value">8</div><div class="stat__label">SwiftData models; no network calls, no third-party packages</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Highlights</h3>
+    <ol>
+      <li><strong>A design system enforced at the token layer.</strong> <span class="mono">Palette</span> has three parts: chrome (nine neutrals), data (eight habit hues and three macronutrient colours) and state (three). A script generates every token as an asset-catalogue colour in light and dark and records the WCAG contrast reasoning.</li>
+      <li><strong>Instrument components.</strong> Each habit is a seven-tick "Cadence Strip" with today rightmost and tappable. The calorie gauge is a graphite tick dial that changes colour only when you go over budget. Readouts use SF Pro Compressed Black with monospaced digits, so numbers never reflow as they count.</li>
+      <li><strong>An on-device data model built for queries.</strong> Schedules are flattened into a kind, a weekday bitmask and a weekly quota, so SwiftData can filter them. Hues are stored by name so the palette can grow without a migration, and there is one log per habit per day.</li>
+      <li><strong>Arithmetic that is honest about itself.</strong> Today never breaks a streak, unscheduled days are not misses, and quota habits streak in weeks. Energy targets use Mifflin–St Jeor with a safe floor. The app gives an approximate number of weeks to a goal weight, never a date.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="major">
+  <h2><span class="n">02</span>The product</h2>
+  <p>Five tabs (Today, Habits, Food, Activity, Insights) sit behind a floating tab bar with a central add button. Today puts the calorie budget on a segmented dial, with macronutrients, the habits due, steps, energy, water and weight below. Habits can be daily, on chosen weekdays or <i>n</i> times a week, and either done/not-done or counted ("6 of 8 glasses"). Food has a 140-item bundled catalogue, favourites, custom foods and an EAN/UPC barcode scanner. Insights draws weight against a goal line and daily energy against target.</p>
+  <figure>
+    <div class="shots phone" style="--cols:4">
+      <img src="img/02-today.jpg" alt="Today screen: a tick dial with 1,737 kcal left, 490 eaten, 505 burned and a 1,721 target, then protein, carb and fat bars and a habits list with seven-tick strips.">
+      <img src="img/03-habits.jpg" alt="Habits screen: Morning walk, Drink water, Read, No phone in bed and Stretch, each with a strip of seven coloured ticks and today's tick at the right, and Strength under other days.">
+      <img src="img/03-food.jpg" alt="Food screen: 1,737 kcal left with macros, then Breakfast and Lunch sections listing foods with portions and calories.">
+      <img src="img/03-insights.jpg" alt="Insights screen: a 30-day weight line falling 1.8 kg toward a goal line, with the note that the goal is about 14 weeks away, and a daily energy bar chart against a target, two bars over target drawn in colour.">
+    </div>
+    <div class="shotlabels"><span>Today</span><span>Habits</span><span>Food</span><span>Insights, 30 days</span></div>
+    <figcaption><b>Figure 1.</b> The four main screens in light mode. On Insights the energy bars are black except the two days over target, the only coloured bars on the chart. Every number comes from the app's built-in demo data (twelve weeks generated from a fixed seed for a fictional user), not from a real person.<span class="src">Source: cadence/artifacts/02-today.png, 03-habits.png, 03-food.png, 03-insights.png (Simulator, iPhone 17 Pro)</span></figcaption>
+  </figure>
+  <figure>
+    <div class="shots phone three">
+      <img src="img/01-onboarding.jpg" alt="Onboarding step 1 of 6: the Cadence mark of five vertical capsules, the wordmark CADENCE, and a short explanation that everything stays on the device.">
+      <img src="img/04-today-dark.jpg" alt="Today in dark mode: the same dial reading 1,460 kcal left on near-black, with the same layout.">
+      <img src="img/04-habits-dark.jpg" alt="Habits in dark mode with the same coloured strips on near-black panels.">
+    </div>
+    <div class="shotlabels three"><span>Onboarding, step 1 of 6</span><span>Today, dark</span><span>Habits, dark</span></div>
+    <figcaption><b>Figure 2.</b> Dark mode uses the same tokens with their dark values. Only the habit, macronutrient and state colours carry hue in either mode.<span class="src">Source: cadence/artifacts/01-onboarding.png, 04-today-dark.png, 04-habits-dark.png</span></figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="n">03</span>How it is built</h2>
+  <p>Views never compute anything that matters. Streaks, energy budgets and day totals live in pure services that take plain values, so they can be tested without a database. Views read through SwiftData queries and the design-system components.</p>
+  <div class="arch2" role="img" aria-label="Architecture: feature screens use design-system components and call services; services read and write SwiftData models and HealthKit; the design system's palette is generated from one token table.">
+    <div class="row">
+      <div class="box"><b>Features</b>Today, Habits, Nutrition (barcode), Activity, Insights (Swift Charts), Onboarding, Profile</div>
+      <div class="arrow">→</div>
+      <div class="box hl"><b>Services · pure where it counts</b>StreakEngine, NutritionMath (nonisolated, value in → value out) · HabitService, DayLedger, Targets</div>
+      <div class="arrow">→</div>
+      <div class="box"><b>SwiftData · on device</b>Habit, HabitLog, FoodItem, FoodEntry, WeightEntry, WaterEntry, WorkoutEntry, UserProfile</div>
+    </div>
+    <div class="down"><span>↑</span><span></span><span>↕</span></div>
+    <div class="row">
+      <div class="box hl"><b>Design system · Control Surface</b>Palette (chrome · data · state) · Typeface · Space, Radius, Hit (44 pt) · Motion (respects Reduce Motion) · 13 components</div>
+      <div class="arrow"></div>
+      <div class="box quiet"><b>Tools</b>generate_colorsets.py → 23 colour sets, light and dark · GenerateAppIcon.swift draws the mark</div>
+      <div class="arrow"></div>
+      <div class="box quiet"><b>Optional, local</b>HealthKit read and write · notifications · CSV and JSON export</div>
+    </div>
+  </div>
+  <p class="table-note" style="margin-bottom:10pt">Figure 3. Layers. Names are the repository's own; docs/CONTRACT.md lists the full public surface.</p>
+  <dl class="spec">
+    <dt>Language</dt><dd>Swift 6 with main-actor default isolation; pure logic marked <span class="mono">nonisolated</span>. 9,744 lines in 57 files.</dd>
+    <dt>Frameworks</dt><dd>SwiftUI, SwiftData, Swift Charts, HealthKit, AVFoundation (barcode), UserNotifications. No packages, no network calls.</dd>
+    <dt>Data</dt><dd>All metric, converted for display. A bundled foods.json (140 items). Export to CSV or JSON; a delete-everything action that lists what it deletes.</dd>
+    <dt>Design file</dt><dd>Tokens, text styles, components and screens mirrored in Figma. Figma cannot render SF Pro's width axes, so the file substitutes metric-matched faces and documents the substitution.</dd>
+    <dt>Tests</dt><dd>Swift Testing: 72 tests in three files (streaks 27, support and catalogue 25, nutrition maths 20).</dd>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+
+  <h3><span class="k">4.1</span>"Chrome is achromatic, colour is data", enforced rather than hoped for</h3>
+  <p>The rule is easy to state and easy to erode one tinted button at a time. Cadence defends it at three levels. The token table in <span class="mono">Tools/generate_colorsets.py</span> is the only place a colour value exists: 23 tokens, each with a light and a dark value, written into the asset catalogue. <span class="mono">Palette</span> exposes them in three named groups, so choosing a colour means choosing what it means. The contract forbids system colours, <span class="mono">accentColor</span> and hex literals in views. A search of the source for this brief found none; the only literal colour is black, used for two shadows and the camera background. Table 1 measures how well the token values themselves keep the rule.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Selected tokens, light and dark. Chroma is OKLCH C, a perceptual measure of how much hue a colour carries (0 = grey). Contrast is the WCAG ratio against the app background (chalk).</caption>
+      <thead><tr><th>Token</th><th>Role</th><th>Light · dark</th><th class="num">Chroma</th><th class="num">Contrast on chalk</th></tr></thead>
+      <tbody>
+        <tr><td>inkPrimary</td><td>Text, readouts</td><td><span class="sw" style="background:#101216"></span><span class="sw d" style="background:#F2F4F7"></span></td><td class="num">0.009 · 0.005</td><td class="num">17.2 · 17.6</td></tr>
+        <tr><td>inkSecondary</td><td>Supporting text</td><td><span class="sw" style="background:#5A6068"></span><span class="sw d" style="background:#A2A9B4"></span></td><td class="num">0.015 · 0.018</td><td class="num">5.8 · 8.2</td></tr>
+        <tr><td>inkTertiary</td><td>Eyebrows, captions</td><td><span class="sw" style="background:#6B717A"></span><span class="sw d" style="background:#8B929C"></span></td><td class="num">0.016 · 0.017</td><td class="num">4.5 · 6.2</td></tr>
+        <tr><td>etchStrong</td><td>Control borders</td><td><span class="sw" style="background:#CFD3D9"></span><span class="sw d" style="background:#333842"></span></td><td class="num">0.009 · 0.019</td><td class="num">1.4 · 1.7</td></tr>
+        <tr class="hl"><td>dataCobalt</td><td>Habit hue</td><td><span class="sw" style="background:#2058E8"></span><span class="sw d" style="background:#5B8CFF"></span></td><td class="num">0.225 · 0.179</td><td class="num">5.3 · 6.1</td></tr>
+        <tr class="hl"><td>dataFlame</td><td>Energy, over budget</td><td><span class="sw" style="background:#FF4A1C"></span><span class="sw d" style="background:#FF6A3D"></span></td><td class="num">0.224 · 0.192</td><td class="num">3.1 · 6.8</td></tr>
+        <tr class="hl"><td>dataTeal / fat</td><td>Habit hue, fat</td><td><span class="sw" style="background:#0E9E8F"></span><span class="sw d" style="background:#23C9B6"></span></td><td class="num">0.110 · 0.129</td><td class="num">3.1 · 9.4</td></tr>
+        <tr class="hl"><td>dataAmber / carb</td><td>Habit hue, carbs</td><td><span class="sw" style="background:#E8930C"></span><span class="sw d" style="background:#FFB03A"></span></td><td class="num">0.158 · 0.155</td><td class="num warn">2.2 · 10.7</td></tr>
+        <tr class="hl"><td>dataCitron</td><td>Habit hue</td><td><span class="sw" style="background:#7FA61A"></span><span class="sw d" style="background:#A8D02B"></span></td><td class="num">0.162 · 0.184</td><td class="num warn">2.6 · 10.9</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">All 23 tokens: chrome chroma at most 0.019, data and state chroma at least 0.110. Computed for this brief from the token table (reports-src/cadence/charts.py).</div>
+  </div>
+  <p>The numbers support the rule with one qualification. The chrome greys are not perfectly neutral; they carry a faint cool cast, at most 0.019, about a sixth of the least saturated data hue. Every text token meets WCAG AA (4.5:1) on both backgrounds in both modes, and the narrowest margin is the light-mode caption grey at 4.51:1. The data hues are fills, not text. In light mode amber (2.2:1) and citron (2.6:1) fall below WCAG's 3:1 guideline for graphical objects, and amber is the carbohydrate colour. On the screens shown, strips sit beside the habit's name and macro bars beside their gram figures, so colour is never the only cue.</p>
+
+  <h3><span class="k">4.2</span>Components that read like an instrument</h3>
+  <p>The type system pairs two widths of the system face. <span class="mono">Typeface.readout</span> is SF Pro Compressed Black with monospaced digits, so a counting number never changes width. <span class="mono">Typeface.eyebrow</span> is SF Pro Expanded Semibold in wide-tracked capitals, like an engraved panel label. Both scale with Dynamic Type. The gauge is drawn in discrete ticks because a smooth arc implies precision the data does not have. Its lit ticks are graphite, and any overflow laps the dial in a second colour: going over budget is the one moment the instrument raises its voice. A <span class="mono">StepTick</span> fills from the bottom so a counted habit shows two-thirds of a day rather than a failure. Today's tick carries a ring until it is filled, because it is the only one you can still change. Animations go through <span class="mono">.motion(_:value:)</span>, which drops them under Reduce Motion. The contract requires an accessibility label on every interactive element (the source has 78) and a 44-point minimum tap target.</p>
+
+  <h3><span class="k">4.3</span>An on-device data model that queries well and migrates rarely</h3>
+  <p>There are eight SwiftData models and no server. Three decisions keep the store cheap to evolve. A habit's schedule is an enum in Swift but is stored flattened: a kind string, a weekday bitmask (bit 0 = Sunday) and a weekly quota, so "what is due today" is a query, not a scan. A habit's hue is stored by its raw name, so adding a ninth hue needs no migration. Each <span class="mono">HabitLog</span> is keyed to the start of its day, one per habit per day, and deleting a habit cascades to its logs, while archiving keeps the history. HealthKit is optional and kept honest: Cadence reads steps, active energy, body mass and workouts, and writes weight, water and dietary energy and macronutrients. Health's active energy is never added to hand-logged workouts, because the two overlap.</p>
+
+  <h3><span class="k">4.4</span>Streaks and energy that do not lie</h3>
+  <p><span class="mono">StreakEngine</span> works on a plain map from day to completion fraction, so the 27 streak tests can cover it without touching the database. It follows two rules. An unfinished today never breaks a streak: counting starts from yesterday, and today is added only once it is done. Unscheduled days are skipped, not missed. A "3× a week" habit streaks in weeks, and a completion rate with no scheduled days is 0, not 100%. The energy budget is shown to the user step by step:</p>
+  <div class="eq">REE = 10w + 6.25h − 5a + s, &nbsp; target = max(REE × activity + goal · rate · 7,700 / 7, floor)<span class="lbl">(1)</span></div>
+  <p>Here <i>w</i>, <i>h</i> and <i>a</i> are weight (kg), height (cm) and age; <i>s</i> is +5 for men, −161 for women and the midpoint, −78, when unspecified; and goal is −1, 0 or +1 for lose, maintain or gain. The activity multipliers run from 1.2 to 1.9, and the floor is 1,200 kcal (1,500 for men). When the floor binds, the interface says the planned rate cannot be reached by eating less alone. Because 7,700 kcal per kilogram is a convention, Cadence says "about <i>n</i> weeks" and never gives a date. One test asserts that beer and red wine fail a 4/4/9 macronutrient check, as they should: ethanol carries 7 kcal/g and the schema has no field for it.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Quality</h2>
+  <p>I counted 72 <span class="mono">@Test</span> functions, matching the README. Two saved result bundles from 9 July 2026 (iPhone 17 Pro simulator, iOS 26.5) show all 72 passing. The tests cover the pure layers: streak rules and quotas (27); nutrition maths, macro splits, safe floors and weeks to goal (20); and support code, including unit conversion, date helpers and a check that every catalogue food's macros reconcile with its calories, with the documented alcohol exception (25). Views, SwiftData persistence, HealthKit and the barcode scanner have no automated tests, and there is no CI.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Status and limits</h2>
+  <ul>
+    <li><strong>Never shipped.</strong> There is no App Store or TestFlight build, and the whole project sits in one commit (14 August 2026) of work dated 9 July.</li>
+    <li><strong>Not built</strong>, as the README lists: no widget, Watch app, App Intents, iCloud sync or localisation beyond English. The food catalogue is bundled, not fetched from a nutrition database.</li>
+    <li><strong>Design debt.</strong> Two light-mode data hues fall below 3:1 against the background, and the chrome greys carry a slight cool cast. Both are visible in Table 1.</li>
+  </ul>
+  <div class="colophon">Source: ~/Documents/cadence at its single commit (14 August 2026); README.md, docs/CONTRACT.md, Tools/generate_colorsets.py, Cadence/, CadenceTests/, build/Logs/Test (9 July 2026).<br>Ajai Upadhyaya · esnupi Publications No. 13 · November 2026 · Set in Charter, Archivo Black and Courier New. Development was AI-assisted: the code was written by coding agents working in parallel to a written design contract (docs/CONTRACT.md).</div>
+</section>
+
+</body>
+</html>

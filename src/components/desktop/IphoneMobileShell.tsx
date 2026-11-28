@@ -116,7 +116,6 @@ export function IphoneMobileShell({
     <div
       className={`ios-retro-root${screen === "home" ? " ios-retro-root--home" : ""}`}
       role="application"
-      data-site-owner={SITE_OWNER_FULL_NAME}
       aria-label={`${SITE_OWNER_FULL_NAME} mobile portfolio`}
     >
       <header className="ios-retro-status">

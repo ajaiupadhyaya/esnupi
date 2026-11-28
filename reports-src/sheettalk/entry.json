@@ -1,0 +1,56 @@
+{
+  "id": "sheettalk",
+  "title": "SheetTalk: edit spreadsheets in plain English",
+  "reportTitle": "SheetTalk",
+  "year": "2026",
+  "role": "LLM tool use · Parsers and validation · Full-stack prototyping",
+  "blurb": "Describe a spreadsheet change in English; Claude proposes structured actions, a hand-written Excel formula parser validates them, and only approved actions reach the .xlsx.",
+  "wallText": [
+    "SheetTalk turns requests such as \"add a profit column and highlight the losses\" into formulas, formatting, charts and reviewable VBA. Its one rule is that Claude never writes into the file: the model can only call a single tool, propose_excel_action, which returns structured JSON actions, or ask a clarifying question in plain text.",
+    "Every action goes through one validation function backed by a hand-written Excel tokenizer and recursive-descent parser, a catalogue of 290 functions with their argument limits, and 19 named checks for problems such as unknown functions, circular references, overwrites and Excel-version clashes. Failures go back to Claude once with the exact errors. Valid actions are previewed live in the browser with HyperFormula, and the download replays only the approved history onto the original workbook with openpyxl.",
+    "Macros get the most friction: VBA is generated as text only, scanned for 14 risky patterns, and delivered as .bas files the user imports by hand. The FastAPI backend has 187 test functions that run as 226 cases, with Claude stubbed out. It is a one-commit prototype from July 2026: never deployed, no screenshots, and no recorded run against the live API."
+  ],
+  "tags": [
+    "LLM tool use",
+    "Spreadsheets",
+    "Parsing",
+    "FastAPI",
+    "Prototype"
+  ],
+  "tools": [
+    "Python",
+    "FastAPI",
+    "Claude API",
+    "openpyxl",
+    "TypeScript",
+    "Next.js",
+    "HyperFormula",
+    "pytest"
+  ],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/sheettalk.pdf",
+    "date": "November 2026",
+    "pages": 6,
+    "title": "SheetTalk",
+    "abstract": "Edit a spreadsheet in plain English without letting the model touch the file. Claude can only propose structured actions through one tool; a hand-written Excel formula parser, a 290-function catalogue and 19 named checks validate each action against the real data, with one retry on failure; HyperFormula previews results live; and openpyxl replays only the approved history into the .xlsx. The backend's 187 test functions run as 226 cases with Claude stubbed. It is a single-commit, never-deployed prototype with no recorded live-API run."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/sheettalk/turn.webp",
+      "alt": "Five boxes, Ingest, Propose, Validate, Preview and Replay, joined by arrows, above two JSON tool calls: a valid formula action that fills seven cells and an invalid one rejected for an unknown function.",
+      "caption": "How a turn works, with a valid and an invalid proposal from the tests",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/sheettalk/checks.webp",
+      "alt": "Table of formula validation codes such as formula_syntax, unknown_function and circular_reference, each marked as error or warning with what it catches.",
+      "caption": "The formula checks: errors block, warnings inform",
+      "layout": "wide"
+    }
+  ],
+  "notes": "Single commit (504adac, 28 Jul 2026), private repo, no remote deployment, no screenshots, and nothing to capture live, so the site images are figures from the brief (the turn diagram and Table 1), rasterised from the PDF. README '226 tests' confirmed: 187 def test_ functions expand to exactly 226 node ids in backend/.pytest_cache (last-failed list empty); the inventory's '187 vs 226' gap is parametrisation. Tests stub Claude, so they say nothing about real proposal quality; the front end has no tests. The README says '~300-function catalog' and counts 290 _f entries; the brief uses 290. The README implies #REF!-style range problems are caught; in code the out-of-range reference checks are warnings, and only a literal #REF! is an error; the brief reflects the code. HyperFormula is used under GPLv3 and the code says SheetTalk is GPLv3 too, but the repo has no LICENSE file; worth adding before making the repo public. The configured model id is 'claude-opus-5'. The commit carries a Claude co-author trailer (in the colophon). backend/.env was not opened. 6 pages: the brief allowed 4–5 but 6 fit the content without crowding; trim the macro or replay note if 5 is required."
+}

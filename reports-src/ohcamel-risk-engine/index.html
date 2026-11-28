@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OhCamel: Risk as a Dependency Graph — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A real-time risk and limits engine in OCaml on Jane Street's Incremental: measured latency, VaR validation on three crises, and two pre-registered tests that failed.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "OhCamel risk engine"; }
+  .sys { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 10pt; margin: 12pt 0 6pt; font: 7.6pt/1.38 var(--sans); break-inside: avoid; }
+  .sys .box { border: 0.75pt solid var(--blue); padding: 6pt 8pt; background: #fff; }
+  .sys .box.core { background: var(--wash); }
+  .sys .box.wide { grid-column: 1 / -1; }
+  .sys .box.quiet { border-color: var(--rule); }
+  .sys .box b { display: block; margin-bottom: 2pt; font: 7.2pt/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--blue); }
+  .sys .box.quiet b { color: var(--muted); }
+  .sys .box i { display: block; margin-top: 3pt; font: normal 6.8pt/1.3 var(--mono); color: var(--muted); }
+  .sys .arrow { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; color: var(--blue); font: 10pt/1.5 var(--sans); }
+  .verdict { font: 7.3pt/1.3 var(--mono); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+  .verdict.no { color: #b8401a; }
+  .verdict.yes { color: var(--blue); }
+  .verdict.part { color: var(--muted); }
+  td.no { color: #b8401a; }
+  blockquote.rule { margin: 10pt 0 12pt; padding: 2pt 0 2pt 12pt; border-left: 2pt solid var(--blue); font: italic 10.5pt/1.5 var(--serif); }
+  blockquote.rule cite { display: block; margin-top: 3pt; font: normal 7.5pt/1.4 var(--mono); color: var(--muted); }
+  table.tight td, table.tight th { padding-top: 2.6pt; padding-bottom: 2.6pt; }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0007</span><span>November 2026</span></div>
+  <h1 class="cover__title long">OhCamel: Risk as a Dependency Graph</h1>
+  <p class="cover__subtitle">A real-time risk and limits engine in OCaml, measured for latency, tested on three real crises, and used to run two pre-registered research tests that both failed.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>OhCamel is a real-time risk and limits engine written in OCaml on Jane Street's Incremental library. Exposure, VaR, expected shortfall, beta, drawdown and limit breaches are nodes in a dependency graph, so a price tick recomputes only what depends on it: about 26 nodes whether the book holds 10 names or 400. At 400 names a tick took 492 µs against 79.4 ms for a full recompute, about 160 times faster (one laptop benchmark, 30 October 2026). Backtested on the 2008, 2020 and 2022 crises, the engine's VaR passed the joint coverage test in all nine configurations. Yet in 2020 the equal-weighted model breached ten times in 21 sessions, which only a duration test caught. Two pre-registered tests built on the same project both failed their gates: a 200-day moving-average rule on SPY and TLT, and the Kronos foundation model as a volatility forecaster. The engine runs a paper-trading desk and a public research site on one $24-a-month server.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 28</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Most real-time risk systems poll: a timer fires, the whole book is recomputed, the process sleeps. OhCamel treats risk as a dependency graph instead. Prices and positions are input cells, every risk number is a node with declared edges, and a market event recomputes exactly what lies downstream of it. This report sets out that design, what it costs in microseconds, how well its VaR holds up on real crises, and two pre-registered research tests that came back negative.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">492 µs</div><div class="stat__label">One price tick, 400-name book, incremental (laptop, 30 Oct 2026)</div></div>
+    <div class="stat"><div class="stat__value">160×</div><div class="stat__label">Faster than a full recompute (79.4 ms); 440× fewer words allocated</div></div>
+    <div class="stat"><div class="stat__value">0 of 9</div><div class="stat__label">Crisis VaR configurations rejected by the joint coverage test; a duration test rejects 2</div></div>
+    <div class="stat"><div class="stat__value">2 of 2</div><div class="stat__label">Pre-registered research tests that failed their own gates</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>The cost of an update follows the change, not the book.</strong> A tick reaches 25 to 26 nodes at 10, 100 and 400 names while the graph grows from 63 to 1,272 nodes. Wall-clock time still rises (20, 93, 492 µs), because some of the nodes a tick reaches scale with the book. What the design removes is the covariance rebuild, which only a daily bar close triggers.</li>
+      <li><strong>Part of the 160× is an artefact, and the project's own docs say so.</strong> On the same chip in August the full recompute cost 53.4 ms (108×). A finiteness check added in September slowed only the baseline; without it the ratio is about 112×. The README's "0.5 ms vs 53 ms" is the older measurement.</li>
+      <li><strong>Passing coverage tests is not the same as being calibrated.</strong> In the 2020 window the equal-weighted model breached 10 times in 21 sessions and still passed the joint test (p = 0.073). The Weibull duration test rejected it (p = 0.0033). EWMA cut the burst to 5, at the cost of 34 exceptions against 27 in 2008.</li>
+      <li><strong>The moving-average rule fails.</strong> On SPY it passed the holdout, deflated Sharpe, probabilistic Sharpe and bootstrap gates, but was positive in only 2 of 5 pre-named regimes, the calm years 2023 and 2024 (PBO 0.786). On TLT it failed all five gates and lost money even at zero cost.</li>
+      <li><strong>Kronos does not beat the GARCH family.</strong> Across 2,079 one-day forecasts on nine ETFs its mean loss rank was 4.67 of 5, the pooled Diebold–Mariano p-value was 1, and it sat in the 10% model confidence set for 2 names of 9. It forecast 1.4 to 31.6 times the variance that was realised.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Scope and grade of evidence</h2>
+  <p>The project has three parts: the OCaml engine, a paper-trading desk built around it, and a Python research site on the same server. This report covers the engine and the research run through it. The desk's trading record is private and supports no result here.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 1.</b> Evidence streams, graded by what each can support.</caption>
+      <thead><tr><th style="width:15%">Stream</th><th style="width:36%">Data</th><th style="width:19%">Grade</th><th>Supports</th></tr></thead>
+      <tbody>
+        <tr><td>Design</td><td>lib/ (32 modules); 856 hermetic tests, a count the suite checks against its own registry</td><td>Code and tests</td><td>What is computed; a tick's reach is a tested number.</td></tr>
+        <tr><td>Latency</td><td><span class="mono">make bench</span>, 30 Oct 2026, Apple M2 Pro, three runs within 6%; a second recording on 31 Oct</td><td>Laptop benchmark, synthetic book</td><td>Relative cost of incremental and full recompute. Not production latency.</td></tr>
+        <tr><td>VaR, synthetic</td><td>Three generated series × three estimators, 940 forecasts each</td><td>Synthetic</td><td>That the battery rejects what it was built to catch.</td></tr>
+        <tr><td>VaR, crises</td><td>Committed adjusted closes, six names, 2007–09, 2019–20, 2021–22; re-run here and matched exactly</td><td>Real data, hypothetical book</td><td>How today's example book would have fared.</td></tr>
+        <tr><td>EXP-A01</td><td>SPY and TLT daily bars, 2016–2026; pre-registered 18 Sep 2026</td><td>Real, pre-registered, one run</td><td>A verdict on one rule family, with no benchmark.</td></tr>
+        <tr><td>EXP-K01</td><td>Nine ETFs, Jul 2025 – Jun 2026, 2,079 forecasts × 128 samples</td><td>Real, pre-registered, one model size</td><td>Kronos-small against these incumbents, not Kronos in general.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">03</span>The system</h2>
+  <p>OhCamel was built between 29 July and 2 November 2026 (651 commits) and runs on one $24-a-month server with two shared vCPUs and 4 GB of memory. Each service sits in a systemd slice whose CPU weight decides who gives way under contention: the engine is never starved, and batch jobs are killed first when memory runs out.</p>
+  <div class="sys" role="img" aria-label="System diagram: three tiers on one server. The protected tier holds the OCaml engine and paper desk, which sends orders to Alpaca's paper venue. The interactive tier serves the public site. The preemptible tier runs batch jobs and the research service.">
+    <div class="box core"><b>Protected · weight 4096</b>The OCaml engine on Incremental (lib/, 14,100 lines) and the paper desk (desk/, 13,700 lines); one SQLite journal is its only persistence.<i>→ Alpaca paper venue, behind a password</i></div>
+    <div class="box"><b>Interactive · weight 1024</b>Caddy for TLS; a FastAPI service and React site (35,900 lines of Python); a host telemetry daemon. Requests over their caps become jobs.<i>→ ohcamel.ajaiupadhyaya.com, public</i></div>
+    <div class="box"><b>Preemptible · weight 128</b>A worker runs one job at a time into a DuckDB warehouse, heavy loops in ten Rust kernels; a research service writes signal files the desk judges.<i>→ artifacts that lead with a verdict</i></div>
+  </div>
+  <p class="table-note" style="margin-bottom:10pt">Figure 1. Three tiers on one host. Data comes in from Alpaca (IEX), FRED, Yahoo, Cboe, SEC EDGAR and the Kenneth French library. Line counts made for this report on 4 Nov 2026.</p>
+  <p>The public site, OhCamel Quant, is live at <a href="https://ohcamel.ajaiupadhyaya.com">ohcamel.ajaiupadhyaya.com</a>. Every payload carries its source, fetch time and as-of date, and a page whose source is down says so rather than showing numbers. The desk trades only on Alpaca's paper account; since late October it has run 23 small "incubation" strategies under stop rules written before they traded. Its fills and P&amp;L have been private since 31 October and are left out here.</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>The engine's design</h2>
+  <p>A polling risk system is stale by construction, since its number is as old as the last timer tick, and it pays for the whole book on every update: one print in one name rebuilds a covariance matrix that no intraday price can change. OhCamel instead uses Incremental, Jane Street's library for self-adjusting computation, which records which nodes depend on which inputs and recomputes only those after a change. Incremental exists only for OCaml, which is why the project is written in it. Its types help too: adding a Price to a Qty does not compile. One rule, stated at the top of <span class="mono">lib/graph.ml</span>, makes the design work:</p>
+  <blockquote class="rule">"A node may only read its declared inputs … Every dependency must be an edge."<cite>lib/graph.ml, header comment</cite></blockquote>
+  <figure>
+    <img src="fig/graph.svg" alt="Dependency graph from input cells through per-name exposure, aggregates and estimators to limits. A price tick lights a path from price through exposure, sector, gross, weights, equity, drawdown and portfolio returns to every VaR estimator and the limits, while aligned returns and both covariance matrices stay unlit. A separate feed-health branch hangs off the last-tick and clock inputs.">
+    <figcaption><b>Figure 2.</b> The engine's graph, simplified ([S] is one node per instrument, [K] per sector). Blue nodes ran when SPY moved 0.5% on a nine-ETF book; orange nodes, including both covariance matrices, ran only on a new daily return.<span class="src">Source: OhCamel/lib/graph.ml; colouring from docs/perf/propagation.json (31 Oct 2026).</span></figcaption>
+  </figure>
+  <p>Three edges carry the argument. <strong>Covariance hangs off the return windows and nothing else</strong>, so a price tick never reaches the most expensive computation in the engine; adding a second, exponentially weighted matrix on the same edge cost one extra node per tick, not a second rebuild. <strong>Each limit is its own node</strong>, so a cap on AAPL is downstream of AAPL's exposure alone. <strong>The feed-health branch is a dead end on purpose</strong>: its clock advances every few seconds, and any risk node downstream of it would put the book back on a timer. Option theta gets a second clock that moves in days, and a test keeps the two clocks apart.</p>
+
+  <h3>Where the risk is, exactly</h3>
+  <p>Portfolio volatility is homogeneous of degree one in the weights, so Euler's theorem splits it into per-position contributions that sum exactly, with no residual, over any grouping of the book:</p>
+  <div class="eq">σ<sub>p</sub> = √(w<sup>⊤</sup>Σw), &nbsp; C<sub>i</sub> = w<sub>i</sub>(Σw)<sub>i</sub> / σ<sub>p</sub>, &nbsp; Σ<sub>i</sub> C<sub>i</sub> = σ<sub>p</sub><span class="lbl">(1)</span></div>
+  <p>The shares carry into VaR units. On the six-name demo book JPM holds 10.3% of the money but 3.9% of the risk. Signs are kept, so a hedge's contribution is negative, and a test asserts that hedging never breaches a risk limit. This also decides which limits are well posed: gross-notional and component-VaR caps work for a name, a sector or the book, because both add up, while a plain VaR or drawdown limit is valid only for the whole book, because a quantile of a sum is not the sum of quantiles.</p>
+
+  <h3>One implementation of every number</h3>
+  <p>Scenarios and the pre-trade check both ask what the book would look like after a change. Rather than re-implement exposure and the limits for them, <span class="mono">Graph.fork</span> copies the engine, writes the shock or proposed fill into the copy's inputs, and reads the answer from the same nodes that produce the live one; a test then checks the live snapshot is untouched. The desk, a library the engine cannot import, refuses any order that would create or worsen a breach on the fork, and journals every order before sending it.</p>
+  <figure class="bordered narrow">
+    <img src="img/engine-desk.png" alt="The engine's web page on the synthetic demo feed: a drawing of the dependency graph with each node's run count, then panels of positions with their share of risk, book aggregates including VaR, ES and both parametric estimates, and limits with utilisation bars.">
+    <figcaption><b>Figure 3.</b> The engine's own page on the synthetic demo feed: the graph drawn from Incremental's node table, positions with their share of risk, book aggregates and limit use. The live host serves the same page behind a password.<span class="src">Source: OhCamel/docs/media/dashboard.png (11 Sep 2026; synthetic book and feed).</span></figcaption>
+  </figure>
+  <p><strong>A bug only running it found.</strong> Live mode took prices only from the tick stream, so a name that had not yet traded sat at a price of zero and contributed nothing to exposure. After one close, gross exposure read $217,590 against a true $459,266, with nothing on the page to suggest an error. The fix marks the book from the last close during the existing backfill, through a setter that deliberately does not count as evidence that the feed is alive.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Latency</h2>
+  <p><span class="mono">make bench</span> times one event through the graph against a poll-and-recompute baseline that calls the <em>same</em> pure risk functions, so the difference is incrementality, not a faster routine on one side. Both ran on 30 October 2026 at commit b5daef3 on an Apple M2 Pro (OCaml 5.2.1, load average near 5), on a synthetic book with ten names per sector.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 2.</b> Time and minor-heap allocation (thousands of words) per event.</caption>
+      <thead><tr><th>Instruments</th><th class="num">Graph nodes</th><th class="num">Nodes per tick</th><th class="num">Incremental</th><th class="num">Full recompute</th><th class="num">Time ratio</th><th class="num">Words ratio</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td class="num">63</td><td class="num">25.6</td><td class="num">19.9 µs · 9.3 kw</td><td class="num">72.3 µs · 63.3 kw</td><td class="num">3.6×</td><td class="num">6.8×</td></tr>
+        <tr><td>100</td><td class="num">342</td><td class="num">25.2</td><td class="num">93.3 µs · 44.8 kw</td><td class="num">5.11 ms · 5,005 kw</td><td class="num">55×</td><td class="num">112×</td></tr>
+        <tr class="hl"><td>400</td><td class="num">1,272</td><td class="num">26.0</td><td class="num">492 µs · 181 kw</td><td class="num">79.4 ms · 78,981 kw</td><td class="num">161×</td><td class="num">437×</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Node counts from make run (60 events over a generated book); times from make bench (core_bench). docs/engine.md.</div>
+  </div>
+  <figure>
+    <img src="fig/scaling.svg" alt="Left: on log axes, nodes in the graph rise from 63 to 1,272 as the book grows from 10 to 400 names, while nodes recomputed per tick stay flat near 26. Right: time per event rises from 72 microseconds to 79 milliseconds for a full recompute but only from 20 to 492 microseconds incrementally; the gap widens from 3.6 to 161 times.">
+    <figcaption><b>Figure 4.</b> Left: the nodes a tick reaches stay flat while the graph grows twentyfold. Right: wall-clock time is not flat, but the gap to a full recompute widens with the book.<span class="src">Source: OhCamel/docs/engine.md, make run and make bench tables (parsed by charts.py).</span></figcaption>
+  </figure>
+  <p>The node count is flat, but the nodes a tick reaches are not all constant-time: the weights scale with n and the Euler decomposition is O(n²). What incrementality removes is the covariance rebuild, O(n²·w), which the baseline repeats on every event, so the gap widens from 3.6× to 161×. At 79 ms a polled engine keeps up with about 13 events a second.</p>
+  <p><strong>Two corrections.</strong> The README still quotes "0.5 ms against 53 ms", from an August run on the same chip (108×). Since then a finiteness check added to the mean function has slowed only the baseline; without it, the baseline measures 55.1 ms and the ratio is about 112×, the fairer architectural figure. And a separate recording the next day (medians of 501 samples) measured 453 µs against 77.9 ms, consistent with Table 2.</p>
+  <figure>
+    <img src="fig/events.svg" alt="Two bar charts by event type on a nine-ETF book of 106 named nodes. A price tick recomputes 27 nodes in 27 microseconds; a fill 24 to 26 nodes in 27 microseconds; a new daily return 17 nodes but 160 microseconds; a factor return 1 node in 6 microseconds; a cash change 2 nodes; a repeated price 2 nodes in 1 microsecond.">
+    <figcaption><b>Figure 5.</b> What each kind of event recomputes on a nine-ETF book at real closes (106 named nodes), and the median time to stabilise. A new daily return reaches fewer nodes than a tick but costs six times as much: it is the only event that rebuilds the covariance matrices.<span class="src">Source: OhCamel/docs/perf/propagation.json (31 Oct 2026, 501 samples per event, laptop).</span></figcaption>
+  </figure>
+  <p>These are laptop microbenchmarks; a production latency gate is defined but has no recorded baseline yet. Every deploy does check that the live recompute counter advances between two reads, since a frozen graph would still serve valid JSON.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Is the VaR any good?</h2>
+  <p>A 95% VaR is a testable claim: losses should exceed it on about 5% of days, scattered rather than bunched. The engine's rolling backtest hands each estimator only the 60 days before the day it forecasts, and a test rebuilds every window independently to check. Three estimators are compared: historical (the third-worst of 60 returns), and parametric with equal or exponential weights (EWMA, λ = 0.94).</p>
+  <p>Four statistics are reported. <strong>Kupiec</strong> tests the number of exceptions, two-sided, since too few is also a failure. <strong>Christoffersen</strong> tests whether an exception is more likely the day after another, and the two combine into the joint test that sets the verdict. The <strong>duration test</strong> fits a Weibull distribution to the waiting times between exceptions, which under correct coverage are memoryless (b = 1); b &lt; 1 means clustering:</p>
+  <div class="eq">f(d) = a<sup>b</sup> b d<sup>b−1</sup> exp(−(ad)<sup>b</sup>), &nbsp; H<sub>0</sub>: b = 1<span class="lbl">(2)</span></div>
+  <p>On three generated series with known answers, the joint test rejected three of nine configurations and the duration test two more. One series has an identical −8% loss every twentieth day: the parametric model gets exactly 47 exceptions against 47 expected and passes the joint test (p = 0.089), and only the duration test rejects it (p &lt; 0.0001).</p>
+
+  <h3>The same battery on three real crises</h3>
+  <p><span class="mono">make backtest-crisis</span> changes only the data: committed adjusted closes for the demo book's six names, held at constant weights (long AAPL, MSFT, NVDA and JPM, short XOM and CVX, $316,000 gross). For this report the backtest was re-implemented in Python from those files, and it reproduced every count in Table 3 and each window's worst day exactly.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 3.</b> Crisis backtest, 95% one-day VaR, 60-day window. Burst is the most exceptions in any 21 consecutive sessions, a descriptive count; placed at random, the worst window typically holds 4.</caption>
+      <thead><tr><th>Window</th><th>Estimator</th><th class="num">n</th><th class="num">Exceptions</th><th class="num">Expected</th><th class="num">Kupiec p</th><th class="num">Joint p</th><th class="num">Duration p (b)</th><th class="num">Burst</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>2007–09</td><td>historical</td><td class="num">570</td><td class="num">25</td><td class="num">28.5</td><td class="num">0.49</td><td class="num">0.79</td><td class="num">0.75 (0.95)</td><td class="num">5</td><td><span class="verdict yes">ok</span></td></tr>
+        <tr><td></td><td>parametric</td><td class="num">570</td><td class="num">27</td><td class="num">28.5</td><td class="num">0.77</td><td class="num">0.79</td><td class="num">0.23 (0.84)</td><td class="num">5</td><td><span class="verdict yes">ok</span></td></tr>
+        <tr><td></td><td>EWMA</td><td class="num">570</td><td class="num">34</td><td class="num">28.5</td><td class="num">0.30</td><td class="num">0.59</td><td class="num">0.22 (1.20)</td><td class="num">5</td><td><span class="verdict yes">ok</span></td></tr>
+        <tr class="hl"><td>2019–20</td><td>historical</td><td class="num">339</td><td class="num">18</td><td class="num">17.0</td><td class="num">0.80</td><td class="num">0.19</td><td class="num no">0.016 (0.66)</td><td class="num">8</td><td><span class="verdict yes">ok</span></td></tr>
+        <tr class="hl"><td></td><td>parametric</td><td class="num">339</td><td class="num">22</td><td class="num">17.0</td><td class="num">0.23</td><td class="num">0.073</td><td class="num no">0.0033 (0.65)</td><td class="num">10</td><td><span class="verdict yes">ok</span></td></tr>
+        <tr><td></td><td>EWMA</td><td class="num">339</td><td class="num">23</td><td class="num">17.0</td><td class="num">0.15</td><td class="num">0.19</td><td class="num">0.34 (0.86)</td><td class="num">5</td><td><span class="verdict yes">ok</span></td></tr>
+        <tr><td>2021–22</td><td>historical</td><td class="num">340</td><td class="num">24</td><td class="num">17.0</td><td class="num">0.10</td><td class="num">0.25</td><td class="num">0.71 (1.06)</td><td class="num">4</td><td><span class="verdict yes">ok</span> · Basel yellow</td></tr>
+        <tr><td></td><td>parametric</td><td class="num">340</td><td class="num">22</td><td class="num">17.0</td><td class="num">0.23</td><td class="num">0.45</td><td class="num">0.53 (1.11)</td><td class="num">4</td><td><span class="verdict yes">ok</span></td></tr>
+        <tr><td></td><td>EWMA</td><td class="num">340</td><td class="num">22</td><td class="num">17.0</td><td class="num">0.23</td><td class="num">0.45</td><td class="num">0.28 (1.21)</td><td class="num">4</td><td><span class="verdict yes">ok</span></td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Verdict is the joint test at 5%. Red: duration rejections, reported beside the verdict and deliberately not folded into it.</div>
+  </div>
+  <figure>
+    <img src="fig/covid.svg" alt="Two panels of the book's daily returns from August 2019 to December 2020 with the negative VaR line and exceptions marked. The equal-weighted line stays near minus 1% into late February 2020 while ten exceptions fall in the shaded weeks before mid-March, then drops to about minus 3.5%. The EWMA line drops faster after the first losses and its worst 21-session window holds five exceptions.">
+    <figcaption><b>Figure 6.</b> The 2019–20 window under the two parametric estimators: the book's daily return (grey), minus the VaR forecast (line) and exceptions (dots). Shaded: the first 21-session window holding the most exceptions, 14 Feb – 16 Mar 2020 for the equal-weighted model.<span class="src">Recomputed for this report from OhCamel/docs/crisis/covid.csv; counts asserted against docs/engine.md.</span></figcaption>
+  </figure>
+  <p><strong>The joint test rejects nothing, and that is not reassuring.</strong> Part of the survival is real: the book is hedged, and in late 2008 its short energy leg made money on eight of the ten worst days. The rest is the tests not seeing what is in front of them. Around Lehman the book took five exceptions in seventeen sessions and the independence test returned p = 0.92, because only one pair of exceptions in 570 days fell on adjacent days. In 2020 the equal-weighted model breached ten times in 21 sessions and still passed the joint test; only the duration test caught it. Placed at random, the same 22 exceptions put ten in one 21-session window in about 4 of 1,000,000 trials (a simulation in the project's docs).</p>
+  <p><strong>EWMA is not free.</strong> In 2020 it cut the worst burst from 10 to 5 and moved the duration p-value from 0.0033 to 0.34. In 2008, where the flat window was adequate, it took 34 exceptions against 27: at λ = 0.94 a 60-day window carries about 31 effective observations. Neither estimator dominates, so the engine reports both.</p>
+  <p><strong>GARCH was built, measured and left out.</strong> It adds the mean reversion EWMA lacks, but <span class="mono">make garch</span> fits it back to a simulated process with true persistence 0.98 and, at the engine's 60-day window, recovers 0.556 ± 0.364 over 30 fits: noisy and biased low. Only from about 250 observations (0.939 ± 0.102) is it usable, so the engine ships the two estimators whose parameters are set rather than fitted.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Two pre-registered tests</h2>
+  <p>The research layer works under a written charter whose stated aim is "a defensible number, never a profitable one". The owner writes each hypothesis and its kill criteria before the run, and the gates are applied literally: a positive holdout, deflated Sharpe ratio (DSR) at least 0.30, probabilistic Sharpe ratio (PSR) at least 0.70, a block-bootstrapped Sharpe whose 5th percentile is above zero, and positive returns in at least three of five pre-named regimes. The probability of backtest overfitting (PBO) and a cost sweep are reported, and a failed strategy cannot be sized.</p>
+
+  <h3>EXP-A01: the moving-average rule</h3>
+  <p>The hypothesis, after Faber (2007), was that holding an asset only while its price is above a long moving average cuts drawdowns at modest cost and survives retail friction. The rule holds SPY or TLT when the close is above its 150-, 200- or 250-day average, trading at the next open after spreads and fees. Parameters were chosen by walk-forward on June 2016 – May 2022; the holdout, June 2022 – June 2026, had been touched by no earlier experiment and was evaluated once. SPY had been tested in an earlier project, so its DSR deflates by all 56 trials in the family.</p>
+  <p>Both strategies fail (Table 4). SPY failed one gate, the one that mattered: the rule made money only in 2023 and 2024, the calm bull years, and lost in every stress regime it was meant to protect against (Figure 7). With three configurations, a set with no skill scores a PBO of about 2/3, as the pre-registration said in advance; both figures are above that. TLT is negative even at zero cost, so friction does not explain its failure. The battery computed no buy-and-hold benchmark, so the drawdown claim itself was never tested.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 4.</b> EXP-A01 gates. DSR, PSR, bootstrap and regimes read the walk-forward out-of-sample series joined to the holdout (2,211 bars).</caption>
+      <thead><tr><th style="width:34%">Gate</th><th class="num">Threshold</th><th class="num">SPY (slow 150)</th><th class="num">TLT (slow 200)</th></tr></thead>
+      <tbody>
+        <tr><td>Holdout return, 1,003 bars</td><td class="num">&gt; 0</td><td class="num">+52.6%</td><td class="num no">−27.2%</td></tr>
+        <tr><td>Deflated Sharpe (56 and 12 trials)</td><td class="num">≥ 0.30</td><td class="num">0.399</td><td class="num no">0.003</td></tr>
+        <tr><td>Probabilistic Sharpe</td><td class="num">≥ 0.70</td><td class="num">0.977</td><td class="num no">0.234</td></tr>
+        <tr><td>Bootstrap Sharpe, 5th percentile</td><td class="num">&gt; 0</td><td class="num">0.120</td><td class="num no">−0.833</td></tr>
+        <tr><td>Regimes positive</td><td class="num">≥ 3 of 5</td><td class="num no">2 of 5</td><td class="num no">2 of 5</td></tr>
+        <tr><td>PBO (reported)</td><td class="num">—</td><td class="num">0.786, high</td><td class="num">0.981, high</td></tr>
+        <tr class="hl"><td><strong>Verdict</strong></td><td class="num"></td><td class="num"><span class="verdict no">Fail</span></td><td class="num"><span class="verdict no">Fail</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <img src="fig/exp_a01.svg" alt="Left: grouped bars of compounded return in five regimes. SPY loses 11%, 14% and 20% in the 2018 selloff, 2020 COVID and 2022 rate shock and gains 11% and 21% in 2023 and 2024. TLT gains 3% and 11% in the first two and loses 3%, 6% and 16% in the last three. Right: Sharpe ratio falls gently with cost from 0.70 to 0.57 for SPY and from minus 0.23 to minus 0.40 for TLT.">
+    <figcaption><b>Figure 7.</b> Left: return of the gated series inside each regime named before the run. Right: annualised Sharpe across the cost sweep, with parameters fixed at the base friction.<span class="src">Source: OhCamel/research/experiments/EXP-A01/manifest.exp_a01_{spy,tlt}.json.</span></figcaption>
+  </figure>
+
+  <h3>EXP-K01: Kronos in the volatility league</h3>
+  <div class="keep">
+  <p><a href="https://arxiv.org/abs/2508.02739">Kronos</a> (Shi et al., AAAI 2026) is a transformer pre-trained on candlestick data. It is not this project's work: its MIT-licensed code is vendored with a provenance file and its weights are fetched at pinned revisions. Because it samples the next bar, it implies a forecast distribution. The hypothesis was that the variance implied by Kronos-small's samples forecasts the next day's squared return better than the project's GARCH, GJR, EGARCH and EWMA incumbents on nine liquid ETFs. Each day it drew 128 samples from the previous 400 sessions, without nucleus truncation, which would have cut the tails by construction:</p>
+  <div class="eq">F<sub>t</sub> = mean<sub>i</sub> (Ĉ<sub>t,i</sub> / Ĉ<sub>t−1</sub> − 1)<sup>2</sup>, &nbsp; QLIKE = ln F<sub>t</sub> + r<sub>t</sub><sup>2</sup> / F<sub>t</sub><span class="lbl">(3)</span></div>
+  </div>
+  <p>The window was fixed by a leakage guard rather than chosen: the weights were committed on 30 June 2025, so scoring runs from 1 July 2025 to the end of the data on 1 June 2026. A pass needed a pooled one-sided Diebold–Mariano test against EWMA at p &lt; 0.05 and membership of the 10% model confidence set on at least five of nine names.</p>
+  <figure>
+    <img src="fig/exp_k01.svg" alt="Left: mean QLIKE rank across nine names, GJR-GARCH best at 1.78, EWMA and GARCH 2.67, EGARCH 2.71, Kronos last at 4.67. Right: ratio of mean forecast variance to mean realised squared return per ETF on a log scale; EWMA sits near 1 for every name while Kronos ranges from 1.4 times for TLT to 31.6 times for GLD.">
+    <figcaption><b>Figure 8.</b> Left: mean QLIKE rank (lower is better); *EGARCH could not be fitted on TLT and IEF and is ranked on seven names. Right: forecast bias by name. Kronos overstates variance on every name; EWMA is within 7% of unbiased on all nine.<span class="src">Source: OhCamel/research/experiments/EXP-K01/results.json (v2, 19 Oct 2026; 2,079 forecasts).</span></figcaption>
+  </figure>
+  <p>The verdict is <span class="verdict no">does not beat the incumbents</span>. The pooled Diebold–Mariano statistic was +9.4 over 231 days, meaning Kronos's loss was higher (p = 1). It ranked last of the models scored on eight names, and it made the confidence set only on TLT and IEF, the two names where EGARCH's failed fit removed a competitor. Its 95% VaR from the sampled 5th percentile was rejected by Kupiec on five of nine names, with no breaches at all on GLD against 11.6 expected. The pre-registration named this failure in advance: a model trained to predict bars, mostly on other markets, is not a calibrated variance forecaster. Vendor defects found mid-run in three input files were repaired and those names re-forecast; the first result, kept, had the same verdict.</p>
+</section>
+
+<section>
+  <h2><span class="n">08</span>Robustness and limitations</h2>
+  <ul>
+    <li><strong>Latency is a laptop number</strong> on a synthetic book, and the 160× includes a check that slows only the baseline (about 112× without it). The production latency gate has no recorded baseline.</li>
+    <li><strong>The crisis book is hypothetical:</strong> today's example book at constant weights over three US equity episodes, with a 60-day window that lets slow regime changes pass.</li>
+    <li><strong>The models are narrow.</strong> Euler attribution uses the Gaussian path, so it describes how risk is shared out, not how fat the tail is. Options are European Black–Scholes and are off in live mode, because there is no option-chain source and the engine declines to invent a volatility surface.</li>
+    <li><strong>One source of each kind.</strong> Live marks are the last IEX print, one exchange rather than the consolidated tape. EXP-A01 and EXP-K01 each test one specification over one window.</li>
+    <li><strong>Operations are young.</strong> One server, no replica, untested disaster recovery. In the desk's first audited week, 55 of 59 market-on-open orders expired unfilled at the paper venue's auction until a completion pass was added.</li>
+  </ul>
+
+  <h2><span class="n">09</span>What would settle it</h2>
+  <ul>
+    <li><strong>Production latency:</strong> record stabilise p50 and p99 on the server in session, at rest and under full batch load, and fill the gate's baseline table.</li>
+    <li><strong>A fairer ratio:</strong> remove the redundant finiteness check from the covariance core and re-run the benchmark.</li>
+    <li><strong>Local clustering as a gate:</strong> adopt a burst statistic with a simulated null before the next backtest, since the 2020 burst passed every gated test.</li>
+    <li><strong>EXP-A01's real question:</strong> a new pre-registered experiment against buy-and-hold, with a second independent window.</li>
+  </ul>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>OhCamel, 651 commits, 29 Jul – 2 Nov 2026, read at 9005529; deployed on both hosts on 2 Nov 2026. Public site <a href="https://ohcamel.ajaiupadhyaya.com">ohcamel.ajaiupadhyaya.com</a>, checked 4 Nov 2026.</dd>
+    <dt>Key files</dt><dd>lib/graph.ml, risk_metrics.ml, vol_estimators.ml, attribution.ml, var_backtest.ml, crisis_data.ml, validation_report.ml; docs/engine.md (measured tables), quant_notes.md (each formula beside the function that computes it), status.md, CHARTER.md, perf/propagation.json; research/experiments/EXP-A01 and EXP-K01.</dd>
+    <dt>Tests</dt><dd>856 OCaml tests and 67 scheduler cases, each count asserted by its suite; 414 research tests; 1,836 site tests (README). Coverage 79.5% of instrumented points (8 Oct 2026). CI on Ubuntu and macOS.</dd>
+    <dt>Run dates</dt><dd>make bench 30 Oct 2026; propagation 31 Oct 2026; EXP-A01 19 Sep 2026, re-derived 19 Oct with identical numbers; EXP-K01 v2 19 Oct 2026.</dd>
+    <dt>This report</dt><dd>charts.py reads the repository read-only, parses the benchmark tables from docs/engine.md, and re-runs the crisis backtest from the committed closes, asserting all nine published rows before plotting. No model was re-run, no market data fetched and no raw prices reproduced.</dd>
+    <dt>Third-party work</dt><dd>Kronos code (MIT, shiyu-coder/Kronos) and weights (NeoQuasar/Kronos-small); Incremental, Core and Async (Jane Street); Owl over BLAS and LAPACK.</dd>
+    <dt>Terms</dt><dd>Exception: a day whose return fell below minus that day's VaR. QLIKE: ln F + r²/F, a loss for variance forecasts. Model confidence set: the forecasts not distinguishable from the best, here at 10%.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 28 · November 2026 · Set in Charter, Archivo Black and Courier New. The project's docs record that its code was written with Claude Code from the owner's written briefs; hypotheses, pre-registrations and promotion decisions are the owner's.</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Bernabéu Bet — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A scroll-driven data story on how Real Madrid financed the Santiago Bernabéu renovation, built as one self-contained HTML file with hand-drawn SVG charts.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "The Bernabéu Bet"; }
+  .shots { --cols: 2; }
+  .shots.phone { --cols: 3; gap: 14pt; padding: 0 1.05in; }
+  .spec { break-inside: auto; }
+  .notes-list { counter-reset: n; list-style: none; padding-left: 0; }
+  .notes-list > li { counter-increment: n; position: relative; padding-left: 20pt; margin-bottom: 8pt; }
+  .notes-list > li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 1.5pt; font: 8pt/1 var(--mono); color: var(--blue); }
+  .arch__box { font-size: 7.4pt; }
+  td.k { white-space: nowrap; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0211</span><span>November 2026</span></div>
+  <h1 class="cover__title">The Bernabéu Bet</h1>
+  <p class="cover__subtitle">A scroll-driven data story on how Real Madrid paid for the Santiago Bernabéu renovation, built as one self-contained HTML file with hand-drawn SVG charts.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>The Bernabéu Bet is a finished editorial data story, written and built in August 2026, about how Real Madrid financed the renovation of its stadium. Its argument rests on two of the club's own figures. The club borrowed €1.17bn in three loans and had invested €1.347bn by June 2025, leaving a gap of about €177m. The piece argues that the gap made the 2022 Sixth Street deal, €360m for 30% of the stadium's new businesses for twenty years, a necessity rather than a flourish. Checking the planning brief against the accounts corrected four of the five figures it flagged. The page is 2,174 lines of plain HTML, CSS and JavaScript with no dependencies, built into a single 81 KB file. Its four hand-drawn SVG charts each come with a data table. It has not yet been published.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 09</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">A long-form explainer for readers who follow football business: one story, told in a cold open, four acts and a coda, that connects the stadium's architecture to the way it was paid for. It is commentary on public financial statements, and every number on the page carries a source.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">€177m</div><div class="stat__label">Gap between €1.347bn invested and €1.17bn borrowed, from the club's own reports</div></div>
+    <div class="stat"><div class="stat__value">4 of 5</div><div class="stat__label">Figures from the planning brief that were wrong and corrected before writing</div></div>
+    <div class="stat"><div class="stat__value">81 KB</div><div class="stat__label">The whole piece as one HTML file: no framework, no network calls</div></div>
+    <div class="stat"><div class="stat__value">0</div><div class="stat__label">Chart libraries; four hand-drawn SVG charts, each with a data table</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Highlights</h3>
+    <ol>
+      <li><strong>Reported before it was designed.</strong> Every figure lives in one data file with a source tag. Checking the brief against Real Madrid's FY2024/25 accounts replaced its revenue, EBITDA and profit figures and untangled two loans whose terms had been merged.</li>
+      <li><strong>A finding the brief did not have.</strong> The loan facility never covered the spend. That €177m shortfall is arithmetic from two verified figures, and it is what turns the story's third act, the Sixth Street money, from clever into necessary.</li>
+      <li><strong>One flourish, with a reason.</strong> The opening screen is a wall of 52 steel louvers that open on load to reveal the two numbers behind them, then close as the reader scrolls on. It echoes the stadium's own steel façade, which hides the financing in the same way.</li>
+      <li><strong>Built to be read by everyone.</strong> It follows light and dark mode and honours reduced motion. Contrast passes WCAG AA in both themes, charts scroll inside their own box on a phone instead of shrinking, and no value is reachable only by hovering.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>The product</h2>
+  <p>The piece has not been hosted, so these screenshots come from the built file, <span class="mono">dist/index.html</span>, rendered in Chromium on 4 November 2026 with reduced motion enabled so every section is fully revealed. Desktop captures are 1280 px wide; phone captures are 390 px.</p>
+  <figure class="bordered">
+    <img src="img/hero.png" alt="Opening screen: the title The Bernabéu Bet over a pale wall of vertical steel louvers, a one-line thesis, and two large figures, 575 million euros borrowed to begin in 2019 and 1.347 billion euros invested by June 2025.">
+    <figcaption><b>Figure 1.</b> The cold open. The two numbers the story turns on sit behind the louvers, which have opened here; on scroll they close again.<span class="src">Source: bernabeu-bet/dist/index.html, rendered with Playwright (Chromium), light theme.</span></figcaption>
+  </figure>
+  <figure>
+    <div class="shots">
+      <img src="img/escalation.png" alt="Step chart titled The ceiling, and the spending that went through it. A purple committed-loan line steps from zero to 575 million in 2019, 800 million in 2021 and 1.17 billion in 2023; an orange invested line climbs past it to 1.347 billion in 2025. Three numbered notes explain each step.">
+      <img src="img/revenue.png" alt="Bar chart titled Revenue climbed while the stadium was a building site: Real Madrid operating revenue by season from 2018/19 to 2024/25, dipping to 653 million in 2020/21 and rising to 1,184.7 million, with the construction years shaded.">
+    </div>
+    <figcaption><b>Figure 2.</b> Left: Act II's central chart. The committed loan facility steps up at each signing while capital invested climbs past it; numbered markers expand into notes. Right: the coda's revenue chart, on the club's own reporting basis, with the construction seasons shaded.<span class="src">Source: bernabeu-bet/dist/index.html (#act-2, coda); data in src/data.js.</span></figcaption>
+  </figure>
+  <figure>
+    <div class="shots phone">
+      <img src="img/phone_hero_dark.png" alt="Phone screenshot in dark mode of the opening screen, with the louver wall in dark grey and the two figures stacked vertically.">
+      <img src="img/phone_chart_dark.png" alt="Phone screenshot in dark mode of the step chart, cropped by its scroll box with the hint Scroll the chart sideways, or show the data below.">
+      <img src="img/phone_coda_light.png" alt="Phone screenshot in light mode of the coda, Did it work?, with four stacked figures: 1.185 billion revenue, 208.3 million EBITDA, 24.3 million profit after tax and 40 million annual debt service.">
+    </div>
+    <figcaption><b>Figure 3.</b> At 390 px. Dark mode follows the reader's system setting. Wide charts keep a legible size and scroll sideways inside their own box, with a prompt pointing to the data table. Stat tiles stack into one column.<span class="src">Source: bernabeu-bet/dist/index.html at a 390 × 844 viewport; no horizontal page overflow (scroll width 390 px).</span></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> The structure of the piece. Each act header carries the running committed capital, so the section markers themselves chart the escalation down the page.</caption>
+      <thead><tr><th style="width:19%">Section</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Cold open</td><td>€575m borrowed in 2019 against €1.347bn invested by 2025, a multiple of 2.34.</td></tr>
+        <tr><td class="k">I · The loan</td><td>Why a member-owned club can only borrow; the three tranches, their lenders and disclosed terms; a stacked bar of the €1.17bn facility.</td></tr>
+        <tr><td class="k">II · The blowout</td><td>The retractable pitch that added €225m, the delay that added €370m, and the step chart in which spending overtakes the facility.</td></tr>
+        <tr><td class="k">III · The lever</td><td>Sixth Street's €360m for 30% of the stadium's new businesses for 20 years, with season tickets carved out; a 70/30 split bar.</td></tr>
+        <tr><td class="k">IV · The architecture</td><td>Five design features, from the steel façade to the underground pitch, each mapped to the commercial constraint that produced it.</td></tr>
+        <tr><td class="k">Coda · Did it work?</td><td>FY2024/25 results, the revenue series, and the gap between the club's reported net debt (€11.7m) and the stadium loan outstanding (€1.132bn).</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">03</span>How it is built</h2>
+  <p>Three ES modules, a stylesheet and the prose, joined by a 62-line Node script into one file that opens anywhere.</p>
+  <dl class="spec">
+    <dt>Languages</dt><dd>HTML (452 lines of prose and structure), CSS (722 lines of tokens and layout), vanilla JavaScript; no framework and no runtime dependencies</dd>
+    <dt>Charts</dt><dd>SVG drawn directly: step chart, stacked facility bar, split bar, revenue bars; each has a "Show data" table twin</dd>
+    <dt>Design</dt><dd>Serif display type, a categorical pair and an ordinal indigo ramp for the three tranches, all checked with a palette validator in both themes</dd>
+    <dt>Sources</dt><dd>Seven: Real Madrid CF annual results, TheStadiumBusiness, Inside World Football, Sixth Street, SportsPro, ESPN and gmp Architekten</dd>
+    <dt>Build</dt><dd><span class="mono">node build.js</span>; output opens from disk or any static host</dd>
+  </dl>
+  <div class="arch" role="img" aria-label="Build: data.js, charts.js and main.js plus index.html and styles.css are inlined by build.js into dist/index.html and an artifact fragment.">
+    <div class="arch__box hl"><b>data.js</b>222 lines. Every figure, each with a src tag naming the report or outlet it came from</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>charts.js</b>389 lines. Four SVG charts built from scratch, plus a table builder and keyboard-reachable tooltips</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>main.js</b>389 lines. Assembles the page: façade, act tallies, architecture map, table toggles, scroll reveals</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>build.js</b>Strips module syntax, concatenates in dependency order, inlines CSS, hoists title and meta</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>dist/</b>index.html (81 KB, standalone) and artifact.html (the same page as a fragment for publishers)</div>
+  </div>
+  <p class="table-note" style="margin-bottom:10pt">Figure 4. Source layout and build. Line counts from src/.</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering and editorial notes</h2>
+  <ol class="notes-list">
+    <li><strong>Fact-checking the brief.</strong> The planning brief flagged five figures as unverified. Checked against the club's FY2024/25 results, revenue was €1,184.7m, not €1.22bn. EBITDA was €208.3m before disposals, up from €143.6m, not €287.4m. Profit after tax was €24.3m, not €26.3m. The brief's refinancing terms merged two loans: the €225m December 2021 tranche is 1.53% over 27 years at about €10.5m a year, while the 2019 €575m tranche is 2.5% over 30 years at about €29.5m. The fifth figure, the €225m loan taking the facility to €800m, was confirmed.</li>
+    <li><strong>One reporting basis.</strong> The revenue series uses only Real Madrid's own operating revenue excluding player transfers. Deloitte's Money League uses a different definition, and splicing the two would misstate the trend, so it is deliberately left out. The coda also names a framing rather than repeating it: the club reports net debt of €11.7m, separately from €1.132bn outstanding on the stadium loan. Both are the club's numbers.</li>
+    <li><strong>A façade that behaves like the building.</strong> The hero builds 52 louvers, or 26 below 700 px. Each gets a deterministic angle offset from two sine terms, so the wall reads as individually adjustable slats rather than one tiled gradient, as on the real building. They fan open over 1.5 seconds with a cubic ease and a stagger, then track the hero's exit on a passive, frame-throttled scroll listener. With reduced motion they are simply drawn open.</li>
+    <li><strong>Contrast bugs that tests would miss.</strong> Labels inside coloured bars first used an SVG <span class="mono">fill</span> attribute. A presentation attribute loses to any CSS rule, so two labels silently rendered dark on dark. Every ink-on-fill pair now uses <span class="mono">--on-*</span> tokens and clears 4.5:1 in both themes. Wide charts get a minimum width (580 px for the revenue chart) and scroll inside their own box, rather than shrinking their labels to about 5 px on a phone.</li>
+    <li><strong>Reveals that cannot strand content.</strong> Sections fade in through an IntersectionObserver. An instant jump, such as an anchor link, a keyboard shortcut or a restored scroll position, samples only the final viewport, so a figure scrolled clean past would never intersect and would stay invisible. A frame-throttled sweep reveals anything that has reached the fold. With reduced motion or without IntersectionObserver, everything is shown at once. The build also hoists the title and meta tags above the 23 KB of inlined CSS, because some publishers read only the first 8 kB of a page for its title.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Quality</h2>
+  <ul>
+    <li><strong>Checks recorded in the README.</strong> No horizontal overflow at 390 or 1280 px; no skipped heading levels; every SVG has <span class="mono">role="img"</span> and a text alternative; zero WCAG AA contrast failures across every text node in both themes, SVG fills included.</li>
+    <li><strong>Re-checked for this brief.</strong> The built file loads no external resource and draws completely in both themes; at 390 px the document is exactly 390 px wide. The headline arithmetic holds: 1,347 − 1,170 = 177; 1,347 ÷ 575 = 2.34; 1,184.7 ÷ 1,073.2 is 10.4% growth.</li>
+    <li><strong>Known gaps.</strong> There are no automated tests; correctness rests on the sourced data file and manual checks. Annual debt service (about €40m) covers only the two tranches with disclosed terms. The mid-2023 investment figure (€893m) is a press report, marked approximate on the chart. There is no version history: the folder holds no git repository.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Status and limits</h2>
+  <p><strong>Finished, not published.</strong> The build produces a standalone page and a publisher fragment, but neither has been hosted, so there is no public link.</p>
+  <ul>
+    <li><strong>Commentary on public financials.</strong> The piece uses Real Madrid's name and published accounts, trade-press reporting and the architects' statements, all credited. It does not imitate the club's branding.</li>
+    <li><strong>Interpretation is labelled.</strong> Mapping each architectural feature to a commercial driver is the author's reading, and the page says so beneath that section.</li>
+    <li><strong>Dated to FY2024/25.</strong> The figures run to 30 June 2025. Later results or refinancing would need a revision of the data file and the coda.</li>
+  </ul>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Sources</h2>
+  <dl>
+    <dt>Project</dt><dd>~/Documents/bernabeu-bet (files dated 14 Aug 2026): README.md, build.js, src/, dist/index.html. Screenshots rendered from the built file; the folder was not modified. Figures quoted from src/data.js and the README, which cite the club's results and trade press.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 09 · November 2026 · Set in Charter, Archivo Black and Courier New.</div>
+</section>
+
+</body>
+</html>

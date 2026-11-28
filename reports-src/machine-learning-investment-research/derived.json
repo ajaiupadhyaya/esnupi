@@ -1,0 +1,133 @@
+{
+ "strategy_cagr": 0.07048227549876152,
+ "spy_cagr": 0.14714331651767565,
+ "strategy_multiple": 3.27296379,
+ "spy_multiple": 10.91108878,
+ "years": 17.408730158730158,
+ "sharpe_geometric_5bps": 0.6919207148547929,
+ "arith_annual_mean": 0.07331668003784725,
+ "log_identity_mean": 0.07329747743932914,
+ "strategy_dd_sampled_min": -0.219917,
+ "spy_dd_sampled_min": -0.2577274479574989,
+ "spy_dd_sampled_min_date": "2009-03-06",
+ "strategy_dd_sampled_min_date": "2022-10-19",
+ "leading_flat_months": 8,
+ "first_traded_month": "2009-09",
+ "years_beat_spy": [
+  2011,
+  2018,
+  2022,
+  2025,
+  2026
+ ],
+ "years_negative": [
+  2015,
+  2016,
+  2018,
+  2022
+ ],
+ "best_year": {
+  "year": 2017,
+  "strategy": 0.194,
+  "benchmark": 0.2171
+ },
+ "worst_year": {
+  "year": 2022,
+  "strategy": -0.175,
+  "benchmark": -0.1818
+ },
+ "windows_positive": 15,
+ "windows_n": 18,
+ "window_sharpe_median": 0.9832227768999999,
+ "window_min": {
+  "start": "2022-01-07",
+  "end": "2023-01-09",
+  "sharpe": -0.9593768685,
+  "annualized_return": -0.1420712869,
+  "max_drawdown": -0.2144666301
+ },
+ "window_max": {
+  "start": "2017-01-06",
+  "end": "2018-01-05",
+  "sharpe": 3.6113540956,
+  "annualized_return": 0.2019536101,
+  "max_drawdown": -0.0231478915
+ },
+ "ret_drag_per_bp": 0.0006917953125000001,
+ "turnover_annual": 6.4637321364,
+ "implied_traded_notional": 186723548.9344,
+ "pbo_from_hist": 0.20634920634920634,
+ "pbo_combos": 252,
+ "universe": [
+  {
+   "symbol": "QQQ",
+   "bh": 25.9396962216,
+   "asset_class": "US Equity",
+   "weight": 0.116019,
+   "forecast": 0.011465371762778762
+  },
+  {
+   "symbol": "SPY",
+   "bh": 9.9240244592,
+   "asset_class": "US Equity",
+   "weight": 0.160522,
+   "forecast": 0.009101732920216682
+  },
+  {
+   "symbol": "IWM",
+   "bh": 6.3356626331,
+   "asset_class": "US Equity",
+   "weight": 0.097783,
+   "forecast": 0.009149320309061584
+  },
+  {
+   "symbol": "VNQ",
+   "bh": 4.7032855695,
+   "asset_class": "Real Estate",
+   "weight": 0.081697,
+   "forecast": 0.005040572142388055
+  },
+  {
+   "symbol": "GLD",
+   "bh": 3.5755208333,
+   "asset_class": "Gold",
+   "weight": 0.055861,
+   "forecast": 0.005690474322629598
+  },
+  {
+   "symbol": "EFA",
+   "bh": 2.9091899086,
+   "asset_class": "Intl Equity",
+   "weight": 0.09197,
+   "forecast": 0.006608690511922788
+  },
+  {
+   "symbol": "EEM",
+   "bh": 2.6642592422,
+   "asset_class": "Intl Equity",
+   "weight": 0.082325,
+   "forecast": 0.011619450455225675
+  },
+  {
+   "symbol": "DBC",
+   "bh": 0.5238939092,
+   "asset_class": "Commodities",
+   "weight": 0.083897,
+   "forecast": 0.005701792997758688
+  },
+  {
+   "symbol": "IEF",
+   "bh": 0.4610724563,
+   "asset_class": "Rates",
+   "weight": 0.098994,
+   "forecast": 0.002101268110532531
+  },
+  {
+   "symbol": "TLT",
+   "bh": 0.2664620128,
+   "asset_class": "Rates",
+   "weight": 0.080731,
+   "forecast": 0.0029897500309985165
+  }
+ ]
+}

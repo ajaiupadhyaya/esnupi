@@ -1,0 +1,29 @@
+{
+  "id": "faders",
+  "title": "Faders: per-app volume for macOS",
+  "reportTitle": "Faders",
+  "year": "2026",
+  "role": "Systems audio · Real-time C · macOS engineering",
+  "blurb": "A macOS menu-bar app that gives every app its own volume, mute, 200% boost and output device, using Core Audio process taps and a real-time C gain core.",
+  "wallText": [
+    "Faders puts a slider for every app that is playing sound in the macOS menu bar. Each adjusted app's audio is captured with a Core Audio process tap, scaled by a small C gain stage and played through a private aggregate device on the chosen output. Apps left at their defaults are never tapped, so they cost nothing.",
+    "Only C runs on the audio thread: no allocation, locks or runtime calls. Every gain change ramps over 10 ms, mute writes exact zeros, unity passes audio through bit for bit, and boost goes through a soft limiter. The Swift layer plans taps as a pure diff, rebuilds them make-before-break, keeps headset microphones out of the output, and stops every tap if the audio permission is withdrawn.",
+    "A built-in self-test measures the result with an independent tap. A gain of 0.25 came out at 0.2505–0.2545 across five logged runs, mute was exactly silent, and the boosted peak matched the limiter's formula. It idles at 15 MB and 0.0% CPU, with 86 unit tests. It has not been published: no remote, no CI run yet, and active-tap cost is unmeasured."
+  ],
+  "tags": ["macOS", "Core Audio", "Real-time audio", "Swift", "C"],
+  "tools": ["Swift", "SwiftUI", "C11", "Core Audio", "XcodeGen", "Swift Testing", "GitHub Actions"],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/faders.pdf",
+    "date": "November 2026",
+    "pages": 7,
+    "title": "Faders",
+    "abstract": "A macOS menu-bar app for per-app volume, mute, 200% boost and output routing, built on Core Audio process taps and a 168-line real-time C gain stage that ramps changes over 10 ms and soft-limits boost. An end-to-end self-test with an independent tap measured a 0.25 gain at 0.2505–0.2545 across five logged runs, exact silence on mute, and a boost peak of 0.99999. It idles at 15 MB and 0.0% CPU and has 86 unit tests, but it is unpublished: CI has never run and active-tap cost is unmeasured."
+  },
+  "media": [
+    { "kind": "image", "src": "/work/faders/dsp.webp", "alt": "Three charts: the cubic slider-to-gain curve with linear boost above 100%, a 440 Hz sine whose envelope ramps from 1.0 to 0.25 gain over 10 milliseconds, and the soft limiter curve bending toward 1.0 above a 0.9 knee.", "caption": "The gain maths: slider curve, 10 ms ramp and soft limiter", "layout": "wide" },
+    { "kind": "image", "src": "/work/faders/icon.webp", "alt": "The Faders app icon: three white mixing-desk fader knobs on a blue-to-violet rounded square.", "caption": "The Faders app icon", "layout": "half" }
+  ],
+  "notes": "README numbers verified against saved records, not re-measured. Idle 15 MB / 0.0% CPU: .superpowers/sdd/2026-10-14-faders/task-10-report.md (M2 Pro, macOS 26.6.2; the README says 26.6). Self-test 0.2513 / mute 0 / source peak 0.99999 / teardown 0: progress.md, run on commit b03d268; the final commit's run gave ratio 0.2545 (still a pass). The only self-test saved as a file, build/selftest.json, is a FAILED run on a virtual meeting-app audio device; the log attributes it to that device not clocking without its app (IOProc never called). The brief shows all six logged runs, including two early failures on the old peak rule. The computed float32 limiter output for the self-test input (0.99999094) matches the logged source peak exactly. 86 @Test functions counted; the last recorded run passed 68 + 18. No git remote: CI/release workflows never ran, the README's Releases page does not exist, and build/Faders.dmg (built from b7a2f6c) predates the last nine commits. No panel screenshot exists anywhere in the repo, so the only images are the app icon and a figure. All 27 commits carry a Claude co-author trailer (in the colophon). Uses two private system calls (TCC preflight, responsibility PID) loaded via dlsym; noted as a limit. Commit timestamps span about two hours (14 Oct 23:48 to 15 Oct 01:55)."
+}

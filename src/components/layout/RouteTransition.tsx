@@ -59,10 +59,11 @@ export function RouteTransitionProvider({ children }: { children: React.ReactNod
         path.startsWith("/lab") ||
         path.startsWith("/gallery") ||
         path.startsWith("/archive") ||
+        path.startsWith("/publications") ||
         path.startsWith("/film") ||
         path.startsWith("/feltmoon") ||
         path.startsWith("/photolab");
-      const nextKind: TransitionKind = isSecondaryRoom && current === "/" ? "crt-collapse" : "boot";
+      const nextKind: TransitionKind = isSecondaryRoom && current.startsWith("/desktop") ? "crt-collapse" : "boot";
       setKind(nextKind);
       setPhase("playing");
 

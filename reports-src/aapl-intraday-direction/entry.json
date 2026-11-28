@@ -1,0 +1,45 @@
+{
+  "id": "aapl-intraday-direction",
+  "title": "Three Rounds, No Edge",
+  "year": "2026",
+  "role": "Machine learning · Backtesting · Model validation",
+  "blurb": "An XGBoost classifier for AAPL's direction an hour ahead, tuned three times on 5-minute bars, found no edge on a 12-trading-day test window: AUC 0.49, below the majority baseline.",
+  "wallText": [
+    "The question was narrow: from the last few hours of 5-minute bars for AAPL, SPY and QQQ, will AAPL be up, down or flat an hour from now? An XGBoost classifier was trained on the first 80% of the 60 days of intraday history the free yfinance feed serves, and scored on the last 20%: 891 bars, 5–23 February 2026, only 12 trading days.",
+    "The baseline scored a one-vs-rest AUC of 0.495 and an accuracy of 44.7%, below the 47.3% from always predicting flat. Its long/short rule lost 8.3% after costs against 2.9% for buy-and-hold. Three further rounds added class weights, purged walk-forward selection, sigmoid calibration and regime features; AUC never rose above 0.49 and no version beat staying out of the market.",
+    "The note explains why none of it was trusted: a window worth about 74 independent hours, one split and one seed, a holdout reused across rounds, a training period calmer than the test, and a strategy that traded a different horizon from the one it predicted. It ends with what would settle the question: months of licensed intraday data, many walk-forward windows, and one pre-specified model scored once."
+  ],
+  "tags": [
+    "Machine learning",
+    "Intraday",
+    "Negative result",
+    "Backtesting"
+  ],
+  "tools": [
+    "Python",
+    "XGBoost",
+    "scikit-learn",
+    "pandas",
+    "ta",
+    "yfinance",
+    "matplotlib"
+  ],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/aapl-intraday-direction.pdf",
+    "date": "November 2026",
+    "pages": 5,
+    "abstract": "Can a gradient-boosted classifier call AAPL's direction an hour ahead from 5-minute bars? Three rounds of tuning said no. On a test window of only 12 trading days (5–23 February 2026), the baseline scored a one-vs-rest AUC of 0.495 and an accuracy of 44.7%, below the 47.3% from always predicting flat, and its long/short rule lost 8.3% after costs against 2.9% for buy-and-hold. Purged validation, calibration and regime features never lifted AUC above chance."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/aapl-intraday-direction/curves.webp",
+      "alt": "Four small line charts of cumulative return from 5 to 23 February 2026, one per model version. Each blue strategy line ends below zero (−8.3%, −2.9%, −9.3%, −2.3%); grey buy-and-hold lines end at −2.9%, or −4.5% over round 3's shorter window.",
+      "caption": "Strategy after costs against buy-and-hold on the 12-day test window, for all four versions.",
+      "layout": "full"
+    }
+  ],
+  "notes": "All four saved models were re-scored in reports-src/aapl-intraday-direction/_work (copies of the project's code, saved CSVs and joblib models, no network); AUC and returns match the project's reports to 1e-9. Test window confirmed as 5 Feb 2026 18:05 UTC to 23 Feb 2026, 12 sessions (round 3: 6–23 Feb, 841 bars, buy-and-hold −4.5%, not −2.9%). Round 1 used a ±0.25% label and rounds 2–3 ±0.20%, so rounds are not strictly comparable; the note says so. The inventory's 'cross-asset features (VIX, TNX, MSFT, NVDA)' apply only to the daily script; the intraday models use SPY and QQQ only. The repo's tests folder is empty and the round-3 report was never generated. new_prompt.md is a prompt to an AI coding assistant but there is no explicit AI-assistance disclosure, so the colophon carries none. The repo is public on GitHub; not linked, per site rule. Raw Yahoo bars are not reproduced. Housekeeping: while writing this note I ran a one-line `uv run` from inside ~/Documents/AAPLagent, which created an untracked uv.lock and a gitignored .venv there (4 Nov 2026, 17:05) and rebuilt src/aapl_agent.egg-info with identical content (git shows no diff). Delete uv.lock and .venv if you don't want them; nothing else in the repo changed."
+}

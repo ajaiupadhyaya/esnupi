@@ -1,0 +1,46 @@
+{
+  "id": "gpu-rental-prices",
+  "title": "What GPU Rents Actually Did",
+  "year": "2026",
+  "role": "Data engineering · AI infrastructure · Price measurement",
+  "blurb": "A 35,733-row panel of posted GPU rental prices, 2017–2026, built to estimate how fast AI accelerators lose value; so far, it shows that most list prices barely move.",
+  "wallText": [
+    "Report No. 02 modelled how fast data-centre GPUs lose value from assumed inputs. This follow-up builds the observed side: 35,733 posted rental prices for eight chip types at six cloud providers, October 2017 to October 2026, from AWS's official price files, an open-source catalog's commit history and 285 archived pricing pages. Lambda's archived prices matched the catalog in 270 of 278 overlapping chip-months, and a 40-row hand-check found no errors.",
+    "No estimate has been run yet, but the panel already shows how prices behave. AWS charged $3.06 an hour for a V100 in every monthly file for nine years. On-demand prices changed at 6 of 44 sampled intervals against 20 of 21 for AWS spot; across the full panel, AWS on-demand changed in 4 of 678 monthly observations. When AWS did reprice, it cut H100 by 44% and A100 by 33% in one step in mid-2025, while Lambda raised its A100 rate 81%.",
+    "The note sets out what estimating economic life would take: using prices that clear rather than list prices that sit, separating age from calendar time, turning rents into values net of power and utilisation, and reading reserved-term prices as the market's forecast. Vendor terms restrict raw pages, so only aggregates are published."
+  ],
+  "tags": [
+    "GPUs",
+    "AI infrastructure",
+    "Price data",
+    "Depreciation",
+    "Data note"
+  ],
+  "tools": [
+    "Python",
+    "polars",
+    "selectolax",
+    "httpx",
+    "pytest",
+    "matplotlib",
+    "uv"
+  ],
+  "status": "ongoing",
+  "links": [],
+  "report": {
+    "src": "/reports/gpu-rental-prices.pdf",
+    "date": "November 2026",
+    "pages": 5,
+    "abstract": "Report No. 02 modelled GPU value decay from assumed inputs; this note starts from observed prices. A panel of 35,733 posted rental prices for eight chip types at six providers, October 2017 to October 2026, was built from AWS price files, a catalog history and 285 archived pages, and checked by hand. No estimate has been run yet. List prices rarely move: AWS charged $3.06 an hour for a V100 for nine years, and on-demand prices changed at 6 of 44 sampled intervals against 20 of 21 for spot."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/gpu-rental-prices/paths.webp",
+      "alt": "Four step charts of price per GPU-hour. AWS H100 on-demand flat at $12.29, then one step to $6.88 in mid-2025 while spot swings down to $2.64; AWS A100 on-demand steps from $4.10 to $2.74; AWS V100 on-demand flat at $3.06 from 2017 while spot falls to $0.37; Lambda A100 on-demand rises from $1.10 to $1.99.",
+      "caption": "List prices step, spot prices float: monthly prices for four named instances.",
+      "layout": "full"
+    }
+  ],
+  "notes": "No estimation exists in the project; the note is descriptive and says so. The 6-of-44 and 20-of-21 counts are from docs/proposal_review.md, and I re-counted them from the sampled table in docs/probe_unlisted_sources.md. The full-panel repricing shares (e.g. AWS on-demand 4 of 678, spot 88%) and the 166/86 never-changed series count are my own derivation from data/interim, using one observation per series per month; they are labelled as derived for this note. The AWS cut window (29 May to 3 July 2025 files) narrows the review's 'May to Oct 2025'. Google Cloud catalog rows show 45–53% cuts in Mar 2025 reversing in Aug 2026 that the project has not checked against Google's price list; flagged in the figure. Spot prices in the figure come from first-of-month catalog snapshots, so they differ from the review's dated samples (e.g. H100 spot $2.64 on 1 Oct 2026 vs $4.05 on 31 Oct 2026). Only aggregates are published; SkyPilot's catalog has no licence, so it is named but not linked or republished. The server the collector runs on is not named. The research log is the project's AI-assistance disclosure; one plain line is in the colophon. Tools list only libraries imported in src/ (DuckDB is a declared dependency but unused, so omitted)."
+}

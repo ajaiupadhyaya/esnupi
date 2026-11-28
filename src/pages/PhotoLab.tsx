@@ -17,6 +17,7 @@ import {
   STANDARD_TURNAROUND,
 } from "@/lib/photoLabData";
 import { buildFilmPhotoLibrary } from "@/photography/library";
+import "@/styles/google-fonts.css";
 import "./photolab.css";
 
 const GALLERY_SIZES = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw";

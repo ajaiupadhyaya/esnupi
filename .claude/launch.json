@@ -6,6 +6,24 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 5173
+    },
+    {
+      "name": "esnupi-prod-headers",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/serve-with-headers.mjs"],
+      "port": 4174
+    },
+    {
+      "name": "publications-branch-preview",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["PORT=4175", "node", "/Users/ajaiupadhyaya/Documents/esnupi/.worktrees/publications/scripts/serve-with-headers.mjs"],
+      "port": 4175
+    },
+    {
+      "name": "galton-branch-preview",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["PORT=4176", "node", "/Users/ajaiupadhyaya/Documents/esnupi.worktrees/galton-fig0/scripts/serve-with-headers.mjs"],
+      "port": 4176
     }
   ]
 }

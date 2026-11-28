@@ -3,14 +3,17 @@
 ## Required before production
 
 - Replace placeholder image sources from Unsplash in:
-  - `src/lib/projectsData.ts`
   - `src/pages/Gallery.tsx`
   - `src/pages/FeltMoon.tsx`
-- Replace placeholder project copy in `src/lib/projectsData.ts` with final case-study text.
+  (`src/lib/projectsData.ts` is done: every project uses its own figures or screenshots from `public/work/<id>/`.)
 - Verify all outbound links in:
   - `src/components/desktop/panels/ContentPanels.tsx`
-  - `src/lib/projectsData.ts`
+  - `reports-src/<id>/entry.json` (the `links` of each project; GitHub links are stripped by the generator)
 - Add `.env` from `.env.example` if you need optional integrations.
+- Every project is a publication. To add or change one: build its PDF in `reports-src/<id>/`
+  (see `reports-src/BRIEF.md`), write `reports-src/<id>/entry.json`, list it in
+  `reports-src/catalog.json`, then run `python3 reports-src/build_catalog.py --check` and
+  `python3 reports-src/build_catalog.py`.
 
 ## Optional integrations
 
@@ -28,6 +31,7 @@
 - `npm run build` passes.
 - No broken internal routes:
   - `/`
+  - `/publications` (and `/publications#<project-id>` opens that report)
   - `/archive`
   - `/gallery`
   - `/film`

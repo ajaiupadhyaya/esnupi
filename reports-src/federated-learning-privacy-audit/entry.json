@@ -1,0 +1,41 @@
+{
+  "id": "federated-learning-privacy-audit",
+  "title": "Federated Learning Privacy Audit",
+  "year": "2026",
+  "role": "Privacy auditing · Federated learning · Experimental design",
+  "blurb": "A pre-registered membership-inference audit of simulated federated learning on PathMNIST: a curious server learns more than a black-box attacker, and DP-SGD pushes leakage to chance.",
+  "wallText": [
+    "Glassbox asks whether federated learning and differential privacy deliver the privacy hospitals are promised. It simulates five hospitals training a shared classifier on PathMNIST, a public set of 107,180 colon-pathology patches, then attacks the result with membership-inference methods (loss threshold, LiRA, RMIA) judged at low false-positive rates rather than AUC. Five hypotheses, a threat model and twelve prohibitions were frozen in the first commit, and each of six phase gates had to pass before the next phase began.",
+    "A server that sees each hospital's updates identified 118 of 3,500 training images at a 1% false-positive rate; an attacker with only the final model found 48, barely above chance. Retraining with DP-SGD at epsilon 8, 3 and 1 left no attack distinguishable from chance and cut held-out accuracy from 0.69 to 0.34-0.44. The audited lower bound on epsilon was zero at all three budgets, against proven ceilings of 8, 3 and 1.",
+    "The report is explicit about what that zero means: these attacks found nothing, which is not proof that the model is safe, and at this sample size the audit could not have certified more than about epsilon 6.5 even against a model that leaked every member. Heterogeneity across hospitals did not raise leakage as predicted. All results are single-seed, DP was applied to a centralised model rather than inside the federation, and the fairness test used tissue classes as stand-ins for patient groups."
+  ],
+  "tags": ["Differential privacy", "Federated learning", "Membership inference", "Medical imaging", "Pre-registration"],
+  "tools": ["Python", "PyTorch", "Opacus", "NumPy", "SciPy", "MedMNIST", "pytest", "Matplotlib"],
+  "status": "complete",
+  "links": [
+    { "label": "PathMNIST dataset (MedMNIST v2)", "href": "https://medmnist.com/", "kind": "external" }
+  ],
+  "report": {
+    "src": "/reports/federated-learning-privacy-audit.pdf",
+    "date": "November 2026",
+    "pages": 12,
+    "abstract": "A pre-registered audit of membership-inference leakage in a simulated five-hospital federation on PathMNIST colon-pathology images. A server that sees each hospital's updates flags 3.4% of training members at a 1% false-positive rate, against 1.4% for a black-box attacker. With DP-SGD at ε = 8, 3 or 1, no attack beats chance and the audited lower bound on ε is zero, at a cost of 25–35 points of accuracy. Finding no leakage is not proof of privacy; results are single-seed, and the fairness test used tissue classes as stand-ins."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/federated-learning-privacy-audit/audit.webp",
+      "alt": "Two-panel chart. Left: for no DP and DP budgets of 8, 3 and 1, a band from the audited lower bound on epsilon (2.72, then 0, 0, 0) to the proven upper bound (infinity, 8, 3, 1). Right: on a log scale, the most true-positive rate each guarantee allows at a 1% false-positive rate against what the strongest attack achieved (23.4%, 1.5%, 1.1%, 0.9%).",
+      "caption": "The audit: proven ceilings on privacy loss against the audited floor, and what each guarantee allows versus what attacks achieved.",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/federated-learning-privacy-audit/federation.webp",
+      "alt": "Two-panel chart. Left: log-log ROC curves; the server attacker's curve sits above the black-box curve at low false-positive rates. Right: server true-positive rate at 1% false-positive rate by class skew: 3.4%, 3.4% and 1.1%.",
+      "caption": "A curious server identifies more training members than a black-box attacker; stronger class skew did not increase leakage.",
+      "layout": "wide"
+    }
+  ],
+  "notes": "All numbers come from glassbox/results/<run>/phaseN_metrics.json (runs 84f5d14eeae6, f35a213c3fa3, 42d5f5d62e38, 355a7c012c46); nothing was re-trained. The audited epsilon lower bounds were recomputed with the repo's own formula and match the saved values. Derived in this report and labelled as such: Clopper-Pearson intervals for the heterogeneity sweep, the TPR each (epsilon, delta) guarantee permits at 1% FPR, the audit's floor (50 of 2,528 members to certify anything above zero) and ceiling (about 6.5), and the 422,281-parameter count. Discrepancy: GATES.md and HYPOTHESES.md say the server's advantage at 0.1% FPR is 15x, computed from rounded rates; the exact counts (48 vs 3 true positives) give 16x, which the report uses and notes. The Gate 1 baseline numbers (test 0.653, train 0.664) come from GATES.md only; that run's results file is not in results/. At epsilon 8 the best attack's point estimate (1.5%) is above the achieved FPR (0.97%), but not once FPR uncertainty is counted; the report says so rather than claiming a clean collapse at every budget. Per-class accuracy in the fairness test is on the 5,000-image challenge set (about half training members), so no-DP per-class figures are inflated; stated in the report. DP was applied to a centralised target, not inside the federation; stated prominently. The project's README and GATES.md say the code was built by an AI coding agent (Claude); one plain line of that is in the colophon. The handoff spec mentions an outside professor and graduate admissions; both left out. No GitHub link. PathMNIST is CC BY 4.0 and no images are reproduced."
+}

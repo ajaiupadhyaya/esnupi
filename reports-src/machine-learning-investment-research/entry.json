@@ -1,0 +1,51 @@
+{
+  "id": "machine-learning-investment-research",
+  "title": "A Walk-Forward Ridge Forecaster for Ten ETFs",
+  "year": "2026",
+  "role": "Machine learning · Backtesting · Overfitting control",
+  "blurb": "A ridge regression forecasting monthly returns for ten liquid ETFs, tested walk-forward on 2009–2026 data with an embargo, next-open fills and costs. Verdict: risk premia, not alpha.",
+  "wallText": [
+    "The project tests a machine-learning allocation the way it would have to survive in practice: walk-forward on real data from 2009 to 2026, overlapping labels purged with a 21-session embargo, fills at the next open, and 5 bps charged on every trade.",
+    "It returned 7.05% a year against 14.7% for SPY and 9.3% for an equal-weight basket of the same ETFs, with a Sharpe ratio of 0.72. Alpha against SPY is not significant (t = 0.49), and five macro factors explain 70% of its daily variance. The deflated Sharpe ratio (0.998) and PBO (0.21) look clean, but they deflate only over ten ridge penalties.",
+    "The conclusion is stated plainly: a lower-risk, risk-premia allocation, not an edge."
+  ],
+  "tags": [
+    "Machine learning",
+    "Walk-forward",
+    "ETFs",
+    "Overfitting"
+  ],
+  "tools": [
+    "Python",
+    "NumPy",
+    "pandas",
+    "Pydantic",
+    "SQLAlchemy",
+    "pytest"
+  ],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/machine-learning-investment-research.pdf",
+    "title": "A Walk-Forward Ridge Forecaster for Ten ETFs",
+    "date": "October 2026",
+    "pages": 10,
+    "abstract": "A ridge regression forecasts monthly returns for ten liquid ETFs and is tested walk-forward on real data from 2009 to 2026, with an embargo, next-open fills and 5 bps costs. It returned 7.05% a year against 14.7% for SPY and 9.3% for an equal-weight basket, with a Sharpe ratio of 0.72. Alpha against SPY is not significant (t = 0.49). The overfitting statistics are benign (PBO 0.21) but narrow. It is a risk-premia allocation, not an edge."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/machine-learning-investment-research/growth.webp",
+      "alt": "Log-scale growth of 100 and drawdown for the ridge strategy against SPY buy-and-hold, 2009 to 2026.",
+      "caption": "Growth of 100 and drawdown, strategy net of costs against SPY.",
+      "layout": "full"
+    },
+    {
+      "kind": "image",
+      "src": "/work/machine-learning-investment-research/factors_pbo.webp",
+      "alt": "Factor betas with t-statistics and a probability-of-backtest-overfitting chart.",
+      "caption": "Macro-factor exposures (left) and the overfitting check (right).",
+      "layout": "wide"
+    }
+  ]
+}

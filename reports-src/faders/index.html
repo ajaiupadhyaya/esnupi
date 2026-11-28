@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Faders — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A macOS menu-bar app that gives every app its own volume, mute, boost and output device, built on Core Audio process taps and a real-time C gain core.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Faders"; }
+  .flow-label { margin: 12pt 0 -6pt; font: 7.5pt/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .archset { break-inside: avoid; }
+  .prod { display: grid; grid-template-columns: 1.25in 1fr; gap: 16pt; align-items: start; margin: 8pt 0 6pt; }
+  .prod figure { margin: 0; }
+  .prod figure img { width: 100%; }
+  .prod p { margin: 0 0 7pt; }
+  td.mono, .acts td:first-child { font: 8pt/1.35 var(--sans); }
+  .acts td:nth-child(2) { font: 7.8pt/1.35 var(--mono); white-space: nowrap; }
+  .runs td { white-space: nowrap; }
+  .runs td.fail, .fail { color: #b8401a; }
+  .ok { color: var(--blue); }
+  .mono, code, pre { hyphens: manual; overflow-wrap: break-word; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0208</span><span>November 2026</span></div>
+  <h1 class="cover__title">Faders</h1>
+  <p class="cover__subtitle">A macOS menu-bar app that gives every app its own volume slider, mute, 200% boost and output device, built on Core Audio process taps and a small real-time gain core written in C.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Faders lists every app that is playing sound and gives each one a slider. An adjusted app's audio is captured with a Core Audio process tap, scaled by a 168-line C gain stage, and played through a private aggregate device on the output of the user's choice. The gain stage ramps every change over 10 ms and soft-limits boost. Apps left at their defaults are never touched. An end-to-end self-test checks the result with an independent measuring tap. Across five logged runs on the built-in speakers, a gain of 0.25 came out at 0.2505–0.2545 of the original level, mute was exactly silent, and the 200% boost peaked at 0.99999, which is exactly the limiter's predicted value. At idle the app used 15 MB of memory and 0.0% CPU. It has 86 unit tests, all passing in the last recorded run. It is not yet published: the repository has no remote, so its CI and release workflows have never run, the local disk image predates the last fixes, and the CPU cost of active taps has not been measured.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 12</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Faders is a free menu-bar utility that controls volume per app: lower one, mute another, boost a quiet video call, or send just one app to headphones. It is for anyone on macOS 26 who has wished the system volume slider had one slider per app.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">86</div><div class="stat__label">Unit tests (18 for the C core, 68 for the Swift layer), counted for this brief</div></div>
+    <div class="stat"><div class="stat__value">0.2513</div><div class="stat__label">Measured output ratio for a 0.25 gain, by an independent tap</div></div>
+    <div class="stat"><div class="stat__value">15 MB</div><div class="stat__label">Idle memory footprint at 0.0% CPU (M2 Pro, macOS 26.6)</div></div>
+    <div class="stat"><div class="stat__value">10 ms</div><div class="stat__label">Ramp on every gain change: 480 frames at 48 kHz, so no clicks</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Highlights</h3>
+    <ol>
+      <li><strong>Free when idle.</strong> An app is tapped only while it has a non-default setting; at 100%, unmuted, on its usual device, its audio is never touched.</li>
+      <li><strong>A real-time-safe audio path.</strong> Only C runs on the audio thread: no allocation, no locks, no runtime calls. Mute is exact zeros; unity is bit-exact.</li>
+      <li><strong>Checked by measurement.</strong> A built-in self-test meters Faders' own output with a second, independent tap, with thresholds for volume, mute, boost and teardown.</li>
+      <li><strong>Edge cases handled on purpose.</strong> Gap-free device switches, no microphone leaking into the output, taps stopped when permission is revoked, and survival of a Core Audio server restart.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>The product</h2>
+  <div class="prod">
+    <figure>
+      <img src="img/icon.png" alt="The Faders app icon: three white mixing-desk fader knobs at different heights on a blue-to-violet rounded square.">
+      <figcaption><b>Figure 1.</b> The app icon.<span class="src">Source: faders/App/Assets.xcassets</span></figcaption>
+    </figure>
+    <div>
+      <p>Faders lives in the menu bar, with no Dock icon. Its 320-point Liquid Glass panel, modelled on Control Center's Sound module, names the current output and lists every app playing audio. Rows linger for 4 seconds after an app goes quiet, so they don't flicker between tracks. Each row has the app's icon, which mutes it when clicked, its name and percentage, a 0–200% slider, and an output-device menu. A warning appears if the app's tap failed. Helper processes are grouped under their app, and every control has an accessibility label. No screenshot exists: the in-app snapshot could not draw AppKit controls and screen recording was unavailable, so the panel is described from <span class="mono">App/Panel/</span>.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="acts">
+      <caption><b>Table 1.</b> What each control does to the audio path. Gain values from <span class="mono">VolumeCurve</span>; behaviour from <span class="mono">TapPlanner</span> and <span class="mono">TapController</span>.</caption>
+      <thead><tr><th>User action</th><th>Gain</th><th>What Faders does</th></tr></thead>
+      <tbody>
+        <tr><td>Drag below 100%</td><td>level³</td><td>Builds a tap at unity gain and ramps it down, so the change fades in from untapped playback. The cubic curve makes the slider sound even (50% gives 0.125).</td></tr>
+        <tr><td>Click the icon to mute</td><td>0</td><td>The tap writes exact silence. A tap built fresh for a muted app starts at 0, so nothing blips.</td></tr>
+        <tr><td>Drag past 100%</td><td>1.0–2.0</td><td>Linear boost up to +6 dB. The soft limiter engages above 0.9 so samples never pass full scale.</td></tr>
+        <tr><td>Choose an output device</td><td>unchanged</td><td>Rebuilds the tap on that device, make-before-break, at the current gain.</td></tr>
+        <tr><td>Unplug that device</td><td>unchanged</td><td>The row reads "(not connected)", the app falls back to the system default, and it moves back when the device returns.</td></tr>
+        <tr><td>Return to 100% on the default</td><td>1.0</td><td>Within ±3% the slider snaps to exactly 100%, and the tap is destroyed. The app plays untouched again.</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Settings are saved by bundle ID, written at most every 0.5 s while a slider moves, so they survive relaunch and reboot.</div>
+  </div>
+</section>
+
+<section>
+  <div class="archset">
+  <h2><span class="n">03</span>How it is built</h2>
+  <p>Two layers share one Swift package. The Swift layer runs on the main thread and decides which taps should exist. The C layer runs on the audio thread and only multiplies samples.</p>
+  <div class="flow-label">Control · main thread, Swift</div>
+  <div class="arch" role="img" aria-label="Control flow: process and device monitors feed the app model; the planner computes a diff of desired versus running taps; the controller applies it, building or stopping AppTaps.">
+    <div class="arch__box"><b>Monitors</b>Core Audio property listeners for the process list, each process's running state and devices, the device list, default output and server restarts.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>AppModel</b>Groups processes into apps, holds settings and permission state, and reconciles on every change.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>TapPlanner</b>A pure function: desired taps versus running taps gives what to destroy, what to create and the gain for each.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>TapController</b>Applies the plan: destroys first, rebuilds make-before-break, records and throttles failures.</div>
+  </div>
+  <div class="flow-label">Audio · per adjusted app</div>
+  <div class="arch" role="img" aria-label="Audio path: the app's processes feed a private process tap that mutes the original; the tap feeds a private aggregate device on the chosen output; a C IOProc applies gain and the limiter; audio plays on the output device.">
+    <div class="arch__box"><b>App processes</b>All of an app's audio processes, helpers included, as Core Audio process objects.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Process tap</b>Private stereo mixdown that mutes the original while tapped, so the app is never heard twice.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Aggregate device</b>Private, with the chosen output as main sub-device and drift compensation on; only the tap's input streams are enabled.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>fd_gain_ioproc</b>C11. Ramps toward the target gain, soft-limits above unity, writes the output buffers.</div>
+  </div>
+  <p class="table-note" style="margin:6pt 0 10pt">Figure 2. The two layers. Teardown runs in reverse, exactly once: stop the IOProc, destroy it, destroy the aggregate, destroy the tap.</p>
+  </div>
+
+  <dl class="spec">
+    <dt>Languages</dt><dd>Swift 6 (SwiftUI and AppKit) for the app and control layer; C11 for everything on the audio thread.</dd>
+    <dt>Audio</dt><dd>Core Audio process taps (<span class="mono">CATapDescription</span>, <span class="mono">AudioHardwareCreateProcessTap</span>, a macOS 14.2 API), private aggregate devices, <span class="mono">AudioDeviceIOProc</span>.</dd>
+    <dt>System</dt><dd>MenuBarExtra panel with Liquid Glass; <span class="mono">SMAppService</span> for login; TCC's private preflight call (via dlopen) for the permission state; the responsibility call for app attribution.</dd>
+    <dt>Build</dt><dd>XcodeGen (<span class="mono">project.yml</span>), a Swift package with a C target, a Makefile (<span class="mono">test</span>, <span class="mono">run</span>, <span class="mono">selftest</span>, <span class="mono">dmg</span>); hardened runtime; ad-hoc signed; macOS 26 or later.</dd>
+    <dt>CI</dt><dd>GitHub Actions on <span class="mono">macos-26</span>: tests and build on every push, and a tag-triggered release that checks the tag against the version and attaches the disk image. Neither has run (Section 06).</dd>
+    <dt>Size · history</dt><dd>1,832 source lines in 26 files (Swift app 670, Swift package 882, C 280); tests 846. 27 commits on 14–15 October 2026; version 1.0.0; MIT licence.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+
+  <h3>Keeping the audio thread real-time safe</h3>
+  <p>Core Audio calls an IOProc on a real-time thread with a hard deadline, so anything that can block (allocating memory, taking a lock, entering the Swift runtime) risks a dropout. Faders registers the C function <span class="mono">fd_gain_ioproc</span> as the IOProc itself, so no Swift runs on that thread. The target gain is a C11 <span class="mono">_Atomic float</span> that the UI writes with relaxed ordering. The ramp state belongs to the audio thread alone. When the target changes, the IOProc computes a per-frame increment over <span class="mono">sample_rate × 0.010</span> frames, which carries across buffer boundaries. Two fast paths make the common cases exact. A muted tap writes zeros without multiplying, and the limiter runs only when gain is above 1, so unity passes audio through bit for bit. Defensive details from the code review: buffers with a NULL data pointer are skipped, frame counts are clamped to each buffer's capacity, and a NaN target is clamped to 0. The output peak is recorded with a single-writer atomic, so the self-test can read it from another thread.</p>
+  <figure>
+    <img src="fig/dsp.svg" alt="Three panels. (a) Slider level against linear gain: cubic up to 100 percent, then a straight line to 2.0 at 200 percent. (b) A 440 hertz sine whose envelope falls linearly from 0.7 to 0.175 over the first 10 milliseconds after a gain change. (c) The soft limiter: output equals input up to 0.9, then bends smoothly toward 1.0; the self-test's input of 1.4 maps to 0.99999.">
+    <figcaption><b>Figure 3.</b> The three pieces of gain maths. (a) The slider curve. (b) A gain change from 1.0 to 0.25 on a 440 Hz tone at 48 kHz, ramped over 480 frames. (c) The limiter, <i>y</i> = 0.9 + 0.1·tanh((|<i>x</i>| − 0.9)/0.1) above the knee. Computed in single precision, the limiter maps the self-test's boosted input of 1.4 to 0.99999094, the same value the self-test measured at the source.<span class="src">Re-implemented for this brief from faders/FadersKit/Sources/FadersDSP/gain.c and Model/AppSetting.swift; nothing in the repository was compiled or run.</span></figcaption>
+  </figure>
+
+  <h3>Never feeding a microphone into the output</h3>
+  <p>A headset or USB interface has inputs as well as outputs. An aggregate device built on one lists those device inputs as input streams alongside the tap. If the IOProc read them, the user would hear their own microphone, and Bluetooth headphones would drop to the low-quality call profile. <span class="mono">TapChain.restrictInputToTap</span> enables only the tap's streams through <span class="mono">kAudioDevicePropertyIOProcStreamUsage</span>. It relies on the HAL listing the device's inputs before the tap's, so it checks that the streams it is about to enable carry exactly the tap's channel count. If they do not, it refuses to build the tap, and the app simply plays untapped. A temporary probe on a virtual device with inputs confirmed the ordering. The review called this "a thoughtful fix for a real problem, which most tap-based tools miss".</p>
+
+  <h3>Tapping only what is needed, and rebuilding without a gap</h3>
+  <p><span class="mono">TapPlanner</span> is a pure function from apps, settings and devices to a plan, pinned by 20 tests. An app needs a tap only if its gain is not 1 or its route differs from where it would play on its own. Where it plays on its own means the device the app picked itself, so a call app on a headset is followed rather than pulled to the default output. Adjusted apps stay tapped while their process is alive, even when silent. Otherwise a muted app's next notification would play its first 100 ms or so at full volume. The cost is one idle audio callback per adjusted app. <span class="mono">TapController</span> rebuilds make-before-break. When the output changes, the new tap is built at the planned gain before the old one stops, so a muted app never escapes during a device switch. Failures needed care. Building a tap creates an aggregate device, which fires a device-list change and triggers a re-plan, so a failing tap would retry forever. The controller remembers the failed spec and throttles retries to one a second. A failed rebuild keeps the old tap only while its device still exists, or while the app is muted, because silence is what the user asked for.</p>
+
+  <h3>Measuring the result, and a peak that was not Faders' fault</h3>
+  <p><span class="mono">make selftest</span> launches the app through LaunchServices so macOS attributes the permission to Faders. It plays a 0.7-amplitude 440 Hz tone with <span class="mono">afplay</span> and taps it at 0.25. A second, non-muting tap then meters Faders' own output for the gain ratio, mute, a 200% boost, and silence after teardown. On the first real run the boosted peak read 1.0263, above full scale. The first hypothesis was resampling on the meter's own tap; turning that off made it worse (1.0478), so it was dropped. An offline run of <span class="mono">gain.c</span> on the same signal peaked at 0.9999909 for every buffer size from 64 to 1,024 frames, so the investigation turned to the measurement path. Playing an already-limited file that peaks at 0.99999 straight through a process tap read 1.0019, so the tap itself overshoots limited waveforms. Clipping is now judged where Faders writes the samples, using the gain stage's own output peak, with a loose 1.10 bound kept on the measured path. The source peak matches the limiter's formula to every logged digit.</p>
+
+  <h3>Permission without a public API</h3>
+  <p>Process taps need the "System Audio Recording Only" permission. macOS has no public way to ask whether it has been granted, so <span class="mono">AudioCapturePermission</span> calls TCC's preflight and request functions through dlopen. If they are missing, it fails open and lets tap errors surface instead. Faders asks only when the first app is adjusted. If the permission is withdrawn or unknown, every tap stops, because a tap without permission would silently mute its app. The panel rechecks whenever it opens, so a revoke made in System Settings is noticed. A guard stops a denied request from re-prompting in a loop. A security review also turned the hardened runtime on, against the original plan: an app holding an audio-recording grant is worth injecting code into, and the runtime blocks that.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Quality</h2>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> Unit tests by suite, counted for this brief (Swift Testing <span class="mono">@Test</span> functions). The last recorded run passed all of them: "68 tests in 8 suites passed; 18 tests in 3 suites passed".</caption>
+      <thead><tr><th>Suite</th><th>What is covered</th><th class="num">Tests</th></tr></thead>
+      <tbody>
+        <tr><td>Gain (C)</td><td>Bit-exact unity and mute, 10 ms ramp across blocks, boost never above full scale, NaN clamping, mono/stereo/8-channel mapping, NULL buffers, frame clamping</td><td class="num">17</td></tr>
+        <tr><td>Meter (C)</td><td>RMS and peak accumulation</td><td class="num">1</td></tr>
+        <tr><td>TapPlanner</td><td>Default needs no tap, device fallback and return, following the app's own output, helper processes joining, gain-only updates</td><td class="num">20</td></tr>
+        <tr><td>TapController</td><td>Make-before-break, planned start gains, failure memory and throttle, vanished devices, server restart</td><td class="num">20</td></tr>
+        <tr><td>Settings, grouping, resolver</td><td>Volume curve and snapping, stored settings, helper grouping, row linger, bundle detection</td><td class="num">25</td></tr>
+        <tr><td>Core Audio smoke</td><td>Read-only checks against real hardware; skipped on CI runners</td><td class="num">3</td></tr>
+        <tr class="hl"><td>Total</td><td></td><td class="num">86</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table class="runs">
+      <caption><b>Table 3.</b> Every real self-test recorded in the development log. Pass thresholds: ratio 0.25 ± 0.03; muted and post-teardown RMS ≤ 10<sup>−4</sup>; source peak ≤ 1.0; measured peak ≤ 1.10; boosted RMS above baseline.</caption>
+      <thead><tr><th>Commit</th><th>Output</th><th class="num">Ratio</th><th class="num">Muted RMS</th><th class="num">Source peak</th><th class="num">Measured peak</th><th class="num">After teardown</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>40ea5b2</td><td>Built-in speakers</td><td class="num">0.2511</td><td class="num">0</td><td class="num">—</td><td class="num fail">1.0263</td><td class="num">0</td><td class="fail">Fail (old peak rule)</td></tr>
+        <tr><td>01defe3</td><td>Built-in speakers</td><td class="num">0.2505</td><td class="num">0</td><td class="num">—</td><td class="num fail">1.0478</td><td class="num">0</td><td class="fail">Fail (old peak rule)</td></tr>
+        <tr class="hl"><td>b03d268</td><td>Built-in speakers</td><td class="num">0.2513</td><td class="num">0</td><td class="num">0.99999</td><td class="num">1.0186</td><td class="num">0</td><td class="ok">Pass (README figures)</td></tr>
+        <tr><td>5fbe537</td><td>Built-in speakers</td><td class="num">0.2516</td><td class="num">0</td><td class="num">0.99999</td><td class="num">—</td><td class="num">0</td><td class="ok">Pass</td></tr>
+        <tr><td>a992a0b</td><td>Built-in speakers</td><td class="num">0.2545</td><td class="num">0</td><td class="num">0.99999</td><td class="num">—</td><td class="num">0</td><td class="ok">Pass (final commit)</td></tr>
+        <tr><td>a992a0b</td><td>Virtual device</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="fail">Fail (device not clocking)</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">"—": not logged. Baseline RMS was 0.48 (0.483 on b03d268, where the boosted RMS was 0.807). The last row is the only result saved as a file (build/selftest.json).</div>
+  </div>
+  <p>The README's self-test figures come from the b03d268 run, and the README's footprint figure was checked against its saved record. The record reads 15 MB and 0.0% CPU, from the second <span class="mono">top</span> sample 12 seconds after launch, with nothing adjusted, on an M2 Pro running macOS 26.6.2. The final virtual-device run failed because that device does not run its clock unless its own app is open. The IOProc was never called, so the failure says nothing about Faders' processing; the same probe confirmed the stream ordering above. Neither the tests nor the self-test were re-run for this brief. A whole-branch code review found no critical issues, plus 5 important and 10 minor ones. Every important finding and most minor ones were fixed in later commits, and each fix round was reviewed again.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Status and limits</h2>
+  <p>Faders works on its author's Mac, but it has not been released. The repository has no git remote, so the README's "Releases page" does not exist yet. The CI and release workflows have never run, and the <span class="mono">macos-26</span> runner label is untested. A 646 KB disk image sits in <span class="mono">build/</span>, but it was built from b7a2f6c and predates the last nine commits, including make-before-break rebuilds and the permission and microphone safeguards. The app is ad-hoc signed and not notarized (that needs a paid Developer ID), so first launch needs "Open Anyway". Each new build may ask for the permission again.</p>
+  <ul>
+    <li><strong>Unmeasured cost.</strong> The CPU and memory cost of active taps, idle or playing, has not been measured. The design spec asks for a three-tap figure, and the README says plainly that there is none.</li>
+    <li><strong>Unverified by hand.</strong> AirPods and other Bluetooth routing, Safari's WebKit audio and command-line players showing under the responsible app, and a call app on a headset are all listed in the logs as checks still to do on real hardware.</li>
+    <li><strong>Private interfaces.</strong> The permission check and app attribution use private system calls loaded at run time. They fail safe if missing, but they can change in any macOS update and would rule out the Mac App Store.</li>
+    <li><strong>Platform.</strong> macOS 26 or later only, although process taps date from 14.2.</li>
+  </ul>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Sources and method</h2>
+  <dl>
+    <dt>Source folder</dt><dd>faders: 27 commits, 14–15 October 2026, HEAD a992a0b, no remote. Read: App/, FadersKit/ (Sources, Tests), Makefile, project.yml, .github/workflows/, README.md, docs/superpowers/ (design spec, plan), and the development log and reviews in .superpowers/sdd/2026-10-14-faders/ (progress.md, task-10-report.md, final-review.md, followup-report.md).</dd>
+    <dt>This brief</dt><dd>Tests counted from <span class="mono">@Test</span> markers; lines with wc -l on tracked files. Self-test and footprint figures are transcribed from the development log and build/selftest.json, not re-measured. Figure 3 re-implements the gain maths in Python from the C and Swift sources. The icon is the repository's own asset.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 12 · November 2026 · Set in Charter, Archivo Black and Courier New.<br>Built with Claude as a coding assistant: all 27 commits carry a Claude co-author line.</div>
+</section>
+
+</body>
+</html>

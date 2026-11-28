@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three Rounds, No Edge — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="An XGBoost classifier for AAPL's direction an hour ahead, on 5-minute bars, tuned three times and scored on a 12-trading-day test window. It found no edge.">
+<link rel="stylesheet" href="../report.css">
+<style>
+:root { --running-title: "Three Rounds, No Edge"; }
+table.rounds td:first-child { white-space: nowrap; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Note · Esn-0105</span><span>November 2026</span></div>
+  <h1 class="cover__title">Three Rounds, No Edge</h1>
+  <p class="cover__subtitle">An XGBoost classifier for AAPL's direction an hour ahead, on 5-minute bars, tuned three times and scored on a test window of only 12 trading days. Why it was not trusted.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Can a gradient-boosted classifier call whether AAPL will be up, down or flat an hour ahead from 5-minute bars? Three rounds of tuning said no. On a test window of only 12 trading days (5–23 February 2026, 891 bars), the baseline scored a one-vs-rest AUC of 0.495 and an accuracy of 44.7%, below the 47.3% from always predicting "flat". Its long/short rule lost 8.3% after costs against 2.9% for buy-and-hold. Later rounds added purged validation, calibration and regime features; none beat chance or staying flat.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 21</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">The question was narrow: given the last few hours of 5-minute bars for AAPL, SPY and QQQ, will AAPL be up, down or flat an hour from now? Three rounds of tuning produced no usable answer. Every result here comes from one test window of 12 trading days, which is the first thing to know about this note.</p>
+
+  <div class="stats" style="--cols:3">
+    <div class="stat"><div class="stat__value">0.495</div><div class="stat__label">Baseline test ROC AUC, one-vs-rest (0.5 is chance); rounds 1–3 scored 0.468, 0.487 and 0.439</div></div>
+    <div class="stat"><div class="stat__value">−8.3%</div><div class="stat__label">Baseline strategy after costs, 5–23 Feb 2026; buy-and-hold −2.9%, staying flat 0%</div></div>
+    <div class="stat"><div class="stat__value">12 days</div><div class="stat__label">The only test window: 891 five-minute bars after one chronological 80/20 split</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>No round beat chance.</strong> Test AUC stayed below 0.5 in all four versions. The baseline's accuracy, 44.7%, is below the 47.3% that always predicting "flat" would have scored, and balanced accuracy ran 0.29–0.35 against 0.33 for guessing.</li>
+      <li><strong>No round beat staying flat.</strong> Charged 1.5 bps per unit of position change, the four strategies returned −8.3%, −2.9%, −9.3% and −2.3%. Only round 1 made money before costs (+1.1%). Round 3 lost less than its window's buy-and-hold (−4.5%) because it was out of the market 77% of the time, not because it called direction.</li>
+      <li><strong>The market moved away from the training data.</strong> Flat hours were 63% of the training labels but 47% of the test labels. Trained on a calmer late November to early February, the baseline predicted "flat" 74% of the time in a choppier February.</li>
+      <li><strong>The evidence cannot carry a stronger claim either way.</strong> Twelve days, one split and one seed, with overlapping one-hour labels worth roughly 74 independent hours. The same window was scored after every round, so by round 3 it was no longer a clean holdout.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="major">
+  <h2><span class="n">02</span>What was done</h2>
+  <p><strong>Data.</strong> Five-minute bars for AAPL, SPY and QQQ from Yahoo Finance via the yfinance library, which serves 60 days of intraday history: 25 November 2025 to 23 February 2026, 4,485 AAPL bars over 60 sessions. The CSVs are saved in the project, so every result can be regenerated without a download. Raw bars are not reproduced here.</p>
+  <p><strong>Target.</strong> Each bar is labelled by AAPL's return over the next 12 bars (one hour): up if above a threshold, down if below its negative, flat otherwise. The threshold was ±0.30% in the baseline and was loosened to ±0.25% and then ±0.20% to give the model more up and down examples.</p>
+  <p><strong>Model and split.</strong> An XGBoost multi-class classifier on 13 features in the baseline: returns, volatility and volume over the last 1, 5 and 21 bars, RSI, MACD, Bollinger width, ATR, AAPL's 6-bar return relative to SPY and QQQ, and time of day. The data were split once in time: the first 80% (3,561 bars, 49 sessions) to train and the last 20% (891 bars, 5–23 February 2026) to test.</p>
+  <p><strong>Strategy.</strong> The prediction sets a position for the next bar: long for up, short for down, out for flat. Every unit of position change costs 1.5 bps. Returns compound bar by bar over the test window; buy-and-hold over the same bars is the benchmark, and staying out of the market (0%) is the floor any useful signal must clear.</p>
+
+  <div class="table-wrap">
+    <table class="rounds">
+      <caption><b>Table 1.</b> The four versions, each scored on the held-out test window.</caption>
+      <thead><tr><th style="width:11%">Version</th><th>What changed</th><th class="num">Label</th><th class="num">Features</th><th class="num">AUC</th><th class="num">Bal. acc.</th><th class="num">Return</th><th class="num">Buy-hold</th></tr></thead>
+      <tbody>
+        <tr><td>Baseline</td><td>XGBoost, 450 trees of depth 5; trade the most likely class</td><td class="num">±0.30%</td><td class="num">13</td><td class="num">0.495</td><td class="num">0.353</td><td class="num">−8.3%</td><td class="num">−2.9%</td></tr>
+        <tr><td>Round 1</td><td>Class weights; three candidates picked on expanding windows; trade only above 45% confidence</td><td class="num">±0.25%</td><td class="num">20</td><td class="num">0.468</td><td class="num">0.341</td><td class="num">−2.9%</td><td class="num">−2.9%</td></tr>
+        <tr><td>Round 2</td><td>Walk-forward selection with a 12-bar purge; sigmoid calibration; threshold tuned on the last fifth of training (0.34)</td><td class="num">±0.20%</td><td class="num">27</td><td class="num">0.487</td><td class="num">0.291</td><td class="num">−9.3%</td><td class="num">−2.9%</td></tr>
+        <tr><td>Round 3</td><td>Heavier regularisation; volatility-regime and VWAP-distance features; threshold bounded by trading activity (0.38)</td><td class="num">±0.20%</td><td class="num">29</td><td class="num">0.439</td><td class="num">0.326</td><td class="num">−2.3%</td><td class="num">−4.5%*</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">AUC: one-vs-rest ROC AUC on predicted probabilities. Bal. acc.: balanced accuracy of the traded signal. Returns after 1.5 bps per unit of position change. * Round 3's 252-bar features shorten its window to 841 bars from 6 Feb, over which buy-and-hold fell 4.5%.</div>
+  </div>
+</section>
+
+<section class="major">
+  <h2><span class="n">03</span>Result</h2>
+  <p>Figure 1 shows each version's strategy against buy-and-hold. The baseline tracked the stock until 12 February, fell with it, and kept losing after the stock steadied. Round 1 got ahead early and gave it back. Round 2, the version with the most careful validation, traded 72% of bars and lost the most, with a drawdown of 12.6% in under three weeks. Round 3 traded least and lost least.</p>
+
+  <figure>
+    <img src="fig/curves.svg" alt="Four small line charts, one per version, of cumulative return over 5 to 23 February 2026. Each blue strategy line ends below zero: −8.3%, −2.9%, −9.3% and −2.3%. Grey buy-and-hold lines end at −2.9%, or −4.5% for round 3's shorter window.">
+    <figcaption><b>Figure 1.</b> Cumulative return over the test window, by version. Blue: the strategy after costs. Grey: buy-and-hold over the same bars. The black line at 0% is staying out of the market. Ticks mark the start of each session.<span class="src">Source: AAPLagent/models/*.joblib re-scored on data/AAPL_intraday_5m.csv with the project's own feature, label and strategy code; final values match reports/improvement_round_1/metric_table.csv and reports/round{2,3}_training_summary.json.</span></figcaption>
+  </figure>
+
+  <p>The ranking metrics agree without any trading rule (Figure 2, left): every AUC is below chance, and the version with the most features scored worst. The class mix explains the baseline (right). In training 63% of hours were flat; in the test window 47% were. A model that learned "usually flat" kept saying so, which holds its accuracy below the majority-class rate and leaves a few directional calls to carry the strategy.</p>
+
+  <figure>
+    <img src="fig/auc_mix.svg" alt="Left: dot chart of test ROC AUC for baseline 0.495, round 1 0.468, round 2 0.487, round 3 0.439, all at or left of a dashed chance line at 0.5. Right: grouped bars of class shares for down, flat and up: training labels 20, 63, 18 percent; test labels 29, 47, 24; baseline predictions 12, 74, 14.">
+    <figcaption><b>Figure 2.</b> Left: test ROC AUC by version. Right: share of down, flat and up labels in training and test, and of the baseline's predictions, at the baseline's ±0.30% threshold.<span class="src">Source: AAPLagent/reports/model_proof_report.md, improvement_round_1/metric_table.csv, round{2,3}_training_summary.json; class shares recomputed from the saved data and baseline model.</span></figcaption>
+  </figure>
+</section>
+
+<section class="major">
+  <h2><span class="n">04</span>Limits and why it was not trusted</h2>
+  <p>Twelve days cannot prove that no edge exists. They show that this pipeline found none and gave no reason to keep tuning. The reasons to distrust any number here, good or bad, are specific.</p>
+
+  <div class="note"><b>Scope and grade of evidence</b>Real market data, one chronological split, one random seed, and a test window of 12 trading days (5–23 February 2026). All metrics were recomputed from the saved models and data and match the project's own reports. No live or paper trading was done.</div>
+
+  <ul>
+    <li><strong>The window is tiny.</strong> 891 bars sounds like a sample, but the labels are one-hour returns that overlap bar to bar, so the test holds roughly 74 independent hours. The annualised Sharpe-like ratios the scripts print (−9.6 for round 2) are artefacts of that and are not reported as results.</li>
+    <li><strong>The holdout was reused.</strong> Each round was designed after seeing the last one's test score on the same window. Rounds 2 and 3 also chose hyperparameters and thresholds partly on Sharpe-like ratios over validation slices of a few days to two weeks, which rewards luck. And the rounds are not strictly comparable: the label threshold moved from ±0.30% to ±0.20%.</li>
+    <li><strong>The strategy trades a different horizon from the one it predicts.</strong> The model forecasts the next hour, but each position is held for one bar. Costs are a flat 1.5 bps per unit of position change at the bar's close, with no spread or queue model.</li>
+    <li><strong>Smaller flaws.</strong> The last 12 test bars have no forward return and fall through to "flat"; labels in each session's final hour span the overnight gap. The tests folder is empty, and the round-3 report and audit scripts were never run. None of this changes the verdict.</li>
+  </ul>
+
+  <p><strong>What would settle it.</strong> Months of intraday history from a licensed source; many walk-forward test windows, not one; one pre-specified model scored once on data nobody has seen; and comparison with staying flat and with simple rules such as short-term momentum before any machine-learning claim.</p>
+
+  <div class="appendix">
+    <h3>Data and reproducibility</h3>
+    <dl>
+      <dt>Repository</dt><dd>AAPLagent, commits of 23–24 Feb 2026 (models and reports dated 24 Feb), plus a snapshot commit of 14 Aug 2026 that added the round-3 scripts.</dd>
+      <dt>Data</dt><dd>data/AAPL_intraday_5m.csv, SPY_ and QQQ_intraday_5m.csv: 25 Nov 2025 – 23 Feb 2026, from Yahoo Finance via yfinance. Not redistributed.</dd>
+      <dt>Outputs</dt><dd>Four saved models in models/ with their feature lists; reports/model_proof_report.md, improvement_round_1/metric_table.csv, improvement_round_2/round2_metric_table.csv, round2_ and round3_training_summary.json.</dd>
+      <dt>This note</dt><dd>All four saved models were re-scored on their own test windows with copies of the project's code (Python, pandas, XGBoost, scikit-learn 1.9; models saved under 1.8). AUC and returns match the saved reports exactly; class shares, position mix, gross returns and session counts are derived here.</dd>
+    </dl>
+  </div>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 21 · November 2026 · Set in Charter, Archivo Black and Courier New.</div>
+</section>
+
+</body>
+</html>

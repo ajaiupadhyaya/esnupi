@@ -1,0 +1,30 @@
+{
+  "id": "slidecheck",
+  "title": "SlideCheck: PowerPoint accessibility",
+  "reportTitle": "SlideCheck",
+  "year": "2026",
+  "role": "Accessibility engineering · Python web services · Document tooling",
+  "blurb": "Checks PowerPoint decks against WCAG 2.1 AA and Section 508, drafts fixes, and writes only the fixes a person approves into a separate copy.",
+  "wallText": [
+    "SlideCheck reads a .pptx file the way a screen reader would and checks it against a catalogue of 25 WCAG success criteria: alt text, contrast, text size, slide titles, tables, link text, reading order, media, motion and colour. Contrast is measured against the background a viewer actually sees, found by walking shape, group, slide, layout and master fills, and text size is resolved through PowerPoint's own inheritance chain.",
+    "In the web studio each problem becomes a card with a proposed fix. Colour and size fixes are computed; alt text, titles and link text are drafted by Claude vision. The user accepts, edits or skips each one, and nine deterministic appliers write exactly those edits into a copy, which is then reopened and rechecked. Criteria the tool cannot verify are marked for human review, never passed.",
+    "One 3,391-line Python engine serves the web studio (FastAPI and vanilla JavaScript on Fly.io), a Windows desktop app and a command line, with 279 test functions. It was built for a university instructor and runs privately behind a password. The deployed build predates the compliance gate added on 28 June, and no accuracy study on real decks has been recorded."
+  ],
+  "tags": ["Accessibility", "WCAG", "FastAPI", "Document processing", "AI-assisted"],
+  "tools": ["Python", "python-pptx", "lxml", "FastAPI", "JavaScript", "Claude API", "Docker", "Fly.io"],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/slidecheck.pdf",
+    "date": "November 2026",
+    "pages": 7,
+    "title": "SlideCheck",
+    "abstract": "A PowerPoint accessibility scanner: 13 checks test a deck against 25 catalogued WCAG criteria, each problem gets a computed or Claude-drafted fix, and nine deterministic appliers write only the approved fixes into a copy that is then rechecked. One 3,391-line Python engine serves a web studio, a Windows app and a command line, with 279 test functions. It runs privately on Fly.io for a university instructor; the deployed build predates the compliance gate, six criteria can only be marked for review, and accuracy on real decks is unmeasured."
+  },
+  "media": [
+    { "kind": "image", "src": "/work/slidecheck/contrast.webp", "alt": "Rows of 'Aa' text swatches darkening in 5% steps from low-contrast grey, orange, light blue and gold until an outlined swatch meets the WCAG contrast target, with the ratio under each swatch.", "caption": "The contrast fix: the smallest colour change that meets the target", "layout": "wide" },
+    { "kind": "image", "src": "/work/slidecheck/coverage.webp", "alt": "Four columns of WCAG criteria tiles: 10 checked and able to pass, 3 flagged but needing a person to pass, 6 review-only, and 6 not applicable to slides.", "caption": "What the tool can conclude about each of the 25 criteria", "layout": "wide" },
+    { "kind": "image", "src": "/work/slidecheck/studio-gate.webp", "alt": "SlideCheck web studio entry screen: a white card headed 'A quiet place to make slides accessible' with an access-password field.", "caption": "The web studio's entry screen, November 2026", "layout": "half" }
+  ],
+  "notes": "Deployment not linked (password-gated private tool); no credentials opened or published. The user is described only as 'a university instructor'. Only the public entry screen could be captured; the studio itself is described from public/ source, and the repo has no screenshots or saved before/after decks. The only saved before/after evidence is the development log's live end-to-end record (score 70 to 73, 10 pt to 18 pt export), cited as such. 279 test defs counted (matches the inventory); the suite was not re-run; recorded runs are 230 passed/1 skipped (25 Jun log) and 262 passed/1 skipped (OVERVIEW.md, 26 Jun). OVERVIEW.md is stale against the 14 Aug commit (it still says font-size checks only see explicit sizes). The live /api/config returns only require_password, so the deployed build predates the 28 Jun profile/gate work; flagged in the brief. Windows workflow runs for v0.2.0 and v0.3.0 succeeded (gh run list, read-only). Figures 3-4 use color.py and standards.py copied unchanged; contrast inputs are illustrative. 36 of 62 commits carry a Claude co-author trailer; one plain line is in the colophon. Mapping small fonts to WCAG 1.4.4 is the project's choice; the brief notes 18 pt is a slide guideline, not a WCAG threshold."
+}

@@ -1,0 +1,63 @@
+{
+  "id": "prism-rush",
+  "title": "PRISM RUSH: a game-feel testbed",
+  "reportTitle": "PRISM RUSH",
+  "year": "2026",
+  "role": "Real-time rendering · Audio and haptics · Game feel",
+  "blurb": "A one-thumb rhythm arcade game for iPhone built to test game feel: 120 Hz Metal rendering, gameplay on the audio clock, and Core Haptics fired with every sound.",
+  "wallText": [
+    "PRISM RUSH is a portrait iPhone game in Swift and Metal. You steer a comet up a tunnel with one thumb, collect crystals that match your colour and dodge shards while the music builds with your chain. The rules are small on purpose; the work is in the feedback, where one table sends every game event to visuals, camera, time, sound, haptics and HUD at once.",
+    "A pure, deterministic simulation steps at a fixed 120 Hz and the renderer interpolates between steps. On an iPhone 15 Pro Max the first renderer measured 118 to 120 fps with an 8.34 ms 95th-percentile frame interval and under 0.7 ms of CPU per frame. Musical time starts when the first audio sample is heard, and crystals are scheduled so a head-on hit lands within 45 ms of the beat.",
+    "Thirteen haptic patterns are written once as Swift data and generated into AHAP files, with a 25-per-second fatigue cap. All 149 tests passed in the last saved run. The current risograph-style renderer has not been measured on a device, the research telemetry has no recorded sessions, and the game is not on the App Store."
+  ],
+  "tags": [
+    "iOS",
+    "Metal",
+    "Game feel",
+    "Haptics",
+    "AI-assisted"
+  ],
+  "tools": [
+    "Swift",
+    "Metal",
+    "Core Haptics",
+    "AVAudioEngine",
+    "Core Motion",
+    "SwiftUI",
+    "XcodeGen",
+    "Swift Testing"
+  ],
+  "status": "ongoing",
+  "links": [],
+  "report": {
+    "src": "/reports/prism-rush.pdf",
+    "date": "November 2026",
+    "pages": 7,
+    "title": "PRISM RUSH",
+    "abstract": "A one-thumb iPhone rhythm game built to test game feel, in 7,355 lines of Swift and 659 of Metal. A deterministic simulation steps at 120 Hz on a musical clock anchored to when the first audio sample is heard, and one table sends every event to visuals, sound and haptics together. The first renderer measured 118–120 fps on an iPhone 15 Pro Max (p95 frame interval 8.34 ms). All 149 tests passed. The new print-style renderer is unmeasured on device, the telemetry has no data, and the game is unreleased."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/prism-rush/phase1-run.webp",
+      "alt": "PRISM RUSH in its risograph look: score 15650 and a x4 multiplier in a pink box, magenta diamond crystals ahead of a pink comet in a cyan halftone tunnel.",
+      "caption": "A run in the magenta ink at the x4 multiplier (simulator capture)",
+      "layout": "tall"
+    },
+    {
+      "kind": "image",
+      "src": "/work/prism-rush/phase1-run-high.webp",
+      "alt": "PRISM RUSH run in the cyan ink: score 12900, multiplier x1, chain 7, cyan crystals approaching a cyan comet down a halftone tunnel.",
+      "caption": "Cyan ink at the High quality tier (simulator capture)",
+      "layout": "tall"
+    },
+    {
+      "kind": "image",
+      "src": "/work/prism-rush/phase1-attract.webp",
+      "alt": "PRISM RUSH title screen over a pink and grey halftone tunnel, with Daily Run, Collection and Settings buttons.",
+      "caption": "Attract mode: the autopilot bot plays under the title",
+      "layout": "tall"
+    }
+  ],
+  "notes": "Tests: 149 @Test functions counted on branch feat/riso-chase (README table says 113 at V1; inventory said 149). Result from the saved xcresult of 15 Oct 2026 (iPhone 17 Pro simulator): 149 passed, 249 argument cases, 0 failed; not re-run. Device numbers (118-120 fps, p95 8.34 ms, CPU 0.2-0.7 ms, EDR 2.63x) are from DECISIONS.md M5/M6, 13 Oct 2026, measured with the first (neon) renderer; the Riso renderer, now the default, has no recorded device measurement and the brief says so. Screenshots are simulator captures at 1206x2622 with no personal information; the cover and site images use them unmodified apart from scaling. Lines: 7,355 Swift in 64 files plus 659 lines of .msl shader source (compiled at launch; no .metal files). The working tree is on feat/riso-chase, not main; 49 commits across 6 branches, including an abandoned rail-game redesign (prism-phase1, codex/tideglass) that the brief mentions only in one line. M8 research telemetry is built but no sessions were recorded. All 27 commits on the current branch carry a Claude co-author trailer, and the build followed docs/HANDOFF.md, a spec written for Claude Code; one line is in the colophon. No public link exists (no remote, not on the App Store)."
+}

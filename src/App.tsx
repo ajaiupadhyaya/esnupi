@@ -1,17 +1,20 @@
 import { Analytics } from "@vercel/analytics/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
 import { RouteTransitionProvider } from "@/components/layout/RouteTransition";
 import { SiteLayout } from "@/components/layout/SiteLayout";
-import { MacintoshDesktop } from "@/components/desktop/MacintoshDesktop";
+import Portfolio from "@/pages/Portfolio";
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
+
+const MacintoshDesktop = lazy(() => import("@/components/desktop/MacintoshDesktop").then((module) => ({ default: module.MacintoshDesktop })));
 
 const Archive = lazy(() => import("@/pages/Archive"));
 const FeltMoon = lazy(() => import("@/pages/FeltMoon"));
 const Film = lazy(() => import("@/pages/Film"));
 const Gallery = lazy(() => import("@/pages/Gallery"));
+const Inspiration = lazy(() => import("@/pages/Inspiration"));
 const PhotoLab = lazy(() => import("@/pages/PhotoLab"));
+const Publications = lazy(() => import("@/pages/Publications"));
 
 function RouteFallback() {
   return <div aria-hidden style={{ minHeight: "40vh" }} />;
@@ -20,12 +23,19 @@ function RouteFallback() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <div data-site-owner={SITE_OWNER_FULL_NAME}>
+      <div>
         <RouteTransitionProvider>
           <Routes>
             <Route element={<SiteLayout />}>
-              <Route path="/" element={<MacintoshDesktop />} />
-              <Route path="/desktop" element={<MacintoshDesktop />} />
+              <Route path="/" element={<Portfolio />} />
+              <Route path="/desktop" element={(
+                <Suspense fallback={<RouteFallback />}>
+                  {/* The desktop is all windows and icons, so its page heading is for screen readers only. */}
+                  <h1 className="seo-visually-hidden">AJ Upadhyaya — desktop</h1>
+                  <MacintoshDesktop />
+                  <Link className="portfolio-return" to="/">← Portfolio view</Link>
+                </Suspense>
+              )} />
               <Route
                 path="/gallery"
                 element={(
@@ -43,6 +53,14 @@ export default function App() {
                 )}
               />
               <Route
+                path="/inspiration"
+                element={(
+                  <Suspense fallback={<RouteFallback />}>
+                    <Inspiration />
+                  </Suspense>
+                )}
+              />
+              <Route
                 path="/photolab"
                 element={(
                   <Suspense fallback={<RouteFallback />}>
@@ -55,6 +73,14 @@ export default function App() {
                 element={(
                   <Suspense fallback={<RouteFallback />}>
                     <FeltMoon />
+                  </Suspense>
+                )}
+              />
+              <Route
+                path="/publications"
+                element={(
+                  <Suspense fallback={<RouteFallback />}>
+                    <Publications />
                   </Suspense>
                 )}
               />

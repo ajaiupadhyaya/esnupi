@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tilt or an Off Day? — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="An exact replication of the conventional chess-tilt estimate, a move-quality measure validated against Lichess, and the near-random-loss design built to separate tilt from off days.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Tilt or an Off Day?"; }
+  td.done { color: var(--blue); font-weight: 700; }
+  td.open { color: #c2410c; font-weight: 700; }
+  td.todo { color: var(--muted); font-weight: 700; }
+  .arch { margin-top: 10pt; }
+  .arch__box { padding: 6pt 7pt; }
+  .arch__box b { font-size: 8.4pt; }
+  .arch-cap { margin: 5pt 0 12pt; font: 8pt/1.4 var(--sans); color: var(--muted); }
+  .arch-cap b { color: var(--ink); }
+  .refs { font: 7.8pt/1.4 var(--sans); padding-left: 0; list-style: none; columns: 2; column-gap: 16pt; }
+  .refs li { margin-bottom: 4pt; padding-left: 10pt; text-indent: -10pt; break-inside: avoid; }
+  .eq .v { font-style: normal; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0010</span><span>November 2026</span></div>
+  <h1 class="cover__title">Tilt or an Off Day?</h1>
+  <p class="cover__subtitle">An exact replication of the conventional chess-tilt estimate, a move-quality measure validated against Lichess, and the near-random-loss design built to separate the two.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Players say a loss puts them “on tilt”. But a loss is also a symptom of an off day, and ordinary data cannot tell the two apart. This report covers the groundwork for a study that can. Independently written code reproduces a public analysis of 11,348,506 Lichess games from April 2017 to every reported digit: after a loss, players score 6.9 rating points below forecast in their next game. With a rating control that does not look ahead, the effect is 3.7 points, and with no control the sign flips to +4.4. A loss two games back predicts the next game at least as strongly as the last one, which looks more like a bad session than a short-lived reaction. A port of Lichess’s accuracy formulas matches its displayed figures on 600 of 600 player-games. The causal test uses near-random losses in time scrambles. It is designed, coded and tested, but it has not been run, so this report makes no causal claim.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 25</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Does losing a game of chess make you play the next one worse? The usual estimate says yes, by a few rating points. This study rebuilt that estimate exactly and built a move-quality measure that matches Lichess’s own. Both are needed for the harder question: is the drop caused by the loss, or by the bad day that produced it?</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">−6.9</div><div class="stat__label">Rating points after a loss, the prior study’s main specification, reproduced to every reported digit</div></div>
+    <div class="stat"><div class="stat__value">−3.7</div><div class="stat__label">The same estimate with look-ahead removed from the rating control (+4.4 with no control)</div></div>
+    <div class="stat"><div class="stat__value">600/600</div><div class="stat__label">Player-games where our accuracy rounds to the figure Lichess displays</div></div>
+    <div class="stat"><div class="stat__value">555,288</div><div class="stat__label">Game pairs whose first game reached a 15-second time scramble</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>The replication is exact.</strong> Code written from the prior study’s description reproduces its sample at every filtering step, and its coefficients, standard errors, sample sizes and player counts.</li>
+      <li><strong>The answer depends on the rating control.</strong> A loss lowers a rating before it lowers skill, so with no control losing looks helpful (+4.4). The main control uses the player’s monthly average rating, which includes later games. Restrict it to the previous 20 games and the effect almost halves, to −3.7.</li>
+      <li><strong>The placebo points to off days.</strong> A loss two games back predicts the next result (−5.0 points) at least as strongly as the most recent loss (−4.5). A brief reaction to the last loss predicts the opposite ordering; a bad session predicts this one.</li>
+      <li><strong>“Accuracy” here is Lichess’s accuracy.</strong> A line-by-line port matches Lichess on 600 of 600 player-games. Local Stockfish 19 ranks game accuracy with r = 0.951 against Lichess’s 2017 analysis, but flags about 25% more blunders.</li>
+      <li><strong>The causal test is built, not run.</strong> Half the scramble positions are engine-scored. The expected-score model, design checks and power analysis are written and tested but have not been run, so there is no causal estimate yet.</li>
+    </ol>
+  </div>
+  <p>The project is paused partway through the third of seven phases. So far it has delivered a pipeline whose two foundations, the conventional estimate and the outcome measure, match outside numbers exactly, plus a written plan for the test that would settle the question, with that test’s gate fixed before any result is seen.</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Scope and grade of evidence</h2>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Evidence streams, their grade, and what each can and cannot show.</caption>
+      <thead><tr><th style="width:18%">Stream</th><th style="width:28%">Data</th><th style="width:21%">Grade</th><th>Supports</th></tr></thead>
+      <tbody>
+        <tr><td>Conventional estimate</td><td>11,348,506 Lichess games, April 2017; 9,427,840 rows from 164,595 players</td><td>Real data, full month; exact replication of an unreviewed study</td><td>That the pipeline is correct, and how the usual estimate depends on its control. Not that losses cause worse play.</td></tr>
+        <tr><td>Accuracy formulas</td><td>300 analysed blitz and rapid games, 600 player-games</td><td>Real data; exact check against Lichess’s API</td><td>That reported accuracy is Lichess’s definition, not an approximation.</td></tr>
+        <tr><td>Engine benchmark</td><td>200 games at 50,000 nodes; 144 at 200,000</td><td>Real data; one run, stopped early; figures from console output</td><td>The engine budget and rank agreement with Lichess. Not comparable blunder counts.</td></tr>
+        <tr><td>Scramble groundwork</td><td>481,594 scramble games; 555,288 pairs; 240,000 positions scored</td><td>Real data; counts and descriptives</td><td>That the design has material to work with. No estimate of any effect.</td></tr>
+        <tr class="hl"><td>Causal effect of a loss</td><td>None yet</td><td>Not measured</td><td>Nothing yet. The analysis is fixed in code; its gate has not been run.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="n">03</span>The question and the gap</h2>
+  <p>A loss and a bad day arrive together. Someone who just lost may be tired or off form, and would have played the next game badly anyway. Comparing games after losses with games after wins measures tilt and off days at once, and comparing players with their own average removes fixed differences, not a bad afternoon.</p>
+  <p>Chess offers a way out. Some games are close to coin flips: a level position, both players down to a few seconds, and whoever’s clock runs out first loses. Losing one of those says little about the loser’s form. If players still play worse after those losses than after equally lucky wins, the gap is the effect of the loss itself. The idea comes from studies that use upset sports results as emotional shocks, where the betting line fixes what was expected.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> The closest prior work, and what each leaves open.</caption>
+      <thead><tr><th style="width:25%">Study</th><th style="width:17%">Data</th><th style="width:31%">Finding</th><th>Left open</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>romanbreyten, <i>chess-tilt</i> (2026; code repository, not peer reviewed). Replicated here.</td><td>11.3M Lichess games, April 2017</td><td>About −7 rating points after a loss (−3.7 without look-ahead); gone after a 30-minute break</td><td>Results, not move quality; tilt and off days look identical in its data.</td></tr>
+        <tr><td>Adhikari, Anatolyev &amp; Dagaev (2023)</td><td>Top-level games, engine-scored</td><td>Small mistakes lead to more mistakes later in the same game</td><td>Within one game; elite players.</td></tr>
+        <tr><td>Devine (2021, blog)</td><td>About 1M Lichess games, 2014</td><td>Players who just lost are more likely to lose again</td><td>Descriptive; no rating adjustment.</td></tr>
+        <tr><td>Card &amp; Dahl (2009); Eren &amp; Mocan (2018)</td><td>Upset losses in US football</td><td>Unexpected losses change later behaviour; wins do little</td><td>Design template: surprise against a forecast.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The literature review found no study that measures decision quality from one game to the next, or separates the effect of losing from the bad day behind it. This one aims to do both.</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Data and pipeline</h2>
+  <p>The data are the Lichess open database, released under CC0. Clock times are recorded move by move from April 2017, which makes it the development month. The pipeline reads the Hugging Face Parquet mirror one file at a time: it downloads each file, reduces it and deletes it. A raw month is 7.6 GB. What stays is a 501 MB per-game table plus 3.1 GB of compressed movetext for the 7,832,475 games that can enter the analysis. Usernames never reach disk: each becomes a salted 64-bit hash, and the salt is kept out of the repository. This report contains no player identifiers or game IDs.</p>
+  <p>Definitions follow the prior study. Speed uses Lichess’s rule on base + 40 × increment seconds (under 480 is blitz, under 1,500 rapid). A gap of 30 minutes or more starts a new session. The outcome is the residual, actual score minus the Elo expected score. The regression sample is lobby games in the same session as a previous game that finished normally or on time.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 3.</b> Sample funnel, April 2017. This study and the prior study agree at every step.</caption>
+      <thead><tr><th>Step</th><th class="num">This study</th><th class="num">Prior study</th></tr></thead>
+      <tbody>
+        <tr><td>Games in the month</td><td class="num">11,348,506</td><td class="num">11,348,506</td></tr>
+        <tr><td>All player-games</td><td class="num">22,697,012</td><td class="num">22,697,012</td></tr>
+        <tr><td>Not correspondence</td><td class="num">22,614,030</td><td class="num">22,614,030</td></tr>
+        <tr><td>Blitz or rapid</td><td class="num">15,745,326</td><td class="num">15,745,326</td></tr>
+        <tr><td>Finished normally</td><td class="num">15,664,950</td><td class="num">15,664,950</td></tr>
+        <tr><td>Both players moved</td><td class="num">15,650,552</td><td class="num">15,650,552</td></tr>
+        <tr class="hl"><td>Regression rows (lobby, same session, clean previous game)</td><td class="num">9,427,840</td><td class="num">9,427,840</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">164,595 players. Full rerun: about 4 min to download and reduce, 40 s for the panel, 35 s for the regressions.</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Replicating the conventional estimate</h2>
+  <p>The code was written from the prior study’s description of its rules. Its code was read to pin down definitions but was not copied or run. The estimate is a linear regression with a fixed effect for each player and standard errors clustered by player:</p>
+  <div class="eq">r<sub>i,g</sub> = β·Loss<sub>i,g−1</sub> + γ·Draw<sub>i,g−1</sub> + δ·c<sub>i,g</sub> + <b class="v">X</b>′<sub>i,g</sub>θ + α<sub>i</sub> + ε<sub>i,g</sub> &nbsp;&nbsp;&nbsp; Δ<i>R</i> ≈ 695 · β<span class="lbl">(1)</span></div>
+  <p>Here <i>r</i> is the residual, <i>c</i> the rating control, and <b>X</b> holds colour, speed, the opponent’s previous result and position in the session. The coefficient β, in score points, converts to rating points through the slope of the Elo curve at an even match, 400 / (ln 10 · ¼). On that scale −3.7 points means a player who would score 50% scores about 49.5%, roughly one game in two hundred.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 4.</b> Effect of losing the previous game: coefficients in score points (standard errors), rating points and rows.</caption>
+      <thead><tr><th>Specification</th><th class="num">This study</th><th class="num">Prior study</th><th class="num">Rating pts</th><th class="num">Rows</th></tr></thead>
+      <tbody>
+        <tr><td>Rating vs own monthly average (main)</td><td class="num">−0.00993 (0.00037)</td><td class="num">−0.00993 (0.00037)</td><td class="num">−6.9</td><td class="num">9,427,840</td></tr>
+        <tr class="hl"><td>Rating vs previous 20 games (no look-ahead)</td><td class="num">−0.00526 (0.00039)</td><td class="num">−0.00526 (0.00039)</td><td class="num">−3.7</td><td class="num">8,932,885</td></tr>
+        <tr><td>No rating control</td><td class="num">+0.00632 (0.00037)</td><td class="num">+0.00632 (0.00037)</td><td class="num">+4.4</td><td class="num">9,427,840</td></tr>
+        <tr><td>Placebo sample, loss in game <i>g</i>−1</td><td class="num">−0.00653 (0.00043)</td><td class="num">−0.00653 (0.00043)</td><td class="num">−4.5</td><td class="num">6,992,215</td></tr>
+        <tr><td>Placebo sample, loss in game <i>g</i>−2</td><td class="num">−0.00720 (0.00039)</td><td class="num">not compared</td><td class="num">−5.0</td><td class="num">6,992,215</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Largest gap between the studies: 1.2 × 10⁻⁷ standard errors. Placebo sample: games third or later in a session. The fixed-effects package drops 17,633 single-row players (N 9,410,207); they cannot move the coefficients, and counting them gives the prior study’s N.</div>
+  </div>
+
+  <figure>
+    <img src="fig/lookahead.svg" alt="Two bar charts. Left: effect of a loss in rating points under three rating controls: no control +4.4, monthly average −6.9, previous 20 games −3.7. Right: in sessions of three or more games, a loss in the previous game −4.5 and a loss two games back −5.0.">
+    <figcaption><b>Figure 1.</b> Left: the same regression under three rating controls. Right: in sessions of three or more games, a loss two games back predicts the next result at least as strongly as the most recent loss. Whiskers are 95% confidence intervals, clustered by player.<span class="src">Source: chess-tilt/results/conventional_2017-04.csv.</span></figcaption>
+  </figure>
+
+  <h3>Why the rating control decides the answer</h3>
+  <p>Elo ratings react to results at once, while skill changes slowly. Right after a loss a player is briefly underrated and beats the forecast for mechanical reasons, so without a correction losing seems to help (+4.4). The prior study corrects for this with the gap between a player’s current rating and their own average. But the monthly average includes ratings recorded after the game being predicted, and those ratings were moved by that game’s own result. The control partly contains the outcome it is meant to explain: the regression is looking ahead. The trailing version averages only the previous 20 games, which a forecaster would have known at the time, and the estimate almost halves, from −6.9 to −3.7. The prior study reports both versions. This study takes −3.7 as the honest conventional baseline.</p>
+  <p>Two consequences follow. Any estimate built on results inherits this sensitivity, because it runs through the rating forecast. Move-quality outcomes never touch the forecast, which is a second reason to score moves with an engine. And the comparison is not perfectly like for like. The trailing control needs at least five earlier games, so its sample is smaller (130,665 players against 164,595), and the repository does not separate how much of the halving comes from the sample.</p>
+
+  <h3>What the placebo shows</h3>
+  <p>If tilt were a short-lived reaction, the most recent loss should matter most. In sessions of three or more games the ordering is reversed: −5.0 for a loss two games back against −4.5 for the last one. The prior study reports the same pattern in its robustness checks. This study reads it as a persistent bad-form state, which is the off-day explanation appearing in the data and exactly what the near-random-loss design is built to separate. The prior study’s finding that the effect vanishes after a 30-minute break cuts the other way and has not yet been reproduced here.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Validating the move-quality measure</h2>
+  <p>The study’s outcomes are engine-scored measures of move quality. So that “accuracy” means what it means on Lichess, the formulas were ported line by line from Lichess’s source code, and each detail is pinned by a test. Evaluations are clamped at ±1,000 centipawns, with mate as the ceiling. Each move gets a +1 bonus, the harmonic mean floors moves at 1, and the window size depends on game length. The start position counts as +15 centipawns. A blunder is a drop of at least 0.3 in winning chances on a −1 to +1 scale.</p>
+  <div class="eq">Win% = 50 + 50 · ( 2 / (1 + e<sup>−0.00368208·cp</sup>) − 1 )<br>Acc<sub>move</sub> = 103.1668 · e<sup>−0.04354·ΔWin%</sup> − 3.1669 + 1<span class="lbl">(2)</span></div>
+
+  <figure>
+    <img src="fig/validation.svg" alt="Left: scatter of our accuracy against Lichess's displayed accuracy for 600 player-games, lying on the diagonal. Right: our accuracy minus Lichess's, every point between −0.5 and +0.5.">
+    <figcaption><b>Figure 2.</b> Our accuracy, computed from the database’s evaluations, against the accuracy Lichess displays. All 600 differences lie inside the ±0.5 rounding band; the largest is 0.49997.<span class="src">Source: chess-tilt/results/validation_api.csv; difference and correlation computed here.</span></figcaption>
+  </figure>
+
+  <h3>Check 1: the formulas, with no engine involved</h3>
+  <p>Three hundred analysed April 2017 blitz and rapid games were sent to Lichess’s batch export API, which returns the accuracy Lichess shows for each player. Lichess displays an integer, so a match means our unrounded figure rounds to it. The result was 600 of 600, both on the API’s evaluations and on those in the database. The second required one fix. When the final move has no evaluation, the movetext still has a slot for it while Lichess’s analysis ends a ply earlier. That changes the window size, and 13 player-games came out up to about 1.8 points off until trailing empty slots were dropped.</p>
+
+
+  <h3>Check 2: our engine against Lichess’s 2017 analysis</h3>
+  <p>The same moves were scored with Stockfish 19 at a fixed node budget on one thread, with the hash cleared per game, so a game always gets the same numbers. Lichess’s 2017 evaluations came from an older Stockfish on a different centipawn scale, so an exact match is not expected.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 5.</b> Our Stockfish 19 against Lichess’s 2017 evaluations, same moves.</caption>
+      <thead><tr><th class="num">Nodes</th><th class="num">Games</th><th class="num">Accuracy r</th><th class="num">Mean diff</th><th class="num">Median |diff|</th><th class="num">Win%-loss r</th><th class="num">Blunder-count r</th><th class="num">Blunders per game, ours vs Lichess</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td class="num">50,000</td><td class="num">200</td><td class="num">0.951</td><td class="num">−2.1</td><td class="num">2.8</td><td class="num">0.963</td><td class="num">0.83</td><td class="num">2.33 vs 1.86</td></tr>
+        <tr><td class="num">200,000</td><td class="num">144</td><td class="num">0.952</td><td class="num">−2.6</td><td class="num">2.9</td><td class="num">0.961</td><td class="num">0.79</td><td class="num">2.35 vs 1.85</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">The run overloaded the machine and was stopped; the 200k row covers the 144 games that finished. No results file was written, so the figures are copied from the printed output in docs/phase2-validation.md.</div>
+  </div>
+  <p>Game accuracy ranks players almost identically, with our engine about 2 points harsher. The design compares each player with themselves, so a constant offset does not matter. Our engine flags about 25% more blunders, consistent with a stronger engine seeing tactics the old one missed. That makes blunder counts here incomparable with figures from Lichess’s own evaluations, so every outcome must come from the same engine. Quadrupling the budget bought nothing, because the engine change, not depth, limits agreement. The study budget is 50,000 nodes per position, about 0.12 games a second per engine process.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Groundwork for the causal test</h2>
+  <p>A game’s scramble point is the first move at which both players have at most <i>S</i> seconds left. Lichess records each side’s clock after its own move, so the two latest readings are exactly the two current clocks. A usable pair is a game <i>t</i> that reached a scramble followed by game <i>t</i>+1 in the same session. The threshold is a choice the pre-analysis plan must fix, so three values were computed.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 6.</b> Time scrambles and usable pairs, April 2017, out of 7,832,475 analysable games.</caption>
+      <thead><tr><th>Threshold</th><th class="num">Games reaching a scramble</th><th class="num">Share</th><th class="num">Pairs</th><th class="num">Players</th><th class="num">Game <i>t</i> won / lost</th><th class="num">Ended on time</th></tr></thead>
+      <tbody>
+        <tr><td>10 s</td><td class="num">325,727</td><td class="num">4.2%</td><td class="num">375,783</td><td class="num">57,840</td><td class="num">45.5% / 45.4%</td><td class="num">79%</td></tr>
+        <tr class="hl"><td>15 s (default)</td><td class="num">481,594</td><td class="num">6.1%</td><td class="num">555,288</td><td class="num">67,631</td><td class="num">45.5% / 45.4%</td><td class="num">73%</td></tr>
+        <tr><td>30 s</td><td class="num">903,256</td><td class="num">11.5%</td><td class="num">1,041,171</td><td class="num">83,609</td><td class="num">45.7% / 45.4%</td><td class="num">64%</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Recorded in docs/phase3-status.md and re-derived for this report from the saved tables; they match exactly.</div>
+  </div>
+  <p>Wins and losses balance almost perfectly, and most scramble games end on time. So far 240,000 of the 481,594 positions at the 15-second scramble point have been scored, with no errors. These are the first 12 of 25 chunks in game-ID order, and Lichess game IDs are random strings.</p>
+
+  <figure>
+    <img src="fig/scramble_eval.svg" alt="Histogram of the engine's winning chance for the side ahead at the 15-second scramble point. 19.6% of positions fall between 50 and 65 percent; 56.5% are beyond 90 percent, including a 24.4% spike at the win-percentage ceiling.">
+    <figcaption><b>Figure 3.</b> How decided the board already is when both clocks reach 15 seconds, across 240,000 scored positions. 19.6% are close by the engine alone (35–65%). 56.5% are beyond 90%, including 24.4% at the ceiling: a forced mate (17.1%) or at least 10 pawns up. Descriptive only, not the expected-score model.<span class="src">Source: chess-tilt/data/scramble_evals_2017-04_s15.parts (engine evaluations only); win% by Lichess’s formula, computed here.</span></figcaption>
+  </figure>
+  <p>Figure 3 shows why the study can neither treat every scramble as a coin flip nor read luck off the engine. Many scrambles start from positions an engine calls won, yet with seconds on the clock players still lose them, often on time. Whether a game is a near coin flip depends on the clocks and the players as much as on the board. That is the expected-score model’s job, and its 35–65% band applies to the model’s prediction, not to the engine figure.</p>
+  <p>Three modules are complete and tested but not yet run on real data: the expected-score model, the design checks and the power analysis. All 52 tests in the repository pass; they were re-run for this report on a copy of the code. Long engine jobs run four processes at the lowest CPU priority and pause when the laptop is unplugged or below 25% charge.</p>
+</section>
+
+<section>
+  <h2><span class="n">08</span>The planned design and its pre-specified analysis</h2>
+  <p>The unit is a pair of consecutive games in a session: game <i>t</i> is the treatment and game <i>t</i>+1 the outcome. Blitz and rapid are the main sample. Bullet will be reported separately, since in bullet the clock is the game.</p>
+  <div class="arch">
+    <div class="arch__box"><b>Game <i>t</i></b>Lobby blitz or rapid game that reaches a time scramble</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Scramble state</b>Both clocks ≤ 15 s: engine eval, clocks, ratings, time control, side to move</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Expected score</b>Gradient-boosted model fit to human results, cross-fitted in 5 folds</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Luck</b>Result minus expected score. Focal group: expected 0.35–0.65</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Game <i>t</i>+1</b>Accuracy and blunder rate (primary); speed, requeue time, openings</div>
+  </div>
+  <p class="arch-cap"><b>Figure 4.</b> The near-random-loss design. Shaded steps are built and tested but not yet run on real data.</p>
+
+  <div class="eq">luck<sub>i,t</sub> = S<sub>i,t</sub> − Ê[ S<sub>i,t</sub> | scramble state ] &nbsp;&nbsp;&nbsp; Y<sub>i,t+1</sub> = β · luck<sub>i,t</sub> + δ · c<sub>i,t+1</sub> + α<sub>i</sub> + ε<sub>i,t+1</sub><span class="lbl">(3)</span></div>
+  <p>The expected score is learned from human results, because positions Stockfish calls equal still produce lopsided human results (Park, 2026). The model is a histogram gradient-boosting regressor (300 iterations, learning rate 0.05, at least 200 games per leaf). Its eleven inputs are the engine’s win%, both clocks, their difference and log ratio, base time, increment, rating gap and level, side to move and move number. Each game’s expected score comes from a model trained on the other four folds, so its own result never leaks in. The outcome regression has player fixed effects, the trailing rating control <i>c</i>, and standard errors clustered by player. The focal contrast replaces luck with a loss indicator among near coin flips.</p>
+  <p><strong>Outcomes, fixed before looking.</strong> The primary outcomes are game accuracy and blunder rate in game <i>t</i>+1, with win% lost per move as a plain move-level check. Mechanisms are measured as seconds per move against the player’s own baseline, requeue time, opening risk and time spent playing on in lost positions. The result against the rating forecast is kept for comparison with prior work. Whether the player plays game <i>t</i>+1 at all is reported, with Lee bounds on how far quitting could move the estimate.</p>
+  <p><strong>Checks.</strong> If scramble outcomes are close to random, luck in game <i>t</i> should be unrelated to anything earlier: the result and performance in game <i>t</i>−1, rating trend, position in the session, the gap before the game and the opponent’s rating edge. It should also fail to “predict” performance in game <i>t</i>−1. Larger shocks should have larger effects that fade with breaks of 1, 5 and 30 minutes. The balance checks are repeated with engine-only luck, to show whether fitting to human results matters.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 7.</b> Draft hypotheses for the pre-analysis plan.</caption>
+      <thead><tr><th style="width:7%">No.</th><th>Hypothesis</th></tr></thead>
+      <tbody>
+        <tr><td>H1</td><td>An unlucky loss in game <i>t</i> lowers accuracy in game <i>t</i>+1 relative to a lucky win.</td></tr>
+        <tr><td>H2</td><td>The effect is largest when the player requeues within one minute and about zero after 30 minutes or more.</td></tr>
+        <tr><td>H3</td><td>After unlucky losses players move faster. To be rewritten as speed relative to what the position calls for, since fast moves are often good ones (Sunde et al., 2026).</td></tr>
+        <tr><td>H4</td><td>Unlucky losses lead to riskier opening choices (the break-even effect; Thaler &amp; Johnson, 1990).</td></tr>
+        <tr><td>H5</td><td>The effect shrinks as rating rises.</td></tr>
+        <tr class="hl"><td>H6</td><td>The near-random estimate is smaller than the conventional estimate on the same data. The gap measures how much of “tilt” is off days.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Still to settle before the plan is signed: a third group of fair results, so losing and winning can be estimated separately; a Miller–Sanjurjo correction for streak analyses; a check for large shocks making players more careful; and the final threshold and band.</p>
+
+  <h3>Pre-registration, holdout and the power gate</h3>
+  <p>Everything is built on development data, April 2017 to December 2019. A block of recent months, provisionally January 2025 to September 2026, stays sealed until the plan is registered on OSF, and the confirmatory analysis then runs once. Phase 3 ends at a gate: a clean placebo on development data, and enough power for the smallest effect worth caring about. To measure how much accuracy varies within a player, the power step fully scores 3,000 outcome games (10 from each of 300 players) and applies</p>
+  <div class="eq">SE(β) ≈ σ<sub>within</sub>(Y) / ( σ<sub>within</sub>(luck) · √N ) &nbsp;&nbsp;&nbsp; MDE ≈ 2.8 · SE<span class="lbl">(4)</span></div>
+  <p>for one, three and twelve months of pairs and for the coin flips alone. If the design is underpowered, it changes before the plan is signed, not after. The Italy ChatGPT-ban study in this series stopped itself on the same kind of check.</p>
+</section>
+
+<section>
+  <h2><span class="n">09</span>Robustness and limitations</h2>
+  <ul>
+    <li><strong>No causal estimate.</strong> Everything here is a replication of a correlational result or groundwork. None of it shows that losing causes worse play.</li>
+    <li><strong>Unreviewed baseline, one month.</strong> An exact match shows this pipeline computes what the prior study computes, not that its specification is right. All results use April 2017.</li>
+    <li><strong>The look-ahead comparison mixes two changes.</strong> The trailing control drops players with fewer than five earlier games, so −6.9 and −3.7 come from different samples. Re-running the monthly control on the trailing sample would separate the two; that has not been done.</li>
+    <li><strong>The engine benchmark is one interrupted run.</strong> Its figures survive only as printed output, and a planned 1M-node run was not done.</li>
+    <li><strong>Scrambles are close to random, not random.</strong> Clock handling is partly skill and partly form. If the balance and placebo checks fail, that is a finding, and the study falls back to bounding the off-day effect.</li>
+    <li><strong>Ethics review.</strong> The data are public and pseudonymous but record human behaviour. A request for a review-board determination is drafted but not sent, so none exists yet; it is needed before journal submission.</li>
+  </ul>
+
+  <h2><span class="n">10</span>What would settle it</h2>
+  <p>The rest of Phase 3 runs on saved data in five steps. The first scores the remaining 241,594 scramble positions, about 80–90 minutes at four engines. The others fit the expected-score model, run the balance and placebo checks, score 3,000 games for power, and decide the gate.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 8.</b> Project phases. Each ends at a gate.</caption>
+      <thead><tr><th style="width:4%">#</th><th style="width:37%">Phase</th><th>Ends when</th><th style="width:17%">Status</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>Plan, environment, literature review</td><td>Gap confirmed in writing</td><td class="done">Done</td></tr>
+        <tr><td>1</td><td>Pipeline and conventional estimate</td><td>Prior study’s −4 to −7 points reproduced</td><td class="done">Passed, exactly</td></tr>
+        <tr><td>2</td><td>Engine pass and outcome measures</td><td>Accuracy agrees with Lichess; tests pass</td><td class="done">Passed</td></tr>
+        <tr><td>3</td><td>Scrambles, expected score, power</td><td>Placebo clean and power adequate</td><td class="open">Paused midway</td></tr>
+        <tr><td>4</td><td>Pre-analysis plan on OSF</td><td>Plan registered, holdout untouched</td><td class="todo">Not started</td></tr>
+        <tr><td>5</td><td>Confirmatory run on the holdout</td><td>One run, results frozen</td><td class="todo">Not started</td></tr>
+        <tr><td>6</td><td>Paper and replication package</td><td>Draft done</td><td class="todo">Not started</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The headline is H6: the conventional and near-random estimates on the same players and months. Either answer is informative. A near-random effect close to −3.7 points would mean tilt is real and the usual estimate measures it. One close to zero would mean most of what players call tilt is the bad day that produced the loss.</p>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>chess-tilt, local repository with no remote. Four commits, all on 25 October 2026: Phase 0 (57e980f), 1 (d4fb183), 2 (4d354be), 3 in progress (3749767).</dd>
+    <dt>Key files</dt><dd>PLAN.md; docs/phase1-replication.md, phase2-validation.md, phase3-status.md, related-work.md; results/conventional_2017-04.csv, replication_2017-04.csv, validation_api.csv.</dd>
+    <dt>Code</dt><dd>src/chess_tilt: extract, panel, conventional (Phase 1); metrics, engine, validate (Phase 2); scramble, luck, expected, design, power, power_guard (Phase 3). About 1,650 lines of Python; 52 pytest tests.</dd>
+    <dt>Data</dt><dd>Lichess open database (CC0) through the Hugging Face mirror, April 2017. Its “April” partition runs from 22:00 UTC on 31 March to 21:59:59 UTC on 30 April but holds exactly the games in Lichess’s April file. Only derived tables are kept.</dd>
+    <dt>Privacy</dt><dd>Usernames are salted 64-bit hashes in every derived table. The salt is not in the repository and is not published. No player identifiers or game IDs appear here.</dd>
+    <dt>Software</dt><dd>Python 3.12, uv, DuckDB, pyfixest, python-chess, scikit-learn, Stockfish 19 over UCI (fixed nodes, one thread, hash cleared per game).</dd>
+    <dt>This report</dt><dd>Figures 1 and 2 were redrawn from the saved results files, and the 600/600 match, largest difference and correlation were re-checked from validation_api.csv. Table 6 was re-derived from the saved derived tables. Figure 3 is a new descriptive summary of the 240,000 saved scramble evaluations. The tests were re-run on a copy of the code on 4 November 2026: 52 passed. Table 5 is copied from the Phase 2 note, since no results file exists.</dd>
+  </dl>
+
+  <h2><span class="n">B</span>Definitions</h2>
+  <dl>
+    <dt>Tilt / off day</dt><dd>Tilt is worse play caused by the previous loss itself. An off day is a spell of poor form that produces losses and bad games alike.</dd>
+    <dt>Residual</dt><dd>Score minus the Elo expected score, 1 / (1 + 10<sup>(R<sub>opp</sub> − R<sub>own</sub>)/400</sup>).</dd>
+    <dt>Rating point</dt><dd>Coefficient × 400 / (ln 10 × ¼) ≈ 695: the rating gap that shifts expected score by the same amount at an even match.</dd>
+    <dt>Look-ahead</dt><dd>Using information recorded after the game being predicted; here, ratings moved by that game’s own result.</dd>
+    <dt>Scramble point</dt><dd>The first ply after which both players’ clocks read at most <i>S</i> seconds (default 15).</dd>
+    <dt>Luck</dt><dd>Actual score in game <i>t</i> minus the cross-fitted expected score at its scramble point.</dd>
+  </dl>
+
+  <h2><span class="n">C</span>References</h2>
+  <ul class="refs">
+    <li>Adhikari, S., Anatolyev, S. &amp; Dagaev, D. (2023). Do mistakes provoke new mistakes? Evidence from chess. <i>IEEE Transactions on Games</i>.</li>
+    <li>Card, D. &amp; Dahl, G. B. (2009). Family violence and football: the effect of unexpected emotional cues on violent behavior. NBER Working Paper 15497.</li>
+    <li>Devine, S. (2021). Tilt and hype in online chess. Blog post.</li>
+    <li>Eren, O. &amp; Mocan, N. (2018). Emotional judges and unlucky juveniles. <i>American Economic Journal: Applied Economics</i> 10(3): 171–205.</li>
+    <li>Lee, D. S. (2009). Training, wages, and sample selection: estimating sharp bounds on treatment effects. <i>Review of Economic Studies</i> 76(3): 1071–1102.</li>
+    <li>McIlroy-Young, R., Sen, S., Kleinberg, J. &amp; Anderson, A. (2020). Aligning superhuman AI with human behavior: chess as a model system. <i>KDD 2020</i>.</li>
+    <li>Miller, J. B. &amp; Sanjurjo, A. (2018). Surprised by the hot hand fallacy? A truth in the law of small numbers. <i>Econometrica</i> 86(6): 2019–2047.</li>
+    <li>Park (2026). Engine-equal, human-unequal: a reproducible outcome skew in engine-assessed equal chess positions. arXiv 2607.25655.</li>
+    <li>romanbreyten (2026). <i>chess-tilt</i>: fixed-effects analysis of 11M Lichess games. Public code repository, not peer reviewed. The study replicated here.</li>
+    <li>Sunde, U., Zegners, D. &amp; Strittmatter, A. (2026). Speed and quality of complex strategic decisions. <i>PNAS</i>.</li>
+    <li>Thaler, R. H. &amp; Johnson, E. J. (1990). Gambling with the house money and trying to break even. <i>Management Science</i> 36(6): 643–660.</li>
+  </ul>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 25 · November 2026 · Set in Charter, Archivo Black and Courier New.</div>
+</section>
+
+</body>
+</html>

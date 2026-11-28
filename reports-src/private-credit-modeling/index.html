@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Private Credit Modeling — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="Where credit becomes fragile: a listed-BDC market proxy, default modelling on a synthetic loan book, and the arithmetic of redemption gates.">
+<link rel="stylesheet" href="../report.css">
+<style>:root { --running-title: "Private Credit Modeling"; }</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0001</span><span>October 2026</span></div>
+  <h1 class="cover__title">Private Credit Modeling</h1>
+  <p class="cover__subtitle">Where credit becomes fragile: a listed-BDC market proxy, default modelling on a synthetic loan book, and the arithmetic of redemption gates.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Private credit is hard to study from the outside: loans are unlisted, marks are quarterly and borrower data is private. This report works with what can be measured honestly. An equal-weight basket of five listed business development companies fell 54.2% from December 2019 to March 2020 and ended March 2026 24.6% below its February 2025 high. On a synthetic 50,000-loan book, two prespecified classifiers rank later-cohort defaults well (holdout AUC 0.877 and 0.882) but overstate their level roughly two- to threefold. A deterministic redemption model shows that a quarterly gate sets how long investors wait, while the realised sale price alone sets how much the remaining investors lose.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 01</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">The study set out to ask where private credit becomes fragile. It answers three narrower questions, each with a different grade of evidence: how the listed end of the market has traded, how much a default model can learn once its shortcuts are removed, and what redemption gates do to the investors who stay.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">−54.2%</div><div class="stat__label">BDC basket peak-to-trough, 27 Dec 2019 to 23 Mar 2020</div></div>
+    <div class="stat"><div class="stat__value">0.882</div><div class="stat__label">Holdout ROC AUC, random forest (95% CI 0.864–0.895)</div></div>
+    <div class="stat"><div class="stat__value">4.02%</div><div class="stat__label">Expected loss / exposure, severe scenario (base 1.17%)</div></div>
+    <div class="stat"><div class="stat__value">7.6%</div><div class="stat__label">Loss to remaining investors after a 30% redemption at a 15% haircut</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>The listed proxy is volatile and correlated.</strong> The five BDCs (ARCC, FSK, MAIN, OBDC, PSEC) moved together, with an average pairwise daily-return correlation of 0.67, and the equal-weight basket ran an annualised volatility of 25.6%. It compounded at 6.7% a year over the window but closed 24.6% below its high.</li>
+      <li><strong>Ranking survives, calibration does not.</strong> With outcome-adjacent fields removed and the split made by origination date, both models separate defaulters from non-defaulters (AUC 0.877 and 0.882). Their probabilities are far too high, though: the holdout default rate is 7.7% against 15.5% in training.</li>
+      <li><strong>Sector carries almost no signal in this book.</strong> Default frequency varies only from 13.2% to 14.8% across ten sectors, even though exposure ranges from 2.4% (Retail) to 18.3% (Financials) of the total.</li>
+      <li><strong>Gates move time, not loss.</strong> In the redemption model, total haircut loss equals the redeemed amount × (1/realisation − 1), whatever the gate. Redeemers are paid in full, so that loss falls entirely on the investors who stay.</li>
+    </ol>
+  </div>
+
+  <p>None of the three parts measures the size of the private credit market or its share of corporate financing; Section 02 is explicit about why. The value of the work is methodological. It builds a reproducible pipeline that refuses permissive shortcuts, reports modest results in place of the near-perfect scores an earlier exploratory version produced, and keeps proxy, synthetic and model evidence apart.</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Scope and grade of evidence</h2>
+  <p>Direct private loans are not traded and their borrowers rarely publish financial statements, so outside researchers usually work through proxies. This report uses three sources, each labelled by what it can support.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> The three evidence streams and what each can and cannot show.</caption>
+      <thead><tr><th style="width:21%">Stream</th><th style="width:27%">Data</th><th style="width:16%">Grade</th><th>Supports</th></tr></thead>
+      <tbody>
+        <tr><td>Market structure</td><td>Daily prices for five listed BDCs, 18 Jul 2019 – 24 Mar 2026, 1,680 common trading days</td><td>Real, unverified snapshot</td><td>How listed private-credit vehicles have been priced. Not loan valuations, and not a verified total-return series.</td></tr>
+        <tr><td>Default modelling</td><td>50,000 loans, originations Jan 2015 – Dec 2023, 10 sectors, $164.9bn exposure</td><td>Synthetic</td><td>Whether a disciplined pipeline recovers signal without leakage. Not real-world predictive power.</td></tr>
+        <tr><td>Liquidity</td><td>Deterministic redemption model; no data</td><td>Model</td><td>The accounting of gates and fire-sale haircuts under stated assumptions. Not a forecast of any fund.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>An earlier version of the project also pulled a macroeconomic table (high-yield spreads, base rates, delinquencies). An audit found that its loader silently substituted synthetic values whenever the public data request failed, so that table is excluded from every result here.</p>
+</section>
+
+<section class="major">
+  <h2><span class="n">03</span>The listed end of the market</h2>
+  <p>Business development companies are closed-end vehicles that lend to middle-market firms and trade on public exchanges. Their share prices are a daily, if noisy, reading of how investors price private-credit risk, while the loans themselves are marked quarterly. The basket below is rebalanced daily to equal weights across ARCC, FSK, MAIN, OBDC and PSEC, uses only dates on which all five traded, and is rebased to 100. Recomputing it from the bundled price snapshot reproduces the stored results exactly: 1,680 observations, a maximum drawdown of −0.5415 and a closing level of 153.89.</p>
+
+  <figure>
+    <img src="fig/basket.svg" alt="Line chart of the equal-weight BDC basket from July 2019 to March 2026 with a drawdown panel below; the basket falls to its trough on 23 March 2020 and peaks above 200 in February 2025.">
+    <figcaption><b>Figure 1.</b> Equal-weight BDC basket (top) and drawdown from its running peak (bottom), daily. The deepest fall, −54.2%, ran from 27 Dec 2019 to 23 Mar 2020; the basket regained its prior peak on 10 Feb 2021.<span class="src">Source: privatecredit/data/db/privatecredit.db, table bdc_prices; method of scripts/build_portfolio.py, recomputed.</span></figcaption>
+  </figure>
+
+  <p>Three episodes stand out. The March 2020 sell-off took roughly 11 months to recover. A long rise followed, with a gain of 43.8% in 2021 alone, to an all-time high of 204.0 on 19 February 2025. From there the basket slid to 153.9 by 24 March 2026, a drawdown of 24.6% that was still open at the end of the sample. Over the whole window the basket compounded at 6.7% a year.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> Constituents over the common window. Changes are in the snapshot's price series.</caption>
+      <thead><tr><th>Ticker</th><th class="num">Change, Jul 2019 – Mar 2026</th><th class="num">Max drawdown</th><th>Date of trough</th><th class="num">Annualised volatility</th></tr></thead>
+      <tbody>
+        <tr><td>ARCC</td><td class="num">+87.7%</td><td class="num">−56.8%</td><td>23 Mar 2020</td><td class="num">29.9%</td></tr>
+        <tr><td>FSK</td><td class="num">+11.2%</td><td class="num">−60.3%</td><td>23 Mar 2020</td><td class="num">30.7%</td></tr>
+        <tr><td>MAIN</td><td class="num">+116.6%</td><td class="num">−64.5%</td><td>23 Mar 2020</td><td class="num">31.5%</td></tr>
+        <tr><td>OBDC</td><td class="num">+45.5%</td><td class="num">−56.1%</td><td>23 Mar 2020</td><td class="num">27.1%</td></tr>
+        <tr><td>PSEC</td><td class="num">−12.7%</td><td class="num">−55.2%</td><td>23 Dec 2025</td><td class="num">30.0%</td></tr>
+        <tr class="hl"><td>Basket</td><td class="num">+53.9%</td><td class="num">−54.2%</td><td>23 Mar 2020</td><td class="num">25.6%</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Volatility: standard deviation of daily returns × √252. Average pairwise correlation of daily returns 0.67 (minimum 0.53).</div>
+  </div>
+
+  <p>Two details matter for interpretation. First, diversification inside the sector is limited: the basket's volatility (25.6%) is only modestly below that of its members (27–32%), because the names fall together when credit sentiment turns. Second, the members diverge sharply over longer horizons. MAIN more than doubled while PSEC lost ground and recorded its deepest drawdown not in 2020 but in December 2025. Manager selection, which a basket averages away, dominates long-run outcomes.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 3.</b> Basket return by calendar year.</caption>
+      <thead><tr><th>2019*</th><th class="num">2020</th><th class="num">2021</th><th class="num">2022</th><th class="num">2023</th><th class="num">2024</th><th class="num">2025</th><th class="num">2026*</th></tr></thead>
+      <tbody><tr><td>+9.2%</td><td class="num">−9.5%</td><td class="num">+43.8%</td><td class="num">−6.9%</td><td class="num">+23.7%</td><td class="num">+16.7%</td><td class="num">−9.5%</td><td class="num">−10.9%</td></tr></tbody>
+    </table>
+    <div class="table-note">* Partial years: from 18 Jul 2019; to 24 Mar 2026.</div>
+  </div>
+
+  <div class="note"><b>Provenance</b>The prices come from a bundled database snapshot whose fetch dates and adjustment settings were not recorded. The series may or may not include reinvested distributions, which are large for BDCs, so these figures are not a verified total-return backtest. A fixed five-name basket chosen today also carries survivorship bias.</div>
+</section>
+
+<section class="major">
+  <h2><span class="n">04</span>Default modelling without the shortcuts</h2>
+  <p>The loan book has 50,000 synthetic corporate and commercial loans originated between January 2015 and December 2023, with $164.9bn of exposure at default and a lifetime default flag set on 13.9% of loans. The data are described as an educational dataset of Kaggle origin; the original listing and its licence were not recorded, so raw rows are not redistributed.</p>
+
+  <h3>Design</h3>
+  <p>An earlier exploratory pipeline reported test AUCs between 0.988 and 1.000. An audit traced those scores to leakage: the models could see fields computed from the outcome, such as the dataset's own expected loss, risk-weighted assets, survival months and recovery rate. The rebuilt study follows four rules.</p>
+  <ul>
+    <li><strong>Chronological split.</strong> Loans originated before 1 March 2022 train (39,897 loans); later cohorts form the holdout (10,103 loans). The two sets share no loans.</li>
+    <li><strong>Pre-outcome allowlist.</strong> The 11 features are credit score, exposure, coupon, leverage, interest coverage, debt-to-equity, maturity, sector, loan type, collateral and initial rating. Nine outcome-adjacent fields are excluded, including the dataset-supplied PD and LGD.</li>
+    <li><strong>Training-only preprocessing.</strong> Median imputation and scaling for numeric fields, and most-frequent imputation and one-hot encoding for categorical fields, are fitted on the training cohort alone.</li>
+    <li><strong>Prespecified models.</strong> The two models, a logistic regression (C = 1) and a random forest (200 trees, depth 7, minimum leaf 30), were fixed in advance and not tuned on the holdout. Both are reported.</li>
+  </ul>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 4.</b> Holdout performance, 10,103 loans originated from 1 March 2022 (default rate 7.73%).</caption>
+      <thead><tr><th>Model</th><th class="num">ROC AUC</th><th class="num">95% CI</th><th class="num">Average precision</th><th class="num">Brier</th><th class="num">Log loss</th></tr></thead>
+      <tbody>
+        <tr><td>Logistic regression</td><td class="num">0.8768</td><td class="num">0.859–0.891</td><td class="num">0.425</td><td class="num">0.0754</td><td class="num">0.280</td></tr>
+        <tr class="hl"><td>Random forest</td><td class="num">0.8819</td><td class="num">0.864–0.895</td><td class="num">0.439</td><td class="num">0.0649</td><td class="num">0.257</td></tr>
+        <tr><td>Constant baseline</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">0.0773</td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">CI: 200 bootstrap resamples of the holdout. Baseline predicts the training default rate for every loan.</div>
+  </div>
+
+  <figure>
+    <img src="fig/roc_calibration.svg" alt="Two panels: ROC curves for the logistic regression and random forest bowing well above the diagonal; calibration curves lying below the diagonal for both models, showing over-prediction.">
+    <figcaption><b>Figure 2.</b> Left: ROC curves on the holdout. Right: mean predicted probability against observed default rate in eight equal-count bins; points below the dashed line are over-predictions.<span class="src">Source: privatecredit/dist/research.json (credit.models[].roc, .calibration), produced by the companion creditrisk pipeline.</span></figcaption>
+  </figure>
+
+  <h3>Reading the results</h3>
+  <p>Both models rank risk well. Average precision of 0.43–0.44 is 5.5–5.7 times the 7.7% prevalence, and the two AUC intervals overlap. The probabilities are another matter. Averaged across equal-count bins, the logistic model predicts about 21% default and the random forest about 18%, against 7.7% observed. In the safest bin the logistic model predicts 6.1% and sees 0.5%. In the riskiest bin it predicts 58.3% and sees 37.9%. The random forest's top bin is close (42.3% predicted, 38.5% observed), but its lower bins over-predict tenfold.</p>
+  <p>The Brier scores tell the same story. The random forest improves on the constant baseline by 16%, while the logistic model improves by only 2.5%: its ranking skill is almost cancelled by miscalibration. The cause is a shift in the base rate, from 15.5% in the training cohorts to 7.7% in the holdout. Loans originated after March 2022 have had less time to default. Because outcome timestamps and observation horizons are not validated in the dataset, that reading is consistent with the data but not proven.</p>
+  <div class="note"><b>Implication</b>A model that ranks well can still misprice. Any use of these scores for loss budgeting would need recalibration on a horizon-matched target, such as a twelve-month default flag, not the lifetime flag supplied here.</div>
+</section>
+
+<section class="major">
+  <h2><span class="n">05</span>Concentration and stress</h2>
+  <p>Exposure is unevenly spread across the ten sectors. Financials, Real Estate and Utilities hold 47.0% of it, and the Herfindahl index of sector shares is 0.124, against 0.100 for an even split. Default frequency is almost flat across sectors. In this book, sector is a concentration fact, not a risk signal.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 5.</b> Sector concentration, full book (50,000 loans).</caption>
+      <thead><tr><th>Sector</th><th class="num">Loans</th><th class="num">Exposure ($bn)</th><th class="num">Share of exposure</th><th class="num">Default frequency</th></tr></thead>
+      <tbody>
+        <tr><td>Financials</td><td class="num">5,023</td><td class="num">30.17</td><td class="num">18.29%</td><td class="num">14.75%</td></tr>
+        <tr><td>Real Estate</td><td class="num">4,862</td><td class="num">25.31</td><td class="num">15.34%</td><td class="num">13.94%</td></tr>
+        <tr><td>Utilities</td><td class="num">4,959</td><td class="num">22.07</td><td class="num">13.38%</td><td class="num">13.35%</td></tr>
+        <tr><td>Energy</td><td class="num">5,132</td><td class="num">20.94</td><td class="num">12.69%</td><td class="num">14.46%</td></tr>
+        <tr><td>Telecom</td><td class="num">5,077</td><td class="num">18.91</td><td class="num">11.47%</td><td class="num">13.49%</td></tr>
+        <tr><td>Industrials</td><td class="num">5,012</td><td class="num">15.71</td><td class="num">9.53%</td><td class="num">14.41%</td></tr>
+        <tr><td>Technology</td><td class="num">4,959</td><td class="num">12.77</td><td class="num">7.74%</td><td class="num">13.63%</td></tr>
+        <tr><td>Healthcare</td><td class="num">4,982</td><td class="num">10.05</td><td class="num">6.09%</td><td class="num">13.19%</td></tr>
+        <tr><td>Consumer</td><td class="num">5,043</td><td class="num">5.05</td><td class="num">3.06%</td><td class="num">13.70%</td></tr>
+        <tr><td>Retail</td><td class="num">4,951</td><td class="num">3.96</td><td class="num">2.40%</td><td class="num">14.06%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Expected-loss stress</h3>
+  <p>The stress test runs separately from the classifiers. It applies multiplicative shocks to the dataset's annual PD and additive shocks to its LGD, caps both at 100%, and sums exposure × PD × LGD across the book.</p>
+  <div class="eq">EL = Σ<sub>i</sub> EAD<sub>i</sub> · min(1, m · PD<sub>i</sub>) · min(1, LGD<sub>i</sub> + a)<span class="lbl">(1)</span></div>
+  <figure>
+    <img src="fig/stress.svg" alt="Horizontal bar chart of expected loss as a share of exposure: Base 1.17%, Adverse 2.08%, Severe 4.02%.">
+    <figcaption><b>Figure 3.</b> Expected loss as a share of $164.9bn exposure, by scenario: Base (m = 1.0, a = 0), Adverse (1.5, +0.10), Severe (2.5, +0.20).<span class="src">Source: privatecredit/dist/research.json (credit.stress).</span></figcaption>
+  </figure>
+  <p>Expected loss rises from $1.92bn (1.17% of exposure) in the base case to $3.43bn (2.08%) under the adverse scenario and $6.63bn (4.02%) under the severe one. That is 3.4 times the base case for a 2.5× PD shock: the LGD add-on compounds the PD multiplier. These shocks are illustrative assumptions, not calibrated macro scenarios, and the PD and LGD inputs are themselves synthetic. The 1.17% base figure is an annual expected loss. It is not comparable with the 13.9% lifetime default flag used for classification.</p>
+</section>
+
+<section class="major">
+  <h2><span class="n">06</span>The arithmetic of redemption gates</h2>
+  <p>Semi-liquid private credit funds promise periodic liquidity on assets that cannot be sold quickly at book value. The model here isolates that mismatch. A fund with initial NAV <i>A</i><sub>0</sub> faces requests for a fraction <i>R</i> of NAV. Each quarter it pays out at most the gate, a fraction <i>g</i> of initial NAV, and funds the payment by selling assets that realise a fraction ρ of book value.</p>
+  <div class="eq">paid<sub>t</sub> = min(pending<sub>t</sub>, g·A<sub>0</sub>, ρ·A<sub>t</sub>) &nbsp;&nbsp; sold<sub>t</sub> = paid<sub>t</sub> / ρ &nbsp;&nbsp; loss<sub>t</sub> = sold<sub>t</sub> − paid<sub>t</sub><span class="lbl">(2)</span></div>
+  <p>The model assumes no income, borrowing, new requests or price recovery. When assets run out, unfunded requests stay outstanding instead of disappearing. All amounts are in units of initial NAV = 100.</p>
+
+  <figure>
+    <img src="fig/liquidity.svg" alt="Left: step chart of fund assets falling from 100 to 64.7 over three quarters while unpaid requests fall from 30 to 0. Right: quarters needed to pay requests in full rising with request size, steeply for a 5% gate and gently for a 20% gate.">
+    <figcaption><b>Figure 4.</b> Left: the base case, with a 30% request, a 10% gate and 85% realisation. Right: quarters needed to clear requests of 10–50% of NAV under 5%, 10% and 20% gates, at the same realisation.<span class="src">Source: privatecredit/src/models/liquidity_stress.py, run for this report; the base case matches research.json (liquidity).</span></figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 6.</b> Base case by quarter (R = 30%, g = 10%, ρ = 0.85).</caption>
+      <thead><tr><th>Quarter</th><th class="num">Paid</th><th class="num">Assets sold</th><th class="num">Haircut loss</th><th class="num">Requests outstanding</th><th class="num">Assets remaining</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="num">10.00</td><td class="num">11.76</td><td class="num">1.76</td><td class="num">20.00</td><td class="num">88.24</td></tr>
+        <tr><td>2</td><td class="num">10.00</td><td class="num">11.76</td><td class="num">1.76</td><td class="num">10.00</td><td class="num">76.47</td></tr>
+        <tr><td>3</td><td class="num">10.00</td><td class="num">11.76</td><td class="num">1.76</td><td class="num">0.00</td><td class="num">64.71</td></tr>
+        <tr class="hl"><td>Total</td><td class="num">30.00</td><td class="num">35.29</td><td class="num">5.29</td><td class="num"></td><td class="num"></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Two results that follow from the accounting</h3>
+  <p><strong>The gate sets the pace; the haircut sets the cost.</strong> While assets suffice, the redeemed amount <i>R</i>·<i>A</i><sub>0</sub> is paid in full, and every unit paid costs 1/ρ units of assets. Total haircut loss is therefore <i>R</i>·<i>A</i><sub>0</sub>·(1/ρ − 1) whatever the gate. Across every gate and request size in Figure 4 the simulated loss matches this identity to machine precision. The gate changes only the wait, which is about <i>R</i>/<i>g</i> quarters. A 50% request takes ten quarters under a 5% gate and three under a 20% gate.</p>
+  <p><strong>The cost lands on those who stay.</strong> Redeeming investors receive 30.00 for claims of 30.00. The 70 units of NAV that remain are now backed by 64.71 of assets, so investors who stayed lose 7.6% while those who left lose nothing. That is a first-mover advantage built into the accounting, and it does not depend on the gate. For a 30% request, the stayers' loss is 1.6 units at 95% realisation, 3.3 at 90%, 7.5 at 80% and 12.9 at 70%.</p>
+  <div class="note"><b>Scope</b>This is mechanics, not a forecast. Real funds earn income, can borrow, sell their most liquid assets first, and face requests that respond to each other. Each of those would change the numbers but not the direction of the two results above.</div>
+</section>
+
+<section class="major">
+  <h2><span class="n">07</span>Limitations</h2>
+  <ul>
+    <li><strong>No direct private-credit data.</strong> The study has no loan-level direct-lending data, no PIK or non-accrual records, no fund NAV marks or spreads, and no borrower financials. It cannot speak to the size of the market or its role in financing firms.</li>
+    <li><strong>Proxy prices are unverified.</strong> Fetch dates and dividend adjustment for the BDC snapshot are unknown. The five names are a fixed, present-day selection.</li>
+    <li><strong>Loan outcomes are synthetic.</strong> Good discrimination on generated data does not establish real-world predictive ability, and the dataset's licence is unrecorded.</li>
+    <li><strong>The target is a lifetime flag.</strong> Loans have different lifetimes and unvalidated observation windows, which likely drives the training-to-holdout base-rate shift and the miscalibration in Section 04.</li>
+    <li><strong>One split, one seed.</strong> The bootstrap intervals capture holdout sampling only. They do not cover variation across splits or model specifications.</li>
+    <li><strong>Stress inputs are circular.</strong> Expected loss is computed from the dataset's own synthetic PD and LGD, under shocks chosen for illustration.</li>
+  </ul>
+
+  <h2><span class="n">08</span>What a firm-financing study would need</h2>
+  <p>The question the project began with is how much firms now rely on private lenders, and how fragile that channel is. Answering it would take data this repository does not hold: loan-level schedules of investments as BDCs disclose them in periodic filings, with spreads, PIK share and non-accruals over time; NAV and redemption histories for semi-liquid funds; and a verified total-return price source. The pipeline here is ready for that data. It validates inputs, splits by time, keeps features to an allowlist, and fixes its models before seeing the holdout.</p>
+</section>
+
+<section class="appendix major">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>ajaiupadhyaya/privatecredit (“Credit Observatory”), commit c4a0b85, 29 Oct 2026. Loan-level analysis from the companion repository ajaiupadhyaya/creditrisk, commit 214f597.</dd>
+    <dt>Market data</dt><dd>data/db/privatecredit.db, table bdc_prices (SHA-256 ad306ff5…fe7309). Common window 18 Jul 2019 – 24 Mar 2026, 1,680 observations.</dd>
+    <dt>Loan data</dt><dd>loan_portfolio.csv, 50,000 rows (SHA-256 129dbdd3…f806e). Synthetic; raw rows not redistributed.</dd>
+    <dt>Results file</dt><dd>dist/research.json, which holds the market series, model metrics, ROC and calibration points, sectors, stress and the liquidity base case.</dd>
+    <dt>Environment</dt><dd>Python 3.11.15, pandas 2.3.2, numpy 1.26.4, scikit-learn 1.3.0.</dd>
+    <dt>Verification</dt><dd>The repositories report 10 Python and 7 Node tests for the site and model, and 4 tests for the credit pipeline. The full credit run was repeated twice with matching hashes on six outputs.</dd>
+    <dt>This report</dt><dd>All four figures were redrawn from the files above. The basket was recomputed from the price snapshot and asserted equal to the stored drawdown and closing level. The liquidity grid was produced by running the repository's own model. Per-ticker statistics, calendar returns, correlations, the Herfindahl index, Brier improvements and stayer losses are derived here from the same files.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 01 · October 2026 · Set in Charter, Archivo Black and Courier New.</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>An Interactive Macroeconomics Textbook — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="Twenty-eight chapters of intermediate macroeconomics, each built around a model you can drive in the browser, published as a static Quarto site.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Interactive Macroeconomics Textbook"; }
+  .shots { --cols: 2; }
+  .notes-list { counter-reset: n; list-style: none; padding-left: 0; }
+  .notes-list > li { counter-increment: n; position: relative; padding-left: 20pt; margin-bottom: 8pt; }
+  .notes-list > li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 1.5pt; font: 8pt/1 var(--mono); color: var(--blue); }
+  .arch__box { font-size: 7.4pt; }
+  .spec { break-inside: auto; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0206</span><span>November 2026</span></div>
+  <h1 class="cover__title long">An Interactive Macroeconomics Textbook</h1>
+  <p class="cover__subtitle">Twenty-eight chapters of intermediate macroeconomics, each built around a model the reader drives in the browser, published as a static Quarto site with no server behind it.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>A study companion for intermediate macroeconomics, built over seventeen months and live on GitHub Pages. Each of its 28 chapters centres on one model, from Solow and Romer growth to the IS curve, dynamic AD-AS with a Taylor rule and a real business cycle. A simulator sits above the fold: 149 sliders across 45 Observable JS cells, recomputed in the reader's browser with no server or Python kernel. The fourth version replaced Python widgets, which need a live kernel, with line-for-line JavaScript ports of the same models. A September audit fixed a policy-rule error that made the AD-AS simulator diverge at the textbook setting, and eight chapters whose chart labels silently drew nothing. Eight build-script tests and a contents check gate every deploy; the simulator maths has no automated tests.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 14</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">This is an interactive textbook for intermediate macroeconomics, built as a personal study companion while taking the course and published for anyone studying the same material. Every chapter builds one model and hands the reader its parameters: drag the savings rate and watch the steady state move.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">28</div><div class="stat__label">Chapters in five tracks, every one with a live simulator</div></div>
+    <div class="stat"><div class="stat__value">149</div><div class="stat__label">Parameter sliders across 45 Observable JS cells</div></div>
+    <div class="stat"><div class="stat__value">64</div><div class="stat__label">Self-check questions; 26 are simulator challenges</div></div>
+    <div class="stat"><div class="stat__value">0</div><div class="stat__label">Servers or kernels: the deployed site is static HTML and JavaScript</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Highlights</h3>
+    <ol>
+      <li><strong>A fixed chapter template.</strong> Every chapter runs the same sequence: a one-line answer, three learning goals, the simulator, the intuition in words, the full derivation behind a toggle, what the simulator just showed, common confusions, and self-check questions with revealable answers.</li>
+      <li><strong>Models that run in the page.</strong> The equations were ported from the original Python notebooks into Observable JS, so a slider move recomputes a 200-period Solow path or a 25-period AD-AS simulation instantly, on any device.</li>
+      <li><strong>Navigation from data.</strong> Prerequisite chips, related-chapter footers, a 19-term glossary with tooltips and per-track prerequisite maps are all generated from two YAML files, and CI fails if the sidebar names a missing file.</li>
+      <li><strong>Audited for correctness.</strong> A full pass over all 28 chapters in September corrected one model, several answer keys the sliders could not reach, eight sets of missing chart marks, unrendered equations and keyboard access to the tooltips.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>The product</h2>
+  <p>The visual identity is deliberately quiet: an off-white page, serif headings, one blue accent and a red mark for the model's key value, with a dark theme one click away. The landing page shows the five tracks and their chapter counts. The screenshots in this section were taken from the live site on 4 November 2026.</p>
+  <figure class="bordered">
+    <img src="img/landing.png" alt="Landing page: the title Intermediate Macroeconomics with a short description, two buttons, the line 28 chapters, every model interactive, 5 tracks, and a line drawing of the Solow diagram with the steady state k-star marked in red.">
+    <figcaption><b>Figure 1.</b> The landing page. The drawing is the Solow diagram: saving s·f(k) crosses break-even investment (n+g+δ)k at the steady state k*.<span class="src">Source: ajaiupadhyaya.github.io/intmacro, captured 4 Nov 2026 with headless Chrome at 1440 px.</span></figcaption>
+  </figure>
+  <figure>
+    <div class="shots">
+      <img src="img/solow.png" alt="Solow simulator: five sliders for savings rate, population growth, technology growth, depreciation and capital share above a chart of capital per effective worker rising from 0.5 to a dashed steady-state line at k-star equals 3.95.">
+      <img src="img/adas.png" alt="Dynamic AD-AS simulator: six sliders including the Taylor coefficient at 1.5, above a chart in which inflation and the real interest rate settle at 2 and the output gap rises from minus 2.5 to zero.">
+    </div>
+    <figcaption><b>Figure 2.</b> Two simulators at their default settings. Left: the Solow model's transition from a low capital stock to k* = 3.95. Right: dynamic AD-AS with a Taylor rule; at φ<sub>π</sub> = 1.5 inflation closes half its gap to target each period. Below 1 the paths diverge, which is the lesson of the chapter.<span class="src">Source: ajaiupadhyaya.github.io/intmacro (solow_intro, adassim), 4 Nov 2026.</span></figcaption>
+  </figure>
+  <p>Below each simulator the chapter explains what the reader just saw, then offers the derivation behind a "Show the math" toggle, collapsed by default. Callouts flag the usual misreadings, such as "higher savings means faster growth". The self-check questions open on click: a concept question with an explanation for every option, and a simulator challenge that asks the reader to set the sliders and read off a value. Glossary terms are underlined throughout and show a two-line definition on hover, tap or keyboard focus.</p>
+  <figure>
+    <div class="shots">
+      <img src="img/twoperiod.png" alt="Two-period consumption simulator: sliders for income today, income tomorrow, interest rate and discount factor above a chart with a straight blue budget line, a red indifference curve, a gold endowment point and a blue optimum at 94.5, 104.0.">
+      <img src="img/trackmap.png" alt="Track map for Growth and Long-Run Dynamics: a left-to-right graph of chapter boxes from Levels vs Growth Rates through Cobb-Douglas to Solow, Romer, Growth Accounting and their follow-on chapters.">
+    </div>
+    <figcaption><b>Figure 3.</b> Left: the two-period consumption model, with the budget line, the indifference curve at the optimum, the endowment and the optimal bundle. Right: the prerequisite map for the 14-chapter growth track; each box links to its chapter.<span class="src">Source: ajaiupadhyaya.github.io/intmacro (two_period_consumption, tracks/growth), 4 Nov 2026.</span></figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="n">03</span>How it is built</h2>
+  <p>The site is a Quarto website. Chapters are hand-written <span class="mono">.qmd</span> files that mix prose, LaTeX and Observable JS cells. Quarto compiles the cells into JavaScript that runs in the reader's browser, so the deployed site is static files on GitHub Pages.</p>
+  <div class="arch" role="img" aria-label="Build pipeline: chapter sources and YAML data, then checks and generators, then quarto render, then GitHub Pages, then the reader's browser running the simulators.">
+    <div class="arch__box"><b>Sources</b>28 chapter .qmd files (4,616 lines); prereqs.yml (27 chapters); glossary.yml (19 terms)</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Checks and generators</b>check_toc.py; build_nav.py writes prereq chips and related cards; build_glossary.py writes the glossary and tooltip JSON</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>quarto render</b>Light and dark SCSS themes; OJS cells compiled to JavaScript; Mermaid track maps</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>GitHub Pages</b>Deployed from main by one Actions workflow; pull requests build but do not deploy</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Browser</b>Observable Inputs drive the model; Observable Plot redraws on every change</div>
+  </div>
+  <p class="table-note" style="margin-bottom:10pt">Figure 4. Build and deploy pipeline. Counts from the repository at commit 97d76af (3 Sep 2026).</p>
+  <dl class="spec">
+    <dt>Site</dt><dd>Quarto 1.9.38 website; five tracks in a floating sidebar; full-text search; light and dark themes</dd>
+    <dt>Simulators</dt><dd>Observable JS: <span class="mono">Inputs.range</span> sliders (149), radio, select and toggle inputs; Observable Plot charts</dd>
+    <dt>Design</dt><dd>Hand-written SCSS component layer (653 lines) for the simulator panel, prerequisite chips, confusion callouts and question cards; Inter, STIX Two and JetBrains Mono</dd>
+    <dt>Build tooling</dt><dd>Three Python scripts (178 lines) with eight pytest tests; PyYAML</dd>
+    <dt>Deployment</dt><dd>GitHub Actions: contents check, tests, generators, render, Pages deploy. Last deploy 3 September 2026</dd>
+    <dt>History</dt><dd>132 commits, 15 April 2025 to 3 September 2026; 51 superseded notebooks kept in an archive with provenance notes</dd>
+  </dl>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Four versions of the same idea, from the repository histories and the v2 design spec.</caption>
+      <thead><tr><th style="width:21%">Version</th><th style="width:19%">Dates</th><th>Stack</th><th style="width:32%">What it lacked</th></tr></thead>
+      <tbody>
+        <tr><td>Notebooks</td><td>Apr–Jun 2025</td><td>Jupyter notebooks with ipywidgets; Jupyter Book; Binder</td><td>Widgets need a running Python kernel, supplied by Binder</td></tr>
+        <tr><td>Static pages</td><td>Jul–Aug 2025</td><td>Hand-written HTML, D3 and KaTeX; 17 model pages</td><td>A parallel hand-coded copy; folded back into the main site</td></tr>
+        <tr><td>Revamp (v1)</td><td>27 May 2026</td><td>Jupyter Book with one table of contents; JupyterLite in CI</td><td>Simulators buried under equations; no way to self-test</td></tr>
+        <tr class="hl"><td>Quarto site (v2)</td><td>28 May – 4 Jul 2026</td><td>Quarto and Observable JS; all 28 chapters ported</td><td>Current; audited 3 Sep 2026</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+  <ol class="notes-list">
+    <li><strong>Interactive without a kernel.</strong> The v2 design first planned to keep the Python notebooks and run them in the browser through Pyodide. Checking that plan showed <span class="mono">ipywidgets</span> needs a live kernel and does not run in static Quarto output, so the design was revised the same day. The widget layer was rewritten in Observable JS while the model code was ported line for line. In the Solow chapter, five <span class="mono">viewof</span> sliders feed <span class="mono">k* = (s/(n+g+δ))<sup>1/(1−α)</sup></span> and a 200-step loop <span class="mono">k ← k + s·k<sup>α</sup> − (n+g+δ)·k</span>. OJS re-runs only the cells that depend on the changed slider.</li>
+    <li><strong>A simulator that taught the opposite of its lesson.</strong> The September audit found that the AD-AS simulator's policy rule set the real interest rate directly. Stability then required λαφ<sub>π</sub> &lt; 1, the reverse of the Taylor principle the chapter teaches. At the default φ<sub>π</sub> = 1.5 inflation reached 10,103 by period 24 while the text said it converged. The fix rewrote the block as a nominal Taylor rule with the Fisher equation and adaptive expectations, giving π̃<sub>t</sub> = [1 − λα(φ<sub>π</sub> − 1)]π̃<sub>t−1</sub>. It was verified at four settings: 1.5 converges, 0.5 diverges, 1.0 is the knife-edge and 3.0 oscillates. The math box, prose, confusion callouts and both questions were updated to match.</li>
+    <li><strong>Charts that failed silently.</strong> In eight chapters the labels for k*, y*, MPK and optima drew nothing, because the <span class="mono">Plot.text</span> and <span class="mono">Plot.dot</span> calls omitted their x and y channels. Several self-check answers told students to read those labels. Three more passed <span class="mono">dx</span>/<span class="mono">dy</span> as functions, which Plot treats as constants. The result was <span class="mono">translate(NaN, …)</span>, and the browser dropped the offset. One tangent line clamped its x but not its y and was drawn about 70% too steep, in the chapter whose point is that the slope is the marginal product of capital.</li>
+    <li><strong>Answer keys the controls could not reach.</strong> One question required α = β = 1/3 exactly, which sliders stepped by 0.01 cannot hit. The simulator showed 113.71 and 22.74 against a key of 125 and 25, so the question was rewritten around reachable values. Another chapter's α slider stepped by 0.05, so its question at α = 0.33 was impossible; the step is now 0.01.</li>
+    <li><strong>Rendering, phones and keyboards.</strong> TeX inside OJS <span class="mono">md``</span> blocks never typeset, because Quarto's MathJax expects <span class="mono">\( \)</span> delimiters. Answer options beginning "a) " were parsed by Pandoc as ordered lists in 26 chapters. Thirty-four display equations in 18 chapters were clipped on a 390 px phone and now scroll in their own box. The glossary tooltips were hover-only. They gained a tab index, a role, Enter and Space toggling, <span class="mono">aria-describedby</span>, Escape dismissal and viewport clamping.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Quality</h2>
+  <ul>
+    <li><strong>Tests and CI.</strong> Eight pytest tests cover the three build scripts. The deploy workflow runs them and the contents check before rendering, so a broken sidebar link or a failing generator stops the deploy. Re-run on a copy for this brief, all eight passed in 0.7 seconds and all 28 sidebar entries resolved.</li>
+    <li><strong>Verification of the models.</strong> The audit's numerical checks were made by hand and recorded in the commit message, such as the four Taylor-coefficient settings above. There are no automated tests of simulator output, and that gap is how the AD-AS error survived from May to September. A small headless test that loads each chapter and asserts a known value, such as k* = 3.95 at the Solow defaults, would close it. There has been no accessibility audit beyond the tooltip work and no performance measurement.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Status and limits</h2>
+  <p><strong>Live and complete</strong> at <a href="https://ajaiupadhyaya.github.io/intmacro/">ajaiupadhyaya.github.io/intmacro</a>, last deployed on 3 September 2026. All 28 chapters are interactive, and the site is open for reuse in teaching.</p>
+  <ul>
+    <li><strong>Scope.</strong> A study companion following a standard intermediate sequence, not a complete textbook. There are no live data feeds; the growth-accounting chapter is a calculator for numbers the reader brings.</li>
+    <li><strong>Models are simplified on purpose.</strong> There are no open-economy models; expectations are adaptive in the AD-AS chapter; the RBC chapter traces a single permanent technology shock rather than simulating a stochastic, calibrated cycle.</li>
+  </ul>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Sources</h2>
+  <dl>
+    <dt>Repository</dt><dd>~/Documents/intmacro at 97d76af (3 Sep 2026): _quarto.yml, the 28 chapter files, _includes/, scripts/, tests/, theme/, the deploy workflow, the v2 design spec and the commit messages. Earlier versions: ~/Documents/intmacro-1 and ~/Documents/intermediatemacroeconomics.</dd>
+    <dt>This brief</dt><dd>Counts made with grep over the 28 sidebar chapters; tests run on a scratch copy; screenshots from the public site. No course materials are reproduced.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 14 · November 2026 · Set in Charter, Archivo Black and Courier New. 29 of the repository's 132 commits carry a Claude co-author trailer.</div>
+</section>
+
+</body>
+</html>

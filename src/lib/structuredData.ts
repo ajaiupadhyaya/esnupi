@@ -24,9 +24,14 @@ function personNode() {
     url: SITE_OWNER_DOMAIN,
     email: `mailto:${SITE_OWNER_EMAIL}`,
     image: `${SITE_OWNER_DOMAIN}og-cover.png`,
-    jobTitle: "Computer Science & Economics Student",
-    description: `Official portfolio of ${SITE_OWNER_FULL_NAME} — developer, photographer, and writer.`,
+    jobTitle: "Financial Engineering Student",
+    description: `${SITE_OWNER_FULL_NAME} studies financial engineering at VCU after computer science and economics at UVA, and publishes research reports, software and film photography.`,
     sameAs: [SITE_OWNER_GITHUB, SITE_OWNER_LINKEDIN, SITE_OWNER_SUBSTACK],
+    affiliation: {
+      "@type": "CollegeOrUniversity",
+      name: "Virginia Commonwealth University",
+      url: "https://www.vcu.edu/",
+    },
     alumniOf: {
       "@type": "CollegeOrUniversity",
       name: "University of Virginia",

@@ -1,0 +1,39 @@
+{
+  "id": "are-prediction-markets-sharp",
+  "title": "Are Prediction Markets Sharp?",
+  "year": "2026",
+  "role": "Forecast evaluation · Pre-registration · Market microstructure",
+  "blurb": "A registered report testing Kalshi and Polymarket against the Betfair closing line in European football: indistinguishable in 2025–26, with the pre-registered test due after June 2027.",
+  "wallText": [
+    "Sport is now most of the volume on Kalshi and Polymarket, but studies of these venues score prices only against outcomes. This project compares them with the benchmark sports bettors use, the Betfair Exchange closing line. Across 18 European football leagues in 2025–26, 3,426 Kalshi and 3,851 Polymarket match-winner markets were matched to fixtures and paired with Betfair's closing odds on the same matches, so most match-level noise cancels.",
+    "In that exploratory season the paired log-score difference is −0.0003 nats per match for Kalshi (s.e. 0.0004) and −0.0005 for Polymarket (s.e. 0.0006): both indistinguishable from the exchange, while the ordinary bookmaker average trails it by 0.0022. At kickoff both venues price slightly more extremely than Betfair. Read an hour earlier, Polymarket's gap disappears and Kalshi's shrinks by about 40%, which points to late team news more than to bias.",
+    "The study is a registered report. A signed pre-analysis plan, frozen as a git tag on 25 October 2026 before any of its matches were played, sets one confirmatory test: that Kalshi is within ±0.002 nats per match of the Betfair close on 2026–27 matches. A script bound to the tag runs it once after the window closes on 30 June 2027. That result is not yet in and will be added then."
+  ],
+  "tags": ["Prediction markets", "Registered report", "Forecast evaluation", "Sports betting"],
+  "tools": ["Python", "polars", "NumPy", "SciPy", "pytest", "LaTeX"],
+  "status": "ongoing",
+  "links": [],
+  "report": {
+    "src": "/reports/are-prediction-markets-sharp.pdf",
+    "date": "November 2026",
+    "pages": 12,
+    "abstract": "Do Kalshi and Polymarket price European football as well as the Betfair Exchange closing line? Across 18 leagues in 2025–26, paired log-score differences are −0.0003 nats per match for Kalshi (s.e. 0.0004, 3,426 matches) and −0.0005 for Polymarket: indistinguishable from the exchange, while ordinary bookmakers trail by 0.0022. At kickoff both venues are slightly more extreme, mostly from late team news. All of this is exploratory: the pre-registered equivalence test on 2026–27 matches runs once after 30 June 2027, and its result is not yet in."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/are-prediction-markets-sharp/equivalence.webp",
+      "alt": "Forest plot of mean paired score differences against the Betfair close with 90% intervals for ten specifications, against a shaded ±0.002 equivalence band. Kalshi's primary interval and most variants lie inside; Kalshi read an hour or more early and the bookmaker average fall outside.",
+      "caption": "The pre-registered equivalence test run on the exploratory 2025–26 season.",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/are-prediction-markets-sharp/timing.webp",
+      "alt": "Two panels by minutes before kickoff: the calibration-slope gap to Betfair, where Polymarket's gap goes to zero when read earlier and Kalshi's shrinks but stays negative; and log-score differences, which stay near zero at every read time.",
+      "caption": "Reading the venues earlier: the kickoff gap is mostly late information.",
+      "layout": "wide"
+    }
+  ],
+  "notes": "All numbers come from the source repo's saved outputs (paper/generated/, docs/power.md, docs/results/dryrun_2526.md); nothing was re-run and no estimate was recomputed. Figures are redrawn from paper/generated/; the whiskers in Figs 3 (right) and 4 use ±1.96 × the tables' rounded s.e., and the binomial band in Fig 2 is a drawing aid computed here. Discrepancies in the source, resolved toward the measured numbers: (1) the paper's abstract says most of the kickoff gap disappears when read earlier, which holds for Polymarket but Kalshi's only shrinks about 40% (the paper's body says this; the edition is precise). (2) The paper says about four-fifths of 2026–27 remained at signing, while the plan's power calculation assumes about 70%; the edition uses the 70% figure (power 0.97). (3) The paper's intro says the design can detect a gap a third the size of the bookmaker gap; the MDE (0.0012) is about half of 0.0022, so the edition says half. (4) Polymarket's kickoff slope gap is −0.012 on the timing set (paper) and −0.013 on all rows (power.md); the edition uses −0.012. (5) Kalshi fixtures priced total 3,776 against 3,788 matched minus 4 settlement drops; the other 8 exclusions are not itemised in the repo. The event counts (3,855 / 3,788 / 4,292 / 4,204) are hard-coded in make_inputs.py, not computed. The two-season MDE (~0.010) in Section 09 is the edition's own arithmetic and labelled as such. Test count (23 functions) was counted by grep and not executed. No links: the repo is on GitHub (site rule: do not link) and there is no DOI or SSRN. Raw football-data and API data are not published; only aggregates. The paper's AI-assistance statement is carried into the colophon in one line, with the author's no-positions statement in the appendix."
+}

@@ -30,6 +30,7 @@ import {
   useRef,
   useState,
 } from "react";
+import "@/styles/google-fonts.css";
 import "./feltmoon.css";
 
 type Work = {
@@ -259,7 +260,6 @@ export default function FeltMoon() {
   return (
     <main
       className={`fm-root${curatorMode ? " fm-root--curator" : ""}`}
-      data-site-owner={SITE_OWNER_FULL_NAME}
       aria-label={`${SITE_OWNER_FULL_NAME} felt moon room`}
     >
       {/* Living plaster: particle field, split order / chaos, reacts to
@@ -280,11 +280,11 @@ export default function FeltMoon() {
           {" "}
           {String(WORKS.length).padStart(2, "0")}
         </span>
-        <span className="fm-bar__title">Ajai Upadhyaya</span>
+        <span className="fm-bar__title">AJ Upadhyaya</span>
         <button
           type="button"
           className="fm-bar__back"
-          onClick={() => routeTransition.goto("/")}
+          onClick={() => routeTransition.goto("/desktop")}
           aria-label="Back to desktop"
         >
           ← desktop
@@ -341,7 +341,7 @@ export default function FeltMoon() {
                 <button
                   type="button"
                   className="fm-colophon__back"
-                  onClick={() => routeTransition.goto("/")}
+                  onClick={() => routeTransition.goto("/desktop")}
                 >
                   return to desktop ↗
                 </button>

@@ -1,0 +1,50 @@
+{
+  "id": "private-credit-modeling",
+  "title": "Private Credit Modeling",
+  "year": "2026",
+  "role": "Credit markets · Default modelling · Liquidity",
+  "blurb": "Where private credit becomes fragile: a listed-BDC market proxy, a leakage-free default model on a 50,000-loan book, and the arithmetic of redemption gates.",
+  "wallText": [
+    "Private credit is hard to study from outside: loans are unlisted, marks are quarterly and borrower data is private. The study works with what can be measured honestly and labels every stream by its grade of evidence: real listed-market prices, a synthetic loan book, and a deterministic liquidity model.",
+    "An equal-weight basket of five listed BDCs fell 54.2% into March 2020 and ended March 2026 24.6% below its February 2025 high. On the loan book, two prespecified classifiers rank later-cohort defaults well once outcome-adjacent fields are removed (holdout AUC 0.877 and 0.882), but overstate the level of default two- to threefold.",
+    "A redemption model then shows that a quarterly gate decides how long investors wait, while the realised sale price alone decides how much the investors who stay lose."
+  ],
+  "tags": [
+    "Private credit",
+    "BDCs",
+    "Default risk",
+    "Liquidity"
+  ],
+  "tools": [
+    "Python",
+    "pandas",
+    "scikit-learn",
+    "SQLite",
+    "Plotly",
+    "matplotlib"
+  ],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/private-credit-modeling.pdf",
+    "date": "October 2026",
+    "pages": 10,
+    "abstract": "Private credit is hard to see from outside, so this study works with what can be measured honestly. A five-name listed BDC basket fell 54.2% into March 2020 and ended March 2026 24.6% below its peak. On a synthetic 50,000-loan book, leakage-free classifiers rank later defaults well (holdout AUC 0.88) but overstate their level. A redemption model shows that gates set how long investors wait; the sale haircut sets what those who stay lose."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/private-credit-modeling/basket.webp",
+      "alt": "Line chart of an equal-weight basket of five listed BDCs from 2019 to 2026, with a drawdown panel showing a 54.2% fall into March 2020.",
+      "caption": "Equal-weight BDC basket and its drawdown, July 2019 to March 2026.",
+      "layout": "full"
+    },
+    {
+      "kind": "image",
+      "src": "/work/private-credit-modeling/roc_calibration.webp",
+      "alt": "ROC curves and a calibration plot for two default classifiers on the holdout cohort.",
+      "caption": "Holdout ROC curves (left) and calibration (right): ranking survives, calibration does not.",
+      "layout": "wide"
+    }
+  ]
+}

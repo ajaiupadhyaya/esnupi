@@ -1,0 +1,29 @@
+{
+  "id": "vitrine",
+  "title": "Vitrine: a calmer Canvas",
+  "year": "2026",
+  "role": "Browser extensions · Interface design · Front-end performance",
+  "blurb": "A Chrome and Firefox extension that replaces the Canvas LMS home page with one calm screen of classes, deadlines and scores, painted from cache in 38 ms.",
+  "wallText": [
+    "Vitrine is a Manifest V3 browser extension that takes over the Canvas LMS dashboard with one designed page. It shows the most urgent open assignment set large with the materials it needs, then the rest of the week, a semester line from Canvas's own term dates, and every course with its next deadline and current score. Every other Canvas page stays stock, and a toolbar switch restores the native site at once.",
+    "It runs on the Canvas origin with the student's own session, reads the REST API six requests at a time, and caches responses per user in IndexedDB, so the page paints before the network answers. The design rules (no cards, shadows, gradients or icons; one red that means only 'due soon or missing'; never an invented number) are enforced by tests.",
+    "Built in one day with WXT and Preact, the Home view has 231 test cases. An automated check on a live account passed 9 of 9: first paint from cache in 38 and 103 ms and no flash of the stock page in 334 frames. The other planned views are not built, and it is not in any store."
+  ],
+  "tags": ["Browser extension", "UX design", "Performance", "Caching", "Accessibility"],
+  "tools": ["TypeScript", "Preact", "WXT", "IndexedDB", "Vitest", "Playwright"],
+  "status": "ongoing",
+  "links": [],
+  "report": {
+    "src": "/reports/vitrine.pdf",
+    "date": "November 2026",
+    "pages": 6,
+    "title": "Vitrine: a calmer Canvas",
+    "abstract": "A Manifest V3 extension for Chrome and Firefox that replaces the Canvas LMS dashboard with one designed page: the most urgent open work, the week, the semester and every course with its score. It reads Canvas's API with the student's session, caches per user in IndexedDB and paints before revalidating. The Home view has 231 tests, and a live check passed 9 of 9, with first paint in 38 and 103 ms. The other planned views are unbuilt; it is not in any store."
+  },
+  "media": [
+    { "kind": "image", "src": "/work/vitrine/home.webp", "alt": "The Vitrine home page with invented fixture data: a very large lead assignment title in black with a red due-tonight label, its materials listed beneath, the rest of the week in a right-hand column, a semester tick line, and a six-row course index with scores.", "caption": "The Home view, rendered with the project's test fixtures", "layout": "wide" },
+    { "kind": "image", "src": "/work/vitrine/timings.webp", "alt": "Bar chart on a log scale: painted from cache in 38 and 103 milliseconds, fully refreshed in 1,575 and 2,145 milliseconds, against 300 millisecond and 3 second targets.", "caption": "Measured load times on a live account", "layout": "wide" },
+    { "kind": "image", "src": "/work/vitrine/home-narrow.webp", "alt": "The same home page at a narrower window width, with the course index wrapping into two-line rows.", "caption": "The Home view at 800 px", "layout": "tall" }
+  ],
+  "notes": "The school is not named anywhere in the brief or entry. The spec names it and lists the author's real course names, and src/config.ts holds the host; I masked it when reading and checked that the rendered preview contains no school name. .live-profile was never opened. The screenshot is the repo's own fixture preview (docs/design/home-preview.html), so all courses, titles, scores and the student name are invented; I swapped its node_modules font path for the built extension's bundled Libre Franklin so it renders as designed. The approved mockup page was not used because it embeds AI-written design commentary. Tests: 231 it/test definitions in 22 files (the inventory said 225; it.each tables expand further), counted, not run (node_modules not installed). Live timings and the 9/9 checks come from docs/verification/2026-10-plan1.md (dated 19 Oct in the doc, committed 18 Oct). The 5.3 s serial figure is from the design spec. All 27 commits carry Claude co-author trailers (in the colophon). Status set to 'ongoing' because only Plan 1 of the spec is built; change it to 'complete' if you consider it finished."
+}

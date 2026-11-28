@@ -1,0 +1,6 @@
+_peek/
+*.pdf
+__pycache__/
+.venv/
+_work/
+*.log

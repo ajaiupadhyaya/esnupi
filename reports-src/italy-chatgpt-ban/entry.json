@@ -1,0 +1,32 @@
+{
+  "id": "italy-chatgpt-ban",
+  "title": "When ChatGPT Went Dark",
+  "year": "2026",
+  "role": "Causal inference · Power analysis · Pre-registration",
+  "blurb": "Italy's 2023 ChatGPT ban against Wikipedia reading: a sealed power check showed the design could not detect a plausible effect, so the study stopped before looking.",
+  "wallText": [
+    "Italy's data-protection authority took ChatGPT offline for four weeks in spring 2023, a block that switched on and then off. The study asked whether Italians read more Wikipedia without the chatbot, or less, comparing the same Wikidata concept across languages with 27 European countries as controls. Everything after 31 December 2022 was sealed: no module will read a later date, so a pre-registered plan could still be written blind.",
+    "Before writing that plan, it measured how noisy the answer would be. The 2023 window was laid over 50 periods of 2017–2022 in which nothing happened, and the spread of those placebo effects set the minimum detectable effect: about 15% for the concept-matched design and 20% for the primary contrast of explanatory against news pages. The noise is an Italy-wide shock, 3.7 times what page sampling explains, so more data would barely help.",
+    "A believable effect from a chatbot four months old and reachable by VPN is a few percent. The stop rule, written before the check ran, applied, and the study stopped. The note documents the design, the power check and why stopping was correct; a pre-registered bounding exercise remains possible because the seal holds."
+  ],
+  "tags": ["Natural experiment", "Power analysis", "Pre-registration", "Wikipedia", "Null result"],
+  "tools": ["Python", "polars", "NumPy", "SciPy", "pytest", "uv"],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/italy-chatgpt-ban.pdf",
+    "date": "November 2026",
+    "pages": 5,
+    "abstract": "Italy blocked ChatGPT from 31 March to 28 April 2023. This study asked whether that changed Italian Wikipedia reading, using Wikimedia's differentially private pageviews with 27 European controls. Before writing a plan or touching 2023, it measured noise on sealed 2017–2022 data with 50 placebo bans. The smallest detectable effect was about 15% for the concept-matched design and 20% for the primary topic contrast, with a floor near 16% however much data 2023 adds. Plausible effects are a few percent, so the study stopped by its own rule."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/italy-chatgpt-ban/placebos.webp",
+      "alt": "Dot chart of Italy's placebo ban effects on Wikipedia reading for 71 periods from 2017 to 2022. The 50 periods used scatter between about −10% and +13%; dashed lines mark the detectable thresholds at +15.3% and −13.3%; COVID-period blocks, shown hollow, are excluded.",
+      "caption": "Placebo 'ban effects' in years with no ban: the noise the real estimate would carry.",
+      "layout": "full"
+    }
+  ],
+  "notes": "Every number is from docs/power.md (generated tables) or recomputed from data/derived/placebos.parquet; the A–C thresholds were recomputed and match exactly. The ±5% shaded band in Figure 1 is my stand-in for the memo's 'effects of a few percent are believable'; it is labelled as such. 'Six papers use the ban' counts the SCOPING.md novelty table (seven rows; one studies ChatGPT's launch, not the ban). Tests were counted (13 functions, 15 cases), not run. The repo has no remote, so nothing is linked. The one commit carries a Co-Authored-By: Claude trailer; I carried that as one plain line in the colophon. Remove it if you prefer. No raw Wikimedia rows are published; only placebo aggregates."
+}

@@ -1,0 +1,28 @@
+{
+  "id": "bernabeu",
+  "title": "The Bernabéu Bet",
+  "year": "2026",
+  "role": "Data journalism · Financial analysis · Front-end engineering",
+  "blurb": "A scroll-driven data story on how Real Madrid financed the Bernabéu renovation: €1.17bn borrowed against €1.347bn spent, in one self-contained HTML file.",
+  "wallText": [
+    "A finished editorial data story about how Real Madrid paid for the Santiago Bernabéu renovation, told as a cold open, four acts and a coda. Its argument rests on two of the club's own figures: €1.17bn borrowed in three loans against €1.347bn invested by June 2025. The roughly €177m gap is why the 2022 Sixth Street deal, €360m for 30% of new stadium businesses for twenty years, reads as necessity rather than flourish.",
+    "The reporting came first. Every figure lives in one data file with a source tag. Checking the planning brief against the FY2024/25 accounts replaced its revenue, EBITDA and profit figures and untangled two loans whose terms had been merged. The revenue series uses a single reporting basis rather than mixing in Deloitte's.",
+    "The page is plain HTML, CSS and JavaScript with no dependencies, built into one 81 KB file. It has four hand-drawn SVG charts, each with a data table, and an opening wall of steel louvers that echoes the stadium's façade. It supports light and dark mode and reduced motion, and passes WCAG AA contrast. It has not yet been published."
+  ],
+  "tags": ["Data journalism", "Scrollytelling", "Finance", "SVG", "Accessibility"],
+  "tools": ["HTML", "CSS", "JavaScript", "SVG", "Node.js"],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/bernabeu.pdf",
+    "date": "November 2026",
+    "pages": 6,
+    "abstract": "A finished scroll-driven data story on how Real Madrid financed the Bernabéu renovation. Two of the club's own figures carry the argument: €1.17bn borrowed in three loans against €1.347bn invested by June 2025, a gap of about €177m that the 2022 Sixth Street deal helped close. Checking the planning brief against the accounts corrected four of five figures. The page is one 81 KB file with four hand-drawn SVG charts, each with a data table. It has not been published."
+  },
+  "media": [
+    { "kind": "image", "src": "/work/bernabeu/hero.webp", "alt": "Opening screen: the title The Bernabéu Bet over a pale wall of steel louvers, with 575 million euros borrowed in 2019 and 1.347 billion euros invested by June 2025.", "caption": "The cold open", "layout": "wide" },
+    { "kind": "image", "src": "/work/bernabeu/escalation.webp", "alt": "Step chart of the committed loan facility rising to 1.17 billion euros, with capital invested climbing past it to 1.347 billion.", "caption": "The ceiling, and the spending that went through it", "layout": "half" },
+    { "kind": "image", "src": "/work/bernabeu/revenue.webp", "alt": "Bar chart of Real Madrid operating revenue by season from 2018/19 to 2024/25, dipping to 653 million and rising to 1,184.7 million, with construction years shaded.", "caption": "Revenue while the stadium was a building site", "layout": "half" }
+  ],
+  "notes": "'Five figures corrected': the README says five were wrong, but its own table lists four corrections (revenue, EBITDA, profit after tax, conflated refinancing terms) and one row marked 'Correct' (the €225m December 2021 loan and €800m total). The brief therefore says four of five were corrected and the fifth confirmed. Please check which reading you intend. Financial figures are quoted from src/data.js, which credits the club's results and trade press; I did not re-verify them against the original reports (no network). I checked only the arithmetic (177 gap, 2.34x, 10.4% growth). The per-tranche annual payments (~€29.5m, ~€10.5m) are press-reported and do not exactly match a plain annuity calculation, so I did not lean on them. Screenshots were rendered from dist/index.html with reduced motion forced (otherwise the scroll reveals leave text invisible in headless capture). No git history and no hosting: there is no link. The README mentions a 'dataviz skill' palette validator and an 'Artifact publisher', which suggests AI-assisted tooling, but there is no explicit disclosure, so the colophon carries none."
+}

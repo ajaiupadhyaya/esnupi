@@ -1,0 +1,397 @@
+/* /inspiration — a wall of pictures.
+ *
+ * Built on the same idea as /film: the browser's default document, with the
+ * wall as the only designed thing. Times, Courier, 8px margins, the UA link
+ * colour, light or dark with the device.
+ *
+ * Tokens live on both `.insp-root` and `.insp-viewer` because the <dialog>
+ * renders in the top layer and doesn't reliably inherit custom properties
+ * from the page in every browser.
+ */
+
+.insp-root,
+.insp-viewer {
+  --insp-canvas: #ffffff;
+  --insp-ink: #000000;
+  --insp-link: #0000ee;
+  --insp-rule: rgba(0, 0, 0, 0.14);
+  --insp-muted: rgba(0, 0, 0, 0.5);
+  --insp-field: rgba(0, 0, 0, 0.04);
+  --insp-error: #b00020;
+
+  --insp-margin: 8px;
+  --insp-block: 16px;
+  --insp-section: 24px;
+
+  --insp-serif: "Times New Roman", Times, serif;
+  --insp-mono: "Courier New", Courier, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  .insp-root,
+  .insp-viewer {
+    --insp-canvas: #000000;
+    --insp-ink: #ffffff;
+    --insp-link: #9e9eff;
+    --insp-rule: rgba(255, 255, 255, 0.22);
+    --insp-muted: rgba(255, 255, 255, 0.55);
+    --insp-field: rgba(255, 255, 255, 0.06);
+    --insp-error: #ff8a9a;
+  }
+}
+
+html[data-inspiration-page],
+html[data-inspiration-page] body {
+  background: #ffffff;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-inspiration-page],
+  html[data-inspiration-page] body {
+    background: #000000;
+  }
+}
+
+.insp-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--insp-section);
+  min-height: 100dvh;
+  padding: var(--insp-margin);
+  background: var(--insp-canvas);
+  color: var(--insp-ink);
+  font-family: var(--insp-serif);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.insp-root *,
+.insp-viewer * {
+  box-sizing: border-box;
+}
+
+/* ------------------------------------------------------------- masthead -- */
+
+.insp-masthead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--insp-block);
+}
+
+.insp-nav {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--insp-block);
+  margin-bottom: var(--insp-margin);
+}
+
+.insp-link {
+  color: var(--insp-link);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.insp-title {
+  margin: 0;
+  font-family: var(--insp-serif); /* global h1 styles would otherwise win */
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.insp-desc {
+  margin: 0;
+  max-width: 40em;
+}
+
+.insp-muted {
+  color: var(--insp-muted);
+}
+
+.insp-mono {
+  font-family: var(--insp-mono);
+  font-size: 13px;
+}
+
+.insp-small {
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------- controls -- */
+
+.insp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--insp-block);
+}
+
+/* Default-looking push buttons and fields: native controls, native font. */
+.insp-button {
+  font: 14px/1.2 system-ui, sans-serif;
+  padding: 4px 10px;
+  color: var(--insp-ink);
+  background: var(--insp-field);
+  border: 1px solid var(--insp-rule);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.insp-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.insp-text-button {
+  font: inherit;
+  padding: 0;
+  color: var(--insp-link);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.insp-text-button.insp-muted {
+  color: var(--insp-muted);
+}
+
+.insp-input,
+.insp-textarea {
+  font: inherit;
+  color: var(--insp-ink);
+  background: var(--insp-field);
+  border: 1px solid var(--insp-rule);
+  border-radius: 3px;
+  padding: 4px 6px;
+}
+
+.insp-input {
+  width: 13em;
+  max-width: 100%;
+  font-size: 14px;
+}
+
+.insp-textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.insp-error {
+  color: var(--insp-error);
+  flex-basis: 100%;
+  font-size: 14px;
+}
+
+/* ----------------------------------------------------------------- wall -- */
+
+.insp-wall {
+  display: grid;
+  grid-template-columns: repeat(var(--insp-cols, 3), minmax(0, 1fr));
+  gap: var(--insp-margin);
+  align-items: start;
+}
+
+.insp-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--insp-block);
+  min-width: 0;
+}
+
+.insp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.insp-card__image {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--insp-field);
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.insp-card__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.insp-card__image:focus-visible {
+  outline: 2px solid var(--insp-link);
+  outline-offset: 2px;
+}
+
+.insp-card__caption {
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.insp-card__edit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.insp-card__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--insp-margin);
+  min-height: 1.2em;
+  font-size: 13px;
+}
+
+.insp-card--pending .insp-card__image {
+  cursor: default;
+}
+
+.insp-card--pending .insp-card__image img {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  opacity: 0.45;
+}
+
+.insp-card--pending[data-error] .insp-card__row .insp-muted {
+  color: var(--insp-error);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .insp-card--pending:not([data-error]) .insp-card__image img {
+    animation: insp-pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes insp-pulse {
+  from { opacity: 0.3; }
+  to { opacity: 0.6; }
+}
+
+/* --------------------------------------------------------------- footer -- */
+
+.insp-hr {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--insp-rule);
+}
+
+.insp-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--insp-block);
+  font-family: var(--insp-mono);
+  font-size: 13px;
+  color: var(--insp-muted);
+}
+
+.insp-account {
+  color: var(--insp-ink);
+}
+
+.insp-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--insp-margin);
+}
+
+/* ------------------------------------------------------------ drop zone -- */
+
+.insp-drop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--insp-canvas) 80%, transparent);
+  outline: 3px dashed var(--insp-link);
+  outline-offset: -12px;
+  font-size: 24px;
+  color: var(--insp-ink);
+}
+
+/* --------------------------------------------------------------- viewer -- */
+
+.insp-viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--insp-block);
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--insp-block);
+  background: var(--insp-canvas);
+  color: var(--insp-ink);
+  font-family: var(--insp-serif);
+}
+
+.insp-viewer:not([open]) {
+  display: none;
+}
+
+.insp-viewer::backdrop {
+  background: transparent;
+}
+
+.insp-viewer__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--insp-margin);
+  margin: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.insp-viewer__figure img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 140px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.insp-viewer__figure figcaption {
+  max-width: 40em;
+  font-size: 15px;
+  text-align: center;
+  white-space: pre-line;
+}
+
+.insp-viewer__nav {
+  display: flex;
+  align-items: baseline;
+  gap: var(--insp-section);
+  font-size: 15px;
+}
+
+/* SiteLayout's shell sets `cursor: crosshair` for the desktop sim. Not here.
+ * (film.css has the same rule, but only once /film has been visited.) */
+.site-fusion-shell[data-bare] {
+  cursor: auto;
+}

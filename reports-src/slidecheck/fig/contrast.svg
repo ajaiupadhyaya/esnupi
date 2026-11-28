@@ -1,0 +1,511 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="471.456pt" height="168.048pt" viewBox="0 0 471.456 168.048" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-04T17:01:06.925712</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 168.048 
+L 471.456 168.048 
+L 471.456 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 120.199569 16.103467 
+L 158.709046 16.103467 
+L 158.709046 34.736533 
+L 120.199569 34.736533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 164.978031 16.103467 
+L 203.487508 16.103467 
+L 203.487508 34.736533 
+L 164.978031 34.736533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 209.756492 16.103467 
+L 248.265969 16.103467 
+L 248.265969 34.736533 
+L 209.756492 34.736533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 254.534954 16.103467 
+L 293.044431 16.103467 
+L 293.044431 34.736533 
+L 254.534954 34.736533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 299.313415 16.103467 
+L 337.822892 16.103467 
+L 337.822892 34.736533 
+L 299.313415 34.736533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 344.091877 16.103467 
+L 382.601354 16.103467 
+L 382.601354 34.736533 
+L 344.091877 34.736533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 388.870338 16.103467 
+L 427.379815 16.103467 
+L 427.379815 34.736533 
+L 388.870338 34.736533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #153bfa; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 120.199569 46.1568 
+L 158.709046 46.1568 
+L 158.709046 64.789867 
+L 120.199569 64.789867 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 164.978031 46.1568 
+L 203.487508 46.1568 
+L 203.487508 64.789867 
+L 164.978031 64.789867 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 209.756492 46.1568 
+L 248.265969 46.1568 
+L 248.265969 64.789867 
+L 209.756492 64.789867 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 254.534954 46.1568 
+L 293.044431 46.1568 
+L 293.044431 64.789867 
+L 254.534954 64.789867 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 299.313415 46.1568 
+L 337.822892 46.1568 
+L 337.822892 64.789867 
+L 299.313415 64.789867 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 344.091877 46.1568 
+L 382.601354 46.1568 
+L 382.601354 64.789867 
+L 344.091877 64.789867 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #153bfa; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 120.199569 76.210133 
+L 158.709046 76.210133 
+L 158.709046 94.8432 
+L 120.199569 94.8432 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 164.978031 76.210133 
+L 203.487508 76.210133 
+L 203.487508 94.8432 
+L 164.978031 94.8432 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 209.756492 76.210133 
+L 248.265969 76.210133 
+L 248.265969 94.8432 
+L 209.756492 94.8432 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 254.534954 76.210133 
+L 293.044431 76.210133 
+L 293.044431 94.8432 
+L 254.534954 94.8432 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 299.313415 76.210133 
+L 337.822892 76.210133 
+L 337.822892 94.8432 
+L 299.313415 94.8432 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 344.091877 76.210133 
+L 382.601354 76.210133 
+L 382.601354 94.8432 
+L 344.091877 94.8432 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #153bfa; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 120.199569 106.263467 
+L 158.709046 106.263467 
+L 158.709046 124.896533 
+L 120.199569 124.896533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 164.978031 106.263467 
+L 203.487508 106.263467 
+L 203.487508 124.896533 
+L 164.978031 124.896533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 209.756492 106.263467 
+L 248.265969 106.263467 
+L 248.265969 124.896533 
+L 209.756492 124.896533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 254.534954 106.263467 
+L 293.044431 106.263467 
+L 293.044431 124.896533 
+L 254.534954 124.896533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 299.313415 106.263467 
+L 337.822892 106.263467 
+L 337.822892 124.896533 
+L 299.313415 124.896533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 344.091877 106.263467 
+L 382.601354 106.263467 
+L 382.601354 124.896533 
+L 344.091877 124.896533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 388.870338 106.263467 
+L 427.379815 106.263467 
+L 427.379815 124.896533 
+L 388.870338 124.896533 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #ffffff; stroke: #153bfa; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 120.199569 136.3168 
+L 158.709046 136.3168 
+L 158.709046 154.949867 
+L 120.199569 154.949867 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #1f1f1f; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 164.978031 136.3168 
+L 203.487508 136.3168 
+L 203.487508 154.949867 
+L 164.978031 154.949867 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #1f1f1f; stroke: #c9ccd4; stroke-width: 0.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 209.756492 136.3168 
+L 248.265969 136.3168 
+L 248.265969 154.949867 
+L 209.756492 154.949867 
+z
+" clip-path="url(#p593b6d5273)" style="fill: #1f1f1f; stroke: #153bfa; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #111318" x="2.88" y="24.4666" transform="rotate(-0 2.88 24.4666)">Grey body text on white</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 6.3px; font-family: 'Courier New'; text-anchor: start; fill: #5a5f6b" x="2.88" y="32.005506" transform="rotate(-0 2.88 32.005506)">#A6A6A6 on #FFFFFF · 4.5:1</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #a6a6a6" x="139.454308" y="26.995233" transform="rotate(-0 139.454308 26.995233)">Aa</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="139.454308" y="33.273233" transform="rotate(-0 139.454308 33.273233)">2.43</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #9e9e9e" x="184.232769" y="26.995233" transform="rotate(-0 184.232769 26.995233)">Aa</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="184.232769" y="33.273233" transform="rotate(-0 184.232769 33.273233)">2.68</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #959595" x="229.011231" y="26.995233" transform="rotate(-0 229.011231 26.995233)">Aa</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="229.011231" y="33.273233" transform="rotate(-0 229.011231 33.273233)">3.00</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #8d8d8d" x="273.789692" y="26.995233" transform="rotate(-0 273.789692 26.995233)">Aa</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="273.789692" y="33.273233" transform="rotate(-0 273.789692 33.273233)">3.32</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #858585" x="318.568154" y="26.995233" transform="rotate(-0 318.568154 26.995233)">Aa</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="318.568154" y="33.273233" transform="rotate(-0 318.568154 33.273233)">3.69</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #7c7c7c" x="363.346615" y="26.995233" transform="rotate(-0 363.346615 26.995233)">Aa</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="363.346615" y="33.273233" transform="rotate(-0 363.346615 33.273233)">4.17</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #747474" x="408.125077" y="26.995233" transform="rotate(-0 408.125077 26.995233)">Aa</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="408.125077" y="33.273233" transform="rotate(-0 408.125077 33.273233)">4.67</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 6.6px; font-family: 'Courier New'; text-anchor: start; fill: #153bfa" x="432.753231" y="26.966746" transform="rotate(-0 432.753231 26.966746)">→ #747474</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #111318" x="2.88" y="54.519933" transform="rotate(-0 2.88 54.519933)">Orange body text on white</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 6.3px; font-family: 'Courier New'; text-anchor: start; fill: #5a5f6b" x="2.88" y="62.058839" transform="rotate(-0 2.88 62.058839)">#ED7D31 on #FFFFFF · 4.5:1</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #ed7d31" x="139.454308" y="57.048567" transform="rotate(-0 139.454308 57.048567)">Aa</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="139.454308" y="63.326567" transform="rotate(-0 139.454308 63.326567)">2.77</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #e1772f" x="184.232769" y="57.048567" transform="rotate(-0 184.232769 57.048567)">Aa</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="184.232769" y="63.326567" transform="rotate(-0 184.232769 63.326567)">3.05</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #d5702c" x="229.011231" y="57.048567" transform="rotate(-0 229.011231 57.048567)">Aa</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="229.011231" y="63.326567" transform="rotate(-0 229.011231 63.326567)">3.40</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #c96a2a" x="273.789692" y="57.048567" transform="rotate(-0 273.789692 57.048567)">Aa</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="273.789692" y="63.326567" transform="rotate(-0 273.789692 63.326567)">3.76</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #be6427" x="318.568154" y="57.048567" transform="rotate(-0 318.568154 57.048567)">Aa</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="318.568154" y="63.326567" transform="rotate(-0 318.568154 63.326567)">4.17</text>
+   </g>
+   <g id="text_30">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #b25e25" x="363.346615" y="57.048567" transform="rotate(-0 363.346615 57.048567)">Aa</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="363.346615" y="63.326567" transform="rotate(-0 363.346615 63.326567)">4.65</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 6.6px; font-family: 'Courier New'; text-anchor: start; fill: #153bfa" x="387.974769" y="57.020079" transform="rotate(-0 387.974769 57.020079)">→ #B25E25</text>
+   </g>
+   <g id="text_33">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #111318" x="2.88" y="84.573267" transform="rotate(-0 2.88 84.573267)">Light-blue body text on white</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 6.3px; font-family: 'Courier New'; text-anchor: start; fill: #5a5f6b" x="2.88" y="92.112173" transform="rotate(-0 2.88 92.112173)">#5B9BD5 on #FFFFFF · 4.5:1</text>
+   </g>
+   <g id="text_35">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5b9bd5" x="139.454308" y="87.1019" transform="rotate(-0 139.454308 87.1019)">Aa</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="139.454308" y="93.3799" transform="rotate(-0 139.454308 93.3799)">2.96</text>
+   </g>
+   <g id="text_37">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5693ca" x="184.232769" y="87.1019" transform="rotate(-0 184.232769 87.1019)">Aa</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="184.232769" y="93.3799" transform="rotate(-0 184.232769 93.3799)">3.27</text>
+   </g>
+   <g id="text_39">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #528cc0" x="229.011231" y="87.1019" transform="rotate(-0 229.011231 87.1019)">Aa</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="229.011231" y="93.3799" transform="rotate(-0 229.011231 93.3799)">3.58</text>
+   </g>
+   <g id="text_41">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #4d84b5" x="273.789692" y="87.1019" transform="rotate(-0 273.789692 87.1019)">Aa</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="273.789692" y="93.3799" transform="rotate(-0 273.789692 93.3799)">3.97</text>
+   </g>
+   <g id="text_43">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #497caa" x="318.568154" y="87.1019" transform="rotate(-0 318.568154 87.1019)">Aa</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="318.568154" y="93.3799" transform="rotate(-0 318.568154 93.3799)">4.42</text>
+   </g>
+   <g id="text_45">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #4474a0" x="363.346615" y="87.1019" transform="rotate(-0 363.346615 87.1019)">Aa</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="363.346615" y="93.3799" transform="rotate(-0 363.346615 93.3799)">4.94</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 6.6px; font-family: 'Courier New'; text-anchor: start; fill: #153bfa" x="387.974769" y="87.073413" transform="rotate(-0 387.974769 87.073413)">→ #4474A0</text>
+   </g>
+   <g id="text_48">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #111318" x="2.88" y="114.6266" transform="rotate(-0 2.88 114.6266)">Gold large text (18 pt+) on white</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 6.3px; font-family: 'Courier New'; text-anchor: start; fill: #5a5f6b" x="2.88" y="122.165506" transform="rotate(-0 2.88 122.165506)">#FFC000 on #FFFFFF · 3.0:1</text>
+   </g>
+   <g id="text_50">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #ffc000" x="139.454308" y="117.155233" transform="rotate(-0 139.454308 117.155233)">Aa</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="139.454308" y="123.433233" transform="rotate(-0 139.454308 123.433233)">1.64</text>
+   </g>
+   <g id="text_52">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #f2b600" x="184.232769" y="117.155233" transform="rotate(-0 184.232769 117.155233)">Aa</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="184.232769" y="123.433233" transform="rotate(-0 184.232769 123.433233)">1.83</text>
+   </g>
+   <g id="text_54">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #e6ad00" x="229.011231" y="117.155233" transform="rotate(-0 229.011231 117.155233)">Aa</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="229.011231" y="123.433233" transform="rotate(-0 229.011231 123.433233)">2.03</text>
+   </g>
+   <g id="text_56">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #d9a300" x="273.789692" y="117.155233" transform="rotate(-0 273.789692 117.155233)">Aa</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="273.789692" y="123.433233" transform="rotate(-0 273.789692 123.433233)">2.29</text>
+   </g>
+   <g id="text_58">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #cc9a00" x="318.568154" y="117.155233" transform="rotate(-0 318.568154 117.155233)">Aa</text>
+   </g>
+   <g id="text_59">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="318.568154" y="123.433233" transform="rotate(-0 318.568154 123.433233)">2.56</text>
+   </g>
+   <g id="text_60">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #bf9000" x="363.346615" y="117.155233" transform="rotate(-0 363.346615 117.155233)">Aa</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="363.346615" y="123.433233" transform="rotate(-0 363.346615 123.433233)">2.91</text>
+   </g>
+   <g id="text_62">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #b28600" x="408.125077" y="117.155233" transform="rotate(-0 408.125077 117.155233)">Aa</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #111318" x="408.125077" y="123.433233" transform="rotate(-0 408.125077 123.433233)">3.33</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 6.6px; font-family: 'Courier New'; text-anchor: start; fill: #153bfa" x="432.753231" y="117.126746" transform="rotate(-0 432.753231 117.126746)">→ #B28600</text>
+   </g>
+   <g id="text_65">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #111318" x="2.88" y="144.679933" transform="rotate(-0 2.88 144.679933)">Grey body text on a dark slide</text>
+   </g>
+   <g id="text_66">
+    <text style="font-size: 6.3px; font-family: 'Courier New'; text-anchor: start; fill: #5a5f6b" x="2.88" y="152.218839" transform="rotate(-0 2.88 152.218839)">#7F7F7F on #1F1F1F · 4.5:1</text>
+   </g>
+   <g id="text_67">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #7f7f7f" x="139.454308" y="147.208567" transform="rotate(-0 139.454308 147.208567)">Aa</text>
+   </g>
+   <g id="text_68">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #ffffff" x="139.454308" y="153.486567" transform="rotate(-0 139.454308 153.486567)">4.12</text>
+   </g>
+   <g id="text_69">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #858585" x="184.232769" y="147.208567" transform="rotate(-0 184.232769 147.208567)">Aa</text>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #ffffff" x="184.232769" y="153.486567" transform="rotate(-0 184.232769 153.486567)">4.47</text>
+   </g>
+   <g id="text_71">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #8c8c8c" x="229.011231" y="147.208567" transform="rotate(-0 229.011231 147.208567)">Aa</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 5.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #ffffff" x="229.011231" y="153.486567" transform="rotate(-0 229.011231 153.486567)">4.90</text>
+   </g>
+   <g id="text_73">
+    <text style="font-size: 6.6px; font-family: 'Courier New'; text-anchor: start; fill: #153bfa" x="253.639385" y="147.180079" transform="rotate(-0 253.639385 147.180079)">→ #8C8C8C</text>
+   </g>
+   <g id="text_74">
+    <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="139.454308" y="9.605" transform="rotate(-0 139.454308 9.605)">start</text>
+   </g>
+   <g id="text_75">
+    <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="184.232769" y="9.605" transform="rotate(-0 184.232769 9.605)">+5%</text>
+   </g>
+   <g id="text_76">
+    <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="229.011231" y="9.605" transform="rotate(-0 229.011231 9.605)">+10%</text>
+   </g>
+   <g id="text_77">
+    <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="273.789692" y="9.605" transform="rotate(-0 273.789692 9.605)">+15%</text>
+   </g>
+   <g id="text_78">
+    <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="318.568154" y="9.605" transform="rotate(-0 318.568154 9.605)">+20%</text>
+   </g>
+   <g id="text_79">
+    <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="363.346615" y="9.605" transform="rotate(-0 363.346615 9.605)">+25%</text>
+   </g>
+   <g id="text_80">
+    <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="408.125077" y="9.605" transform="rotate(-0 408.125077 9.605)">+30%</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p593b6d5273">
+   <rect x="2.88" y="2.88" width="465.696" height="162.288"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SheetTalk — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="Edit a spreadsheet in plain English: Claude proposes structured actions through tool use, a parser-based validator checks them against the real data, and only approved actions are replayed into a real .xlsx.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "SheetTalk"; }
+  .archset { break-inside: avoid; }
+  .flow-label { margin: 12pt 0 -6pt; font: 7.5pt/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; margin: 10pt 0 4pt; break-inside: avoid; }
+  .code { hyphens: manual; margin: 0; padding: 8pt 10pt; background: var(--wash); border-top: 1.5pt solid var(--blue); font: 7.6pt/1.45 var(--mono); white-space: pre-wrap; color: var(--ink); }
+  .code.bad { border-top-color: #b8401a; }
+  .code .k { color: var(--blue); }
+  .code .x { color: #b8401a; }
+  .pair h4 { margin: 0 0 4pt; font: 7.5pt/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .sev { font: 7pt/1.3 var(--mono); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+  .sev.err { color: #b8401a; }
+  .checks td:first-child { font: 7.4pt/1.35 var(--mono); width: 2.05in; hyphens: manual; }
+  .checks td:nth-child(2) { width: 0.6in; }
+  .checks tr { break-inside: avoid; }
+  .mono, code, pre { hyphens: manual; overflow-wrap: break-word; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0213</span><span>November 2026</span></div>
+  <h1 class="cover__title">SheetTalk</h1>
+  <p class="cover__subtitle">Edit a spreadsheet by describing the change in plain English. Claude proposes structured actions, a formula parser checks them against the real data, and only the actions you approve are written into a real .xlsx.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>SheetTalk turns requests such as "add a profit column and highlight the losses" into formulas, formatting, charts and reviewable VBA. Its one design rule is that Claude never writes into the file. The model can only call a single tool, <span class="mono">propose_excel_action</span>, which returns structured actions. Every action passes one validation function backed by a hand-written Excel formula tokenizer and parser, a catalogue of 290 functions with their argument limits, and 19 named checks. Invalid actions go back to Claude once with the exact errors. Valid ones appear as previews computed live in the browser by HyperFormula, and the download replays only the approved history onto the original workbook with openpyxl. The FastAPI backend has 187 test functions that run as 226 cases, with Claude stubbed out. It is a one-commit prototype from 28 July 2026: never deployed, no screenshots, and no recorded run against the live API.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 06</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">SheetTalk lets someone who does not know Excel's formula language change a spreadsheet by asking for what they want. It is built on the idea that a language model's output is untrusted input: it is parsed, checked against the sheet and shown to the user before anything touches the file.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">226</div><div class="stat__label">Backend test cases from 187 test functions, counted for this brief</div></div>
+    <div class="stat"><div class="stat__value">290</div><div class="stat__label">Excel functions catalogued with argument limits; 33 marked Microsoft 365 only</div></div>
+    <div class="stat"><div class="stat__value">19</div><div class="stat__label">Named formula checks: 10 block an action, 9 warn on its preview</div></div>
+    <div class="stat"><div class="stat__value">7.8k</div><div class="stat__label">Lines: Python backend 5,092, TypeScript and CSS front end 2,669</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>What it does</h3>
+    <ol>
+      <li><strong>Turns plain English into four kinds of change:</strong> formulas filled down a range, formatting (including conditional rules), charts, and VBA macros delivered as text for the user to import.</li>
+      <li><strong>Expresses every change as a tool call.</strong> Claude can only fill in a fixed JSON schema, or reply in plain text to ask a clarifying question. Nothing it writes is executed.</li>
+      <li><strong>Validates with a real parser.</strong> Formulas are tokenized and parsed into a syntax tree before any check runs, so a misspelt function, a circular reference or an overwrite is caught by structure, not by pattern-matching.</li>
+      <li><strong>Writes only what was approved.</strong> The downloaded workbook is the original file with the accepted actions replayed in order. Undo moves a cursor, so the file cannot drift from what the user saw.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="archset">
+  <h2><span class="n">02</span>How a turn works</h2>
+  <p>There are no screenshots of SheetTalk; it has only ever run locally. A turn has five stages, each mapped to the code below.</p>
+  <div class="arch" role="img" aria-label="A turn: the sheet is ingested into a SheetState; Claude is called with one tool; each proposed action goes through validate_action; valid actions become change slips previewed live in the browser; approved actions are replayed into the workbook on download.">
+    <div class="arch__box"><b>Ingest</b>Upload or paste becomes a <span class="mono">SheetState</span>: headers, inferred column types, ranges, sample rows, existing formulas.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Propose</b>The state and the message go to Claude with one tool. It returns actions or a clarifying question.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Validate</b><span class="mono">validate_action</span>: parse, check, compute the exact cells. Failures go back to Claude once.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Preview</b>A change slip per action; hovering shows real values computed by HyperFormula in the browser.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Replay</b>Apply joins the history. Download replays the first N actions onto the original file with openpyxl.</div>
+  </div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <h4>A valid proposal</h4>
+<pre class="code">{ <span class="k">"action_type"</span>: "formula",
+  <span class="k">"target"</span>: "E2:E7",
+  <span class="k">"formula"</span>: "=B2-C2",
+  <span class="k">"new_column_header"</span>: "Profit",
+  <span class="k">"explanation"</span>: "Profit per month." }
+
+→ status <b>pending</b>, 7 cell writes:
+  E1 "Profit"   E2 =B2-C2   …   E7 =B7-C7</pre>
+    </div>
+    <div>
+      <h4>An invalid one</h4>
+<pre class="code bad">{ <span class="k">"action_type"</span>: "formula",
+  <span class="k">"target"</span>: "E2:E7",
+  <span class="k">"formula"</span>: "=NOTAFUNCTION(B2)" }
+
+→ status <b class="x">invalid</b>, issue unknown_function
+  "Excel has no function called NOTAFUNCTION."
+  no cell writes; /apply refuses it</pre>
+    </div>
+  </div>
+  <p class="table-note" style="margin:4pt 0 12pt">Figure 1. Two actions and what the validator does with them, transcribed from the test suite's six-row revenue fixture (tests/test_validators.py, tests/test_api.py). The formula is written once for the first cell and filled down exactly as Excel's fill handle would, so relative references shift (another test confirms an absolute <span class="mono">$B$2</span> stays fixed).</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>How it is built</h2>
+  <dl class="spec">
+    <dt>Backend</dt><dd>Python 3 and FastAPI with 14 routes (sessions, chat, apply, reject, undo, redo, sync, download, macro files). Pydantic models; uv; ruff.</dd>
+    <dt>Model</dt><dd>Anthropic Messages API with tool use: one tool, <span class="mono">propose_excel_action</span>, whose input schema defines formula, format, chart and macro actions. The configured model is claude-opus-5 with 4,096 output tokens.</dd>
+    <dt>Formula front end</dt><dd>A hand-written tokenizer, recursive-descent parser, A1 reference model and function catalogue in <span class="mono">sheettalk/formula/</span> (1,283 lines).</dd>
+    <dt>Files</dt><dd>openpyxl reads uploads and writes the result; CSV and pasted tables are synthesised into a workbook first. Macro sessions download as a .zip of the workbook, one .bas file per macro and a README.</dd>
+    <dt>Front end</dt><dd>Next.js 15 and React 19 with Tailwind 4; a hand-written grid that overlays pending proposals, conditional formats and error states; HyperFormula (GPLv3) for live evaluation.</dd>
+    <dt>State</dt><dd>In-memory sessions that expire after four hours: no database, nothing on disk, no authentication. Local, single-user use.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+
+  <h3>The tool call is the contract</h3>
+  <p>Claude's reply is either a call to <span class="mono">propose_excel_action</span> or plain text, and plain text is treated as a clarifying question ("flag bad rows" gets "Which column…?" in the tests). A tool call carries an ordered list of actions, each with a type, an A1 target, the type's own fields, an explanation and a confidence. All of it is treated as untrusted. It is parsed leniently, then each action goes through <span class="mono">validate_action</span>, the only route to the preview or the file. If any action fails, Claude gets one retry with the exact validator messages. If the retry is still broken while the first attempt had a valid action, the first attempt is kept. There is no third try: the design gives up instead of guessing again.</p>
+
+  <h3>A parser, because Excel's grammar is ambiguous</h3>
+  <p>Excel's lexical grammar defeats a single regular expression. <span class="mono">LOG10</span> reads as column LOG, row 10, until the <span class="mono">(</span> that follows, and <span class="mono">AB12CD</span> reads as a reference until its trailing letters. So the tokenizer tries each candidate as a reference and backtracks if that fails. A recursive-descent parser then builds a syntax tree, and every check in Table 1 works on that tree. Function names are looked up in the 290-entry catalogue with "did you mean" suggestions, and argument counts are checked against each function's limits. Self-reference is tested across every cell the formula will fill, which catches a circular reference that only appears in row 7. In 2016-compatible mode the 33 Microsoft 365-only functions, such as <span class="mono">XLOOKUP</span>, are hard errors, so the retry rewrites the formula instead of shipping one that breaks on older Excel.</p>
+
+  <div class="table-wrap" style="break-inside:auto">
+    <table class="checks">
+      <caption><b>Table 1.</b> The formula checks in <span class="mono">validators/formula.py</span>. Errors make an action invalid and trigger the retry; warnings are shown on its change slip for the user to judge.</caption>
+      <thead><tr><th>Code</th><th>Level</th><th>Catches</th></tr></thead>
+      <tbody>
+        <tr><td>formula_syntax</td><td><span class="sev err">Error</span></td><td>Unbalanced brackets or unterminated strings, with a pointer to the exact position</td></tr>
+        <tr><td>unknown_function</td><td><span class="sev err">Error</span></td><td>A function Excel does not have, which would show as #NAME?</td></tr>
+        <tr><td>too_few_args, too_many_args</td><td><span class="sev err">Error</span></td><td>Argument counts outside the function's limits, or above Excel's 255</td></tr>
+        <tr><td>circular_reference</td><td><span class="sev err">Error</span></td><td>A formula that refers to a cell inside its own filled range</td></tr>
+        <tr><td>not_compatible</td><td><span class="sev err">Error</span></td><td>A Microsoft 365-only function when 2016-compatible formulas were asked for</td></tr>
+        <tr><td>literal_error, bad_target, formula_empty</td><td><span class="sev err">Error</span></td><td>A literal #REF! in the formula, a target that is not a range, an empty formula</td></tr>
+        <tr><td>overwrites_data</td><td><span class="sev">Warning</span></td><td>Writing into filled cells: "B2:B7 already has data in 6 cells. Applying this will replace them."</td></tr>
+        <tr><td>ref_past_rows, ref_past_columns</td><td><span class="sev">Warning</span></td><td>References far beyond the data that would silently read blank</td></tr>
+        <tr><td>target_stops_short, target_overshoots</td><td><span class="sev">Warning</span></td><td>A fill range that ends before the data does, or runs far past it</td></tr>
+        <tr><td>divide_by_zero_risk, volatile_function, unresolved_name, external_sheet</td><td><span class="sev">Warning</span></td><td>Unguarded division by a cell, functions that recalculate on every change, unknown names, other sheets</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Approval as a replayable history</h3>
+  <p>Applied actions are appended to a history. Undo and redo move a cursor along it, and a new action truncates anything past the cursor. The download loads the original upload and replays the first N actions, so an undone action is never written at all. Formulas are filled down with openpyxl's <span class="mono">Translator</span>, the same shift Excel applies when a formula is dragged. Whole-column targets are limited to the rows that hold data, and previews are capped at 20,000 cells. The backend never evaluates formulas. HyperFormula does that in the browser and posts the results back. Any Excel errors it finds, such as a #DIV/0! on row 47, reach Claude on the next turn as <span class="mono">grid_errors</span>, so the model corrects itself against real numbers.</p>
+
+  <h3>Macros, with the most friction</h3>
+  <p>VBA is generated as text and never executed. A 14-pattern static scan flags shell calls, file writes and deletes, network access, registry writes, email, key-sending, API declarations, self-modifying code and auto-run handlers. Each hit is named on the slip, and Apply stays disabled until the user confirms they have read the code. Macros are delivered as .bas files to import by hand, not as an embedded .xlsm. openpyxl cannot compile new VBA, and the alternative was shipping opaque prebuilt binaries. Importing by hand means the macro reviewed on screen is byte for byte the one in the workbook. The scan is labelled throughout as a keyword scan, not a sandbox.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Quality</h2>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> Backend tests, counted for this brief. Parametrised tests expand to the case counts; the pytest cache lists exactly these 226 node ids, matching the README's "226 tests".</caption>
+      <thead><tr><th>File</th><th>What is covered</th><th class="num">Functions</th><th class="num">Cases</th></tr></thead>
+      <tbody>
+        <tr><td>test_validators.py</td><td>Every formula check, colour and condition parsing, chart and format rules, the macro scan, dispatch and fill-down</td><td class="num">62</td><td class="num">69</td></tr>
+        <tr><td>test_ingest.py</td><td>xlsx, CSV and paste ingestion; column type inference</td><td class="num">28</td><td class="num">50</td></tr>
+        <tr><td>test_formula_parser.py</td><td>Tokenizer ambiguities, the parser, A1 references</td><td class="num">42</td><td class="num">47</td></tr>
+        <tr><td>test_api.py</td><td>Routes with a stubbed Claude: clarifying questions, invalid actions refused, apply, undo, download, 503 without a key</td><td class="num">31</td><td class="num">31</td></tr>
+        <tr><td>test_file_builder.py</td><td>Replaying the history into a workbook; all six chart types; the macro .zip</td><td class="num">24</td><td class="num">29</td></tr>
+        <tr class="hl"><td>Total</td><td></td><td class="num">187</td><td class="num">226</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The tests were not re-run for this brief. The pytest cache's last-failed list is empty, which means the last local run passed. The tests never call the real API: a stub feeds canned tool calls, so they prove the validation and replay path, not the quality of Claude's proposals. The front end has no automated tests; the README's checks for it are a TypeScript type-check and a production build. There is no CI.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Status and limits</h2>
+  <p>SheetTalk is a working prototype in a single commit, made on 28 July 2026 in a private repository. It has never been deployed, the repository holds no screenshots, and there is no saved record of a session against the live Claude API, so how often Claude's first proposal passes validation is unknown. The README states the code's own limits. Each session can edit one worksheet; other sheets are preserved but cannot be edited, and legacy .xls files are not supported. The conditional-formatting preview covers the common rule types, and rarer rules are correct in the file but not previewed (it "under-highlights rather than lying"). Range intersection is tokenized but not validated. Sessions live only in memory, and with no authentication it is a single-user local tool.</p>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Sources and method</h2>
+  <dl>
+    <dt>Source folder</dt><dd>sheettalk: one commit (504adac, 28 July 2026). Read: README.md, BUILD_SPEC.md, backend/sheettalk/, backend/tests/, frontend/lib/ and components/. The environment file was not opened.</dd>
+    <dt>This brief</dt><dd>Test functions counted with a search for <span class="mono">def test_</span>; cases from the pytest cache's node ids; catalogue entries, Microsoft 365-only flags, risk patterns and check codes counted in source; lines with wc -l on tracked files. Figure 1 is transcribed from the tests. Nothing was run.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 06 · November 2026 · Set in Charter, Archivo Black and Courier New.<br>Built with Claude as a coding assistant: the project's single commit carries a Claude co-author line.</div>
+</section>
+
+</body>
+</html>

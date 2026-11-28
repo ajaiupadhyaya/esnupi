@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GPU Depreciation Cycle — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="An illustrative scenario model of how fast data-centre GPUs lose value, and why the useful-life assumption matters as much as the decay rate.">
+<link rel="stylesheet" href="../report.css">
+<style>:root { --running-title: "GPU Depreciation Cycle"; }</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0002</span><span>October 2026</span></div>
+  <h1 class="cover__title">GPU Depreciation Cycle</h1>
+  <p class="cover__subtitle">An illustrative scenario model of how fast data-centre GPUs lose value, and why the useful-life assumption matters as much as the decay rate.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>This report works through a scenario model of GPU value decay. Every input is an assumption, not observed market data. In the base scenarios an H100 loses 30.2% of its value in its first year and an A100 loses 38.1%, with half-lives of 23 and 17 months. Across all twelve decay assumptions in the model, implied first-year loss runs from 22% to 47%. Because exponential decay front-loads the loss, a six-year straight-line schedule would carry H100 book value up to 18 points above modelled value. The life that matches first-year loss is 3.3 years for the H100 and 2.6 for the A100.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 02</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">How quickly does an AI accelerator lose its value, and what follows if the books assume it lasts longer? This report answers both questions inside a single scenario model. It does not measure the market. It makes the consequences of each assumption explicit, so they can be argued about one at a time.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">30.2%</div><div class="stat__label">First-year value loss, H100 base scenario (k = 0.030 / month)</div></div>
+    <div class="stat"><div class="stat__value">38.1%</div><div class="stat__label">First-year value loss, A100 base scenario (k = 0.040 / month)</div></div>
+    <div class="stat"><div class="stat__value">22–47%</div><div class="stat__label">Range of first-year loss implied by the model's twelve decay assumptions</div></div>
+    <div class="stat"><div class="stat__value">18 pts</div><div class="stat__label">Peak gap, six-year straight-line book value over modelled H100 value</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>The base case halves an H100 in about two years.</strong> Exponential decay at 3.0% a month leaves 69.8% of new value after 12 months, 48.7% after 24 and 34.0% after 36, a half-life of 23.1 months. The older A100, at 4.0% a month, halves in 17.3 months.</li>
+      <li><strong>The assumption is the result.</strong> The model contains twelve separate decay assumptions: scenario curves, vintage cohorts, a value curve, a Monte Carlo drift and a uniform range. They imply first-year losses from 22% to 47%. Choosing among them moves the answer more than any other input does.</li>
+      <li><strong>Loss is front-loaded, schedules are not.</strong> In the H100 base case the first year takes 30.2 points of value, the second 21.1 and the third 14.7. A straight-line schedule that matches the first year needs a life of 3.3 years. On a six-year life, book value exceeds modelled value by up to 18 points (month 26), or 28.5 points for the A100.</li>
+      <li><strong>Utilisation dominates the unit economics.</strong> Renting at the model's mean hyperscaler rate of $4.96 an hour, a reseller needs $10.09 of revenue per GPU-hour at 50% utilisation and $5.05 at full utilisation. In the model's driver equation, utilisation also produces the widest swing in the depreciation rate, ±3.2 points.</li>
+    </ol>
+  </div>
+
+  <p>The project began as an op-ed on the GPU depreciation cycle and its consequences for AI companies and their investors. The repository contains the model and its charts, but no data on prices, fleets or company accounts. The investor angle below (Section 05) is therefore an argument from the model's mechanics, labelled as such throughout, not evidence about any firm.</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>What the model is, and is not</h2>
+  <p>The source is a single Python script, <span class="mono">gpu_econ_viz.py</span> (797 lines). It contains eighteen chart functions and one exporter, which writes the residual-value scenarios to a JSON file for an interactive D3 page. The script describes itself as a "real data model" and titles one chart "Real GPU Price Distribution (2026 Market)". Nothing in the repository supports those labels: there is no dataset, no source, and no citation. Rental prices are uniform random draws within chosen ranges, decay rates are chosen constants, and the driver relationships are equations with chosen coefficients.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> What the repository contains.</caption>
+      <thead><tr><th style="width:30%">Item</th><th>Content</th></tr></thead>
+      <tbody>
+        <tr><td>gpu_econ_viz.py</td><td>Seeds NumPy with 42, draws four rental-price samples, and defines 18 chart functions plus the D3 exporter. No data is read from disk.</td></tr>
+        <tr><td>d3_gpu_depreciation.json</td><td>222 records: two GPUs × three scenarios × 37 months, each value equal to 100·e<sup>−km</sup> rounded to three decimals (checked for every record).</td></tr>
+        <tr><td>gpu_depreciation_d3.html</td><td>Interactive page that toggles base, bull and stress curves.</td></tr>
+        <tr><td>18 PNG exports</td><td>Screenshots of the script's charts, mostly 1991 × 620 Plotly strips. Not reused here; the figures below are redrawn from the script.</td></tr>
+        <tr><td>Prose, data, tests</td><td>None.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The right way to read the results is conditional: <i>if</i> GPU value decays at these rates, <i>then</i> the following follows. That reading still carries information. The model makes the shape of the problem visible: exponential loss, uncertainty that widens with age, and a mismatch with straight-line accounting. It also shows which assumptions decide the answer.</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>Model and assumptions</h2>
+  <p>The core object is a residual-value index that starts at 100 when a GPU is deployed and decays exponentially at a constant monthly rate <i>k</i>. Two quantities follow directly from <i>k</i>: the half-life, and the share of value lost in the first year.</p>
+  <div class="eq">V(m) = 100 · e<sup>−k m</sup> &nbsp;&nbsp;&nbsp; half-life = ln 2 / k &nbsp;&nbsp;&nbsp; first-year loss = 1 − e<sup>−12k</sup><span class="lbl">(1)</span></div>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> Assumption register. Every value is hard-coded in gpu_econ_viz.py; none has a cited source.</caption>
+      <thead><tr><th style="width:27%">Component</th><th>Assumption</th><th style="width:11%">Lines</th></tr></thead>
+      <tbody>
+        <tr><td>Rental prices, $ / GPU-hour</td><td>Uniform draws, n = 1,000 each: H100 hyperscaler U(3, 7), mean 4.96; H100 neocloud U(1.3, 2.5), mean 1.91; A100 hyperscaler U(2.5, 4), mean 3.25; A100 neocloud U(0.8, 1.8), mean 1.29</td><td>29–32</td></tr>
+        <tr><td>Provider spread</td><td>AWS = H100 hyperscaler mean; GCP × 1.2; Azure × 1.4; Vast = neocloud mean; RunPod × 1.1. The multipliers are invented, not list prices.</td><td>198–221</td></tr>
+        <tr><td>Contract term structure</td><td>Discount multipliers for 1–24-month terms, e.g. AWS 1.00 → 0.84, neocloud 1.00 → 0.76</td><td>346–373</td></tr>
+        <tr><td>Scenario decay, per month</td><td>H100: bull 0.022, base 0.030, stress 0.041. A100: bull 0.031, base 0.040, stress 0.053</td><td>743–754</td></tr>
+        <tr><td>Fan chart</td><td>700 log-random-walk paths over 36 months; drift and volatility H100 0.030 / 0.030, A100 0.040 / 0.038</td><td>267–339</td></tr>
+        <tr><td>Vintage cohorts, per month</td><td>2023 fleet 0.047; 2024 0.039; 2025 0.032; 2026 0.028</td><td>530–557</td></tr>
+        <tr><td>Value curve and Monte Carlo</td><td>100·e<sup>−0.3t</sup> over 5 years; Monte Carlo drift −0.3, volatility 0.2 a year</td><td>169–260</td></tr>
+        <tr><td>12-month loss distribution</td><td>Annual drop drawn U(22%, 42%), independent of price or segment</td><td>564–598</td></tr>
+        <tr><td>Unit economics</td><td>Break-even: rental cost = H100 hyperscaler mean, 0.7 kW at $0.12/kWh. ROI: revenue 15 × utilisation $/hr. Throughput 2,000 tokens/s</td><td>90–140, 429–466</td></tr>
+        <tr><td>Driver equation</td><td>rate = 0.06 + 0.12(1 − util) + 0.08 energy + 0.10 supply − 0.07 demand + 0.09 competition + ε; util ~ Beta(3, 2), energy ~ U(0.06, 0.24), supply ~ N(1, 0.15), demand ~ N(1.2, 0.2), competition ~ U(0.7, 1.4)</td><td>380–422</td></tr>
+        <tr><td>Other constructions</td><td>Supply and demand growth curves, an architecture-shock event study, a volatility-regime timeline and a liquidity scatter, each generated from stated formulas plus noise</td><td>146–163, 473–732</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>How fast value decays</h2>
+  <h3>Scenario curves</h3>
+  <p>The three scenarios per GPU differ only in <i>k</i>. Bull scenarios decay slowest, stress scenarios fastest, and the A100 runs about one percentage point a month faster than the H100 in each case. That gap is the model's encoding of the older chip's weaker position.</p>
+  <figure>
+    <img src="fig/scenarios.svg" alt="Two panels of residual value curves over 36 months. H100 ends at 45 (bull), 34 (base) and 23 (stress); A100 ends at 33, 24 and 15.">
+    <figcaption><b>Figure 1.</b> Residual-value scenarios, new = 100. The dashed line marks half of new value; every base and stress curve crosses it within 24 months.<span class="src">Source: gpus-substack/d3_gpu_depreciation.json (222 records), redrawn.</span></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 3.</b> Scenario results. Losses are in points of new value (new = 100).</caption>
+      <thead><tr><th>Scenario</th><th class="num">k / month</th><th class="num">Month 12</th><th class="num">Month 24</th><th class="num">Month 36</th><th class="num">Half-life (mo)</th><th class="num">Year 1 loss</th><th class="num">Year 2 loss</th><th class="num">Year 3 loss</th></tr></thead>
+      <tbody>
+        <tr><td>H100 bull</td><td class="num">0.022</td><td class="num">76.8</td><td class="num">59.0</td><td class="num">45.3</td><td class="num">31.5</td><td class="num">23.2</td><td class="num">17.8</td><td class="num">13.7</td></tr>
+        <tr class="hl"><td>H100 base</td><td class="num">0.030</td><td class="num">69.8</td><td class="num">48.7</td><td class="num">34.0</td><td class="num">23.1</td><td class="num">30.2</td><td class="num">21.1</td><td class="num">14.7</td></tr>
+        <tr><td>H100 stress</td><td class="num">0.041</td><td class="num">61.1</td><td class="num">37.4</td><td class="num">22.9</td><td class="num">16.9</td><td class="num">38.9</td><td class="num">23.8</td><td class="num">14.5</td></tr>
+        <tr><td>A100 bull</td><td class="num">0.031</td><td class="num">68.9</td><td class="num">47.5</td><td class="num">32.8</td><td class="num">22.4</td><td class="num">31.1</td><td class="num">21.4</td><td class="num">14.8</td></tr>
+        <tr class="hl"><td>A100 base</td><td class="num">0.040</td><td class="num">61.9</td><td class="num">38.3</td><td class="num">23.7</td><td class="num">17.3</td><td class="num">38.1</td><td class="num">23.6</td><td class="num">14.6</td></tr>
+        <tr><td>A100 stress</td><td class="num">0.053</td><td class="num">52.9</td><td class="num">28.0</td><td class="num">14.8</td><td class="num">13.1</td><td class="num">47.1</td><td class="num">24.9</td><td class="num">13.2</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Two regularities stand out. The first year always takes the largest bite, between 23 and 47 points. By the third year every scenario loses roughly the same 13–15 points, because fast-decaying scenarios have less value left to lose. And the spread between bull and stress cases is wide: an H100 is worth anywhere from 22.9 to 45.3 after three years, a factor of two, purely as a function of the chosen rate.</p>
+
+  <h3>Every assumption in one place</h3>
+  <p>The scenario curves are not the only decay assumptions in the script. The vintage cohorts, the five-year value curve, the Monte Carlo drift and the uniform 12-month distribution each encode a rate of their own. Expressed on a common scale, as the share of value lost in the first twelve months, they cover a range more than twice as wide as their lowest value.</p>
+  <figure>
+    <img src="fig/assumption_map.svg" alt="Dot plot of implied first-year value loss for twelve assumptions in the script, from 23.2% for the H100 bull scenario to 47.1% for the A100 stress scenario, plus a shaded uniform range from 22% to 42%.">
+    <figcaption><b>Figure 2.</b> Implied first-year value loss for each decay assumption in the script, using 1 − e<sup>−12k</sup> for monthly rates and 1 − e<sup>−r</sup> for annual ones.<span class="src">Source: gpu_econ_viz.py, lines 169–260, 267–339, 530–557, 564–598 and 743–754; derived for this report.</span></figcaption>
+  </figure>
+  <p>The newest vintage (2026, 0.028 a month) keeps 36.5% of its value after three years; the oldest (2023, 0.047) keeps 18.4%. The value curve and the Monte Carlo's expected path both end year five near a fifth of new value, at 22.3 and 20.2. Taken together, the script implicitly brackets first-year loss between about a fifth and a half of value. That bracket is a fair statement of the uncertainty the model expresses. A single headline number would hide it.</p>
+
+  <h3>Uncertainty around a single scenario</h3>
+  <p>The fan chart adds randomness to the base rates. Each of 700 paths takes monthly log-returns with drift −<i>k</i> and a normal shock, so the median path equals the deterministic curve and the band widens with the square root of age.</p>
+  <figure>
+    <img src="fig/fan.svg" alt="Two fan charts over 36 months. H100 median ends at 34 with a 10th to 90th percentile band of 27 to 43; A100 median ends at 24 with a band of 18 to 32.">
+    <figcaption><b>Figure 3.</b> Simulated residual value, with 10th–90th (light) and 25th–75th (dark) percentile bands and the median. The dashed line is the deterministic base curve.<span class="src">Source: depreciation_fan_chart() parameters (gpu_econ_viz.py, lines 267–339), re-simulated with seed 42 for this report.</span></figcaption>
+  </figure>
+  <p>After 36 months the H100's 10th to 90th percentile range is 27.2 to 42.8, against a median of 34.0. The A100's is 17.6 to 31.7 around 23.8. These match the closed-form lognormal quantiles (26.96 and 42.77 for the H100) to within 0.3 points. Uncertainty in the model is therefore roughly ±25% of the median value at three years, smaller than the difference between bull and stress scenarios.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Book value against modelled value</h2>
+  <p>Owners of GPUs record them at cost and depreciate them over an assumed useful life, usually in equal annual amounts (straight-line). The model's value path is exponential. It loses most in the first year, while a straight-line schedule loses the same amount every year. This section compares the two, both expressed in index points with cost = 100.</p>
+  <div class="note"><b>Inference</b>This section reasons from the model's mechanics. It does not use any company's accounts, and it does not claim that any company's useful-life assumption is right or wrong.</div>
+  <figure>
+    <img src="fig/book_vs_economic.svg" alt="Exponential value curves for H100 and A100 base scenarios fall faster than dashed straight-line book value schedules for 3, 4, 5 and 6-year lives; the gap between the H100 curve and the 6-year schedule peaks at 18 points at month 26.">
+    <figcaption><b>Figure 4.</b> Straight-line book value for 3–6-year useful lives (dashed) against the model's base-case value paths. The arrow marks the largest gap between the six-year schedule and the H100 path.<span class="src">Source: scenario rates from gpu_econ_viz.py, lines 743–754; straight-line schedules and gaps derived for this report.</span></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 4.</b> Book value minus modelled value at month 24, in index points, by useful life. Positive means book value is above modelled value.</caption>
+      <thead><tr><th>Scenario</th><th class="num">3 years</th><th class="num">4 years</th><th class="num">5 years</th><th class="num">6 years</th><th class="num">Peak gap, 6 years</th><th class="num">Matching life</th></tr></thead>
+      <tbody>
+        <tr><td>H100 bull</td><td class="num">−25.6</td><td class="num">−9.0</td><td class="num">+1.0</td><td class="num">+7.7</td><td class="num">7.8 (m21)</td><td class="num">4.3 yrs</td></tr>
+        <tr class="hl"><td>H100 base</td><td class="num">−15.3</td><td class="num">+1.3</td><td class="num">+11.3</td><td class="num">+18.0</td><td class="num">18.0 (m26)</td><td class="num">3.3 yrs</td></tr>
+        <tr><td>H100 stress</td><td class="num">−4.0</td><td class="num">+12.6</td><td class="num">+22.6</td><td class="num">+29.3</td><td class="num">29.5 (m26)</td><td class="num">2.6 yrs</td></tr>
+        <tr><td>A100 bull</td><td class="num">−14.2</td><td class="num">+2.5</td><td class="num">+12.5</td><td class="num">+19.1</td><td class="num">19.2 (m26)</td><td class="num">3.2 yrs</td></tr>
+        <tr class="hl"><td>A100 base</td><td class="num">−5.0</td><td class="num">+11.7</td><td class="num">+21.7</td><td class="num">+28.4</td><td class="num">28.5 (m26)</td><td class="num">2.6 yrs</td></tr>
+        <tr><td>A100 stress</td><td class="num">+5.3</td><td class="num">+22.0</td><td class="num">+32.0</td><td class="num">+38.6</td><td class="num">38.7 (m25)</td><td class="num">2.1 yrs</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Matching life = the straight-line life whose first-year charge equals the scenario's first-year loss, 1 / (1 − e<sup>−12k</sup>).</div>
+  </div>
+  <p>The pattern is consistent. A straight-line life that matches the model's first-year loss is short: 3.3 years for the H100 base case, 2.6 for the A100 base case, and as little as 2.1 years under A100 stress. Only the H100 bull case supports a life above four years on this test. At five or six years, book value sits above modelled value through the middle of the asset's life, with the largest gap between month 20 and month 26. After that the gap narrows as the schedule catches up.</p>
+  <p>If the model's decay rates were right, three consequences would follow. These are inferences, not observations. First, early-year depreciation expense would understate the value actually being consumed, flattering reported margins while the fleet is young. Second, a resale or write-down in the middle years would realise a loss against book value, about 18 points of cost for an H100 sold at month 26 on a six-year life. Third, the useful-life choice would matter as much as the decay rate. Moving from a six-year to a four-year life changes the H100 base-case gap at month 24 from +18.0 to +1.3 points. Moving from the base to the stress decay rate on a four-year life changes it from +1.3 to +12.6.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Unit economics and sensitivity</h2>
+  <h3>Break-even revenue</h3>
+  <p>The script's break-even frontier models a reseller that rents a GPU, pays for its power, and sells inference by the hour. Hourly profit is revenue × utilisation − rental cost − 0.7 kW × $0.12/kWh, so the break-even revenue per GPU-hour is (rental + $0.084) / utilisation. The script uses the hyperscaler mean rate; the neocloud line applies the same formula to the script's neocloud mean, as a variant.</p>
+  <figure>
+    <img src="fig/breakeven.svg" alt="Two downward-sloping curves of break-even revenue per GPU-hour against utilisation; at 50% utilisation break-even is $10.09 when renting at the hyperscaler mean and $3.98 at the neocloud mean.">
+    <figcaption><b>Figure 5.</b> Break-even revenue per GPU-hour by utilisation, for an H100 rented at the script's mean hyperscaler ($4.96) and neocloud ($1.91) rates.<span class="src">Source: break_even_profit_contour() inputs (gpu_econ_viz.py, lines 429–466); neocloud variant derived for this report.</span></figcaption>
+  </figure>
+  <p>At 30% utilisation the reseller needs $16.82 per GPU-hour on hyperscaler capacity, falling to $10.09 at 50%, $6.31 at 80% and $5.05 at full use. On neocloud capacity the same thresholds are $6.64, $3.98, $2.49 and $1.99. Power is a small term here: in the script's ROI surface, raising electricity from $0.05 to $0.25/kWh lowers the return multiple by only about 7%. Across the surface the multiple runs from 0.27 to 2.96, driven almost entirely by utilisation. On the script's throughput assumption of 2,000 tokens per second, compute costs $0.69 per million tokens at the hyperscaler mean and $0.27 at the neocloud mean.</p>
+
+  <h3>What moves the depreciation rate</h3>
+  <p>The script's driver equation sets an annual depreciation rate from five inputs. Moving each input from its 10th to its 90th percentile, with the others held at their means, shows how much each matters within the model. The mean rate is 23.1%.</p>
+  <figure>
+    <img src="fig/drivers.svg" alt="Tornado chart of depreciation-rate swings: utilisation plus or minus 3.2 points, competitive pressure 2.5, chip supply 1.9, demand 1.8, energy cost 0.6.">
+    <figcaption><b>Figure 6.</b> Range of the modelled depreciation rate as each driver moves from its 10th to 90th percentile. The dot marks the 90th-percentile end; the vertical line is the mean rate.<span class="src">Source: coefficients and distributions of depreciation_driver_correlation() (gpu_econ_viz.py, lines 380–422); swings derived for this report.</span></figcaption>
+  </figure>
+  <p>Utilisation dominates (±3.2 points), followed by competitive pressure (±2.5), chip supply (±1.9) and demand (±1.8). Energy cost barely registers (±0.6). Higher utilisation and stronger demand slow depreciation; more supply and more competition speed it up. These magnitudes restate the coefficients the script assumes, so they show what the model believes, not what the market does. The script also has a separate tornado chart whose bar lengths are typed in directly. Those values do not follow from this equation, and that chart includes a driver, model efficiency gain, that the equation does not contain.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Limitations</h2>
+  <ul>
+    <li><strong>No data.</strong> Every price, rate and coefficient is an assumption without a source. The "real" and "2026 market" labels in the script are not supported. Results are statements about the model.</li>
+    <li><strong>Prices and value are not linked.</strong> Rental prices are drawn independently of the decay rates, and no purchase price is given, so value is an index, not dollars. Depreciation cannot be turned into a cost per GPU-hour.</li>
+    <li><strong>Constant decay.</strong> A single rate per scenario rules out step changes at new-architecture launches. The script's event study sketches such a shock, but with invented magnitudes and no named event.</li>
+    <li><strong>Circular relationships.</strong> Correlations between drivers and depreciation, the liquidity trend and the identical 12-month distributions across segments are all built into the generating formulas.</li>
+    <li><strong>Code issues in the source.</strong> The Monte Carlo function draws an independent shock at every point instead of accumulating them, so its lines are not paths. The fan chart's legend names only the H100. Its results depend on the order in which chart functions run, because they share one random state. The figures here are redrawn from parameters, with their own seeds, to avoid both problems.</li>
+  </ul>
+  <p>A calibrated version would need observed resale or auction prices for GPUs by model and age, rental-rate histories by provider and contract term, and owners' disclosed useful lives. With those inputs, the decay rates in Table 2 could be estimated rather than chosen. The comparison in Section 05 would then become a test, not an illustration.</p>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Source and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>ajaiupadhyaya/gpus-substack, commit dea43eb, 17 May 2026. A sibling worktree on another branch holds byte-identical files.</dd>
+    <dt>Model</dt><dd>gpu_econ_viz.py (797 lines), seeded with numpy.random.seed(42) at import.</dd>
+    <dt>Scenario data</dt><dd>d3_gpu_depreciation.json, 222 records. Every value was checked against 100·e<sup>−km</sup> to three decimals.</dd>
+    <dt>Prices</dt><dd>The four uniform samples were obtained by importing the script, which reproduces the seeded draws. The H100 means ($4.96 and $1.91) match the values printed on the repository's own exported chart.</dd>
+    <dt>This report</dt><dd>All six figures were redrawn from the script's parameters and the JSON file. The fan chart was re-simulated with 700 paths (seed 42) and checked against closed-form lognormal quantiles. Driver swings come from 2,000,000 draws per input (seed 7). Half-lives, yearly losses, straight-line gaps, matching lives, break-even values and ROI bounds are closed-form results derived here. The repository's PNG exports were not reused.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 02 · October 2026 · Set in Charter, Archivo Black and Courier New.</div>
+</section>
+
+</body>
+</html>

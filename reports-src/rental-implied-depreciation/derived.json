@@ -1,0 +1,332 @@
+{
+ "path_v100": {
+  "6": -0.023,
+  "12": -0.034,
+  "18": -0.046,
+  "24": -0.056,
+  "30": -0.054,
+  "36": -0.062,
+  "42": -0.09,
+  "48": -0.127,
+  "54": -0.21,
+  "60": -0.137,
+  "66": -0.248,
+  "72": -0.343,
+  "78": -0.435,
+  "84": -0.379,
+  "90": -0.41,
+  "96": -0.366,
+  "102": -0.409,
+  "108": -0.382
+ },
+ "path_a100_40gb": {
+  "12": -0.03,
+  "18": -0.08,
+  "24": -0.277,
+  "30": -0.24,
+  "36": -0.298,
+  "42": -0.296,
+  "48": -0.293,
+  "54": -0.341,
+  "60": -0.451,
+  "66": -0.414,
+  "72": -0.239
+ },
+ "path_h100_sxm": {
+  "6": 0.166,
+  "12": 0.236,
+  "18": 0.197,
+  "24": 0.129,
+  "30": -0.308,
+  "36": -0.503,
+  "42": -0.355,
+  "48": -0.037
+ },
+ "shape_rows": [
+  {
+   "label": "All listings, pre-registered bootstrap",
+   "est": 0.466,
+   "lo": 0.358,
+   "hi": 0.573
+  },
+  {
+   "label": "All listings, restricted bootstrap (WCR)",
+   "est": 0.466,
+   "lo": -0.436,
+   "hi": 1.034
+  },
+  {
+   "label": "Providers weighted equally",
+   "est": 0.187,
+   "lo": -0.113,
+   "hi": 0.487
+  },
+  {
+   "label": "Spot prices only",
+   "est": 0.87,
+   "lo": 0.337,
+   "hi": 1.407
+  },
+  {
+   "label": "On-demand prices only",
+   "est": -0.135,
+   "lo": -0.396,
+   "hi": 0.128
+  },
+  {
+   "label": "List prices that change at least once",
+   "est": -0.524,
+   "lo": -0.99,
+   "hi": -0.058
+  }
+ ],
+ "restatement": {
+  "ORCL": {
+   "market_realized_older_h100_sxm": {
+    "fy": 2026,
+    "delta_oi_pct": 7.04,
+    "delta_oi_bn": 1.45,
+    "delta_eps": 0.44
+   },
+   "sl_4y": {
+    "fy": 2026,
+    "delta_oi_pct": -10.41,
+    "delta_oi_bn": -2.15,
+    "delta_eps": -0.64
+   },
+   "market_s4_d-0.40_h100_sxm": {
+    "fy": 2026,
+    "delta_oi_pct": -11.02,
+    "delta_oi_bn": -2.27,
+    "delta_eps": -0.68
+   }
+  },
+  "META": {
+   "market_realized_older_h100_sxm": {
+    "fy": 2025,
+    "delta_oi_pct": 3.42,
+    "delta_oi_bn": 2.85,
+    "delta_eps": 0.78
+   },
+   "sl_4y": {
+    "fy": 2025,
+    "delta_oi_pct": -3.73,
+    "delta_oi_bn": -3.1,
+    "delta_eps": -0.85
+   },
+   "market_s4_d-0.40_h100_sxm": {
+    "fy": 2025,
+    "delta_oi_pct": -2.71,
+    "delta_oi_bn": -2.26,
+    "delta_eps": -0.62
+   }
+  },
+  "AMZN": {
+   "market_realized_older_h100_sxm": {
+    "fy": 2025,
+    "delta_oi_pct": 15.5,
+    "delta_oi_bn": 12.4,
+    "delta_eps": 0.92
+   },
+   "sl_4y": {
+    "fy": 2025,
+    "delta_oi_pct": 1.89,
+    "delta_oi_bn": 1.51,
+    "delta_eps": 0.11
+   },
+   "market_s4_d-0.40_h100_sxm": {
+    "fy": 2025,
+    "delta_oi_pct": 3.31,
+    "delta_oi_bn": 2.64,
+    "delta_eps": 0.2
+   }
+  },
+  "GOOGL": {
+   "market_realized_older_h100_sxm": {
+    "fy": 2025,
+    "delta_oi_pct": 2.61,
+    "delta_oi_bn": 3.37,
+    "delta_eps": 0.23
+   },
+   "sl_4y": {
+    "fy": 2025,
+    "delta_oi_pct": -3.05,
+    "delta_oi_bn": -3.93,
+    "delta_eps": -0.27
+   },
+   "market_s4_d-0.40_h100_sxm": {
+    "fy": 2025,
+    "delta_oi_pct": -2.67,
+    "delta_oi_bn": -3.45,
+    "delta_eps": -0.23
+   }
+  },
+  "MSFT": {
+   "market_realized_older_h100_sxm": {
+    "fy": 2026,
+    "delta_oi_pct": 2.75,
+    "delta_oi_bn": 4.27,
+    "delta_eps": 0.46
+   },
+   "sl_4y": {
+    "fy": 2026,
+    "delta_oi_pct": -2.89,
+    "delta_oi_bn": -4.48,
+    "delta_eps": -0.48
+   },
+   "market_s4_d-0.40_h100_sxm": {
+    "fy": 2026,
+    "delta_oi_pct": -2.74,
+    "delta_oi_bn": -4.25,
+    "delta_eps": -0.46
+   }
+  }
+ },
+ "macros": {
+  "nAcctFourFortyOiBnHi": "2.6",
+  "nAcctFourFortyOiBnLo": "$-$4.2",
+  "nAcctFourFortyOiPctHi": "3.3\\%",
+  "nAcctFourFortyOiPctLo": "$-$11.0\\%",
+  "nAcctFourFortyWorstEps": "$-$0.68",
+  "nAcctFourFortyWorstFirm": "Oracle",
+  "nAcctFourFortyWorstFy": "2026",
+  "nAcctFourFortyWorstPct": "$-$11.0\\%",
+  "nAcctMsftCapexBn": "115.9",
+  "nAcctMsftFy": "2026",
+  "nAcctMsftGpuCapexBn": "34.8",
+  "nAcctRealOiBnHi": "12.4",
+  "nAcctRealOiBnLo": "1.5",
+  "nAcctRealOiPctHi": "15.5\\%",
+  "nAcctRealOiPctLo": "2.6\\%",
+  "nAcctSlFourOiBnHi": "1.5",
+  "nAcctSlFourOiBnLo": "$-$4.5",
+  "nAcctSlFourOiPctHi": "1.9\\%",
+  "nAcctSlFourOiPctLo": "$-$10.4\\%",
+  "nAwsSpotUnchanged": "17\\%",
+  "nAwsVHundredFirstYear": "2017",
+  "nAwsVHundredLastYear": "2026",
+  "nAwsVHundredPrice": "3.06",
+  "nCovCrchipHi": "76\\%",
+  "nCovCrchipLo": "74\\%",
+  "nCovWcrHi": "98\\%",
+  "nCovWcrLo": "98\\%",
+  "nCovWcuHi": "72\\%",
+  "nCovWcuLo": "66\\%",
+  "nEvSixEleven": "$-$0.18",
+  "nFourShape": "0.47",
+  "nFourShapeHi": "0.57",
+  "nFourShapeLo": "0.36",
+  "nFourShapeOnDemand": "$-$0.13",
+  "nFourShapeOnDemandHi": "0.13",
+  "nFourShapeOnDemandLo": "$-$0.40",
+  "nFourShapePcm": "0.29",
+  "nFourShapeSpot": "0.87",
+  "nFourShapeSpotHi": "1.41",
+  "nFourShapeSpotLo": "0.34",
+  "nFourShapeWcrHi": "1.03",
+  "nFourShapeWcrLo": "$-$0.44",
+  "nFourShapeWcrP": "0.29",
+  "nFourShapeWcuP": "$<$0.0001",
+  "nGoogleShare": "62\\%",
+  "nHHundredDispersion": "3.52",
+  "nHHundredHypNeo": "3.10",
+  "nHTwo": "$-$0.09",
+  "nHTwoHi": "0.23",
+  "nHTwoLo": "$-$0.40",
+  "nHyperscalerShare": "94\\%",
+  "nListMoversRows": "5{,}226",
+  "nListTransitions": "9{,}282",
+  "nListUnchanged": "96\\%",
+  "nMarkupShare": "47\\%",
+  "nMcReps": "200",
+  "nNeocloudRows": "1{,}538",
+  "nOneARateEarly": "0.27",
+  "nOneARateEarlyHi": "0.77",
+  "nOneARateEarlyLo": "$-$0.23",
+  "nOneARateEarlyNoHTwoHundred": "$-$0.11",
+  "nOneARateLate": "$-$0.03",
+  "nOneARateLateHi": "0.18",
+  "nOneARateLateLo": "$-$0.24",
+  "nOneAShape": "0.31",
+  "nOneAShapeHi": "1.11",
+  "nOneAShapeLo": "$-$0.52",
+  "nOneBRateEarly": "0.28",
+  "nOneBRateEarlyHi": "0.84",
+  "nOneBRateEarlyLo": "$-$0.28",
+  "nOneBRateLate": "0.00",
+  "nOneBRateLateHi": "0.47",
+  "nOneBRateLateLo": "$-$0.50",
+  "nOneBShape": "0.28",
+  "nOneBShapeHi": "0.97",
+  "nOneBShapeLo": "$-$0.42",
+  "nPOneDHHundred": "$-$0.02",
+  "nPThreeAbundant": "11.0",
+  "nPThreeMedian": "4.1",
+  "nPThreeNoScarcity": "10.7",
+  "nPThreePNinety": "7.0",
+  "nPThreePTen": "2.2",
+  "nPTwoLopexHi": "11.7",
+  "nPTwoLopexLo": "9.8",
+  "nPanelRows": "24{,}210",
+  "nPathAHundredFive": "$-$0.45",
+  "nPathAHundredFivePct": "36\\%",
+  "nPathHHundredFour": "$-$0.04",
+  "nPathHHundredFourPct": "4\\%",
+  "nPathHHundredOne": "0.24",
+  "nPathHHundredOnePct": "$-$27\\%",
+  "nPathHHundredThree": "$-$0.50",
+  "nPathHHundredThreePct": "40\\%",
+  "nPathVHundredFour": "$-$0.13",
+  "nPathVHundredFourPct": "12\\%",
+  "nPathVHundredNine": "$-$0.38",
+  "nPathVHundredNinePct": "32\\%",
+  "nPermAssignments": "1{,}260",
+  "nPermP": "0.0008",
+  "nPermSharePositive": "55\\%",
+  "nRawRows": "61{,}873",
+  "nSampleRows": "20{,}185",
+  "nShapeChipTrendZero": "$-$0.39",
+  "nShapeEqualProv": "0.19",
+  "nShapeListMovers": "$-$0.52",
+  "nShapeListMoversSe": "0.24",
+  "nShapeNoGoogle": "0.44",
+  "nTflopsCoef": "0.88",
+  "nTstarAll": "never",
+  "nTwoRateEarly": "0.11",
+  "nTwoRateEarlyHi": "0.35",
+  "nTwoRateEarlyLo": "$-$0.12",
+  "nTwoRateLate": "$-$0.15",
+  "nTwoRateLateHi": "0.11",
+  "nTwoRateLateLo": "$-$0.41",
+  "nTwoShape": "0.26",
+  "nTwoShapeHi": "0.47",
+  "nTwoShapeLo": "0.05",
+  "nTwoShapeWcrP": "0.30",
+  "nValFourFortyLostOne": "27\\%",
+  "nValFourFortyLostThree": "72\\%",
+  "nValFourFortyRentZero": "16.02",
+  "nValFourFortySle": "4.9",
+  "nValFourFortyVzeroCapex": "8.9",
+  "nValFourTwentyLostOne": "15\\%",
+  "nValFourTwentyLostThree": "53\\%",
+  "nValFourTwentyRentZero": "6.96",
+  "nValFourTwentySle": "7.1",
+  "nValFourTwentyVzeroCapex": "5.9",
+  "nValOpex": "0.30",
+  "nValRealLostOne": "11\\%",
+  "nValRealLostThree": "32\\%",
+  "nValRealRentZero": "5.85",
+  "nValRealSle": "9.4",
+  "nValRealSleFive": "5.1",
+  "nValRealSleSix": "6.1",
+  "nValRealVzeroCapex": "4.5",
+  "nValRealVzeroHi": "6.3",
+  "nValRealVzeroLo": "2.9",
+  "nValRentNow": "4.50",
+  "nValTwoLostOne": "6\\%",
+  "nValTwoLostThree": "28\\%",
+  "nValTwoRentZero": "4.83",
+  "nValTwoSle": "10.1",
+  "nValTwoVzeroCapex": "4.6"
+ }
+}

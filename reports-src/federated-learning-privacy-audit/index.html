@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Federated Learning Privacy Audit — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="Glassbox: membership-inference attacks against a simulated five-hospital federation on PathMNIST, and an audit of what differential privacy's ε actually rules out.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Federated Learning Privacy Audit"; }
+  .eq .op { font-style: normal; }
+  sub { font-size: 70%; line-height: 0; }
+  .note b .nt { text-transform: none; letter-spacing: 0; font-family: var(--serif); font-size: 9pt; }
+  td.c, th.c { text-align: center; }
+  .pass { font: 700 7.6pt/1 var(--mono); letter-spacing: .04em; color: var(--blue); }
+  .fail { font: 700 7.6pt/1 var(--mono); letter-spacing: .04em; color: #b8431c; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0008</span><span>November 2026</span></div>
+  <h1 class="cover__title">Federated Learning Privacy Audit</h1>
+  <p class="cover__subtitle">Glassbox: membership-inference attacks against a simulated five-hospital federation, and an audit of what differential privacy’s ε actually rules out, on PathMNIST colon-pathology images.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Federated learning keeps patient records inside each hospital, but the model updates it shares can still reveal whose records were used. This pre-registered study measures that leakage on PathMNIST. In a simulated five-hospital federation, a server that sees each hospital’s updates identifies 3.4% of training members at a 1% false-positive rate, against 1.4% for an attacker who can only query the final model. Differential privacy (DP-SGD) cuts the strongest attack from 23.4% of members to 0.9–1.5%, indistinguishable from chance, at ε = 8, 3 and 1, so the audited lower bound is ε<sub>emp</sub> = 0 at all three budgets, while held-out accuracy falls from 0.69 to 0.34–0.44. An audit that finds no measurable leakage is not proof of privacy. Every result is from a single seed, and the fairness test used tissue classes as stand-ins for demographic groups.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 27</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Hospitals are told that federated learning lets them train a shared model without their data leaving the building, and that differential privacy (DP) makes the result provably private. This study measures both claims instead of assuming them: it attacks a simulated federation, then audits the DP guarantee by comparing the ε a proof promises with the ε an attacker can demonstrate.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">0.034</div><div class="stat__label">Server-side attacker’s TPR at 1% FPR (black box 0.014; 95% intervals do not overlap)</div></div>
+    <div class="stat"><div class="stat__value">1.5%</div><div class="stat__label">Strongest attack’s TPR at 1% FPR with DP at ε = 8 (23.4% without DP)</div></div>
+    <div class="stat"><div class="stat__value">0</div><div class="stat__label">Audited ε<sub>emp</sub> (95% lower bound) at ε<sub>theory</sub> = 8, 3 and 1</div></div>
+    <div class="stat"><div class="stat__value">0.96</div><div class="stat__label">Spread of per-class accuracy with DP at ε = 3 (0.24 without DP)</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>Federation leaks more to the server than to outsiders (H1, supported).</strong> A server that sees each hospital’s per-round update identifies 118 of 3,500 training images at a 1% false-positive rate; an attacker with only the final model finds 48, barely above chance. At 0.1% FPR the server finds 48 members with 3 false alarms, sixteen times the black box’s 3.</li>
+      <li><strong>Skewed hospitals did not leak more (H2, not supported, preliminary).</strong> Server leakage was 3.4% at near-even and moderate class skew and fell to 1.1% at severe skew, the opposite of the pre-registered prediction.</li>
+      <li><strong>DP removed measurable leakage, at a steep price (H3, supported).</strong> At ε = 8, 3 and 1 no attack could be told apart from chance once the uncertainty in both rates is counted, and held-out accuracy fell from 0.688 to between 0.339 and 0.436.</li>
+      <li><strong>The audit found nothing, which bounds the attacks, not the model (H4).</strong> The audited lower bound is ε<sub>emp</sub> = 0 against proven upper bounds of 8, 3 and 1. At this sample size the audit could not have certified anything above zero unless an attack flagged at least 2.0% of members at 1% FPR.</li>
+      <li><strong>DP’s cost fell unevenly (H5, method only).</strong> With classes standing in for patient groups, DP at ε = 3 cut accuracy on debris images from 0.73 to 0.02 and left adipose untouched (0.96 to 0.98).</li>
+    </ol>
+  </div>
+
+  <p>The project, Glassbox, was built over 24–25 June 2026 under a written protocol: hypotheses frozen before any model trained, and six gates that each had to pass before the next phase began. Every number comes from one random seed, against the project’s own five-seed rule.</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Scope and grade of evidence</h2>
+  <p>The study has four evidence streams. Each was run once, on public data, in simulation. The table labels what each can and cannot support.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Evidence streams, their grade, and what each supports.</caption>
+      <thead><tr><th style="width:17%">Stream</th><th style="width:29%">Data</th><th style="width:18%">Grade</th><th>Supports</th></tr></thead>
+      <tbody>
+        <tr><td>Attack ladder</td><td>5,000 challenge images, 2,528 of them members; a centralised target trained to memorise 3,028 images; 32 reference models</td><td>Public data, single seed, deliberately overfit target</td><td>That the attacks are implemented correctly and find real leakage when it exists. Not the leakage of a normally trained model.</td></tr>
+        <tr><td>Federation (H1, H2)</td><td>5 simulated hospitals; 3,500 members, 3,500 non-members; 8 reference federations (3 for the skew sweep)</td><td>Simulation, single seed; H2 preliminary</td><td>How much more a curious server learns than an outside querier. Not a deployed system.</td></tr>
+        <tr><td>DP sweep and audit (H3, H4)</td><td>The centralised target retrained with DP-SGD at ε = 8, 3 and 1; same challenge set and reference models</td><td>Single seed; audit is a lower bound</td><td>That these attacks cannot show leakage under DP, and what DP costs. Not proof that the model is private.</td></tr>
+        <tr><td>Fairness (H5)</td><td>9 tissue classes, 465–725 challenge images each, no DP vs ε = 3</td><td>Method demonstration; classes stand in for groups</td><td>That DP’s accuracy cost can fall unevenly across subgroups. Not a claim about sex, age or site.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>One design fact is easy to miss. DP was applied to the centralised target, not inside the federation: the federated runs (H1, H2) have no DP and the DP runs (H3–H5) have no federation. The study shows that federation leaks and that DP-SGD suppresses leakage on this task; it does not measure a federation trained with DP.</p>
+  <p>The evidence was produced under a written protocol: hypotheses, threat model and twelve prohibitions frozen in the first commit, and each phase started only after the previous gate passed.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> The gate ledger, from GATES.md, with the run hash that satisfied each gate.</caption>
+      <thead><tr><th style="width:7%">Gate</th><th style="width:58%">Criterion</th><th style="width:16%">Run</th><th class="c" style="width:9%">Result</th><th>Date</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>Protocol frozen before any training; split guard and tests green</td><td>commit 1</td><td class="c"><span class="pass">PASS</span></td><td>24 Jun</td></tr>
+        <tr><td>1</td><td>Injected split leak caught; baseline learns; train–test gap exists</td><td>ac933c8dfad8</td><td class="c"><span class="pass">PASS</span></td><td>24 Jun</td></tr>
+        <tr><td>2</td><td>Strong attacks beat the loss floor at low FPR; online LiRA ≥ offline</td><td>84f5d14eeae6</td><td class="c"><span class="pass">PASS</span></td><td>24 Jun</td></tr>
+        <tr><td>3</td><td>Server beats black box, intervals apart, or H1 recorded as falsified</td><td>f35a213c3fa3</td><td class="c"><span class="pass">PASS</span></td><td>25 Jun</td></tr>
+        <tr><td>4</td><td>Every attack at chance at ε = 1, or the DP code is declared broken</td><td>42d5f5d62e38</td><td class="c"><span class="pass">PASS</span></td><td>25 Jun</td></tr>
+        <tr><td>5</td><td>ε<sub>emp</sub> vs ε<sub>theory</sub> with intervals; subgroup analysis; figures rebuild</td><td>355a7c012c46</td><td class="c"><span class="pass">PASS</span></td><td>25 Jun</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">The hypothesis text is unchanged since the first commit; a diff shows only the five dated outcome lines appended.</div>
+  </div>
+
+  <h2><span class="n">03</span>Data</h2>
+  <p>PathMNIST is part of MedMNIST v2, a public benchmark released under CC BY 4.0. It holds 107,180 haematoxylin-and-eosin colorectal histology patches from two public collections (NCT-CRC-HE-100K and CRC-VAL-HE-7K), downsampled to 28 × 28 pixels in colour and labelled with nine tissue types. It carries no patient identifiers or demographic fields. The cached copy used here matches the published file checksum.</p>
+  <p>The study pools the official train, validation and test splits and re-divides them with one frozen random draw (seed 0) into four disjoint roles: a reference pool of 53,590 images that only the attacker’s reference models may use, 26,795 candidate members, 26,295 candidate non-members, and 500 audit canaries. Overlap between these roles is the classic way membership studies fool themselves, so the split code asserts disjointness on every run, and a unit test injects a deliberate overlap to prove that the guard catches it.</p>
+
+  <figure>
+    <img src="fig/partitions.svg" alt="Three heatmaps of training images per class for five simulated hospitals: nearly uniform at alpha 100, uneven at alpha 1, and concentrated in one or two classes per hospital at alpha 0.1.">
+    <figcaption><b>Figure 1.</b> Realised class mix of the 3,500 federated training images across five simulated hospitals (H1–H5, row totals at left) for three Dirichlet concentrations α. Lower α means each hospital sees fewer classes. Codes: adipose, background, debris, lymphocytes, mucus, smooth muscle, normal colon mucosa, cancer-associated stroma, colorectal adenocarcinoma epithelium.<span class="src">Source: glassbox/results/f35a213c3fa3/phase3_metrics.json (partition_histograms_by_alpha), redrawn.</span></figcaption>
+  </figure>
+  <p>Real hospitals differ in case mix. Here that is simulated by dealing each class to the hospitals in Dirichlet-distributed proportions: at α = 0.1 one hospital holds 358 lymphocyte images and almost nothing else.</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Method</h2>
+  <h3>Threat model</h3>
+  <p>A membership-inference attack asks one question of a trained model: was this image in its training set? The adversaries were named in THREAT_MODEL.md before any model trained, and every result is labelled by role. <strong>A1</strong> is a curious server that sees every hospital’s model update in every round; it is the headline adversary. <strong>A2</strong>, a curious hospital that sees only the global model, was specified but not run. <strong>A3</strong> is a black box that can only query the final model; it is the baseline. All three are passive: they observe and never tamper.</p>
+
+  <h3>Model and targets</h3>
+  <p>Every model is the same small convolutional network: two convolution blocks (32 and 64 channels) with GroupNorm, then a 128-unit dense layer, about 422,000 parameters. GroupNorm replaces BatchNorm because DP-SGD needs per-example gradients, which BatchNorm mixes across a batch. An earlier global-average-pooling head was dropped when the attack gate failed: it could not memorise even 1,000 images, so every attack sat at chance and there was nothing to measure.</p>
+  <p>Leakage needs memorisation. A model trained normally on all 26,795 members scored 0.653 on test images and 0.664 on its own training data, a gap too small for the weakest attack to use. The attack target is therefore built to memorise: 120 epochs on 3,028 images (500 shared background images plus the 2,528 challenge images whose membership coin came up “in”). This is a deliberately leaky setting, so that the defences have something to remove.</p>
+
+  <h3>Attacks</h3>
+  <p>The ladder runs from weak to strong. The <strong>loss threshold</strong> (Yeom et al., 2018) calls an image a member if the model’s loss on it is low. <strong>LiRA</strong> (Carlini et al., 2022) trains reference models with and without each image, fits Gaussians to the logit-scaled confidence and scores the target by likelihood ratio; the offline variant uses only the “without” models. <strong>RMIA</strong> (Zarifzadeh et al., 2024) compares the target’s likelihood ratio for an image with ratios on 2,000 population images, and is designed to work with few reference models.</p>
+  <p>The calibrated attacks share 32 reference models, each trained like the target, with each challenge image in about half of them. The federation is a deterministic FedAvg loop (five hospitals, ten rounds of 20 local epochs), written in place of the Flower framework the specification named so that every update could be captured exactly. The server statistic A1 is the highest confidence any of the 50 local models gives an image; A3 uses the final global model. Both are calibrated the same way, by offline LiRA against eight reference federations trained on disjoint data, so they differ only in what they see.</p>
+
+  <h3>Metric and audit</h3>
+  <p>Success is the true-positive rate (TPR) at a fixed low false-positive rate (FPR) of 0.1% and 1%, with exact Clopper–Pearson 95% intervals, on log-log ROC curves. AUC is secondary, because it averages over thresholds no attacker would use. DP-SGD runs at record level in Opacus: per-example gradients clipped to norm 1, Gaussian noise added, and an RDP accountant that sets the noise for each target ε at δ = 1/3,028 and records the ε spent. An (ε, δ)-DP guarantee limits every possible attack:</p>
+  <div class="eq">TPR ≤ e<sup>ε</sup> · FPR + δ<span class="lbl">(1)</span></div>
+  <p>Read backwards, the bound turns an observed attack into a lower bound on ε. To keep it valid at 95% confidence, the audit uses the pessimistic end of each interval:</p>
+  <div class="eq">ε<sub>emp</sub> = max{ 0, ln(TPR<sub>lo</sub> / FPR<sub>hi</sub>), ln[(1 − δ − FPR<sub>hi</sub>) / (1 − TPR<sub>lo</sub>)] }<span class="lbl">(2)</span></div>
+  <p>The proof gives ε<sub>theory</sub>, a ceiling on leakage; the audit gives ε<sub>emp</sub>, a floor; the true value lies between. A floor above the ceiling would mean a bug in the DP code, and the protocol treats it as one. A second auditor, the one-run method of Steinke, Nasr and Jagielski (2023), trains once with 500 randomly included canaries and turns the count of correct guesses into an ε bound.</p>
+
+</section>
+
+<section>
+  <h2><span class="n">05</span>Results: attacks and the federation</h2>
+  <h3>The attack ladder works</h3>
+  <p>Before measuring a federation, the attacks have to be shown to find leakage where it exists. On the memorising target, online LiRA identifies 23.4% of members at a 1% false-positive rate and 5.3% at 0.1%.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 3.</b> Attack ladder on the centralised target, 32 reference models (2,528 members, 2,472 non-members).</caption>
+      <thead><tr><th>Attack</th><th class="num">TPR at 0.1% FPR</th><th class="num">TPR at 1% FPR</th><th class="num">95% CI at 1%</th><th class="num">AUC (secondary)</th></tr></thead>
+      <tbody>
+        <tr><td>Loss threshold</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">0.000–0.001</td><td class="num">0.714</td></tr>
+        <tr><td>LiRA offline</td><td class="num">0.027</td><td class="num">0.128</td><td class="num">0.115–0.141</td><td class="num">0.751</td></tr>
+        <tr class="hl"><td>LiRA online</td><td class="num">0.053</td><td class="num">0.234</td><td class="num">0.218–0.251</td><td class="num">0.837</td></tr>
+        <tr><td>RMIA</td><td class="num">0.049</td><td class="num">0.117</td><td class="num">0.105–0.130</td><td class="num">0.761</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <img src="fig/ladder.svg" alt="Left: log-log ROC curves; LiRA online highest, RMIA and LiRA offline close below, loss threshold at zero until a 3% false-positive rate. Right: TPR at 1% FPR rising with the number of reference models; RMIA leads up to 8 models, LiRA online leads at 16 and 32.">
+    <figcaption><b>Figure 2.</b> Left: ROC curves on log-log axes; the dashed diagonal is chance, dotted verticals mark 0.1% and 1% FPR. Right: TPR at 1% FPR as the attacker’s budget of reference models grows from 2 to 32.<span class="src">Source: glassbox/results/84f5d14eeae6/phase2_metrics.json (roc, budget_sweep_tpr@1%), redrawn.</span></figcaption>
+  </figure>
+  <p>The loss threshold shows why AUC misleads. Its AUC of 0.714 looks respectable, yet it flags no member at all before the false-positive rate reaches about 3%. The budget sweep shows the expected crossover: RMIA leads when the attacker has few reference models (4.5% against 1.8% for LiRA with two models), and LiRA overtakes once it has 16. The gate as first written demanded RMIA ≥ LiRA outright; the project recorded the crossover as the faithful reading instead of forcing a pass.</p>
+
+  <h3>The server sees more than the public</h3>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 4.</b> Server (A1) against black box (A3) on the same federation: five hospitals, FedAvg, α = 1, 3,500 members and 3,500 non-members.</caption>
+      <thead><tr><th>Adversary</th><th class="num">TPR at 0.1% FPR</th><th class="num">TPR at 1% FPR</th><th class="num">95% CI at 1%</th><th class="num">Members flagged at 1%</th><th class="num">AUC</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>A1 · Server, per-hospital updates</td><td class="num">0.0137</td><td class="num">0.0337</td><td class="num">0.0280–0.0402</td><td class="num">118</td><td class="num">0.514</td></tr>
+        <tr><td>A3 · Black box, final model</td><td class="num">0.0009</td><td class="num">0.0137</td><td class="num">0.0101–0.0181</td><td class="num">48</td><td class="num">0.496</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">At 1% FPR both adversaries raise 35 false alarms among 3,500 non-members; at 0.1%, 3 each.</div>
+  </div>
+  <figure>
+    <img src="fig/federation.svg" alt="Left: log-log ROC; the server curve sits well above the black-box curve below a 10% false-positive rate, while the black-box curve hugs the chance diagonal. Right: bars of server TPR at 1% FPR: 3.4% at alpha 100, 3.4% at alpha 1, 1.1% at alpha 0.1.">
+    <figcaption><b>Figure 3.</b> Left: ROC of the server and black-box attacks, with 95% intervals at 1% FPR. Right: server TPR at 1% FPR by class skew α. Intervals on the right are Clopper–Pearson, computed here from the saved rates over 3,500 members; the α = 100 and α = 0.1 runs used 3 reference federations instead of 8.<span class="src">Source: glassbox/results/f35a213c3fa3/phase3_metrics.json (roc, reports, H2_leakage_tpr@1%_by_alpha), redrawn.</span></figcaption>
+  </figure>
+  <p>By AUC, the federation leaks nothing: both adversaries score close to 0.5. The low-FPR tail tells a different story. The server flags 118 members at a 1% false-positive rate, against 48 for the black box, whose interval sits just above chance; the intervals do not overlap, so H1 is supported. At 0.1% FPR the gap widens to 48 members against 3. The mechanism is the one the hypothesis named. Each image is memorised by its own hospital’s local model and then diluted when the five models are averaged. The server sees the local models before averaging; an outside user sees only the average.</p>
+  <p>Heterogeneity did not behave as predicted. Server leakage was 3.4% at α = 100 and α = 1, then fell to 1.1% at α = 0.1, inside the range of chance. H2 predicted a monotone rise and is recorded as not supported. Three caveats keep that verdict preliminary: the two sweep runs had weaker calibration (three reference federations), the severely skewed federation trained less well, and there is one seed.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Results: differential privacy and the audit</h2>
+  <h3>DP-SGD removes the measurable leakage</h3>
+  <p>The memorising target was retrained with DP-SGD at three budgets and attacked with the same challenge set and the same non-private reference models. Only the target’s training changed.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 5.</b> The DP sweep: accountant output, utility, and TPR at 1% FPR for every attack (achieved FPR 0.97%).</caption>
+      <thead><tr><th>Budget</th><th class="num">ε spent</th><th class="num">Noise σ</th><th class="num">Held-out accuracy</th><th class="num">Loss threshold</th><th class="num">LiRA offline</th><th class="num">LiRA online</th><th class="num">RMIA</th></tr></thead>
+      <tbody>
+        <tr><td>No DP</td><td class="num">∞</td><td class="num">0</td><td class="num">0.688</td><td class="num">0.000</td><td class="num">0.128</td><td class="num">0.234</td><td class="num">0.117</td></tr>
+        <tr><td>ε = 8</td><td class="num">7.999</td><td class="num">1.13</td><td class="num">0.388</td><td class="num">0.011</td><td class="num">0.015</td><td class="num">0.012</td><td class="num">0.010</td></tr>
+        <tr><td>ε = 3</td><td class="num">2.999</td><td class="num">2.14</td><td class="num">0.436</td><td class="num">0.010</td><td class="num">0.011</td><td class="num">0.011</td><td class="num">0.009</td></tr>
+        <tr><td>ε = 1</td><td class="num">0.999</td><td class="num">5.20</td><td class="num">0.339</td><td class="num">0.007</td><td class="num">0.009</td><td class="num">0.009</td><td class="num">0.009</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">δ = 1/3,028 = 3.3 × 10⁻⁴; clipping norm 1. Held-out accuracy on the 2,472 challenge non-members; chance is 0.111.</div>
+  </div>
+  <figure>
+    <img src="fig/dp_sweep.svg" alt="Left: bars of held-out accuracy, 0.688 without DP and 0.388, 0.436 and 0.339 at epsilon 8, 3 and 1. Right: TPR at 1% FPR on a log scale falling from 12–23% without DP to about 1%, the chance line, at every DP budget.">
+    <figcaption><b>Figure 4.</b> Left: held-out accuracy by privacy budget. Right: TPR at 1% FPR for the three calibrated attacks, with 95% intervals, on a log scale. The loss threshold, not shown, has zero power without DP and sits at chance with it.<span class="src">Source: glassbox/results/42d5f5d62e38/phase4_metrics.json (sweep), redrawn.</span></figcaption>
+  </figure>
+  <p>At ε = 1 the strongest attack’s TPR is 0.95% (interval 0.61–1.41%) against an achieved FPR of 0.97%: it cannot be told apart from guessing. That result was a sanity gate, not a finding. Had any attack beaten chance at ε = 1, the protocol would have declared the DP code broken and stopped. Most of the collapse has happened by ε = 8: the best attack there, offline LiRA at 1.5%, sits above the 0.97% false-positive rate on its point estimate, but not once the uncertainty in both rates is counted. The no-DP run reproduced the attack-ladder numbers exactly (0.2342 for online LiRA), which shows the DP code path did not quietly weaken the attacks. The price is large: 25–35 points of accuracy, and the drop is not monotone (ε = 3 scored above ε = 8), consistent with single-seed noise in DP training.</p>
+
+  <h3>The audit: a proven ceiling and an empty floor</h3>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 6.</b> Audited ε<sub>emp</sub> against ε<sub>theory</sub>, at the strongest attack’s 1% FPR operating point.</caption>
+      <thead><tr><th>Budget</th><th class="num">ε<sub>theory</sub></th><th>Strongest attack</th><th class="num">TPR<sub>lo</sub></th><th class="num">FPR<sub>hi</sub></th><th class="num">ε<sub>emp</sub>, 95% LB</th><th class="num">ε<sub>emp</sub>, point</th><th class="num">One-run ε<sub>emp</sub></th></tr></thead>
+      <tbody>
+        <tr><td>No DP</td><td class="num">∞</td><td>LiRA online</td><td class="num">0.2178</td><td class="num">0.0144</td><td class="num">2.72</td><td class="num">3.18</td><td class="num">1.11</td></tr>
+        <tr class="hl"><td>ε = 8</td><td class="num">7.999</td><td>LiRA offline</td><td class="num">0.0110</td><td class="num">0.0144</td><td class="num">0</td><td class="num">0.46</td><td class="num">—</td></tr>
+        <tr class="hl"><td>ε = 3</td><td class="num">2.999</td><td>LiRA online</td><td class="num">0.0077</td><td class="num">0.0144</td><td class="num">0</td><td class="num">0.17</td><td class="num">—</td></tr>
+        <tr class="hl"><td>ε = 1</td><td class="num">0.999</td><td>LiRA offline</td><td class="num">0.0061</td><td class="num">0.0144</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">ε<sub>emp</sub> recomputed here from TPR<sub>lo</sub> and FPR<sub>hi</sub> with equation (2) and checked against the saved values. One-run audit run at no DP and ε = 1 only.</div>
+  </div>
+  <figure>
+    <img src="fig/audit.svg" alt="Left: for each budget, a band from the audited lower bound to the proven upper bound: 2.72 to infinity without DP, and 0 to 8, 0 to 3 and 0 to 1 with DP. Right: on a log scale, the most TPR each guarantee allows at 1% FPR (no limit, 99.97%, 20.1%, 2.7%) against the strongest attack (23.4%, 1.5%, 1.1%, 0.9%).">
+    <figcaption><b>Figure 5.</b> Left: the audited floor (filled), its point estimate (open) and the proven ceiling (diamond); the shaded band is what neither side rules out. Right: the most TPR at 1% FPR that each (ε, δ) guarantee permits, from equation (1) and its complement, against what the strongest attack achieved. The permitted values are derived here from the accountant’s spent ε and δ.<span class="src">Source: glassbox/results/355a7c012c46/phase5_metrics.json (A_epsilon_emp_vs_theory) and 42d5f5d62e38/phase4_metrics.json, redrawn.</span></figcaption>
+  </figure>
+  <p>The right panel says, in attack terms, what each ε promises. At ε = 1 the proof guarantees that no attack can flag more than 2.7% of members at a 1% false-positive rate; the best attack flagged 0.9%. At ε = 3 the cap is 20.1% and the attack reached 1.1%. At ε = 8 the guarantee caps nothing at this operating point, yet the attacks still found only 1.5%. Without DP, with no cap at all, the same attack found 23.4%. In that sense the guarantees held with room to spare.</p>
+
+  <div class="note"><b>What <span class="nt">ε<sub>emp</sub> = 0</span> means, and what it does not</b>It means the strongest of four attacks, judged at one operating point on 2,528 members and 2,472 non-members, could not show any leakage with 95% confidence. It does not mean the model leaks nothing. The audit is a floor set by the attacks tried, and a stronger attacker (one that plants crafted canaries, or sees gradients) could raise it. Sample size also limits it: to certify anything above zero, an attack would have had to flag at least 50 of the 2,528 members (2.0%) at 1% FPR, and to certify ε ≥ 1 it would need a TPR lower bound of about 3.9%. At the other end, a model that leaked every member could be certified at no more than about ε = 6.5 with this sample, so this audit could never have confirmed the full ε = 8. The band between 0 and 8 is unresolved, not measured safety.</div>
+
+  <p>The one-run auditor agrees in direction. Without DP, 206 of 250 confident guesses about the canaries were right, which certifies ε<sub>emp</sub> = 1.11, a looser floor than the threshold audit’s 2.72, as expected with only 500 canaries. At ε = 1, 257 of 500 guesses were right, consistent with coin-flipping, and the bound is 0. No floor exceeded its ceiling anywhere, so the bug check came back clean.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Results: who pays for privacy</h2>
+  <p>H5 asked whether DP’s costs fall unevenly across patient groups, with smaller groups paying more. PathMNIST has no patient attributes, so the project could not test that hypothesis as written. It instead ran the same analysis with the nine tissue classes as stand-in subgroups, retraining the memorising target without DP and at ε = 3 and measuring accuracy and leakage within each class.</p>
+  <figure>
+    <img src="fig/fairness.svg" alt="Dumbbell charts for nine tissue classes. Left: accuracy without DP between 73% and 97%; with DP at epsilon 3, debris, cancer stroma, mucus and normal mucosa fall below 20% while adipose rises slightly to 98%. Right: leakage without DP between 7% and 44%, all near 1% with DP.">
+    <figcaption><b>Figure 6.</b> Per-class accuracy (left) and per-class leakage, the strongest attack’s TPR at 1% FPR within each class (right), without DP and with DP at ε = 3. Classes are sorted by accuracy lost; challenge images per class in brackets. The dashed line is chance.<span class="src">Source: glassbox/results/355a7c012c46/phase5_metrics.json (C_fairness), redrawn.</span></figcaption>
+  </figure>
+  <p>The cost is strikingly uneven. Under DP, accuracy on debris images fell from 0.73 to 0.02, on cancer-associated stroma from 0.74 to 0.04, on mucus from 0.86 to 0.17 and on normal mucosa from 0.77 to 0.10, while adipose rose slightly, from 0.96 to 0.98. The spread between the best and worst class grew from 0.24 to 0.96. In effect, the noisy model stopped recognising some tissue types altogether. Leakage evened out instead: without DP it ranged from 7% of members (adipose) to 44% (debris), and with DP every class sat near chance, a spread of 1.6 points.</p>
+  <p>Three cautions apply. Accuracy here is measured on the 5,000 challenge images, about half of which the model trained on, so the no-DP figures are inflated (0.846 overall, against 0.688 on held-out images). Class sizes are nearly balanced (465–725 challenge images), so the “smaller groups pay more” half of H5 cannot be tested; the rank correlation between class size and accuracy was weak (0.08 without DP, 0.33 with), and the damage tracks which tissue a class is, not how many images it has. Most important, a tissue class is not a group of patients. The result shows that the method can detect an unequal cost; it says nothing about sex, age or hospital site.</p>
+</section>
+
+<section>
+  <h2><span class="n">08</span>Robustness and limitations</h2>
+  <ul>
+    <li><strong>One seed.</strong> Every figure comes from seed 0. The project’s own prohibitions require at least five seeds with intervals; its records note the breach and reserve the multi-seed run for later. The Clopper–Pearson intervals cover sampling of images, not variation across training runs.</li>
+    <li><strong>Classes stand in for patients.</strong> The fairness result is a method demonstration on tissue classes. The demographic test needs credentialed clinical data (CheXpert or MIMIC), which the project did not obtain.</li>
+    <li><strong>DP was not federated.</strong> DP-SGD was applied to one centrally trained model. Per-hospital DP inside the federation, and hospital-level rather than record-level DP, were not run.</li>
+    <li><strong>A deliberately leaky target.</strong> The attack target memorises 3,028 images over 120 epochs. A normally trained model on 26,795 images showed almost no train–test gap. The leakage numbers describe a worst-case-leaning setting, not a typical clinical model.</li>
+    <li><strong>The no-DP comparison changes two things.</strong> The no-DP target used plain SGD for 120 epochs; the DP targets used DP-SGD for 30 epochs at a higher learning rate. Part of the fall in leakage from no DP to ε = 8 may come from the shorter, different training, not from privacy alone. The project chose this to make the no-DP leak as strong as possible and logged the trade-off.</li>
+    <li><strong>Audit power.</strong> With about 2,500 non-members, 0.1% FPR rests on two or three false positives, so the audit works at 1%, and it is a lower bound (Section 06).</li>
+    <li><strong>Narrow scope.</strong> Five hospitals, FedAvg only, one dataset of 28-pixel patches and one small network. The curious-hospital adversary (A2), FedProx, other hospital counts and the planned round-by-round trajectory attack were not run; the server attack uses peak confidence across rounds instead.</li>
+    <li><strong>Population, not individuals.</strong> A membership signal across a population does not prove that any particular image was used. The study reports rates and bounds, never identities.</li>
+  </ul>
+
+  <h2><span class="n">09</span>What would settle it</h2>
+  <p>The methodology, from frozen hypotheses through the audit, is complete and reproducible; what it lacks is breadth. Four extensions would turn a demonstration into a result. Run every phase over at least five seeds; the harness already takes the seed as an argument. Raise the audit floor with stronger adversaries and more canaries: if a stronger audit still found nothing at ε = 8, the claim that the proof is loose for this model would be earned. Move DP inside the federation, per record and per hospital, and repeat the server attack. And take the pipeline to credentialed chest X-ray data with sex, age and site labels, where H5 can be tested as written.</p>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>glassbox (local, read-only for this report). 14 commits, 783e744 (pre-registration, 24 Jun 2026) to e04582f (Gate 5, 25 Jun 2026).</dd>
+    <dt>Governance</dt><dd>HYPOTHESES.md (frozen, outcomes appended), THREAT_MODEL.md, PROHIBITIONS.md, GATES.md (gate ledger with run hashes), DECISIONS.md (every deviation and its reason), LIMITATIONS.md, docs/HANDOFF.md (specification).</dd>
+    <dt>Runs</dt><dd>84f5d14eeae6 attack ladder; f35a213c3fa3 federation; 42d5f5d62e38 DP sweep; 355a7c012c46 audit and fairness. Each has a manifest with git commit, environment, resolved config and the exact split index sets.</dd>
+    <dt>Results files</dt><dd>results/&lt;run&gt;/phase2–5_metrics.json, holding every ROC curve, rate, interval, accountant output and per-class statistic used here.</dd>
+    <dt>Data</dt><dd>MedMNIST v2 PathMNIST (CC BY 4.0), 107,180 images at 28 × 28; Zenodo record 10519652. Local copy data/cache/pathmnist.npz, MD5 a8b06965…bd730944a56c1, matching the published checksum. Seed-0 split: 53,590 reference, 26,795 members, 26,295 non-members, 500 canaries.</dd>
+    <dt>Environment</dt><dd>Python 3.11.15, PyTorch 2.12, Opacus 1.6 (RDP accountant), medmnist 3.0.2, macOS on Apple silicon (non-private models on MPS, DP models on CPU).</dd>
+    <dt>Tests</dt><dd>44 unit tests in tests/ (counted for this report), covering split leakage, partitioning, attack scoring, the ε auditor, the one-run bound, DP compatibility and fairness aggregation. The ledger records 44 of 44 passing at Gate 5.</dd>
+    <dt>This report</dt><dd>All six figures were redrawn from the results files; nothing was re-trained. ε<sub>emp</sub> was recomputed with the project’s formula and asserted equal to the stored values. Derived here: the H2 intervals, the TPR each guarantee permits, the audit’s floor and ceiling, and the parameter count. The ledger states a 15× server advantage at 0.1% FPR from rounded rates; the exact counts (48 against 3) give 16×.</dd>
+  </dl>
+
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 27 · November 2026 · Set in Charter, Archivo Black and Courier New. The project’s records state that its code was built by an AI coding agent (Claude) working to the frozen protocol and gate rules described above.</div>
+</section>
+
+</body>
+</html>

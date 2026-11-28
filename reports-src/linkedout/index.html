@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LunkedIn — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A satirical social app for posting career setbacks: a native SwiftUI iPhone app and a Next.js web app on one Supabase backend.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "LunkedIn"; }
+  .flow-label { margin: 12pt 0 -6pt; font: 7.5pt/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .archset { break-inside: avoid; }
+  .shots.phone { gap: 8pt; }
+  .shots.phone img { border-radius: 7pt; }
+  .feat td:first-child { font-weight: 700; white-space: nowrap; }
+  .mono, code, pre { hyphens: manual; overflow-wrap: break-word; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0209</span><span>November 2026</span></div>
+  <h1 class="cover__title">LunkedIn</h1>
+  <p class="cover__subtitle">A satirical social app where people post their career setbacks instead of their wins: a native SwiftUI iPhone app and a Next.js web app sharing one Supabase backend.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>LunkedIn turns the professional-network brag inside out. People post an "L" (a layoff, a rejection, a failed launch), others "pay respects" with original reactions, and everyone is ranked by how badly it went. It has two real clients on one backend: a 7,578-line SwiftUI iPhone app with 118 unit tests, and a Next.js 16 web app that is live. Because the iPhone app talks to the database directly, every rule (ownership, blocking, content filtering, notifications) is enforced in Postgres with row-level security and triggers, and 118 database assertions test it. The engineering went as far as App Store release work: a privacy manifest, account deletion, reporting and blocking, and signed builds uploaded to App Store Connect. The app has not been released. A name and trademark review, a staffed moderation queue and one blocked upload stand in the way. On 4 November 2026 the live site loaded, but its public feed was empty.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 11</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">LunkedIn is a social network for failure: post your L, console other people's, keep a private ledger of grudges, and play a daily puzzle about corporate euphemisms. It is a joke with a full product underneath, built to App Store standard on both iPhone and the web.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">118</div><div class="stat__label">Native unit tests (XCTest), plus 9 UI tests, counted for this brief</div></div>
+    <div class="stat"><div class="stat__value">118</div><div class="stat__label">Database assertions in 4 pgTAP files, testing row-level security and triggers</div></div>
+    <div class="stat"><div class="stat__value">2 → 1</div><div class="stat__label">Clients on one backend: SwiftUI iPhone and Next.js web on Supabase</div></div>
+    <div class="stat"><div class="stat__value">21.3k</div><div class="stat__label">Lines: Swift 7,578, web TypeScript 9,916, SQL 3,792</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Highlights</h3>
+    <ol>
+      <li><strong>Two native-quality clients, one source of truth.</strong> The iPhone app is SwiftUI, not a wrapped website; an earlier Capacitor wrapper was retired. Both clients read and write the same Supabase Postgres database.</li>
+      <li><strong>The database is the security boundary.</strong> Row-level security policies, guard triggers and narrow functions enforce who can see, post, react and report. Notifications are derived by triggers, so no client can forge one.</li>
+      <li><strong>Built for real user-generated content.</strong> Server-side filtering before anything is published, in-app reporting and blocking, and account deletion that really deletes, including stored files.</li>
+      <li><strong>The same game everywhere.</strong> The scoring engine and the daily puzzle are ported line for line, and the puzzle's random shuffle matches the web bit for bit, so every player sees the same board on the same day.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>The product</h2>
+  <figure>
+    <div class="shots phone" style="--cols:4">
+      <img src="img/01-feed.png" alt="iPhone feed: an 'L of the Day' prompt card, then fictional posts such as Priya Raman announcing she is 'open to work', each with Pay respects, Console, Repost and Share actions.">
+      <img src="img/02-ranks.png" alt="iPhone Biggest Losers leaderboard: rank-by and timeframe filters, then the biggest L of the week with an L-points badge.">
+      <img src="img/03-games.png" alt="iPhone Layoff Lexicon puzzle: a four-by-four grid of corporate phrases such as PER MY LAST and RAMEN PROFIT, four mistakes remaining, and Shuffle, Deselect and Submit buttons.">
+      <img src="img/04-settings.png" alt="iPhone Settings: not signed in, blocked accounts, an 'Independent satire, not affiliated with LinkedIn or Microsoft' notice, and privacy, terms and support links.">
+    </div>
+    <figcaption><b>Figure 1.</b> The native app: feed, Biggest Losers ranks, the daily Layoff Lexicon, and Settings with the independence notice and legal links. These are the project's App Store screenshot candidates (iPhone 17 Pro Max simulator, 1320 × 2868), shown here cropped above the tab bar. Every name and post is fictional seed data.<span class="src">Source: lunkedin/ios-native/screenshots/app-store/candidates/</span></figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table class="feat">
+      <caption><b>Table 1.</b> What a user can do, on both clients unless noted.</caption>
+      <thead><tr><th>Feature</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td>Post an L</td><td>A setback in one of five categories (layoff, rejection, failed venture, public embarrassment, workplace heartbreak), with a daily "L of the Day" prompt and a shareable link per post.</td></tr>
+        <tr><td>Pay respects</td><td>Five original reactions (Pay respects, Been there, Oof, Big L, Yikes), plus comments ("Console") and reposts.</td></tr>
+        <tr><td>L Score</td><td>A mock social-credit number from 0 to 999 across seven tiers, from "Suspiciously Successful" to "Unhireable Icon". More failure, and more engagement with it, ranks higher.</td></tr>
+        <tr><td>Biggest Losers</td><td>Leaderboards of the worst posts and the most prolific losers, this week or all time.</td></tr>
+        <tr><td>Layoff Lexicon</td><td>A daily puzzle: sort 16 corporate phrases into four groups of four before four mistakes. It has streaks and a spoiler-free share grid.</td></tr>
+        <tr><td>Grudges and rejections</td><td>A private grudge ledger ("My Network") where grudges can be held or forgiven, and a rejection tracker (new, ghosted, rejected).</td></tr>
+        <tr><td>Bad News</td><td>Notifications when someone reacts to, comments on or reposts your L.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure class="bordered">
+    <img src="img/web-games.png" alt="The LunkedIn web app on a desktop browser: a left navigation rail with Feed, Leaderboard, Games and other sections, the Layoff Lexicon puzzle in the centre, and failure-streak, tarot and Bad News cards on the right.">
+    <figcaption><b>Figure 2.</b> The live web app, signed out, captured with headless Chrome at 1440 × 900 on 4 November 2026 (side margins cropped). The web is the public, support and legal surface and has the same core features as the phone. On that date its feed and leaderboard were empty (Section 06).<span class="src">Source: linkedout-silk.vercel.app/games</span></figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="archset">
+  <h2><span class="n">03</span>How it is built</h2>
+  <p>Both clients talk to the same Supabase project. The iPhone app calls it directly, not through the web server, and that decision shapes everything below it.</p>
+  <div class="arch" role="img" aria-label="Architecture: the SwiftUI iPhone app and the Next.js web app both connect to Supabase, which holds Postgres with row-level security, triggers and RPC functions, plus authentication and file storage.">
+    <div class="arch__box"><b>iPhone · SwiftUI</b>40 Swift files. Repositories call the Supabase REST API directly with the publishable key; pure engines for scoring, games and content rules.</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Supabase Postgres</b>Row-level security on every table; guard triggers; narrow functions for blocks, reports and moderation; notifications derived by triggers; a private filter-rules schema.</div>
+    <div class="arch__arrow">←</div>
+    <div class="arch__box"><b>Web · Next.js 16</b>App Router, React 19, server-side rendering with Supabase. Reads in <span class="mono">lib/data/</span>; signed-in writes as server actions. Hosted on Vercel.</div>
+  </div>
+  <p class="table-note" style="margin:6pt 0 10pt">Figure 3. One backend, two clients. Authentication and file storage are Supabase too. The publishable key ships in both clients; the service-role key never leaves the server side.</p>
+  </div>
+
+  <dl class="spec">
+    <dt>iOS</dt><dd>Swift and SwiftUI with XcodeGen (<span class="mono">project.yml</span>); a shared design system (<span class="mono">LunkedInDesign.swift</span>) with semantic Dynamic Type, 44-point touch targets and dark mode; iPhone-only; iOS 26.</dd>
+    <dt>Web</dt><dd>Next.js 16 App Router, React 19, Tailwind CSS 4, <span class="mono">@supabase/ssr</span>; public privacy, terms and support pages; Vercel.</dd>
+    <dt>Backend</dt><dd>Supabase Postgres, Auth and Storage. 12 additive migrations; no applied migration is ever rewritten. pgTAP tests run against a throwaway Postgres 17.</dd>
+    <dt>Design</dt><dd>Graphite, cream and signal pink, an <span class="mono">L↓</span> icon and five reaction images generated for the project (provenance in <span class="mono">docs/ASSET_PROVENANCE.md</span>).</dd>
+    <dt>History</dt><dd>39 commits, 7 July – 14 August 2026, starting from a web scaffold. The native app replaced a Capacitor wrapper on 13 July.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+
+  <h3>Putting authorization where both clients must pass through it</h3>
+  <p>A web-only app can check permissions in its server code. LunkedIn's iPhone app skips the web server, so any rule enforced only there would not exist for half the users. Every rule therefore lives in Postgres. The authorization migration (772 lines) rewrites the policies table by table. Visible posts are readable by anyone, minus authors in a block relationship with the viewer, and only eligible users can react, comment or repost. Guard triggers stop updates from changing columns they should not touch. Notifications are created by triggers from the reaction, comment or repost itself, and clients lost the right to insert them directly, so nobody can send a fake "Bad News". Shared checks run in narrow <span class="mono">security definer</span> functions in a private schema. After the migration reached production, a rollback-safe script ran 42 checks against the live database, and every one passed.</p>
+
+  <h3>Moderating user-generated content in layers</h3>
+  <p>Apple requires filtering, reporting and blocking for apps that host user content. The first layer is a trigger that rejects posts and comments before they are written. It uses eight deliberately narrow patterns: unmistakable threats, a few severe slurs including lightly disguised spellings, and explicitly labelled private details. The patterns sit in a table no client can read, and are tuned so that ordinary failure stories, a launch that "bombed" or a deadline "killing me", still post. Reports go through canonical functions, direct writes to the reports table are revoked, and blocking removes the other person's content from the blocker's view. Account deletion fixed a quiet bug. Deleting files from Supabase Storage in SQL throws an error and rolls back the whole transaction, so deletion silently removed nothing. The app now clears stored files through the Storage API before the database removes the account.</p>
+
+  <h3>Bounded reads that keep row-level security in charge</h3>
+  <p>The first feed fetched every reaction, comment and repost row for each post and counted them in the client, up to 500 posts at a time. The bounded read migration replaces that with three Postgres functions: one for the feed (which also serves single posts) and one for each leaderboard. They return only counts, the viewer's own reaction and repost state, and the display fields. Page sizes are hard-capped in SQL: at most 50 posts per feed page, a pool of 500 for ranking, 25 results per leaderboard. The functions run with the caller's permissions (<span class="mono">security invoker</span>), so the table policies above still decide what each person may see. Both clients were moved to them, and 22 pgTAP assertions cover the functions and their security. As of the last handoff the migration was not yet applied to production, and the clients that depend on it should not be deployed until it is.</p>
+
+  <h3>One game, bit for bit, on two platforms</h3>
+  <p>The L Score and the daily puzzle were written for the web first, in TypeScript, and then ported to Swift. The score is a pure function with the same weights in both languages: a base of 100, 25 points per post, 6 per reaction received, 12 per repost, and 15 for every grudge forgiven, capped at 999. The puzzle chooses the day's board by UTC day number and lays out its 16 tiles with a seeded Fisher–Yates shuffle. To make the iPhone show exactly the web's board, the Swift port reproduces the JavaScript random-number generator (mulberry32) down to its 32-bit integer overflow. Unit tests pin its output, the shuffle and a known day's layout to the values JavaScript produces. The puzzle has 27 tests in total, covering one-away detection, the four-mistake loss, streaks and the share grid.</p>
+
+  <h3>App Store details that only show up in a release build</h3>
+  <p>Two configuration traps would have broken the shipped app while every development build worked. In an <span class="mono">.xcconfig</span> file <span class="mono">//</span> starts a comment, so the backend address must be a bare host, not a URL. And keys passed as <span class="mono">INFOPLIST_KEY_*</span> settings never reached the app bundle: development builds only worked because Xcode injects scheme environment variables, which an App Store archive does not have. Every user of the release build would have landed on a setup screen. The values now go through the real <span class="mono">Info.plist</span>, and six tests guard the configuration. The privacy manifest declares nine data types. They include Contacts, because Apple counts an account-linked social graph as contacts, and two tests check the manifest's contents. Builds 2 and 3 were signed and uploaded to App Store Connect. Build 3's archive was inspected before upload: its bundle ID, iPhone-only device family, icon, production hosts, and the absence of any service-role key or reviewer credential.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Quality</h2>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> Automated tests, counted for this brief. Native counts are <span class="mono">func test</span> methods; database counts are pgTAP <span class="mono">plan()</span> totals; web counts are Node <span class="mono">test()</span> calls.</caption>
+      <thead><tr><th>Suite</th><th>What is covered</th><th class="num">Tests</th></tr></thead>
+      <tbody>
+        <tr><td>Native unit (13 files)</td><td>Daily puzzle 27, L Score 22, notifications 17, grudges 15, configuration, content rules, engagement, career obituary, prompts, feed decoding, account rules, privacy manifest, reaction assets</td><td class="num">118</td></tr>
+        <tr><td>Native UI</td><td>Five public flows (launch, post links, settings, composer, every tab); four signed-in flows (account deletion and its confirm guard, reactions, career obituary) that need a test account</td><td class="num">9</td></tr>
+        <tr><td>Database (pgTAP)</td><td>Social authorization 42, moderation and report integrity 38, bounded read models 22, content filter 16</td><td class="num">118</td></tr>
+        <tr><td>Web contracts</td><td>Content safety, moderation integrity, the admin report view, bounded read models</td><td class="num">13</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>None of these suites was re-run for this brief. The handoff records the last runs. On 15 July, release build 4 passed 117 unit tests and the five public UI flows on an iPhone 17 Pro simulator with iOS 26.5. The four signed-in flows were skipped because the test account's credentials were not supplied. On 16 July, the working tree passed 118 unit tests, all 13 web contracts, lint, type checking and the production build, with a production dependency audit reporting zero known vulnerabilities, and all 118 database assertions passed on a disposable Postgres 17 instance. There is no CI; every run was local. UI-test labels such as "Pay respects" and "Delete account" are treated as a contract: changing one means changing its test.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Status and limits</h2>
+  <p>The web app is deployed on Vercel and answered on 4 November 2026. That day its signed-out feed and leaderboard rendered their empty states ("No L's yet"). The fictional demo posts that filled the July screenshots no longer appeared, and the repository does not record why. The iPhone app is not on the App Store. Builds 2 and 3 were uploaded to App Store Connect, and build 4 replaces them because of the Contacts declaration. Build 4 was archived and inspected, but its export stopped when Xcode needed the Apple account signed in again. It has never been submitted.</p>
+  <ul>
+    <li><strong>Name and trademark.</strong> The project's own handoff makes a review by qualified counsel, or a more distinctive name, the first release gate. Parody depends on context, and no code or disclaimer can guarantee it. The app says it is independent and avoids the parodied network's colours and logo.</li>
+    <li><strong>Moderation staffing.</strong> The report queue exists, but no moderator account has been granted admin rights in production. Approving that is a deliberate owner decision, and until it is made nobody is reviewing reports.</li>
+    <li><strong>Backend.</strong> There is no separate staging database, so production is the only one. The bounded read migration was still unapplied at the last handoff. Breached-password protection is off on Supabase's free plan. Third-party sign-in and push notifications are deferred.</li>
+  </ul>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Sources and method</h2>
+  <dl>
+    <dt>Source folder</dt><dd>lunkedin (remote name: linkedout): 39 commits, 7 July – 14 August 2026. Read: ios-native/, app/, components/, lib/, supabase/, README.md, CODEX_HANDOFF.md (17 July, the current source of truth) and docs/. Local configuration and environment files were not opened.</dd>
+    <dt>This brief</dt><dd>Tests counted from source as Table 2 describes; lines with wc -l on tracked files. Run results and production checks are quoted from the handoff, not re-run. The phone screenshots were reviewed frame by frame and contain only fictional seed personas. Figure 2 was captured from the public site.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 11 · November 2026 · Set in Charter, Archivo Black and Courier New.<br>Built with AI coding assistants: 35 of the project's 39 commits carry a Claude co-author line; the reaction art was generated with OpenAI ImageGen.</div>
+</section>
+
+</body>
+</html>

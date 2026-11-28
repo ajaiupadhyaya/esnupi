@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What GPU Rents Actually Did — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A 35,733-row panel of posted GPU rental prices, 2017–2026, built to estimate how fast AI accelerators lose value. Before any estimate: most list prices barely move.">
+<link rel="stylesheet" href="../report.css">
+<style>
+:root { --running-title: "What GPU Rents Actually Did"; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Note · Esn-0106</span><span>November 2026</span></div>
+  <h1 class="cover__title">What GPU Rents Actually Did</h1>
+  <p class="cover__subtitle">A 35,733-row panel of posted GPU rental prices, 2017–2026, built to estimate how fast AI accelerators lose value. Before any estimate, the data show that most list prices barely move.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Report No. 02 modelled GPU value decay from assumed inputs. This note starts from observed prices: a panel of 35,733 posted rental prices for eight chip types at six cloud providers, October 2017 to October 2026, built from AWS price files, a public catalog history and 285 archived pages, and checked by hand. No estimation has been run yet. Descriptively, list prices rarely move: AWS charged $3.06 an hour for a V100 for nine years, and on-demand prices changed at 6 of 44 sampled intervals against 20 of 21 for spot.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 20</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">How long is an AI accelerator worth renting? Hyperscalers now depreciate servers over five to six years, and published estimates of how fast GPUs lose value range from about 11% to about 40% a year. This project is building the data to estimate that from rental prices. The panel is finished and validated; the estimate is not. What the panel already shows is that most posted prices barely move, which shapes how any estimate has to be built.</p>
+
+  <div class="stats" style="--cols:3">
+    <div class="stat"><div class="stat__value">35,733</div><div class="stat__label">Posted price rows: six providers, eight chip types, October 2017 to October 2026</div></div>
+    <div class="stat"><div class="stat__value">6 of 44</div><div class="stat__label">Sampled intervals at which on-demand prices changed; AWS spot changed at 20 of 21</div></div>
+    <div class="stat"><div class="stat__value">$3.06</div><div class="stat__label">AWS's on-demand V100 price per GPU-hour in every monthly price file, 2017 to 2026</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>The panel is built and checked.</strong> It combines AWS's official price files, a public catalog history covering AWS, Azure, Google Cloud and Lambda, and 285 archived pricing pages (253 parsed, 32 verified empty, none failed). Lambda's archived prices matched the catalog in 270 of 278 overlapping chip-months, and a 40-row hand-check found no errors.</li>
+      <li><strong>List prices sit; spot prices move.</strong> Across the panel, AWS on-demand prices changed in 4 of 678 consecutive monthly observations and Azure's in none of 557, while AWS spot changed in 88%. Of 166 on-demand series observed for a year or more, 86 never changed price.</li>
+      <li><strong>When list prices move, they step.</strong> After years flat, AWS cut H100 from $12.29 to $6.88 a GPU-hour (−44%) and A100 from $4.10 to $2.74 (−33%) between its 29 May and 3 July 2025 price files.</li>
+      <li><strong>Older is not always cheaper.</strong> Lambda's single A100 rose from $1.10 to $1.99 an hour (+81%) between 2023 and 2026 as the chip aged, and AWS's A100 spot price roughly doubled during 2026.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="major">
+  <h2><span class="n">02</span>What was done</h2>
+  <p>The project's question is the rental-implied economic life of AI accelerators, set against the book lives hyperscalers use. A review at the start found close prior work, so it was repositioned as a reconciliation: why do published estimates disagree? Every route to an answer needs a long, multi-contract panel of observed prices, and that is what has been built. Prices are in US dollars per GPU-hour, tagged by contract (on-demand, spot, one- and three-year reserved) and by whether the price covers the accelerator alone or the whole instance. Each price is dated to its snapshot, file version or catalog commit, and none is carried forward into months where it was not observed.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Sources in the historical panel.</caption>
+      <thead><tr><th style="width:24%">Source</th><th>Covers</th><th class="num">Rows</th><th style="width:30%">Terms and handling</th></tr></thead>
+      <tbody>
+        <tr><td>AWS Price List files</td><td>Official on-demand and reserved prices, us-east-1, monthly versions from October 2017</td><td class="num">2,282</td><td>Official public files</td></tr>
+        <tr><td>SkyPilot catalog history</td><td>Commit history of an open-source price catalog: dated AWS, Azure, Google Cloud and Lambda prices, including AWS spot, from 2022</td><td class="num">31,812</td><td>No licence stated: research use, not republished</td></tr>
+        <tr><td>Archived pricing pages</td><td>Lambda, CoreWeave and Paperspace, 285 Wayback Machine snapshots</td><td class="num">1,639</td><td>Raw pages kept private; aggregates only</td></tr>
+        <tr><td>Excluded</td><td>Vast.ai, RunPod, Oracle</td><td class="num">0</td><td>Terms restrict collection or publication</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Spot is 20,118 rows, on-demand 13,845, reserved 1,612, other 158. Hyperscalers account for 33,781 rows.</div>
+  </div>
+
+  <figure>
+    <img src="fig/coverage.svg" alt="Grid of 36 rows, one per provider and chip, with a blue cell for each month that has at least one price. AWS V100 runs from October 2017; most rows start between 2022 and 2025; Azure rows are sparse.">
+    <figcaption><b>Figure 1.</b> Coverage: a cell for each month with at least one price for that provider and chip. Blanks are gaps, never filled.<span class="src">Source: gpu-econ-life/data/interim (the inputs to gel.build.historical); redrawn from docs/figures/coverage_heatmap.png's data.</span></figcaption>
+  </figure>
+</section>
+
+<section class="major">
+  <h2><span class="n">03</span>Result: what the prices show</h2>
+  <p>Each quoted price was treated as its own series (provider, source, chip, contract, instance, region, zone, price basis), keeping the last per-GPU price each month and counting how often consecutive observed months differ. The count, made for this note from the saved panel, confirms the project's earlier sample of eight series: on-demand prices changed at 6 of 44 intervals, AWS spot at 20 of 21.</p>
+
+  <figure>
+    <img src="fig/repricing.svg" alt="Horizontal bars of the share of monthly observations with a price change: AWS spot 88.0%, Azure spot 36.1%, Google Cloud spot 36.0%, Lambda on-demand 10.1%, Google Cloud on-demand 4.1%, Paperspace on-demand 1.5%, AWS reserved 0.7%, AWS on-demand 0.6%, Azure and CoreWeave on-demand 0%.">
+    <figcaption><b>Figure 2.</b> How often posted prices change from one observed month to the next. Orange: spot. Blue: list prices. * Google Cloud's catalog rows show A100 and H100 cuts of 45–53% in March 2025 that reverse in August 2026; they have not yet been checked against Google's own price list.<span class="src">Source: gpu-econ-life/data/interim; counts derived for this note (reports-src/gpu-rental-prices/_work/describe.py).</span></figcaption>
+  </figure>
+
+  <p>Spot prices respond to capacity and move most months. List prices are set by hand and sit for years: AWS's V100 rate is $3.06 in every file from 2017 to 2026, and CoreWeave's and Azure's on-demand rates never change while observed. When AWS did reprice, it moved in single large steps (Figure 3). Neoclouds reprice list prices more often, and not always downward: Lambda raised its A100 rate twice in 2026.</p>
+
+  <figure>
+    <img src="fig/paths.svg" alt="Four step charts of price per GPU-hour. AWS H100 on-demand is flat at $12.29, then steps to $6.88 in mid-2025, while spot falls from about $8.60 to $2.64 with large swings. AWS A100 on-demand steps from $4.10 to $2.74; spot swings between about $0.80 and $2.50. AWS V100 on-demand is flat at $3.06 from 2017; spot falls to $0.37. Lambda A100 on-demand rises from $1.10 to $1.99.">
+    <figcaption><b>Figure 3.</b> Monthly prices for four named instances: the last snapshot each month, median across zones. AWS series are us-east-1.<span class="src">Source: gpu-econ-life/data/interim (aws_history, skypilot_history); monthly aggregates derived for this note.</span></figcaption>
+  </figure>
+</section>
+
+<section class="major">
+  <h2><span class="n">04</span>Limits and what it would take</h2>
+  <p>Report No. 02 modelled an H100 losing 30.2% of its value in its first year, from assumed inputs. The observed record does not look like a smooth decay curve. AWS's H100 list price held for two years and then fell 44% in one step; its spot price fell from $8.60 in August 2023 to as low as $1.27 in early 2025 and then recovered; Lambda's list price for the same chip went from $3.49 down to $2.99 and then up to $3.99. Rents are not values, and a list price that never moves measures pricing habit more than wear. Estimating economic life from this panel needs four further steps, set out in the project's review.</p>
+  <ul>
+    <li><strong>Use prices that clear.</strong> Spot, neocloud list and reserved prices form the estimation sample. A hyperscaler on-demand series with one change in four years is one observation, however many monthly rows it fills.</li>
+    <li><strong>Separate age from time.</strong> A chip's age, its vintage and the calendar move together, so a constant rate of decline cannot be identified without an assumption (Hall, 1968). With at most nine chip types, inference has to be at the chip level, for example by wild cluster bootstrap.</li>
+    <li><strong>Turn rent into value.</strong> Value is the present value of rents net of power, scaled by utilisation and survival, and should match hardware cost at purchase. Whole curves, not single rates, should be compared with straight-line book schedules, entering each purchase cohort at its purchase date.</li>
+    <li><strong>Read the term structure.</strong> On one day Azure listed H100 at $12.29 on demand and $7.87, $5.40 and $4.92 on one-, three- and five-year terms: the market's own forecast of the rent path, though a long term also buys guaranteed capacity.</li>
+  </ul>
+
+  <div class="note"><b>Scope and grade of evidence</b>Real posted prices, descriptive only: no regression or estimate of economic life has been run. Posted prices are not transaction prices or quantities. The panel is hyperscaler-heavy (33,781 of 35,733 rows), dates prices to snapshots, so a price may have changed earlier, and includes Google Cloud rows treated as accelerator-only pending confirmation. CoreWeave switches from accelerator-only to whole-instance prices in 2025, a change of basis kept separate here. Only aggregates are published.</div>
+
+  <div class="appendix">
+    <h3>Data and reproducibility</h3>
+    <dl>
+      <dt>Repository</dt><dd>gpu-econ-life, 28 commits on 31 Oct 2026; Phase 2 (historical panel) complete. A daily live collector also runs on a server; its rows are not used here.</dd>
+      <dt>Panel</dt><dd>data/interim: wayback/listings.parquet, aws_history/*.parquet, skypilot_history/*/*.parquet; 35,733 rows (docs/coverage.md). Validation in docs/research_log.md and data/interim/validation_sample.csv.</dd>
+      <dt>Tests</dt><dd>272 test functions across 19 test files; the last recorded run had no failures.</dd>
+      <dt>This note</dt><dd>All three figures and the repricing counts were derived from the panel with polars (reports-src/gpu-rental-prices/_work/describe.py). The 6-of-44 figure is from docs/proposal_review.md and checked against the sampled table in docs/probe_unlisted_sources.md.</dd>
+    </dl>
+  </div>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 20 · November 2026 · Set in Charter, Archivo Black and Courier New. Built with AI assistance (Claude Code), as the project's research log records; research decisions are the author's.</div>
+</section>
+
+</body>
+</html>

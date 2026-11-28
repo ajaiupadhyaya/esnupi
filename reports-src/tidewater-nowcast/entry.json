@@ -1,0 +1,41 @@
+{
+  "id": "tidewater-nowcast",
+  "title": "Tidewater shipping nowcast",
+  "reportTitle": "Tidewater: A Pre-registered Shipping Nowcast",
+  "year": "2026",
+  "role": "Nowcast design · Point-in-time data audit · Systems engineering",
+  "blurb": "A pre-registered nowcast of Maersk's quarterly volume and freight-rate growth from IMF PortWatch port and chokepoint data, with a point-in-time audit and C, C++ and OCaml replay.",
+  "wallText": [
+    "Tidewater is a research platform for one question that can be answered wrong: can container shipping activity, observed while a quarter is still running, estimate Maersk's reported Ocean loaded volume and freight-rate growth better than repeating last quarter's growth? It draws on IMF PortWatch daily port calls for 19 candidate ports and transit counts for six chokepoints from January 2019, plus live AIS from two regional streams. The test was written into the project's first commit, before the history was loaded: a fixed ridge regression against a naive baseline, with no tuning.",
+    "The audit is the main result so far. Every record carries the day it happened and the moment it was captured, and the project's point-in-time query returns nothing at any of the 28 historical decision times, because the whole panel was captured on 8 October 2026. Any retrospective score must therefore be labelled revision-exposed. The registered design can score at most eight quarters per target, and none of the 56 issuer-derived target rows has yet cleared admission review.",
+    "The engineering is further along: hashed, resumable captures into a DuckDB vintage warehouse, a forecast ledger that refuses late or look-ahead records, and a paper-replay layer with a C risk gate, a C++20 engine and an independent OCaml auditor. All 81 Python tests pass. No model has been fitted to real data and no forecast has been scored; that belongs to a later edition."
+  ],
+  "tags": ["Nowcasting", "Pre-registration", "Shipping data", "Point-in-time", "Maersk"],
+  "tools": ["Python", "DuckDB", "scikit-learn", "C", "C++20", "OCaml", "React"],
+  "status": "ongoing",
+  "links": [],
+  "report": {
+    "src": "/reports/tidewater-nowcast.pdf",
+    "date": "November 2026",
+    "pages": 10,
+    "title": "Tidewater: A Pre-registered Shipping Nowcast",
+    "abstract": "Tidewater asks whether public IMF PortWatch port and chokepoint activity can estimate the YoY growth in Maersk's Ocean loaded volume and freight rate better than repeating last quarter's figure. This pre-registration and data audit comes before any answer: the 53,808 port-day and 17,004 chokepoint-day panel is complete from 2019 but was captured on 8 October 2026, so none of it was visible at the 28 historical decision times. The registered ridge-versus-baseline test can score at most eight quarters per target. No forecast has been scored."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/tidewater-nowcast/chokepoints.webp",
+      "alt": "Six small line charts of daily container transits from 2019 to October 2026: Bab el-Mandeb and Suez drop sharply in December 2023 as the Cape of Good Hope triples, and the Strait of Hormuz falls to near zero in 2026.",
+      "caption": "Container transits per day at six chokepoints, 28-day mean, IMF PortWatch 2019–2026.",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/tidewater-nowcast/port_heatmap.webp",
+      "alt": "Heat map of year-on-year change in quarterly container port calls for 19 Asian and European ports from 2020 to 2026Q3, orange for falls and blue for rises.",
+      "caption": "YoY change in container port calls, 19 candidate ports, 2020Q1–2026Q3.",
+      "layout": "wide"
+    }
+  ],
+  "notes": "Source: the GitHub repo holds no data (data/ is gitignored), so every panel number was recomputed from the ignored data folder of the author's local working copy (same commit, a20fe5f, 8 Oct 2026), copied read-only into _work/. A fresh clone on 4 Nov 2026 held no sealed forecast; if one was sealed later, update the Status box on page 8 and finding 1. No Bloomberg data exists in the project (docs/bloomberg_pull.md is only a request plan), so the report has none. The baseline MAE (3.13 pp volume, 28.35 pp rate on the eight scorable folds) was computed by me from audit-only targets and is labelled as the bar to beat, not a result; remove it if you see it as an early look at the evaluation folds. The 2026Q3 port-call description (17 of 19 ports below a year earlier) is descriptive and caveated, but Maersk reports Q3 on 5 Nov, so check the framing. The Hormuz attribution rests on the project's own source notes, not on independent verification. Re-runs: 81/81 Python tests passed; native ctest 2/2 passed with sanitizers, but the OCaml checks were not re-run (no ocamlopt installed), so 3/3 is the project's record. The plan was in the first commit (7 Oct 23:53 UTC). PortWatch pulls had started 1–2 minutes earlier, so the report says 'before the daily history was loaded' (00:03 UTC). Privacy: README server, SSH, IP and path details omitted; the collector is described only as running on a rented cloud server, without the provider's name; the HANDOFF's personal details omitted. HANDOFF.md is written for an autonomous coding agent, so the colophon carries one AI-assistance line."
+}

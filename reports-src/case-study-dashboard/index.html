@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Applied Financial Math for Decision-Making — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="Five client decisions (annuities, fund returns, capital budgeting, bonds and money-market yields) solved, re-derived and published as an interactive dashboard.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Case Study Dashboard"; }
+  .stats.five .stat__value { font-size: 15pt; }
+  .stats.five .stat { padding-right: 8pt; }
+  .stats.five .stat + .stat { padding-left: 8pt; }
+  td.win { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0004</span><span>October 2026</span></div>
+  <h1 class="cover__title long">Applied Financial Math for Decision-Making</h1>
+  <p class="cover__subtitle">Five client decisions (annuities, fund returns, capital budgeting, bonds and money-market yields) solved, re-derived and published as an interactive dashboard.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>This report documents a course case study set at a fictional wealth manager, Dynamic Wealth Management, and the dashboard built to present it. Each of the five answers was recomputed here from the course workbook and matches the dashboard to rounding error. Plan C, a growing perpetuity worth $500,000, beats two fixed annuities. The OceanBlue fund's time-weighted return (9.16%) exceeds its money-weighted return (8.11%). Facility Type B has the highest NPV ($1.72M). Bond C pays the highest current yield (7.85%), and Investment C the highest effective annual yield (20.71%). The Case 1 winner depends on an input conflict in the course materials. At the $15,000 first payment the brief states, Plan A wins.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 04</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">The project is a submission for a course on applied financial mathematics. The student plays a senior advisor at Dynamic Wealth Management, a fictional New York firm, and answers five client questions from a supplied Excel workbook. The work went beyond the workbook: a small TypeScript engine solves every case, a web dashboard presents the answers, and a four-page LaTeX memo is typeset from the same computed numbers.</p>
+
+  <div class="stats five" style="--cols:5">
+    <div class="stat"><div class="stat__value">$500,000</div><div class="stat__label">Case 1 · PV of Plan C, the growing perpetuity</div></div>
+    <div class="stat"><div class="stat__value">9.16%</div><div class="stat__label">Case 2 · OceanBlue TWRR (MWRR 8.11%)</div></div>
+    <div class="stat"><div class="stat__value">$1.72M</div><div class="stat__label">Case 3 · NPV of facility Type B at 12%</div></div>
+    <div class="stat"><div class="stat__value">7.85%</div><div class="stat__label">Case 4 · current yield of Bond C</div></div>
+    <div class="stat"><div class="stat__value">20.71%</div><div class="stat__label">Case 5 · effective annual yield of Investment C</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>All five answers reproduce.</strong> Every case was recomputed for this report directly from the workbook cells and matches the dashboard's stored results to within rounding error (10<sup>−8</sup> relative or better).</li>
+      <li><strong>The Case 1 winner rests on a disputed input.</strong> The brief gives Plan C a $15,000 first payment, the dashboard uses $20,000, and the workbook's cash-flow cells compound $20,000 at 3%. Plan C wins at $20,000 but loses to Plan A at $15,000. The break-even first payment is $15,340.</li>
+      <li><strong>The robust answers are robust.</strong> Type B beats Type A at every positive discount rate, not just at 12%, and Type C has no IRR at all. Investment C ranks first on every yield measure.</li>
+      <li><strong>Some rankings are artefacts of the metric.</strong> All three bonds are priced to the same 7% yield, so current yield ranks them by coupon alone. Holding-period yield ranks Investment B above A; annualising reverses that order.</li>
+    </ol>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> The five decisions.</caption>
+      <thead><tr><th>Case</th><th>Client and question</th><th>Measure</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Mr. Thompson: which of three annuity plans to take</td><td>Present value at 6%</td><td>Plan C, $500,000 (dashboard inputs)</td></tr>
+        <tr><td>2</td><td>Emma and David Brooks: how OceanBlue Fund performed</td><td>MWRR and TWRR</td><td>TWRR 9.16% exceeds MWRR 8.11%</td></tr>
+        <tr><td>3</td><td>James Mercer, Orion Technologies: which facility to build</td><td>NPV and IRR at 12%</td><td>Type B: NPV $1.72M, IRR 21.66%</td></tr>
+        <tr><td>4</td><td>Andrew Thompson: which bond has the highest current yield</td><td>Price and current yield at 7%</td><td>Bond C: $1,018.51, 7.85%</td></tr>
+        <tr><td>5</td><td>Lisa Moore: which money-market instrument to buy</td><td>HPY, EAY, MMY</td><td>Investment C: EAY 20.71%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Clients, funds and companies are all fictional, and every input comes from the course materials. Nothing here is investment advice. The value of the work is in how it is done: each answer comes from one engine, is checked against the workbook, and appears in the dashboard and the memo as the same number.</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Case 1 · Valuing three annuities</h2>
+  <p>Mr. Thompson has an inheritance and three plans to choose from. Plan A pays $30,000 a year for 25 years. Plan B pays $50,000 a year for 15 years, starting at the end of year 11. Plan C is a growing perpetuity whose payments rise 2% a year. The course fixes the discount rate at 6% and asks for present values.</p>
+  <div class="eq">PV<sub>A</sub> = A · [1 − (1 + r)<sup>−N</sup>] / r &nbsp;&nbsp;&nbsp; PV<sub>B</sub> = PV<sub>annuity</sub>(A, 15, r) / (1 + r)<sup>10</sup> &nbsp;&nbsp;&nbsp; PV<sub>C</sub> = C / (r − g)<span class="lbl">(1)</span></div>
+  <p>At 6%, Plan A is worth $383,500.68 and Plan B $271,163.46. Discounting the workbook's explicit year-by-year cash-flow rows gives the same two values, so the closed forms and the sheet agree. Plan B's larger payments do not make up for ten years of waiting: it is worth less than Plan A at every discount rate from 3% to 10%.</p>
+
+  <h3>The Plan C input conflict</h3>
+  <p>The course materials disagree about Plan C. The case text, and the description cell on the workbook's own Case 1 sheet (D4), give an initial payment of $15,000 growing 2%. The sheet's cash-flow row starts at $20,000 and grows each cell by a factor of 1.03 (E21:J21). The dashboard and memo use a third combination, $20,000 growing 2%, which matches neither source exactly. The dashboard states that the Excel sheet models $20,000 growing 2%, but the sheet's own formulas grow at 3%.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> Plan C under each reading of the inputs, at r = 6%. Plan A = $383,500.68; Plan B = $271,163.46.</caption>
+      <thead><tr><th>Source of the Plan C inputs</th><th class="num">First payment</th><th class="num">Growth</th><th class="num">PV of Plan C</th><th>Best plan</th></tr></thead>
+      <tbody>
+        <tr><td>Case brief; workbook text cell D4</td><td class="num">$15,000</td><td class="num">2%</td><td class="num">$375,000</td><td class="win">A</td></tr>
+        <tr class="hl"><td>Dashboard and memo (used for the published answer)</td><td class="num">$20,000</td><td class="num">2%</td><td class="num">$500,000</td><td class="win">C</td></tr>
+        <tr><td>Workbook cash-flow cells E21:J21</td><td class="num">$20,000</td><td class="num">3%</td><td class="num">$666,667</td><td class="win">C</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Break-evens against Plan A at 6%: first payment $15,340.03 at 2% growth; growth 2.089% at a $15,000 first payment.</div>
+  </div>
+
+  <figure>
+    <img src="fig/case1_pv.svg" alt="Line chart of present value against discount rate from 3% to 10% for Plans A, B and two versions of Plan C. Plan C at $20,000 lies above Plan A until about 8.5%; Plan C at $15,000 crosses below Plan A near 5.9%.">
+    <figcaption><b>Figure 1.</b> Present value against discount rate. Plan C at $20,000 (solid) beats Plan A for any rate below 8.53%. At the brief's $15,000 (dashed) it wins only below 5.86%, just under the course's 6%.<span class="src">Source: case-study workbook, sheet “Case 1”; recomputed for this report (derived.json, case1).</span></figcaption>
+  </figure>
+  <p>The published answer is Plan C, and both the memo and the dashboard report the $15,000 alternative alongside it. The sensitivity shows how close the call is. A first payment just $340 above the brief's figure, or growth 0.09 points faster, would tie Plan C with Plan A. The recommendation depends on which reading of the inputs the grader takes, not on the valuation method.</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>Case 2 · Money-weighted versus time-weighted return</h2>
+  <p>Emma and David Brooks are considering the OceanBlue Fund and want its past performance measured two ways. The workbook gives five years of assets under management and net returns. Investors are assumed to add or withdraw money at the start of each year, so each year's net flow is that year's opening AUM minus the previous year's closing value.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 3.</b> OceanBlue Fund, $ millions. Net cash flow is from the investor's side: negative means money paid in.</caption>
+      <thead><tr><th>Year</th><th class="num">Opening AUM</th><th class="num">Net return</th><th class="num">Closing value</th><th class="num">Net cash flow at start of year</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="num">75.00</td><td class="num">+20%</td><td class="num">90.00</td><td class="num">−75.00</td></tr>
+        <tr><td>2</td><td class="num">105.00</td><td class="num">−5%</td><td class="num">99.75</td><td class="num">−15.00</td></tr>
+        <tr><td>3</td><td class="num">55.00</td><td class="num">+10%</td><td class="num">60.50</td><td class="num">+44.75</td></tr>
+        <tr><td>4</td><td class="num">65.00</td><td class="num">+20%</td><td class="num">78.00</td><td class="num">−4.50</td></tr>
+        <tr><td>5</td><td class="num">85.00</td><td class="num">+3%</td><td class="num">87.55</td><td class="num">−7.00</td></tr>
+        <tr><td>End</td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num">+87.55</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Matches the course's sanity check: cash flows of −$75M and −$15M in the first two periods.</div>
+  </div>
+  <div class="eq">0 = Σ<sub>t</sub> CF<sub>t</sub> / (1 + MWRR)<sup>t</sup> &nbsp;&nbsp;&nbsp;&nbsp; TWRR = [Π<sub>t</sub> (1 + R<sub>t</sub>)]<sup>1/5</sup> − 1<span class="lbl">(2)</span></div>
+  <p>The time-weighted return is 9.16% a year. It links the five yearly returns geometrically (cumulative growth 55.0%) and is what the manager earned per dollar, whenever the dollar arrived. The money-weighted return, the internal rate of return on the investors' own cash flows, is 8.11%, which is 1.05 points lower. These cash flows change sign three times, so more than one IRR is possible in principle. A scan of rates from −90% to 1,000% finds only one root, so the 8.11% figure is unambiguous.</p>
+
+  <figure>
+    <img src="fig/case2_returns.svg" alt="Two bar charts by year. Left: opening AUM of 75, 105, 55, 65 and 85 million dollars. Right: net returns of +20%, −5%, +10%, +20% and +3%, with reference lines at TWRR 9.16% and MWRR 8.11%.">
+    <figcaption><b>Figure 2.</b> The fund held the most capital, $105M, in its one losing year (−5%) and the least, $55M, going into a +10% year. Money-weighting penalises that timing; time-weighting ignores it.<span class="src">Source: case-study workbook, sheet “Case 2”; recomputed for this report (derived.json, case2).</span></figcaption>
+  </figure>
+  <p>The gap is about timing, not skill. The investors had their largest balance in the fund during year 2, its only loss, and then withdrew $44.75M before a +10% year. The TWRR suits judging the manager. The MWRR is closer to what these investors actually experienced. The memo answers the case's question directly: the time-weighted return is the higher of the two.</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Case 3 · Choosing a semiconductor facility</h2>
+  <p>Orion Technologies' CIO, James Mercer, is choosing between three facility designs with different capital outlays. The opportunity cost of capital is 12%. The cash flows come from the workbook.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 4.</b> Facility cash flows ($M), NPV at 12% and IRR.</caption>
+      <thead><tr><th>Type</th><th class="num">t = 0</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th><th class="num">NPV at 12%</th><th class="num">IRR</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td class="num">−9.0</td><td class="num">4</td><td class="num">3</td><td class="num">3</td><td class="num">3</td><td class="num">1</td><td class="num">1.572</td><td class="num">20.01%</td></tr>
+        <tr class="hl"><td>B</td><td class="num">−7.0</td><td class="num">2</td><td class="num">3</td><td class="num">3</td><td class="num">2</td><td class="num">2</td><td class="num">1.719</td><td class="num">21.66%</td></tr>
+        <tr><td>C</td><td class="num">−4.3</td><td class="num">10</td><td class="num">−6</td><td class="num">−2</td><td class="num">—</td><td class="num">—</td><td class="num">−1.578</td><td class="num">none</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="eq">NPV(k) = Σ<sub>t</sub> CF<sub>t</sub> / (1 + k)<sup>t</sup> &nbsp;&nbsp;&nbsp;&nbsp; NPV(IRR) = 0<span class="lbl">(3)</span></div>
+  <figure>
+    <img src="fig/case3_npv.svg" alt="NPV profiles from 0% to 30%. Types A and B start at 5 million dollars at 0% and fall, crossing zero at 20.01% and 21.66%; B stays above A throughout. Type C is negative everywhere.">
+    <figcaption><b>Figure 3.</b> NPV profiles. Types A and B return the same undiscounted $5M, so their profiles meet at 0%. Above it, B leads at every rate. Type C never reaches zero.<span class="src">Source: case-study workbook, sheet “Case 3”; recomputed for this report (derived.json, case3).</span></figcaption>
+  </figure>
+  <p>The recommendation is Type B, and it is robust. B has the highest NPV and the highest IRR, so the two rules agree. Its NPV exceeds A's at every positive discount rate tested, from 0.05% to 100%, so the choice does not depend on the 12% hurdle. B also needs $2M less up front: per dollar invested it creates $0.25 of NPV, against A's $0.17. Type C should be rejected. Its cash flows change sign twice and have no IRR. Its NPV is negative at every discount rate, peaking at −$0.88M near 58%. The dashboard marks its IRR “N/A”, which is correct and not a solver failure. One of its labels, “Non-unique / N/A”, overstates the case: there is not more than one IRR, there is none.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Case 4 · Three bonds at a 7% market rate</h2>
+  <p>Andrew Thompson wants fixed income and is choosing between three $1,000 bonds. Bond A pays a 6% annual coupon for four years, Bond B 4% semiannually for three years, and Bond C 8% quarterly for two years. Each is priced by discounting its coupons and face value at the 7% market rate, divided by the coupon frequency <i>m</i>. Current yield is the annual coupon divided by price.</p>
+  <div class="eq">P = Σ<sub>i=1…nm</sub> (c·F/m) / (1 + y/m)<sup>i</sup> + F / (1 + y/m)<sup>nm</sup> &nbsp;&nbsp;&nbsp;&nbsp; CY = c·F / P<span class="lbl">(4)</span></div>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 5.</b> Prices and yields at a 7% nominal market rate.</caption>
+      <thead><tr><th>Bond</th><th class="num">Coupon</th><th class="num">Payments</th><th class="num">Price</th><th>Trades at</th><th class="num">Current yield</th><th class="num">Effective annual yield</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td class="num">6%, annual</td><td class="num">4 × $60</td><td class="num">$966.13</td><td>discount</td><td class="num">6.21%</td><td class="num">7.00%</td></tr>
+        <tr><td>B</td><td class="num">4%, semiannual</td><td class="num">6 × $20</td><td class="num">$920.07</td><td>discount</td><td class="num">4.35%</td><td class="num">7.12%</td></tr>
+        <tr class="hl"><td>C</td><td class="num">8%, quarterly</td><td class="num">8 × $20</td><td class="num">$1,018.51</td><td>premium</td><td class="num">7.85%</td><td class="num">7.19%</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Effective annual yield (1 + 0.07/m)<sup>m</sup> − 1 is computed for this report; the case asks only for price and current yield.</div>
+  </div>
+  <figure>
+    <img src="fig/case4_price.svg" alt="Price against market discount rate from 3% to 11% for the three bonds. Each curve crosses par where the discount rate equals its coupon; at 7%, Bond C sits above par and A and B below.">
+    <figcaption><b>Figure 4.</b> Price–yield curves. Each bond trades at par where the market rate equals its coupon rate. At 7%, only Bond C, with an 8% coupon, sits above par. Bond A's longer maturity gives it the steepest curve.<span class="src">Source: case-study workbook, sheet “Case 4”; recomputed for this report (derived.json, case4).</span></figcaption>
+  </figure>
+  <p>Bond C has the highest current yield at 7.85%, the answer the case asks for. The result needs one qualification. All three bonds are priced off the same 7% nominal rate, so held to maturity each earns that same 7% nominal yield. Current yield ignores the pull to par, so it ranks them by coupon alone. C's high coupon comes with a $18.51 premium that is lost by maturity. B's low coupon comes with a $79.93 discount that is earned back. On an effective annual basis, C's quarterly compounding is worth slightly more (7.19%) than A's annual payment (7.00%).</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Case 5 · Money-market yields</h2>
+  <p>Lisa Moore is choosing between three $1,000 discount instruments with different prices and maturities. The case asks for three yield measures.</p>
+  <div class="eq">HPY = (P<sub>1</sub> − P<sub>0</sub>) / P<sub>0</sub> &nbsp;&nbsp;&nbsp; EAY = (1 + HPY)<sup>365/t</sup> − 1 &nbsp;&nbsp;&nbsp; MMY = HPY × 360 / t<span class="lbl">(5)</span></div>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 6.</b> Holding-period, effective annual and money-market yields.</caption>
+      <thead><tr><th>Investment</th><th class="num">Price</th><th class="num">Days to maturity</th><th class="num">HPY</th><th class="num">EAY</th><th class="num">MMY</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td class="num">$960</td><td class="num">90</td><td class="num">4.17%</td><td class="num">18.00%</td><td class="num">16.67%</td></tr>
+        <tr><td>B</td><td class="num">$950</td><td class="num">140</td><td class="num">5.26%</td><td class="num">14.31%</td><td class="num">13.53%</td></tr>
+        <tr class="hl"><td>C</td><td class="num">$940</td><td class="num">120</td><td class="num">6.38%</td><td class="num">20.71%</td><td class="num">19.15%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Investment C ranks first on every measure, with an effective annual yield of 20.71%. A and B are where the choice of measure matters. B's holding-period yield (5.26%) beats A's (4.17%), but it takes 140 days to earn against A's 90. Once annualised, the order flips: A yields 18.00% and B 14.31% on an EAY basis. EAY compounds over a 365-day year and MMY scales simply over a 360-day year, so the two annualised measures differ in level, but they give the same ranking. Only an annualised measure compares instruments of different maturities fairly.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>The dashboard</h2>
+  <p>The answers are published through a small monorepo, with a web application and a quantitative library side by side.</p>
+  <ul>
+    <li><strong>Quant engine.</strong> Pure TypeScript functions for annuities, return measurement, capital budgeting, bond pricing and money-market yields, with Newton iteration for IRR. The web app carries a mirrored copy so that its bundle is self-contained.</li>
+    <li><strong>Pipeline.</strong> An ingest script fingerprints the course workbook and writes its inputs to JSON. A verification script recomputes all five cases and writes them to results.json and to LaTeX macros, so the memo is typeset from the computed values instead of retyped ones. A third script pulls a macroeconomic snapshot from FRED: 10- and 2-year Treasury yields, the federal funds rate, CPI, unemployment and the BBB corporate yield. That data is context only and never enters a calculation.</li>
+    <li><strong>Interface.</strong> A Next.js 15 application (React 19, Tailwind 4, Recharts) with pages for an overview, each case, the quant library, macro and policy context, the memo, methods and the submission package. Case 1 has its own panel, which shows the $15,000 and $20,000 readings of Plan C side by side.</li>
+    <li><strong>Build.</strong> Continuous integration installs dependencies, runs ingest, verification and the macro fetch, then builds the site on every push.</li>
+  </ul>
+  <p>The dashboard repeats the workbook's numbers without adding anything to them. There are no sliders for the discount rate or growth assumptions, and no automated tests. The verification script re-implements the formulas and reports what it computes, but asserts nothing. The ingest step does not read the workbook's cells either: it records the file's hash and writes inputs transcribed by hand. Those transcriptions match the sheets for Cases 2–5, and for Case 1 they follow the reading in Table 2. There is one small display error: the overview page computes the 2s10s spread in percentage points but labels it in basis points.</p>
+</section>
+
+<section>
+  <h2><span class="n">08</span>Limitations</h2>
+  <ul>
+    <li><strong>Textbook inputs.</strong> All five cases use inputs supplied by the course. Clients, OceanBlue Fund and Orion Technologies are fictional, and no real fund, issuer or portfolio data is involved.</li>
+    <li><strong>Case 1 depends on an input choice.</strong> Three conflicting sources specify Plan C, and the published winner holds under two of them. The dashboard's note describes the workbook as growing at 2%, but the sheet's cells grow at 3%.</li>
+    <li><strong>Narrow metrics, by design.</strong> Case 4 asks for current yield, which ignores the gain or loss to par, and its prices use a nominal per-period rate (7%/m). Case 5's EAY and MMY use different day-count bases. Each answer is correct for the question asked, but none of them is a full investment comparison.</li>
+    <li><strong>Verification without tests.</strong> The engine has no unit tests. Agreement with the workbook rests on hand-transcribed inputs and on the independent recomputation in this report, which reproduced every published figure.</li>
+    <li><strong>A frozen snapshot.</strong> The macro data is a May 2026 snapshot, and the repository's whole history falls on a single day, 22 May 2026.</li>
+  </ul>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>ajaiupadhyaya/case-study, commit 0c0e13c, 22 May 2026. A monorepo with apps/web (the dashboard), packages/quant (the engine), scripts/ and memo/.</dd>
+    <dt>Inputs</dt><dd>“Dynamic Wealth Management (DWM).xlsx”, five sheets “Case 1”–“Case 5” (SHA-256 prefix cd5b7a8979ee9894, matching the dashboard's ingest record). Case prompts are in case1.md–case4.md; case4.md holds both Case 4 and Case 5.</dd>
+    <dt>Results file</dt><dd>data/processed/results.json, written by scripts/verify-cases.mjs; it also generates memo/generated/results.tex for the four-page memo.</dd>
+    <dt>This report</dt><dd>Every case was recomputed in Python from the workbook cells and asserted equal to results.json. Derived here: Plan C variants and break-evens, the PV and NPV profiles, the IRR-uniqueness scan, the Type C maximum NPV, NPV per dollar invested, effective annual bond yields and the yield rankings. All four figures come from these computations.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 04 · October 2026 · Set in Charter, Archivo Black and Courier New.</div>
+</section>
+
+</body>
+</html>

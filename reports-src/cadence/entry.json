@@ -1,0 +1,63 @@
+{
+  "id": "cadence",
+  "title": "Cadence: habits and calories, on device",
+  "reportTitle": "Cadence",
+  "year": "2026",
+  "role": "Design systems · iOS engineering · Data modelling",
+  "blurb": "An on-device SwiftUI habit and calorie tracker built on one strict design rule: interface chrome is achromatic, and colour appears only where it encodes data.",
+  "wallText": [
+    "Cadence tracks habits, food, water, activity and weight on one iPhone, with nothing sent anywhere. Its design system, Control Surface, splits the palette into neutral chrome tokens and hued data tokens, generated in light and dark from one table. No view uses a colour literal, and measured here the chrome greys carry at most a sixth of the chroma of the least saturated data colour.",
+    "The components behave like instruments. Each habit is a seven-tick strip with today rightmost and tappable, the calorie dial stays graphite until you go over budget, and readouts use compressed numerals that never reflow. SwiftData stores schedules flattened into queryable fields and hues by name, so the palette can grow without a migration.",
+    "Streak and energy logic are pure functions that never call a rest day a failure and never promise a goal date, and all 72 tests passed in the saved runs. The app was never shipped: it has no App Store build, widget or sync, and two light-mode data hues fall below the WCAG 3:1 guideline for graphics."
+  ],
+  "tags": [
+    "iOS",
+    "Design systems",
+    "SwiftData",
+    "Accessibility",
+    "AI-assisted"
+  ],
+  "tools": [
+    "Swift",
+    "SwiftUI",
+    "SwiftData",
+    "Swift Charts",
+    "HealthKit",
+    "Swift Testing",
+    "Figma",
+    "Python"
+  ],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/cadence.pdf",
+    "date": "November 2026",
+    "pages": 7,
+    "title": "Cadence",
+    "abstract": "An on-device iPhone habit and calorie tracker, 9,744 lines of Swift, built on a design system whose rule is that chrome is achromatic and colour is data. Tokens are generated from one table and no view uses a colour literal; measured here, chrome greys carry an OKLCH chroma of at most 0.019 against at least 0.110 for data hues. Streak and energy logic are pure, tested functions, and all 72 tests passed. It was never shipped, and two light-mode data hues fall below WCAG's 3:1 graphics guideline."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/cadence/02-today.webp",
+      "alt": "Cadence Today screen: a graphite tick dial reading 1,737 kcal left, with eaten, burned and target figures, macro bars and habit strips.",
+      "caption": "Today: the calorie dial stays graphite until you go over budget (demo data)",
+      "layout": "tall"
+    },
+    {
+      "kind": "image",
+      "src": "/work/cadence/03-habits.webp",
+      "alt": "Cadence Habits screen: five habits each with a strip of seven coloured ticks, today's tick at the right, on white panels.",
+      "caption": "Habits as seven-tick strips, today rightmost (demo data)",
+      "layout": "tall"
+    },
+    {
+      "kind": "image",
+      "src": "/work/cadence/03-insights.webp",
+      "alt": "Cadence Insights screen: a 30-day weight line toward a goal and a daily energy bar chart in black with two over-target days in colour.",
+      "caption": "Insights: colour marks only the days over target (demo data)",
+      "layout": "tall"
+    }
+  ],
+  "notes": "Tests: 72 @Test counted (matches README and inventory); two saved xcresult bundles from 9 Jul 2026 (iPhone 17 Pro simulator) show 72/72 passed; not re-run. Lines: 9,744 Swift in 57 app files + 710 in tests = 10,454 (the manifest's ~10.4k); the stat shows the exact figure rather than rounding up. Screenshots use the app's DEBUG demo seeder (fictional profile 'Alex', fixed seed), so no personal health data appears; checked all seven. Table 1 chroma and contrast values were computed for this brief from the token table in Tools/generate_colorsets.py, parsed as text and not executed (running it writes into the repo). Findings worth knowing: chrome greys are slightly cool rather than exactly neutral (OKLCH C up to 0.019), and in light mode dataAmber (carbs, 2.24:1) and dataCitron (2.61:1) fall below WCAG 1.4.11's 3:1 for graphical objects against chalk; the brief states both. A grep found no hued colour literals outside the token layer (only black shadows and a black camera background). The Figma file linked in the README was not opened or linked. Single commit (14 Aug 2026) of work dated 9 Jul; docs/CONTRACT.md is written for multiple coding agents editing in parallel, which the colophon discloses in one line. Status set to 'complete' (finished but never shipped); change to 'ongoing' if preferred."
+}

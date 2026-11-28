@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five Dollar Quant — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="What happens to ordinary quant strategies as starting capital falls from $50,000 to $5, under a model of retail execution costs, tested walk-forward on real ETF data.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Five Dollar Quant"; }
+  .verdict { margin: 0 0 12pt; padding: 9pt 12pt; border: 0.75pt solid var(--ink); font: 9.4pt/1.45 var(--sans); break-inside: avoid; }
+  .verdict b { display: block; margin-bottom: 3pt; font: 7.5pt/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
+  td.neg { color: #c2410c; }
+  td.fail { color: #c2410c; font-weight: 700; }
+  td.na { color: var(--muted); font-weight: 700; }
+  table.tight tbody td { padding-top: 2.6pt; padding-bottom: 2.6pt; }
+  tr.group td { padding-top: 7pt; font: 7pt/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border-bottom: 0.5pt solid var(--rule); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0009</span><span>November 2026</span></div>
+  <h1 class="cover__title">Five Dollar Quant</h1>
+  <p class="cover__subtitle">What happens to ordinary quant strategies as starting capital falls from $50,000 to $5: a retail friction model, a capital sweep and walk-forward tests on real ETF data.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>The project runs standard systematic strategies through a model of retail execution (bid-ask spread, SEC and FINRA fees with one-cent floors, a $1 minimum order and T+1 settlement) at five starting capitals from $5 to $50,000, on real daily ETF bars for 2016–2022. Holding is unaffected by size; trading is not. A z-score mean-reversion rule on SPY earns 3.67% a year out of sample at $50,000 and loses 2.06% a year at $5, because every sale pays at least two cents, 0.44% of a $4.50 position. Trend rules, which trade less, lose 0.4 to 1.6 points a year. A monthly 60/40 rebalance at $5 has 141 orders rejected and executes four trades in six years. No rule passes the project's deflated-Sharpe gate, and no measured Sharpe ratio can be told apart from zero over the 4.8-year test.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 26</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">How far do institutional research methods survive when the account is tiny? The project, a Python package called fdq, answers by simulation: one engine, one versioned friction model, and the same strategies at $5, $50, $500, $5,000 and $50,000. This report re-ran its three completed experiments from the repository's cached data, reproduced every saved figure exactly, and traces where the losses at $5 come from.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">−2.06%</div><div class="stat__label">Z-score reversion on SPY at $5, net CAGR out of sample (+3.67% at $50,000)</div></div>
+    <div class="stat"><div class="stat__value">46 bp</div><div class="stat__label">Round-trip friction on a $4.50 SPY position, against 2.3 bp on $45,000</div></div>
+    <div class="stat"><div class="stat__value">141</div><div class="stat__label">60/40 orders rejected at $5 over 72 monthly rebalances; 4 trades executed</div></div>
+    <div class="stat"><div class="stat__value">0.920</div><div class="stat__label">Highest deflated Sharpe ratio of the eight rules; the project's promotion gate is 0.95</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>Size does not matter for holding.</strong> Buy-and-hold SPY returned 11.02% a year from 2016 to 2022 at every tier. Its only cost at $5 was 0.045 cents of spread on one purchase.</li>
+      <li><strong>The fee floor is the mechanism.</strong> Each sale pays at least $0.01 in SEC fee and $0.01 in FINRA trading-activity fee. That is 44 basis points of a $4.50 position and under half a basis point of $45,000. Across eight rules, the return lost to it at $5 is 0.39–0.43 points per exit a year, close to that arithmetic.</li>
+      <li><strong>Mean reversion flips sign; trend bends.</strong> Z-score reversion on SPY goes from +3.67% at $50,000 to −2.06% at $5, and in a denser re-run turns positive between $10 and $15. Trend rules lose 0.4 to 1.6 points and stay positive, but all of them trail buy-and-hold over the same test period.</li>
+      <li><strong>Friction also corrupts the tuning.</strong> At $5 the in-sample ranking of the nine z-score settings changes, and the walk-forward picks settings that would have lost money even with no costs at all (−0.37% a year, against +3.81% for the settings chosen at $50,000).</li>
+      <li><strong>The $1 minimum protects the account.</strong> The 60/40 at $5 could not rebalance: 141 orders were refused and SPY drifted to 73% of the portfolio. It still earned 6.20%. Re-run without the minimum, its 82 sales pay $1.64 in fees and the return falls to 0.98%.</li>
+    </ol>
+  </div>
+  <p>None of this is evidence of an edge. The highest deflated Sharpe ratio is 0.920, below the 0.95 the project requires before paper trading, and no Sharpe ratio reaches the 1.14 needed to tell it from zero over the test. The finding is about cost: below about $15, the fixed cost of selling dominates any rule that trades more than a few times a year.</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Scope and grade of evidence</h2>
+  <p>Everything here is simulation on real historical prices. No order reached a broker, and no money, real or paper, was traded. The friction model is an assumption about retail execution, written down, versioned and unit-tested, but not calibrated against a broker's fills.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> The evidence streams and what each can and cannot show.</caption>
+      <thead><tr><th style="width:17%">Stream</th><th style="width:31%">Data</th><th style="width:20%">Grade</th><th>Supports</th></tr></thead>
+      <tbody>
+        <tr><td>EXP-001, benchmarks</td><td>Daily bars for SPY, QQQ, IWM, TLT, 1 Jun 2016 – 31 May 2022 (1,511 sessions)</td><td>Real data, deterministic simulation, one path</td><td>What size does to holding and to a monthly rebalance</td></tr>
+        <tr><td>EXP-002 and EXP-003, rules</td><td>Same bars; eight rule–ETF pairs with parameter grids; four walk-forward folds testing 11 Aug 2017 – 27 May 2022 (1,208 sessions)</td><td>Real data, out of sample within the development window; no holdout</td><td>How trading rules degrade with capital; deflated Sharpe, overfitting probability</td></tr>
+        <tr><td>Friction model</td><td>config/friction_v1.yaml, version 1.0.0</td><td>Model assumption</td><td>The cost mechanism. Not a measurement of any broker's costs</td></tr>
+        <tr><td>Re-runs for this report</td><td>Same code, data and seed, run in a scratch copy</td><td>Recomputed; reproduces every saved figure exactly</td><td>Cost decomposition, a 19-tier sweep, stress tests, overfitting at $50,000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><b>Planned, not built</b>The research plan also describes a machine-learning phase (logistic regression and LightGBM under purged k-fold cross-validation with an embargo), a hidden-Markov regime filter, cointegration pairs, a one-time test on locked 2024–2026 data, and an Alpaca paper-trading harness that would enforce a virtual $5 ledger. None of these exists in the repository: the <code>fdq/ml</code> and <code>fdq/paper</code> modules are placeholders. Alpaca appears here only as the source of historical bars. No result in this report depends on the unbuilt phases.</div>
+
+  <h2><span class="n">03</span>Data</h2>
+  <p>The cached data are daily bars for nine ETFs from Alpaca's historical data API, fetched on 9 June 2026 for 1 June 2016 to 1 June 2026 (2,514 sessions); the experiments use SPY, QQQ, IWM and TLT. Each file carries a provenance record marking it real, and the loader refuses data without one. VIX from FRED widens spreads by half when it is above 25, as it was on 16.5% of days in the development window. The plan splits the decade into that development window (June 2016 to May 2022), a validation window (to May 2024) and a locked test (to June 2026). All three experiments stay inside the first, so the other two remain available for a clean test.</p>
+  <p>Two choices lower every return here. The bars were requested without a dividend adjustment, and the cached “adjusted” close equals the raw close in every row, so returns are price returns. The engine also pays no interest on cash. Both apply equally at every tier, so they shift levels, not the comparison across tiers. Raw bars are vendor data and are not reproduced.</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Method</h2>
+  <h3>The engine</h3>
+  <p>The backtest is a daily loop over dollar positions, so fractional shares are allowed. A signal formed at the close of day <i>t</i> fills at the open of day <i>t</i> + 1. The engine keeps a 10% cash buffer, so a $5 account deploys at most $4.50. Sales are processed before purchases, sale proceeds settle the next business day, and purchases can use settled cash only. Positions are long-only.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 2.</b> Friction model v1.0.0, and what each component costs on the largest position a $5 and a $50,000 account can hold.</caption>
+      <thead><tr><th style="width:17%">Component</th><th style="width:43%">Rule</th><th class="num">On $4.50</th><th class="num">On $45,000</th></tr></thead>
+      <tbody>
+        <tr><td>Bid-ask spread</td><td>Full spread by ETF (SPY 2 bp; QQQ and TLT 3; IWM 4), half charged on each side; ×1.5 when VIX &gt; 25</td><td class="num">0.045¢ a side</td><td class="num">$4.50 a side</td></tr>
+        <tr><td>SEC fee, sales</td><td>0.00278% of proceeds, minimum $0.01</td><td class="num">$0.01 (22 bp)</td><td class="num">$1.25</td></tr>
+        <tr><td>FINRA TAF, sales</td><td>$0.000166 a share, minimum $0.01, maximum $8.30</td><td class="num">$0.01 (22 bp)</td><td class="num">≈ $0.025</td></tr>
+        <tr><td>Minimum order</td><td>Orders under $1.00 are rejected and counted</td><td class="num">Binds on rebalances</td><td class="num">Never binds</td></tr>
+        <tr><td>Settlement</td><td>T+1 cash account; buys from settled cash only</td><td class="num">—</td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">SPY figures; TAF at $45,000 assumes $300 a share. The SEC minimum binds below $360 of proceeds and the TAF minimum below 60 shares, so for every position a $5 to $500 account can hold, the two fees together cost a flat $0.02 a sale.</div>
+  </div>
+  <p>For a position of <i>N</i> dollars in an ETF priced at <i>P</i> with full spread <i>s</i>, the cost of buying and later selling it is</p>
+  <div class="eq">C(N) = s·N + max(0.01, 0.0000278·N) + max(0.01, min(8.30, 0.000166·N/P))<span class="lbl">(1)</span></div>
+  <p>For SPY that is 46.4 bp at $4.50, 6.4 bp at $45, 2.5 bp at $450 and 2.3 bp at $45,000. The spread term is proportional and cancels out of any comparison across tiers. The two floors are fixed in dollars and do not.</p>
+
+  <h3>Strategies</h3>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 3.</b> The strategies and their parameter grids. Every rule holds one ETF or cash.</caption>
+      <thead><tr><th style="width:20%">Family (ETFs)</th><th style="width:36%">Rule</th><th>Grid</th><th class="num">Settings</th></tr></thead>
+      <tbody>
+        <tr><td>Buy-and-hold (SPY, QQQ, IWM)</td><td>Buy on day one and hold</td><td>—</td><td class="num">1</td></tr>
+        <tr><td>60/40 (SPY/TLT)</td><td>Rebalance to 60/40 on the first session of each month</td><td>—</td><td class="num">1</td></tr>
+        <tr><td>MA crossover (SPY, QQQ)</td><td>Long while the fast moving average is above the slow one</td><td>fast {10, 20, 50} × slow {50, 100, 200}</td><td class="num">9</td></tr>
+        <tr><td>Donchian (SPY, QQQ)</td><td>Enter at an <i>N</i>-day high, exit at an <i>N</i>-day low</td><td><i>N</i> {20, 50}</td><td class="num">2</td></tr>
+        <tr><td>Z-score (SPY, IWM)</td><td>Enter when the rolling z-score of price ≤ −entry, exit when it reaches 0</td><td>window {5, 10, 20} × entry {1.0, 1.5, 2.0}</td><td class="num">9</td></tr>
+        <tr><td>RSI (SPY)</td><td>Enter when 14-day RSI ≤ low, exit at 70</td><td>low {20, 25, 30}</td><td class="num">3</td></tr>
+        <tr><td>Bollinger (SPY)</td><td>Enter at the 20-day mean − <i>k</i>σ, exit at the mean</td><td><i>k</i> {1, 2, 3}</td><td class="num">3</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Walk-forward validation</h3>
+  <p>The 1,511 development sessions are cut into five blocks of 302. Fold <i>k</i> trains on blocks 1 to <i>k</i> and tests on block <i>k</i> + 1, so the four test blocks run from 11 August 2017 to 27 May 2022. In each training window every setting is backtested at the capital being studied, net of friction, and the one with the best Sharpe ratio is traded in the next block. Each test block starts again from that capital, so a $5 account stays a $5 account; the four test segments are then chained. The rules use only trailing prices and there are no fitted labels spanning a fold boundary, so purging is not needed; a unit test checks that test dates always follow training dates.</p>
+
+  <h3>Statistics</h3>
+  <p>The deflated Sharpe ratio (Bailey and López de Prado) is the probability that the true Sharpe ratio exceeds the best one expected from <i>N</i> unskilled trials, given the skew γ<sub>3</sub> and kurtosis γ<sub>4</sub> of the <i>T</i> daily returns:</p>
+  <div class="eq">SR<sub>0</sub> = σ̂<sub>SR</sub> [ (1−γ) Φ<sup>−1</sup>(1 − 1/N) + γ Φ<sup>−1</sup>(1 − 1/(Ne)) ]<br>DSR = Φ( (SR − SR<sub>0</sub>) √(T−1) ⁄ √(1 − γ<sub>3</sub>SR + (γ<sub>4</sub>−1)SR²/4) )<span class="lbl">(2)</span></div>
+  <p>Here γ is the Euler–Mascheroni constant, and σ̂<sub>SR</sub> is the spread of the in-sample Sharpe ratios of the <i>N</i> grid settings, run over the whole development window at $5. The probability of backtest overfitting (PBO) uses combinatorially symmetric cross-validation: that same returns matrix is cut into 16 blocks, and for each of the 12,870 ways to split them in half, the code records whether the best setting on one half ranks below the median on the other. The minimum detectable Sharpe for <i>n</i> daily returns, one-sided at 5% with 80% power, is</p>
+  <div class="eq">MDS(n) = (z<sub>0.95</sub> + z<sub>0.80</sub>) · √(252 ⁄ n)<span class="lbl">(3)</span></div>
+  <p>which gives 3.52 for six months of forward trading, 2.49 for twelve, 1.76 for twenty-four and 1.14 for the 1,208-session test.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Results: the capital sweep</h2>
+  <p>Figure 1 and Table 4 show two shapes. Holding is flat: one purchase and no sales means the fee floors never apply, and a proportional spread cannot tell $5 from $50,000. Everything that trades bends down on the left. The bend begins below about $50 and is steep below $10, and it is steepest for the rule that trades most. Z-score reversion on SPY makes 95 trades over the test at $50,000; it is the only SPY rule whose sign flips, and in the dense re-run it crosses zero between $10 (−1.23%) and $15 (+1.02%).</p>
+  <p>Size is not the only thing that separates these rules from holding. Over the same test blocks, buy-and-hold SPY returns 10.70% a year at every tier. The best SPY rule, Donchian, returns 7.80% at $50,000, with a higher Sharpe ratio (0.79 against 0.66) and a shallower drawdown (−12.8% against −30.9%) because it sits in cash, which earns nothing in this engine, through part of each fall.</p>
+  <figure>
+    <img src="fig/sweep.svg" alt="Net annual return against starting capital on a log scale from $2 to $50,000 for three SPY rules. Donchian and moving-average crossover are flat near 7.4–7.8% above $50 and dip at small capital; z-score reversion falls from 3.67% to −2.06% at $5 and crosses zero between $10 and $15.">
+    <figcaption><b>Figure 1.</b> Net compound annual return over the four walk-forward test blocks against starting capital, for three SPY rules. Dots are the five saved tiers. Lines join a 19-tier re-run from $2 to $50,000 done for this report with the same code, data and seed; it reproduces the five saved tiers exactly. Each tier re-selects its own parameters, which is why the z-score line moves in steps. The dashed line is buy-and-hold SPY over the same test blocks, recomputed here.<span class="src">Source: capitallimits/experiments/EXP-002, EXP-003/results/summary.json; re-run in five-dollar-quant/_work/sweep.json.</span></figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 4.</b> Net compound annual return by starting capital, as saved by the three experiments.</caption>
+      <thead><tr><th>Strategy</th><th class="num">$5</th><th class="num">$50</th><th class="num">$500</th><th class="num">$5,000</th><th class="num">$50,000</th><th class="num">Lost at $5</th></tr></thead>
+      <tbody>
+        <tr class="group"><td colspan="7">EXP-001 · whole development window, 2016–2022</td></tr>
+        <tr><td>Buy-and-hold SPY</td><td class="num">11.02%</td><td class="num">11.02%</td><td class="num">11.02%</td><td class="num">11.02%</td><td class="num">11.02%</td><td class="num">0.00</td></tr>
+        <tr><td>Buy-and-hold QQQ</td><td class="num">17.42%</td><td class="num">17.42%</td><td class="num">17.42%</td><td class="num">17.42%</td><td class="num">17.42%</td><td class="num">0.00</td></tr>
+        <tr><td>Buy-and-hold IWM</td><td class="num">7.51%</td><td class="num">7.51%</td><td class="num">7.51%</td><td class="num">7.51%</td><td class="num">7.51%</td><td class="num">0.00</td></tr>
+        <tr><td>60/40 SPY/TLT, monthly</td><td class="num">6.20%</td><td class="num">6.20%</td><td class="num">6.29%</td><td class="num">6.32%</td><td class="num">6.32%</td><td class="num">0.12</td></tr>
+        <tr class="group"><td colspan="7">EXP-002 · trend, walk-forward test blocks, 2017–2022</td></tr>
+        <tr><td>MA crossover SPY</td><td class="num">5.78%</td><td class="num">7.31%</td><td class="num">7.38%</td><td class="num">7.39%</td><td class="num">7.39%</td><td class="num">1.61</td></tr>
+        <tr><td>Donchian SPY</td><td class="num">6.96%</td><td class="num">7.72%</td><td class="num">7.80%</td><td class="num">7.80%</td><td class="num">7.80%</td><td class="num">0.84</td></tr>
+        <tr><td>MA crossover QQQ</td><td class="num">10.57%</td><td class="num">11.21%</td><td class="num">11.27%</td><td class="num">11.28%</td><td class="num">11.28%</td><td class="num">0.71</td></tr>
+        <tr><td>Donchian QQQ</td><td class="num">10.77%</td><td class="num">11.17%</td><td class="num">11.21%</td><td class="num">11.21%</td><td class="num">11.22%</td><td class="num">0.45</td></tr>
+        <tr class="group"><td colspan="7">EXP-003 · mean reversion, walk-forward test blocks, 2017–2022</td></tr>
+        <tr class="hl"><td>Z-score SPY</td><td class="num neg">−2.06%</td><td class="num">3.31%</td><td class="num">3.65%</td><td class="num">3.67%</td><td class="num">3.67%</td><td class="num">5.73</td></tr>
+        <tr><td>RSI SPY</td><td class="num">2.07%</td><td class="num">2.84%</td><td class="num">2.92%</td><td class="num">2.92%</td><td class="num">2.92%</td><td class="num">0.85</td></tr>
+        <tr><td>Bollinger SPY</td><td class="num">1.19%</td><td class="num">1.32%</td><td class="num">1.43%</td><td class="num">1.44%</td><td class="num">1.44%</td><td class="num">0.25</td></tr>
+        <tr><td>Z-score IWM</td><td class="num neg">−5.12%</td><td class="num neg">−2.81%</td><td class="num neg">−2.47%</td><td class="num neg">−2.45%</td><td class="num neg">−2.45%</td><td class="num">2.67</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">“Lost at $5” is the $50,000 figure minus the $5 figure, in percentage points. Over the same test blocks, buy-and-hold returns 10.70% (SPY), 15.63% (QQQ) and 6.24% (IWM), recomputed for this report.</div>
+  </div>
+
+</section>
+
+<section>
+  <h2><span class="n">06</span>Results: the mechanisms</h2>
+  <h3>The fee floor</h3>
+  <figure>
+    <img src="fig/friction.svg" alt="Left: round-trip cost in basis points against position size on log axes, falling from about 200 bp at $1 to 46 bp at $4.50, 6.4 bp at $45 and 2.5 bp at $450, then flattening at the 2 bp spread. Right: for eight strategies, return lost to the fee floor at $5 against exits per year, lying close to a line of 0.44 points per exit.">
+    <figcaption><b>Figure 2.</b> Left: round-trip cost on SPY from equation (1). Right: for each walk-forward rule at $5, the annual return lost when the fee floors are switched on, holding the chosen parameters fixed, against the number of sales a year. The dashed line is the arithmetic of a $0.02 charge on a $4.50 position. Points fall slightly below it, mostly because positions are sized on current equity, which grows above $5.<span class="src">Source: capitallimits/config/friction_v1.yaml; component re-runs in five-dollar-quant/_work/replication.json.</span></figcaption>
+  </figure>
+  <p>The two regulatory fees are tiny in dollars, but each has a one-cent minimum, so every sale by a small account pays $0.02. On the $4.50 a $5 account can hold, that is 44 basis points per exit. A $50 account pays 4.4 bp and a $500 account 0.5 bp. To isolate this, the walk-forward rules were re-run at $5 with their saved parameters, first with spread only and then with the fees added. The return lost is 0.39 to 0.43 points per exit a year for all eight rules. The spread costs at most 0.08 points. The $1 minimum and the settlement rule cost nothing for these single-ETF rules, because every order is the whole $4.50 position.</p>
+
+  <h3>Where the z-score rule's 5.7 points go</h3>
+  <p>The gap between +3.67% and −2.06% (Figure 3) has two parts, and their sizes depend on the order in which they are taken. Held at the parameters chosen at $50,000, the rule exits 47 times in the test; moving it to $5 costs about four points (3.67% to −0.29%), almost all of it fee floor. The $5 pipeline does not get that far, because friction also changes what wins in training. At $5 the fast settings that lead at $50,000 turn negative in sample, the walk-forward moves to slower, rarer entries (41 trades instead of 95), and those settings lose money out of sample even with no costs (−0.37%). The tuning step, run honestly under friction, did not rescue the strategy. It selected noise.</p>
+  <figure>
+    <img src="fig/zscore.svg" alt="Left: grouped bars of net return for parameters chosen at $50,000 (3.81% without friction, 3.67% at $50,000, −0.29% at $5) and at $5 (−0.37%, −0.42%, −2.06%). Right: in-sample Sharpe ratios of nine z-score settings at $50,000 and $5; at $5 most fall below zero and their order changes.">
+    <figcaption><b>Figure 3.</b> Z-score reversion on SPY. Left: out-of-sample return for the parameters each pipeline chose, traded without friction, at $50,000 and at $5. Right: in-sample Sharpe ratio of each setting over 2016–2022 at both tiers, sorted by the $50,000 value. * The 5-day, 2.0 setting can never trade: with five observations a z-score cannot exceed 4/√5 ≈ 1.79.<span class="src">Source: saved fold parameters in capitallimits/experiments/EXP-003/results/summary.json; re-runs in five-dollar-quant/_work/replication.json.</span></figcaption>
+  </figure>
+
+  <h3>The 60/40 and the $1 minimum</h3>
+  <p>A 60/40 rebalance at $5 is a stream of orders worth a few cents (Figure 4, Table 5). The $1 minimum refuses them, so the account executed its two opening purchases, one sale of SPY in April 2021 and one purchase of TLT in January 2022, and otherwise drifted. SPY rose to 73.3% of invested assets in March 2021, against a peak of 64.3% at $50,000. The cost was risk, not return: the Sharpe ratio fell from 0.70 to 0.64 and the drawdown deepened from −17.5% to −19.5%, while the annual return slipped only from 6.32% to 6.20%. Below $2.78 the TLT leg is itself under $1 and the portfolio cannot be built at all.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 5.</b> The 60/40 by starting capital, June 2016 – May 2022 (EXP-001).</caption>
+      <thead><tr><th>Capital</th><th class="num">CAGR</th><th class="num">Sharpe</th><th class="num">Max drawdown</th><th class="num">Trades</th><th class="num">Rejected</th><th class="num">Total friction</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>$5</td><td class="num">6.20%</td><td class="num">0.64</td><td class="num">−19.50%</td><td class="num">4</td><td class="num">141</td><td class="num">2.1¢</td></tr>
+        <tr><td>$50</td><td class="num">6.20%</td><td class="num">0.69</td><td class="num">−17.57%</td><td class="num">48</td><td class="num">121</td><td class="num">51.7¢</td></tr>
+        <tr><td>$500</td><td class="num">6.29%</td><td class="num">0.70</td><td class="num">−17.51%</td><td class="num">129</td><td class="num">80</td><td class="num">$1.51</td></tr>
+        <tr><td>$5,000</td><td class="num">6.32%</td><td class="num">0.70</td><td class="num">−17.50%</td><td class="num">143</td><td class="num">70</td><td class="num">$3.46</td></tr>
+        <tr><td>$50,000</td><td class="num">6.32%</td><td class="num">0.70</td><td class="num">−17.50%</td><td class="num">144</td><td class="num">70</td><td class="num">$23.08</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">The 70 rejections at $5,000 and $50,000 are an engine artefact: a sale fills at the bid, leaves the position a few cents short of target, and the follow-up top-up order of under $1 is refused. They vanish when the spread is set to zero. At $5, all 141 are real rebalancing orders below $1 (72 sales, 69 purchases).</div>
+  </div>
+  <figure>
+    <img src="fig/balanced.svg" alt="Left: trades executed rise from 1 at $2 to 144 at $50,000 while rejected orders fall from 143 to 70, crossing near $150. Right: SPY share of the 60/40 portfolio by month; the $50,000 account stays near 60%, the $5 account drifts up to 73% in early 2021.">
+    <figcaption><b>Figure 4.</b> The monthly 60/40 SPY/TLT rebalance. Left: trades executed and orders rejected over 72 rebalances, across 19 starting capitals (dots: saved tiers). Right: SPY as a share of invested assets at month-end, reconstructed from each account's trade list.<span class="src">Source: capitallimits/experiments/EXP-001/results/summary.json; re-runs in five-dollar-quant/_work/sweep.json and replication.json.</span></figcaption>
+  </figure>
+  <p>The minimum looks like a constraint but acts as protection. In a re-run at $5 with the minimum removed and the fees kept, the account rebalances every month, makes 82 sales and pays $1.64 in fee floors, a third of its starting capital. Its return falls to 0.98% a year and its Sharpe ratio to 0.15. With no friction at all it would have earned 6.33%.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Robustness and limitations</h2>
+  <h3>Overfitting and statistical power</h3>
+  <p>The overfitting statistics (Table 6) separate the grids more than the tiers. The moving-average grids have PBO above 0.7 at both tiers: the in-sample winner usually ranks in the bottom half out of sample. Z-score on IWM is worse at $5 (0.914), where the only setting with a non-negative in-sample Sharpe is one that never trades. The Donchian PBOs look benign but rest on two settings, so the statistic can take only coarse values. Above all, no Sharpe ratio in the study, at any tier, reaches the 1.14 needed to distinguish it from zero over the test, and a forward run of the kind the plan describes would need 1.76 over two years.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 6.</b> Validation statistics for the eight walk-forward rules. DSR and PBO at $5 are the saved values; PBO at $50,000 was computed for this report.</caption>
+      <thead><tr><th>Rule</th><th class="num">Settings</th><th class="num">Sharpe $5</th><th class="num">Sharpe $50k</th><th class="num">DSR $5</th><th class="num">DSR $50k</th><th class="num">PBO $5</th><th class="num">PBO $50k</th></tr></thead>
+      <tbody>
+        <tr><td>MA crossover SPY</td><td class="num">9</td><td class="num">0.55</td><td class="num">0.67</td><td class="num">0.637</td><td class="num">0.731</td><td class="num neg">0.725</td><td class="num neg">0.708</td></tr>
+        <tr><td>Donchian SPY</td><td class="num">2</td><td class="num">0.71</td><td class="num">0.79</td><td class="num">0.889</td><td class="num">0.917</td><td class="num">0.253</td><td class="num">0.335</td></tr>
+        <tr><td>MA crossover QQQ</td><td class="num">9</td><td class="num">0.66</td><td class="num">0.70</td><td class="num">0.705</td><td class="num">0.731</td><td class="num neg">0.777</td><td class="num neg">0.731</td></tr>
+        <tr><td>Donchian QQQ</td><td class="num">2</td><td class="num">0.76</td><td class="num">0.79</td><td class="num">0.911</td><td class="num">0.920</td><td class="num">0.240</td><td class="num">0.323</td></tr>
+        <tr><td>Z-score SPY</td><td class="num">9</td><td class="num neg">−0.08</td><td class="num">0.33</td><td class="num">0.231</td><td class="num">0.568</td><td class="num">0.552</td><td class="num">0.462</td></tr>
+        <tr><td>RSI SPY</td><td class="num">3</td><td class="num">0.22</td><td class="num">0.27</td><td class="num">0.575</td><td class="num">0.624</td><td class="num">0.500</td><td class="num">0.447</td></tr>
+        <tr><td>Bollinger SPY</td><td class="num">3</td><td class="num">0.21</td><td class="num">0.18</td><td class="num">0.548</td><td class="num">0.515</td><td class="num">0.585</td><td class="num">0.634</td></tr>
+        <tr><td>Z-score IWM</td><td class="num">9</td><td class="num neg">−0.31</td><td class="num neg">−0.08</td><td class="num">0.138</td><td class="num">0.289</td><td class="num neg">0.914</td><td class="num">0.626</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">The saved reports list 36, 8 or 12 “trials”: settings × four folds. The DSR deflates over the settings only. The project's promotion rule requires DSR above 0.95; none qualifies.</div>
+  </div>
+  <figure>
+    <img src="fig/power.svg" alt="Dot plot of out-of-sample Sharpe ratios for eight rules at $5 and $50,000, all between −0.31 and 0.79, with dashed reference lines at 1.14, 1.76 and 2.49 marking the minimum Sharpe detectable over the test, a 24-month and a 12-month forward run.">
+    <figcaption><b>Figure 5.</b> Out-of-sample Sharpe ratio of each rule at $5 (orange) and $50,000 (blue), against the minimum detectable Sharpe from equation (3) for the 1,208-session test and for forward runs of 24 and 12 months.<span class="src">Source: capitallimits/experiments/EXP-002, EXP-003/results/summary.json; fdq/validation/power.py.</span></figcaption>
+  </figure>
+
+  <h3>Stress</h3>
+  <p>The plan asks for every headline result at two and five times modelled friction. EXP-001 ran the stress at $5 without saving it; EXP-002 and EXP-003 did not run it. Re-run here with full re-selection, five-times friction moves z-score SPY from −2.06% to −2.24% at $5 and from 3.67% to 3.23% at $50,000, and moves no trend rule by more than 0.15 points. The band is narrow at $5 because the multiplier scales only the spread. The friction notes say all components scale, but the code leaves the fee floors, the cost that binds at $5, unstressed.</p>
+
+  <h3>Limitations</h3>
+  <ul>
+    <li><strong>Price returns, idle cash.</strong> No dividends and no interest. Both lower levels at every tier, and the cash drag penalises the rules that are often flat.</li>
+    <li><strong>Assumed costs.</strong> Spreads are static per ETF, not historical quotes. The 2024–26 fee schedule is applied to 2016–22, when the SEC rate differed. The fee minimums approximate a broker's rounding and have not been checked against statements.</li>
+    <li><strong>One window, no holdout.</strong> All results come from the development window, one price path and one seed. The validation and locked windows are unused.</li>
+    <li><strong>Restarted folds.</strong> Each test block restarts at the tier's capital. That keeps a $5 account at $5, but a real account would compound into a larger tier.</li>
+    <li><strong>Statistics at $5 only.</strong> The saved PBO and the DSR trial spread come from the $5 run and are reused for every tier.</li>
+    <li><strong>Dead settings.</strong> Two grid points never trade (z-score 5-day with entry 2.0; MA 50/50) but still count as trials.</li>
+    <li><strong>Small code inconsistencies.</strong> The friction config labels its spreads “half-spread” while the code halves them again, so SPY pays 1 bp a side. A good-faith-violation check exists but is never called; settled-cash-only buying makes violations impossible anyway.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">08</span>What would settle it</h2>
+  <p>The capital result is mechanical and will not change much with more data: a fixed fee per sale is a tax on turnover that scales inversely with account size. What remains open is whether any rule earns enough to pay it. Four steps would test that. Scale the fee floors in the stress test, and model the broker's actual rounding. Rebuild the data with dividends and cash interest. Run the surviving trend rules once on the locked 2024–2026 window, at $5 and at $50,000. Then use paper trading for what it can show: with a best backtest Sharpe of 0.79 against a two-year detection threshold of 1.76, a forward run cannot confirm an edge, but it can measure how far simulated fills and fees differ from a broker's.</p>
+  <p>The same arithmetic sets a bar for the planned machine-learning phase. A model that trades as often as the z-score rule, about ten exits a year, must earn more than four points a year before costs just to break even at $5.</p>
+</section>
+
+<section class="appendix major">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>capitallimits (package fdq 0.1.0), commit 652474c, 1 Sep 2026; 17 commits from 9 Jun 2026. The working tree was clean when read.</dd>
+    <dt>Results files</dt><dd>experiments/EXP-001 (9 Jun 2026), EXP-002 and EXP-003 (30 Jun 2026): config.yaml, results/summary.json, report.md and per-tier equity curves.</dd>
+    <dt>Market data</dt><dd>data/raw/*.parquet: Alpaca daily bars for nine ETFs, 1 Jun 2016 – 1 Jun 2026, fetched 9 Jun 2026, each with a provenance sidecar; macro.parquet from FRED. Not redistributed.</dd>
+    <dt>Code</dt><dd>fdq/frictions/emulator.py and config/friction_v1.yaml; fdq/backtest/engine.py; fdq/validation/ (walkforward, dsr, pbo, power, bootstrap); fdq/experiment/runner.py.</dd>
+    <dt>Verification</dt><dd>The repository's 50 tests passed on a copy on 4 Nov 2026 (Python 3.12). Its CI runs ruff, mypy in strict mode, pytest and a smoke backtest.</dd>
+    <dt>This report</dt><dd>All three experiments were re-run from the cached bars with the unchanged engine, friction config and seed. Every saved return, Sharpe ratio, DSR, PBO, trade count and rejection count was reproduced exactly; charts.py asserts each match. New here: the component decomposition, the 19-tier sweep, buy-and-hold over the test blocks, the stress runs for EXP-002 and EXP-003, PBO at $50,000, rejection reasons and the 60/40 drift. Every figure was drawn for this report.</dd>
+  </dl>
+  <h3>Definitions</h3>
+  <dl>
+    <dt>Tier</dt><dd>Starting capital of a simulated account: $5, $50, $500, $5,000 or $50,000.</dd>
+    <dt>CAGR</dt><dd>Compound annual growth rate of the equity curve, with 252 sessions a year.</dd>
+    <dt>Sharpe ratio</dt><dd>Mean daily return over its standard deviation, times √252, with no risk-free rate.</dd>
+    <dt>Exit</dt><dd>An executed sale. Each one pays the $0.02 fee floor at small tiers.</dd>
+    <dt>DSR</dt><dd>Deflated Sharpe ratio: the probability that the true Sharpe ratio exceeds the best expected from the number of settings tried (equation 2).</dd>
+    <dt>PBO</dt><dd>Probability of backtest overfitting: the share of cross-validation splits in which the in-sample best setting ranks below the median out of sample.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 26 · November 2026 · Set in Charter, Archivo Black and Courier New. The project's design notes and commit history record that its code was written with AI assistance (Claude).</div>
+</section>
+
+</body>
+</html>

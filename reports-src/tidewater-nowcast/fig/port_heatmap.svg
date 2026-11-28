@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="461.113063pt" height="233.576pt" viewBox="0 0 461.113063 233.576" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-04T20:32:09.467492</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 233.576 
+L 461.113063 233.576 
+L 461.113063 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 82.393438 197.928 
+L 362.761437 197.928 
+L 362.761437 2.88 
+L 82.393438 2.88 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g clip-path="url(#p3cd08412b3)">
+    <image xlink:href="data:image/png;base64,
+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" id="image0e3570a26b" transform="scale(1 -1) translate(0 -194.4)" x="82.08" y="-3.176" width="280.8" height="194.4"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m4b06c57ae6" d="M 0 0 
+L 0 3 
+" style="stroke: #5a5f6b; stroke-width: 0.6"/>
+      </defs>
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="87.585437" y="197.928" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 6.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="87.585437" y="210.9016" transform="rotate(-0 87.585437 210.9016)">2020</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="129.121437" y="197.928" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 6.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="129.121437" y="210.9016" transform="rotate(-0 129.121437 210.9016)">2021</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="170.657437" y="197.928" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 6.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="170.657437" y="210.9016" transform="rotate(-0 170.657437 210.9016)">2022</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="212.193437" y="197.928" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 6.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="212.193437" y="210.9016" transform="rotate(-0 212.193437 210.9016)">2023</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="253.729437" y="197.928" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 6.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="253.729437" y="210.9016" transform="rotate(-0 253.729437 210.9016)">2024</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="295.265437" y="197.928" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 6.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="295.265437" y="210.9016" transform="rotate(-0 295.265437 210.9016)">2025</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="336.801437" y="197.928" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 6.8px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="336.801437" y="210.9016" transform="rotate(-0 336.801437 210.9016)">2026</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_8"/>
+     <g id="text_8">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="11.154442" transform="rotate(-0 78.893438 11.154442)">Tanjung Pelepas</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_9"/>
+     <g id="text_9">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="21.420126" transform="rotate(-0 78.893438 21.420126)">Singapore</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_10"/>
+     <g id="text_10">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="31.685811" transform="rotate(-0 78.893438 31.685811)">Shanghai</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_11"/>
+     <g id="text_11">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="41.951495" transform="rotate(-0 78.893438 41.951495)">Shanghai (Yangshan)</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_12"/>
+     <g id="text_12">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="52.217179" transform="rotate(-0 78.893438 52.217179)">Ningbo</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_13"/>
+     <g id="text_13">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="62.482863" transform="rotate(-0 78.893438 62.482863)">Yantian</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_14"/>
+     <g id="text_14">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="72.748547" transform="rotate(-0 78.893438 72.748547)">Cai Mep</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_15"/>
+     <g id="text_15">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="83.014232" transform="rotate(-0 78.893438 83.014232)">Saigon</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_16"/>
+     <g id="text_16">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="93.279916" transform="rotate(-0 78.893438 93.279916)">Cat Lai (Saigon New Port)</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_17"/>
+     <g id="text_17">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="103.5456" transform="rotate(-0 78.893438 103.5456)">Hai Phong</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_18"/>
+     <g id="text_18">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="113.811284" transform="rotate(-0 78.893438 113.811284)">Guangzhou (Nansha)</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_19"/>
+     <g id="text_19">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="124.076968" transform="rotate(-0 78.893438 124.076968)">Shekou (Shenzhen)</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_20"/>
+     <g id="text_20">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="134.342653" transform="rotate(-0 78.893438 134.342653)">Qingdao Port</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_21"/>
+     <g id="text_21">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="144.608337" transform="rotate(-0 78.893438 144.608337)">Xiamen</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_22"/>
+     <g id="text_22">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="154.874021" transform="rotate(-0 78.893438 154.874021)">Port Klang</text>
+     </g>
+    </g>
+    <g id="ytick_16">
+     <g id="line2d_23"/>
+     <g id="text_23">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="165.139705" transform="rotate(-0 78.893438 165.139705)">Laem Chabang</text>
+     </g>
+    </g>
+    <g id="ytick_17">
+     <g id="line2d_24"/>
+     <g id="text_24">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="175.405389" transform="rotate(-0 78.893438 175.405389)">Tanjung Priok</text>
+     </g>
+    </g>
+    <g id="ytick_18">
+     <g id="line2d_25"/>
+     <g id="text_25">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="185.671074" transform="rotate(-0 78.893438 185.671074)">Rotterdam</text>
+     </g>
+    </g>
+    <g id="ytick_19">
+     <g id="line2d_26"/>
+     <g id="text_26">
+      <text style="font-size: 6.6px; font-family: 'Helvetica Neue'; text-anchor: end; fill: #5a5f6b" x="78.893438" y="195.936758" transform="rotate(-0 78.893438 195.936758)">Algeciras</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_27">
+    <path d="M 82.393438 64.474105 
+L 362.761437 64.474105 
+" clip-path="url(#p3cd08412b3)" style="fill: none; stroke: #ffffff; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_28">
+    <path d="M 82.393438 105.536842 
+L 362.761437 105.536842 
+" clip-path="url(#p3cd08412b3)" style="fill: none; stroke: #ffffff; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_29">
+    <path d="M 82.393438 146.599579 
+L 362.761437 146.599579 
+" clip-path="url(#p3cd08412b3)" style="fill: none; stroke: #ffffff; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_30">
+    <path d="M 82.393438 177.396632 
+L 362.761437 177.396632 
+" clip-path="url(#p3cd08412b3)" style="fill: none; stroke: #ffffff; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 6.4px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #5a5f6b" x="366.125854" y="36.041853" transform="rotate(-0 366.125854 36.041853)">Asian hubs</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 6.4px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #5a5f6b" x="366.125854" y="87.370274" transform="rotate(-0 366.125854 87.370274)">Vietnam</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 6.4px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #5a5f6b" x="366.125854" y="128.433011" transform="rotate(-0 366.125854 128.433011)">China, secondary</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 6.4px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #5a5f6b" x="366.125854" y="164.362905" transform="rotate(-0 366.125854 164.362905)">SE Asian feeders</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 6.4px; font-family: 'Helvetica Neue'; text-anchor: start; fill: #5a5f6b" x="366.125854" y="190.027116" transform="rotate(-0 366.125854 190.027116)">Europe (control)</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_3">
+    <path d="M 367.513438 217.206 
+L 448.297438 217.206 
+L 448.297438 212.2164 
+L 367.513438 212.2164 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_8">
+     <g id="line2d_31">
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="367.513438" y="217.206" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_32">
+      <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="367.513438" y="229.418" transform="rotate(-0 367.513438 229.418)">≤−40%</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_32">
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="387.709437" y="217.206" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_33">
+      <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="387.709437" y="229.418" transform="rotate(-0 387.709437 229.418)">−20</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_33">
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="407.905438" y="217.206" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_34">
+      <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="407.905438" y="229.418" transform="rotate(-0 407.905438 229.418)">0</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_34">
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="428.101438" y="217.206" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_35">
+      <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="428.101438" y="229.418" transform="rotate(-0 428.101438 229.418)">+20</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_35">
+      <g>
+       <use xlink:href="#m4b06c57ae6" x="448.297438" y="217.206" style="fill: #5a5f6b; stroke: #5a5f6b; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_36">
+      <text style="font-size: 6px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="448.297438" y="229.418" transform="rotate(-0 448.297438 229.418)">≥+40%</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4"/>
+   <image xlink:href="data:image/png;base64,
+iVBORw0KGgoAAAANSUhEUgAAAHEAAAAHCAYAAAA/BaIMAAAAsElEQVR4nO2RURLDIAhEF9CeqIfq3XuBmkTtgCZae4I47ozDAxb8gN6vZ4Y4kDhABOQe0NxqzjdmB3hffOxAvvpYSk1zrYsYm3/YaT7dqTPMFstuBqhjrdveEu0R1781H5jKrDEPzIwYCTEBKQFHxMUaj5gvjmevRvWevXFW5372HI3DVvK9vrDljltdPZ/QvL1v9Brv6s1/PcbS7bWOOIHWESfQOuIEWkecQOuIuL++jBZ3V6WOb6oAAAAASUVORK5CYII=" id="image98f381c026" transform="scale(1 -1) translate(0 -5.04)" x="367.2" y="-211.68" width="81.36" height="5.04"/>
+   <g id="LineCollection_1"/>
+   <g id="text_37">
+    <text style="font-size: 6.4px; font-family: 'Helvetica Neue'; text-anchor: middle; fill: #5a5f6b" x="407.905438" y="209.2164" transform="rotate(-0 407.905438 209.2164)">Port calls, YoY</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p3cd08412b3">
+   <rect x="82.393438" y="2.88" width="280.368" height="195.048"/>
+  </clipPath>
+ </defs>
+</svg>

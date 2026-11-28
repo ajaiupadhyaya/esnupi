@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>News and Markets Dashboard — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A personal daily dashboard for news, markets and the economy, with a Quant Lab that backtests nine strategies, built and deployed in four days.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "News and Markets Dashboard"; }
+  .notes-list { counter-reset: n; list-style: none; padding-left: 0; }
+  .notes-list > li { counter-increment: n; position: relative; padding-left: 20pt; margin-bottom: 8pt; }
+  .notes-list > li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 1.5pt; font: 8pt/1 var(--mono); color: var(--blue); }
+  .arch__box { font-size: 7.4pt; }
+  .spec { break-inside: auto; }
+  .arch-row { margin: 10pt 0 2pt; font: 7.5pt/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  /* Layout schematic of the home screen */
+  .wire { margin: 12pt 0 6pt; padding: 8pt; background: #12151c; color: #c9cdd6; font: 7.4pt/1.35 var(--sans); break-inside: avoid; }
+  .wire .bar { display: flex; justify-content: space-between; padding: 4pt 6pt; border-bottom: 0.5pt solid #2b303b; font: 7pt/1.2 var(--mono); letter-spacing: .05em; color: #e6e8ee; }
+  .wire .ribbon { padding: 5pt 6pt; border-bottom: 0.5pt solid #2b303b; font: 7pt/1.3 var(--mono); color: #8a93a6; }
+  .wire .ribbon b { color: #6f8cff; font-weight: 400; margin-right: 6pt; }
+  .wire .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt; padding-top: 6pt; }
+  .wire .q { border: 0.5pt solid #2b303b; border-radius: 3pt; padding: 6pt 7pt; min-height: 0.95in; }
+  .wire .q h4 { margin: 0 0 4pt; font: 7pt/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #e6e8ee; }
+  .wire .q.dim { color: #6b7385; }
+  .wire .q.dim h4 { color: #8a93a6; }
+  td.k { font-family: var(--mono); font-size: 7.8pt; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0210</span><span>November 2026</span></div>
+  <h1 class="cover__title">News and Markets Dashboard</h1>
+  <p class="cover__subtitle">A personal daily dashboard for news, markets and the economy, with a Quant Lab that backtests nine strategies, designed, built and deployed in four days.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>A single-user dashboard for news, markets and economics, built between 20 and 23 May 2026 and deployed behind a password on Fly.io, Vercel and Supabase. A FastAPI backend fetches and pre-computes everything on a schedule, so the React front end never waits on a third-party API. It covers 20 FRED indicators, market data from Yahoo Finance, and 22 news feeds grouped into stories by local sentence embeddings. A Quant Lab runs nine strategies through walk-forward backtests and extends each equity curve every night. The repository holds 293 backend tests, 242 front-end unit tests and four end-to-end specs. CI passed on every run from May to June; re-run today, two quant tests fail after a pandas 3 change. Backtest results live only in the private database. The Quant Lab became the quant-trading project (report No. 07).</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 10</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">This is the dashboard its author opens every morning: one calm screen for the day's news, the economy and the markets, with depth behind every panel. It is built for a single user, and it was built with the same discipline as a team product: written specs, test-first plans, CI and a deployment runbook.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">293</div><div class="stat__label">Backend test functions; 291 pass on a re-run today</div></div>
+    <div class="stat"><div class="stat__value">242</div><div class="stat__label">Front-end unit tests in 73 files, plus 4 Playwright end-to-end specs</div></div>
+    <div class="stat"><div class="stat__value">4 days</div><div class="stat__label">From design spec to deployed Quant Lab: 259 commits, 20–23 May 2026</div></div>
+    <div class="stat"><div class="stat__value">11.5k</div><div class="stat__label">Lines of source: 5,327 Python and 6,175 TypeScript (tests excluded)</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>What it does</h3>
+    <ol>
+      <li><strong>One home, four domains.</strong> A briefing ribbon above a two-by-two grid of News, Politics, Economics and Finance panels, each opening onto a drill-down. Finance, Economics and News are complete. Politics and the AI briefing are placeholders the spec assigns to later phases.</li>
+      <li><strong>Never waits on a provider.</strong> A background scheduler refreshes the market overview every 10 minutes, news every 15 and economic series every 6 hours. API routes read stored, pre-computed data, so a slow or failing source never blocks the page.</li>
+      <li><strong>Groups news by meaning.</strong> Headlines from 22 feeds are embedded on the server with a small local model and clustered into stories, each with a source count, a development timeline and a place in a momentum beeswarm.</li>
+      <li><strong>Backtests honestly.</strong> The Quant Lab sweeps each strategy's parameters on three years of data, tests the winner on the next year, and stitches only those out-of-sample years into the curve it shows.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>The product</h2>
+  <p>The live app sits behind a password, and no screenshots of it were saved, so this section describes it from the design spec and the route components. The home follows the spec's layout A: an app bar with a ⌘K command palette, the briefing ribbon, then four equal panels. Each panel has a domain header, a hero chart and a short list. Clicking a panel or an item opens its drill-down.</p>
+  <figure>
+    <div class="wire" role="img" aria-label="Schematic of the home screen: app bar, daily briefing ribbon, and a two-by-two grid of News, Politics, Economics and Finance panels.">
+      <div class="bar"><span>NMD · date</span><span>Search ⌘K</span></div>
+      <div class="ribbon"><b>DAILY BRIEFING</b>Placeholder for the planned AI synthesis</div>
+      <div class="grid">
+        <div class="q"><h4>News</h4>Story clusters with source counts and freshness; beeswarm of story momentum</div>
+        <div class="q dim"><h4>Politics</h4>"Arriving in Phase 4" placeholder</div>
+        <div class="q"><h4>Economics</h4>Indicator tiles for inflation, jobs, growth and rates; release calendar; recession signals</div>
+        <div class="q"><h4>Finance</h4>Watchlist with sparklines, market breadth gauge, sector heatmap, index strip</div>
+      </div>
+    </div>
+    <figcaption><b>Figure 1.</b> Schematic of the home screen, drawn from the design spec and the shipped components (AppBar, BriefingRibbon, QuadrantGrid and the four domain panels). It is not a screenshot.<span class="src">Source: news-dashboard/docs/superpowers/specs/2026-05-20-news-dashboard-design.md §5; frontend/src/components/.</span></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> The seven routes and what each one shows. Every chart is a hand-built D3 component in a shared chart system (axes, scales, colours, motion) with its own unit test.</caption>
+      <thead><tr><th style="width:24%">Route</th><th>Contents</th></tr></thead>
+      <tbody>
+        <tr><td class="k">/</td><td>The four-panel home described above.</td></tr>
+        <tr><td class="k">/finance</td><td>Asset-class strip, indices grid, market chart, breadth internals, sector heatmap, top movers, returns table, watchlist.</td></tr>
+        <tr><td class="k">/finance/:symbol</td><td>Candlestick price chart with moving averages and Bollinger bands, volume, RSI and MACD panes, fundamentals grid.</td></tr>
+        <tr><td class="k">/economics/:seriesId</td><td>Full history for any of 20 FRED series, from real GDP growth and core CPI to the 10-year minus 2-year spread, with summary statistics.</td></tr>
+        <tr><td class="k">/news/:clusterId</td><td>One story: every source that carried it and a timeline of how it developed.</td></tr>
+        <tr><td class="k">/quant</td><td>Bento grid of the nine strategies in three groups (Classics, Benchmark, Alpha), with a hero equity chart and a leaderboard.</td></tr>
+        <tr><td class="k">/quant/strategy/:slug</td><td>Equity curve, drawdown, monthly-returns heatmap, parameter-sweep heatmap, positions, recent trades and a methodology note.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">03</span>How it is built</h2>
+  <p>The core rule, from the spec: <em>the frontend never waits on a third-party API.</em> Ingestion, computation and caching happen on a schedule in the backend; the browser only reads results.</p>
+  <dl class="spec">
+    <dt>Backend</dt><dd>Python 3.12, FastAPI, SQLAlchemy 2, APScheduler, httpx, pandas, statsmodels; fastembed for local ONNX embeddings; vectorbt and quantstats for backtests</dd>
+    <dt>Front end</dt><dd>Vite, React 19, TypeScript, Tailwind CSS 4, TanStack Query, React Router 7, D3 modules, Motion; 71 components</dd>
+    <dt>Data</dt><dd>Supabase Postgres in production, SQLite in tests; 20 FRED series; a 494-symbol equity universe plus five fixed pairs</dd>
+    <dt>Deployment</dt><dd>Backend on Fly.io as an always-on machine (the scheduler lives in-process) with a health check; front end on Vercel; backend deploys from GitHub Actions on changes to backend/</dd>
+    <dt>Process</dt><dd>Five design specs and thirteen implementation plans, written before the code; conventional-commit history</dd>
+  </dl>
+  <div class="arch" role="img" aria-label="Architecture: external sources feed provider adapters run by a scheduler, which write to Postgres; the analysis layer and quant engine compute results; FastAPI routes serve them to the React front end.">
+    <div class="arch__box"><b>Sources</b>Yahoo Finance (yfinance); FRED; 22 RSS feeds; an optional news API</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Scheduler</b>APScheduler in the API process: warm jobs every 10–15 min and 6 h; nightly bar refresh and forward step</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Analysis and quant</b>Pure functions: technicals, breadth, econ metrics, clustering; vectorbt engine with walk-forward harness</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Storage</b>Supabase Postgres via SQLAlchemy, with an in-memory TTL cache in front</div>
+    <div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>API and SPA</b>FastAPI routes behind a bearer token; Vite, React and TanStack Query on Vercel</div>
+  </div>
+  <p class="table-note" style="margin-bottom:10pt">Figure 2. Data flow. Schedules from backend/app/scheduler.py.</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+  <ol class="notes-list">
+    <li><strong>Clustering news without a paid API.</strong> Headlines are embedded with BAAI's bge-small-en-v1.5 through fastembed, an ONNX runtime that runs on the Fly machine itself; the model loads once, on first use. <span class="mono">cluster_articles</span> is a greedy single-link pass: each article, oldest first, joins the cluster whose closest member has cosine similarity of at least 0.60, or starts a new one. If embeddings are unavailable it falls back to grouping by normalised title. The earliest article represents the story, because it broke it.</li>
+    <li><strong>Walk-forward selection that cannot flatter itself.</strong> For each window the engine sweeps the strategy's grid on three years of data, picks the best Sharpe ratio, and runs that choice on the following year. Windows step forward six months, so test years overlap; <span class="mono">stitch_oos_equity</span> keeps the earlier window's values and rescales each new segment to start where the last ended. A smoke run on real SPY data exposed a subtler flaw: a combination that never traded had zero variance, so its Sharpe ratio came out infinite and won. Degenerate combinations are now dropped before ranking. Bollinger breakout had been choosing settings that produced no trades in any test year.</li>
+    <li><strong>A memory leak that froze a laptop.</strong> vectorbt's Portfolio objects hold reference cycles that survive between grid runs. On an 18-combination sweep over 494 symbols and 1,500 days, peak memory reached 2,334 MB; a 162-combination multi-factor sweep sent a 16 GB machine into swap. Dropping the reference and calling <span class="mono">gc.collect()</span> after each combination cost about 0.1 s and cut the peak to 639 MB, with identical numbers out.</li>
+    <li><strong>A bug the tests could not see.</strong> NVIDIA's split-adjusted historical volumes are 40 times their original figures, after its 4-for-1 and 10-for-1 splits, which pushes them past the 2.1 billion limit of a Postgres INTEGER. SQLite, used in tests, stores them anyway, so every test passed while production rejected the insert. The column became BIGINT, with an automatic migration on boot.</li>
+    <li><strong>A nightly track record that is safe to re-run.</strong> After the close, one job refreshes daily bars in batches and a second extends every strategy by exactly one day: signals use only data up to that date, fills include 5 bps of slippage, and positions, trades and equity are written in one transaction. The step is idempotent, and after an outage it catches up day by day, for up to 30 days.</li>
+  </ol>
+  <figure>
+    <img src="fig/walkforward.svg" alt="Thirteen horizontal bars, one per walk-forward window from 2015 to 2025. Each has a three-year light training segment followed by a one-year orange test segment, shifted six months later than the one above.">
+    <figcaption><b>Figure 3.</b> The windows the harness builds for a strategy with the default 2015 inception and 2025 live start: three years of training (light), one year of testing (orange), stepped every six months. Computed for this brief by calling the repository's own <span class="mono">build_walkforward_windows</span> on weekday dates.<span class="src">Source: news-dashboard/backend/app/quant/walkforward.py, orchestration.py (train 3, test 1, step 6).</span></figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Quality</h2>
+  <figure>
+    <img src="fig/tests.svg" alt="Bar chart of backend test functions by area: Quant Lab 124, platform 63, finance 40, economics 36, news 30.">
+    <figcaption><b>Figure 4.</b> Backend test functions by area, counted from the 51 test files. Strategies, the engine, costs, walk-forward, the runner and the routes each have their own file.<span class="src">Source: news-dashboard/backend/tests/.</span></figcaption>
+  </figure>
+  <ul>
+    <li><strong>Re-run.</strong> On a read-only copy with today's library versions, 291 of the 293 backend tests pass in 80 seconds. The two failures are the news-sentiment and macro-regime orchestration tests, which break on a pandas 3 change to date indexing. The requirements set minimum versions only, so a fresh install now pulls in pandas 3.</li>
+    <li><strong>CI.</strong> Three jobs run on every push: backend tests, front-end unit tests with a production build, and Playwright end-to-end tests in Chromium. GitHub records 19 CI runs: 17 passed, including every run from 20 May to 17 June. The 14 August run failed in the backend job, consistent with the same dependency drift. The front-end and end-to-end jobs passed.</li>
+    <li><strong>Known gaps.</strong> No lockfile or pinned versions for the backend. The equity universe is a static list of 494 tickers, so backtests carry survivorship bias, and the list includes some companies that are not S&amp;P 500 members. No backtest output was exported, so this brief reports no strategy results.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Status and limits</h2>
+  <p><strong>Deployed, private.</strong> The app runs on Fly.io and Vercel behind a single password; it is not linked here. Development ran from 20 to 23 May 2026, with one housekeeping commit in August.</p>
+  <ul>
+    <li><strong>Unfinished by plan.</strong> The spec's six phases ended at three domains plus the Quant Lab. Politics and the AI layer (daily briefing, "why this matters", cross-domain links) were never built; their panels say so.</li>
+    <li><strong>The Quant Lab moved on.</strong> On 23 May its author started quant-trading as a separate project that "takes the lessons from v1" and adds stricter research methodology and live-trading discipline. Three of its five strategies began as refinements of Quant Lab code. That project is report No. 07.</li>
+    <li><strong>Results not evidenced here.</strong> Equity curves and walk-forward tables exist only in the production database, so no performance figures appear in this brief.</li>
+  </ul>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Sources</h2>
+  <dl>
+    <dt>Repository</dt><dd>~/Documents/news-dashboard, main at 6508a82 (14 Aug 2026); 237 commits on main, 259 across all branches.</dd>
+    <dt>Read</dt><dd>README.md, DEPLOY.md, five specs and thirteen plans in docs/superpowers/; backend/app/ (scheduler, auth, cache, providers, analysis, quant); backend/tests/; frontend/src/ and e2e/; .github/workflows/; commit messages for d985776, ed0cc42 and 97b4e2a; CI history via the GitHub API.</dd>
+    <dt>This brief</dt><dd>Tests re-run on a copy of backend/ in a scratch folder with environment files excluded; Figure 3 computed with the repository's own function. No credentials or environment files were opened, and the live app was not accessed.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 10 · November 2026 · Set in Charter, Archivo Black and Courier New. 136 of the repository's 259 commits carry a Claude co-author trailer.</div>
+</section>
+
+</body>
+</html>

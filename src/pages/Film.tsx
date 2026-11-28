@@ -4,6 +4,7 @@ import { useRouteTransition } from "@/components/layout/RouteTransition";
 import { ResponsivePicture } from "@/components/ui/ResponsivePicture";
 import { buildFilmPhotoLibrary } from "@/photography/library";
 import { FilmLightbox } from "./FilmLightbox";
+import "@/styles/google-fonts.css";
 import "./film.css";
 
 /* Built once at module scope. `library.ts` runs an eager `import.meta.glob`, so

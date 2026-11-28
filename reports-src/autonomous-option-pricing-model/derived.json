@@ -1,0 +1,280 @@
+{
+ "pinned": {
+  "call": 9.413403383853016,
+  "put": 6.457956738703835,
+  "parity_residual": 0.0,
+  "call_r5": 10.450583572185565,
+  "greeks_call": {
+   "delta": 0.5987063256829237,
+   "gamma": 0.019333405840142464,
+   "vega": 38.66681168028493,
+   "theta": -5.380398043561674,
+   "rho": 50.457229184439356
+  },
+  "greeks_put": {
+   "delta": -0.4012936743170763,
+   "gamma": 0.019333405840142464,
+   "vega": 38.66681168028493,
+   "theta": -2.4690614429161495,
+   "rho": -46.58732417041146
+  }
+ },
+ "readme_example": {
+  "price": 2.0208134833877125,
+  "greeks": {
+   "delta": -0.14813756438741332,
+   "gamma": 0.00895763603221452,
+   "vega": 33.130982584903016,
+   "theta": -35.106769793061574,
+   "rho": -6.2539393707200865
+  },
+  "iv_at_mark_6_5": 0.2905962925153518
+ },
+ "greek_peaks": {
+  "T=1.0": {
+   "gamma_atm": 0.019333405840142464,
+   "vega_atm": 38.66681168028493,
+   "theta_atm": -5.380398043561674
+  },
+  "T=0.1": {
+   "gamma_atm": 0.06288150100121423,
+   "vega_atm": 12.576300200242844,
+   "theta_atm": -14.0906729659144
+  }
+ },
+ "fd_at_test_h": {
+  "delta": 6.66711130747899e-12,
+  "gamma": 3.5026829700579576e-10,
+  "vega": 1.246061813731103e-07
+ },
+ "fd_test_tol": {
+  "delta": 1e-05,
+  "gamma": 0.0001,
+  "vega": 0.001
+ },
+ "iv_roundtrip": {
+  "T=0.0822 vol=0.1": {
+   "max_abs_err": 2.361981110698963e-09,
+   "n_nan": 0,
+   "n": 81
+  },
+  "T=0.0822 vol=0.25": {
+   "max_abs_err": 2.4767291828542426e-09,
+   "n_nan": 0,
+   "n": 81
+  },
+  "T=0.0822 vol=0.6": {
+   "max_abs_err": 2.367458562524405e-09,
+   "n_nan": 0,
+   "n": 81
+  },
+  "T=1.0 vol=0.1": {
+   "max_abs_err": 2.3769839846421448e-09,
+   "n_nan": 0,
+   "n": 81
+  },
+  "T=1.0 vol=0.25": {
+   "max_abs_err": 1.8263763557069268e-09,
+   "n_nan": 0,
+   "n": 81
+  },
+  "T=1.0 vol=0.6": {
+   "max_abs_err": 1.6798230584313956e-09,
+   "n_nan": 0,
+   "n": 81
+  }
+ },
+ "iv_roundtrip_overall_max": 2.4767291828542426e-09,
+ "iv_roundtrip_total_nan": 0,
+ "iv_nan_cases": [],
+ "structures": {
+  "put": {
+   "legs": [
+    [
+     "put",
+     95.0,
+     1.0
+    ]
+   ],
+   "premium": 0.40416269667754356,
+   "premium_pct": 0.004041626966775435,
+   "pnl_at_70": -5.404162696677544,
+   "pnl_at_125": 24.595837303322455,
+   "floor_min_over_80_95": -5.404162696677544
+  },
+  "collar": {
+   "legs": [
+    [
+     "put",
+     95.0,
+     1.0
+    ],
+    [
+     "call",
+     105.0,
+     -1.0
+    ]
+   ],
+   "premium": -0.10518431674683804,
+   "premium_pct": -0.0010518431674683803,
+   "pnl_at_70": -4.894815683253162,
+   "pnl_at_125": 5.105184316746838,
+   "floor_min_over_80_95": -4.894815683253162
+  },
+  "put_spread": {
+   "legs": [
+    [
+     "put",
+     95.0,
+     1.0
+    ],
+    [
+     "put",
+     85.0,
+     -1.0
+    ]
+   ],
+   "premium": 0.4031916753945892,
+   "premium_pct": 0.004031916753945892,
+   "pnl_at_70": -20.403191675394588,
+   "pnl_at_125": 24.596808324605412,
+   "floor_min_over_80_95": -10.40319167539459
+  }
+ },
+ "overlay_design": {
+  "n": 756,
+  "event_start": 400,
+  "drop": -0.238,
+  "seed": 20260528,
+  "base_sd": 0.008,
+  "drift_annual": 0.1,
+  "crash": {
+   "days": 15,
+   "sd": 0.025
+  },
+  "grind": {
+   "days": 120,
+   "sd": 0.01
+  },
+  "event_return": {
+   "crash": -0.23800000000047805,
+   "grind": -0.23800000000021548
+  }
+ },
+ "overlay": {
+  "crash/put": {
+   "base_maxdd": -0.2812764530956938,
+   "hedged_maxdd": -0.13038851619279268,
+   "base_total": 0.33149285716847543,
+   "hedged_total": 0.4271357229241335,
+   "base_cvar": -0.020476109887734257,
+   "hedged_cvar": -0.01566587500658794,
+   "base_sharpe": 0.7456988853565456,
+   "hedged_sharpe": 1.058951619751225,
+   "premium_drag_annual": 0.02424959301334156,
+   "n_rolls": 36
+  },
+  "crash/collar": {
+   "base_maxdd": -0.2812764530956938,
+   "hedged_maxdd": -0.09650296803074587,
+   "base_total": 0.33149285716847543,
+   "hedged_total": 0.5432998718674171,
+   "base_cvar": -0.020476109887734257,
+   "hedged_cvar": -0.013773571657677392,
+   "base_sharpe": 0.7456988853565456,
+   "hedged_sharpe": 1.44906469718415,
+   "premium_drag_annual": -0.007467766871426526,
+   "n_rolls": 36
+  },
+  "crash/put_spread": {
+   "base_maxdd": -0.2812764530956938,
+   "hedged_maxdd": -0.2067360757664597,
+   "base_total": 0.33149285716847543,
+   "hedged_total": 0.3255003241755414,
+   "base_cvar": -0.020476109887734257,
+   "hedged_cvar": -0.017441908106972204,
+   "base_sharpe": 0.7456988853565456,
+   "hedged_sharpe": 0.802797018536425,
+   "premium_drag_annual": 0.02331568035374984,
+   "n_rolls": 36
+  },
+  "grind/put": {
+   "base_maxdd": -0.25941217074009026,
+   "hedged_maxdd": -0.24430438224450424,
+   "base_total": 0.1502816195049148,
+   "hedged_total": 0.09214242326294397,
+   "base_cvar": -0.01731463492108278,
+   "hedged_cvar": -0.01616258683017394,
+   "base_sharpe": 0.4216657695375803,
+   "hedged_sharpe": 0.301379614879571,
+   "premium_drag_annual": 0.020261016496054055,
+   "n_rolls": 36
+  },
+  "grind/collar": {
+   "base_maxdd": -0.25941217074009026,
+   "hedged_maxdd": -0.19836053968885137,
+   "base_total": 0.1502816195049148,
+   "hedged_total": 0.23061728950496185,
+   "base_cvar": -0.01731463492108278,
+   "hedged_cvar": -0.014230085846940889,
+   "base_sharpe": 0.4216657695375803,
+   "hedged_sharpe": 0.6950328866127419,
+   "premium_drag_annual": -0.007243248701304193,
+   "n_rolls": 36
+  },
+  "grind/put_spread": {
+   "base_maxdd": -0.25941217074009026,
+   "hedged_maxdd": -0.24424100412432137,
+   "base_total": 0.1502816195049148,
+   "hedged_total": 0.09224993093400258,
+   "base_cvar": -0.01731463492108278,
+   "hedged_cvar": -0.016165666003067476,
+   "base_sharpe": 0.4216657695375803,
+   "hedged_sharpe": 0.3016337482751104,
+   "premium_drag_annual": 0.020243098550875506,
+   "n_rolls": 36
+  }
+ },
+ "put_premium_pct_crash": {
+  "before": 0.0012133849133115766,
+  "first_after": 0.020908652282415202,
+  "max": 0.020908652282415202
+ },
+ "surface": {
+  "normal": {
+   "near_dte": 28,
+   "far_dte": 88,
+   "atm_iv_30d": 0.15999999856679537,
+   "atm_iv_90d": 0.17000000000496687,
+   "term_slope": 0.010000001438171507,
+   "put_skew": 0.08000000056564191,
+   "iv_regime": "normal",
+   "term_label": "contango",
+   "tail_label": "elevated"
+  },
+  "stressed": {
+   "near_dte": 30,
+   "far_dte": 90,
+   "atm_iv_30d": 0.3200000000000208,
+   "atm_iv_90d": 0.2800000000051246,
+   "term_slope": -0.03999999999489623,
+   "put_skew": 0.13999999984127126,
+   "iv_regime": "stressed",
+   "term_label": "backwardation",
+   "tail_label": "extreme"
+  }
+ },
+ "surface_config": {
+  "r": 0.045,
+  "q": 0.013,
+  "iv_calm": 0.12,
+  "iv_elevated": 0.18,
+  "iv_stressed": 0.28,
+  "term_flat_band": 0.005,
+  "skew_elevated": 0.05,
+  "skew_extreme": 0.09,
+  "moneyness_band": 0.1,
+  "max_dte": 130,
+  "min_dte": 5
+ }
+}

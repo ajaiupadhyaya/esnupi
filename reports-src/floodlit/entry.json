@@ -1,0 +1,30 @@
+{
+  "id": "floodlit",
+  "title": "Floodlit: World Cup dashboard and model",
+  "reportTitle": "Floodlit: a World Cup dashboard and match model",
+  "year": "2026",
+  "role": "Full-stack web · Sports forecasting · Model evaluation",
+  "blurb": "A live Next.js dashboard for the 2026 World Cup, backed by a Dixon–Coles model that re-simulated the tournament 10,000 times every six hours.",
+  "wallText": [
+    "Floodlit is a public dashboard for the 2026 World Cup, built in Next.js between 20 and 28 June 2026 and still live. It has live scores, group tables, match pages with stats and lineups, an interactive knockout bracket and shareable cards. Data comes from ESPN's open endpoints through a typed, cached and rate-limited layer that falls back cleanly when a source fails, and every response says where its data came from.",
+    "Behind it, a 1,191-line Python model fits Elo-seeded Dixon–Coles ratings for 335 national teams to 49,441 international results. It then simulates the 48-team format 10,000 times, including FIFA's best-third table, tiebreakers, extra time and penalties. A scheduled job re-ran it every six hours and committed 219 snapshots, and validation gates stopped any run that broke probability rules or regressed its own calibration from being published.",
+    "On 954 held-out matches the model scores a Brier of 0.532 and is well calibrated. A plain Elo baseline computed for this brief scores better (0.508), with the whole gap in friendlies. Knockout results were never fed back into the model, so its bracket stayed frozen at the round of 32 and the forecasts were never scored against the tournament."
+  ],
+  "tags": ["Next.js", "Forecasting", "Dixon–Coles", "Monte Carlo", "Live data"],
+  "tools": ["TypeScript", "Next.js", "React", "Tailwind CSS", "Python", "NumPy", "SciPy", "GitHub Actions"],
+  "status": "complete",
+  "links": [{ "label": "Live site", "href": "https://worldcup-sable.vercel.app", "kind": "demo" }],
+  "report": {
+    "src": "/reports/floodlit.pdf",
+    "date": "November 2026",
+    "pages": 7,
+    "title": "Floodlit: a World Cup dashboard and match model",
+    "abstract": "A public Next.js dashboard for the 2026 World Cup, fed by ESPN's open endpoints, with a Python model that fits Dixon–Coles ratings to 49,441 internationals and simulates the tournament 10,000 times. On 954 held-out matches it scores a Brier of 0.532 and a log-loss of 0.902 and is well calibrated, but a plain Elo baseline scores better (0.508), with the gap in friendlies. Knockout results were never ingested, so the forecasts were never scored against the tournament."
+  },
+  "media": [
+    { "kind": "image", "src": "/work/floodlit/home.webp", "alt": "Floodlit home page with a large serif WORLD CUP masthead in white and red on black and a featured match result.", "caption": "Home page, captured from the live site in November 2026", "layout": "wide" },
+    { "kind": "image", "src": "/work/floodlit/bracket.webp", "alt": "The Draw page: a projected-champion panel, a title-odds list and the start of the knockout bracket with each team's probability of winning its slot.", "caption": "The Draw: knockout bracket of simulated probabilities", "layout": "wide" },
+    { "kind": "image", "src": "/work/floodlit/calibration.webp", "alt": "Reliability diagram with ten points close to the diagonal, next to a bar chart of forecasts per probability bin.", "caption": "Calibration on 954 held-out matches", "layout": "wide" }
+  ],
+  "notes": "Brier 0.5316 and log-loss 0.9017 confirmed in data/predictions/calibration.json and model/data/calibration_baseline.json, and reproduced exactly by re-running the backtest on a scratch copy (n = 954). The Elo baseline (Brier 0.508, log-loss 0.870) and base-rate baseline are new analysis done for this brief with the repo's own elo.py; they are labelled as such. The task note described the product as 'Next.js + Claude + computer vision': Claude analysis and Claude-vision frame reads were built on 20 June but retired on 25 June (commit cec6fe0), so the brief describes them as retired and the live site as rule-based. 'Computer vision' was Claude vision, not a CV model. The live site serves a 15 September snapshot, newer than the local clone (14 August), so the remote has bot commits not pulled locally. Screenshots are from the public site (4 Nov 2026) and show only public team names. The 64-of-97 Claude Code co-author trailer count is carried into the colophon. .env.deploy.local was not opened. Vitest tests counted, not run; pytest run on a copy (70 passed)."
+}

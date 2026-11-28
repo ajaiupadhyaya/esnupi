@@ -2,6 +2,7 @@ import { useRouteTransition } from "@/components/layout/RouteTransition";
 import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
 import { PROJECTS, type ProjectKind, type ProjectMedia } from "@/lib/projectsData";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import "@/styles/google-fonts.css";
 import "./archive.css";
 
 type KindFilter = "all" | ProjectKind;
@@ -100,7 +101,7 @@ export default function Archive() {
   }, [filteredProjects]);
 
   const handleBack = useCallback(() => {
-    routeTransition.goto("/");
+    routeTransition.goto("/desktop");
   }, [routeTransition]);
 
   useEffect(() => {
@@ -196,13 +197,12 @@ export default function Archive() {
   return (
     <main
       className="archive-root"
-      data-site-owner={SITE_OWNER_FULL_NAME}
       aria-label={`${SITE_OWNER_FULL_NAME} project archive`}
     >
       <div className="archive-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden />
 
       <header className="archive-bar">
-        <span className="archive-bar__title">Ajai Archive</span>
+        <span className="archive-bar__title">AJ Archive</span>
         <span className="archive-bar__meta">{PROJECTS.length} entries</span>
         <span className="archive-bar__meta">{accessionRange}</span>
         <button type="button" className="archive-bar__back" onClick={handleBack}>

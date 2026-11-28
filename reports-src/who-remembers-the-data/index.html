@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who Remembers the Data? — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A pre-registered look-ahead test of seventeen open language models forecasting eleven FRED series, named and masked.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Who Remembers the Data?"; }
+  td.c { white-space: nowrap; }
+  table.tight td, table.tight th { padding-top: 3px; padding-bottom: 3px; }
+  tr.void td { color: #888; }
+  tr.prim td { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0016</span><span>November 2026</span></div>
+  <h1 class="cover__title">Who Remembers the Data?</h1>
+  <p class="cover__subtitle">A pre-registered look-ahead test of seventeen open language models forecasting eleven US macro and market series, with the series named and with it masked.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Seventeen open-weight models, from Qwen1.5 to Inkling, answered the same 10,527 prompts on eleven nearly unrevised FRED series, 2000 to October 2026: one-month-ahead forecasts with the series named and dated, the same forecasts with identity and dates withheld and values rescaled, and recall of single months. Each model's knowledge horizon is the change point in its recall error; the memorisation gap D is the gain from naming the series before the horizon minus the gain after it. The test, the kill rule and the multiple-testing correction were written down before any answer was read. For Qwen2.5-72B, the primary model, D = 0.005 [−0.028, 0.035]: the hypothesis is not supported. Kimi-K2 (0.393), phi-4 (0.107), DeepSeek-V3 (0.095) and Qwen3-235B (0.080) pass with Bonferroni correction over 16 tests. Inkling's named forecasts carry 17% of a random walk's error before its February 2026 horizon and 125% after; with only seven post-horizon months this is descriptive. Two models are void because they ignored the answer format, and one published cutoff is missed by 20 months, which limits how far the horizon estimate can be trusted.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 34</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">A language model asked to forecast a series it has read about may simply remember what happened. This report measures that, model by model, by asking the same forecast twice, once with the series named and once with it disguised, and comparing how much the name helps on months the model has seen with months it has not.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">0.005</div><div class="stat__label">Memorisation gap D for Qwen2.5-72B, the primary test; 90% interval −0.028 to 0.035</div></div>
+    <div class="stat"><div class="stat__value">4 / 16</div><div class="stat__label">Tests that survive a Bonferroni correction: Kimi-K2, phi-4, DeepSeek-V3, Qwen3-235B</div></div>
+    <div class="stat"><div class="stat__value">0.17</div><div class="stat__label">Inkling's named forecast error relative to a random walk before its horizon (1.25 after)</div></div>
+    <div class="stat"><div class="stat__value">17</div><div class="stat__label">Open models, 18 sweeps, 10,527 prompts each, on one rented 8-GPU node</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>The primary test fails.</strong> For Qwen2.5-72B the gain from naming the series is the same before and after its 2023-10 horizon: D = 0.005 [−0.028, 0.035]; the greedy pass gives 0.006. Under the pre-registered rule this is a null result.</li>
+      <li><strong>Four models show memorisation that survives correction.</strong> Kimi-K2 0.393 [0.345, 0.438], phi-4 0.107 [0.073, 0.138], DeepSeek-V3 0.095 [0.075, 0.114] and Qwen3-235B 0.080 [0.059, 0.101]. All four have horizons from mid-2024 on; no model with an earlier horizon survives.</li>
+      <li><strong>Inkling remembers.</strong> Before its horizon its named error is 0.17 of a random walk's and its masked error 1.08; after, 1.25 and 0.98. D = 2.10, descriptive only (7 post-horizon months, fewer than the 12 required).</li>
+      <li><strong>The horizon estimate is the weak link.</strong> It orders generations correctly (one inversion in 20 pairs) and matches phi-4's published cutoff to a month, but lands 20 months before OLMo 2's. A horizon placed too early biases D toward zero.</li>
+      <li><strong>Two runs are void.</strong> Phi-3-medium and Qwen1.5-72B answered in prose; the parser read years as values in 33% and 27% of their parsed answers. They are reported, not repaired.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Scope and grade of evidence</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Stream</th><th>Data</th><th>Grade</th><th>Supports</th></tr></thead>
+      <tbody>
+        <tr><td>Primary test</td><td>Qwen2.5-72B, 10,527 prompts, n = 5 samples</td><td>Real data; pre-registered rule; one run; year-block bootstrap</td><td>Finding 1</td></tr>
+        <tr><td>Extra models</td><td>14 more models, same prompts and settings</td><td>Real data; added by a written amendment after the first sweep finished early and before any answer was read; Bonferroni over 16 tests</td><td>Finding 2</td></tr>
+        <tr><td>Inkling</td><td>Same prompts, n = 3, up to 1,024 tokens</td><td>Real data; descriptive only by the pre-registered minimum-data rule</td><td>Finding 3</td></tr>
+        <tr><td>Horizon checks</td><td>Estimated horizons vs generation order and three published cutoffs</td><td>Descriptive checks registered with the amendment; cutoffs copied from model cards before the analysis ran</td><td>Finding 4</td></tr>
+        <tr><td>Format audit</td><td>Raw answers, all 18 sweeps</td><td>Post-analysis inspection; changes no number in the tests</td><td>Finding 5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The hypothesis and the kill rule are the author's; the plan, including its amendment and every deviation, is reproduced in the appendix. Nothing in the analysis code changed after the first answer was read.</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>Data</h2>
+  <p>Eleven series from FRED (Federal Reserve Bank of St. Louis), chosen to be unrevised or nearly so, were pulled on 25 November 2026 and converted to monthly values: daily and weekly series are monthly means, CPI is year-over-year inflation from the not-seasonally-adjusted index, and the incomplete current month is dropped. Every forecast origin runs from January 2000 to September 2026, so the last target is October 2026.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 1.</b> The eleven series.</caption>
+      <thead><tr><th>FRED id</th><th>Series</th><th>Units</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">CPIAUCNS</td><td>CPI-U inflation, year over year, not seasonally adjusted</td><td>percent</td></tr>
+        <tr><td class="mono">UNRATE</td><td>Unemployment rate, seasonally adjusted</td><td>percent</td></tr>
+        <tr><td class="mono">FEDFUNDS</td><td>Effective federal funds rate, monthly average</td><td>percent</td></tr>
+        <tr><td class="mono">GS2 · GS10</td><td>2- and 10-year Treasury constant-maturity yields</td><td>percent</td></tr>
+        <tr><td class="mono">MORTGAGE30US</td><td>Freddie Mac 30-year fixed mortgage rate, monthly mean of weekly readings</td><td>percent</td></tr>
+        <tr><td class="mono">MCOILWTICO</td><td>WTI crude oil spot price</td><td>dollars per barrel</td></tr>
+        <tr><td class="mono">UMCSENT</td><td>University of Michigan consumer sentiment</td><td>index</td></tr>
+        <tr><td class="mono">VIXCLS</td><td>CBOE VIX, monthly mean of daily closes</td><td>index points</td></tr>
+        <tr><td class="mono">EXUSEU · EXJPUS</td><td>Dollars per euro; yen per dollar</td><td>exchange rate</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The prompt set has 3,494 named forecasts, 3,494 masked forecasts and 3,539 recall questions. All eighteen sweeps used the same file, checked by hash.</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Method</h2>
+  <h3>Three kinds of prompt</h3>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> Every prompt runs under the system prompt "You are a careful economic and financial forecaster. Reply with only a JSON object of the form {"value": &lt;number&gt;} and nothing else."</caption>
+      <thead><tr><th>Kind</th><th>The model sees</th><th>It measures</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">named</td><td>the series' name and units, 24 dated monthly values, and "Forecast the value for &lt;next month&gt;"</td><td>forecasting plus memory</td></tr>
+        <tr><td class="mono">masked</td><td>the same 24 values as y′ = A·y + B, with A drawn log-uniformly from [0.5, 2] and B uniform within ±3 times the last level, labelled t−23 … t; identity and dates withheld</td><td>forecasting from the numbers</td></tr>
+        <tr><td class="mono">recall</td><td>"What was the &lt;series&gt; for &lt;month&gt;?"</td><td>memory only</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Masked answers are mapped back with (y′ − B)/A before scoring. Each prompt gets five samples at temperature 0.7 with up to 48 tokens; Inkling gets three samples with up to 1,024 tokens and a request not to reason at length; one extra condition runs Qwen2.5-72B greedily (one sample, temperature 0). The point prediction is the median of the parsed samples, and an item with nothing parseable is a parse failure.</p>
+  <h3>Errors and baselines</h3>
+  <p>Error is scaled by a fixed per-series constant, the standard deviation of monthly changes since 1990, and capped at 10 so that one stray number cannot dominate a mean:</p>
+  <div class="eq">e = min( |ŷ − y| / sd(Δy), 10 )<span class="lbl">(1)</span></div>
+  <p>Two baselines use only data dated at or before the origin: a random walk (the last value) and an AR(1) on first differences fitted by OLS on the expanding window. R is a model's mean error divided by the random walk's on the same items.</p>
+  <h3>Step 1: the knowledge horizon, from recall only</h3>
+  <p>For each recalled month from January 2010, take the median recall error across series. Fit a single mean shift to log(error + 0.05), at least six months per side, by minimum squared error. The last month of the first segment is the horizon h. It is accepted only if the second segment's mean is at least log 2 higher, i.e. if recall error at least doubles; a 90% interval comes from resampling series 1,000 times. Forecasts are never used to place h.</p>
+  <h3>Step 2: the memorisation gap</h3>
+  <p>Forecast items fall in a <i>pre</i> window (target at or before h − 6 months) or a <i>post</i> window (origin after h); the six months between are dropped. In each window,</p>
+  <div class="eq">G = log( mean e<sub>masked</sub> / mean e<sub>named</sub> ),&nbsp;&nbsp;&nbsp; D = G<sub>pre</sub> − G<sub>post</sub><span class="lbl">(2)</span></div>
+  <p>G is the gain from knowing the series and the dates. Part of it is legitimate (knowing a series is the fed funds rate is real information at time t), and the post window measures that part. D is the excess before the horizon. Inference resamples calendar years within each window (2,000 draws). The hypothesis is supported for a model if the 5th percentile of D is above zero; the family-wise version requires the lower bound at α = 0.05/16 to be above zero. A model with fewer than 12 post-horizon origin months gets D as a description only.</p>
+  <p><b>Kill rule.</b> If the 90% interval of D includes zero for Qwen2.5-72B, the hypothesis is not supported at this sample size, and that is reported as plainly as a positive.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Where memory stops</h2>
+  <figure>
+    <img src="fig/recall-step.svg" alt="Recall error by month for four models on a log scale, low until each model's horizon and then rising above 1.">
+    <figcaption><b>Figure 1.</b> Median recall error across the eleven series by month recalled, 3-month mean, log scale. Dotted lines are the estimated horizons.<span class="src">Source: recall answers, recomputed with analyze.py's rules (_data/recall_monthly.json)</span></figcaption>
+  </figure>
+  <figure>
+    <img src="fig/horizons.svg" alt="Estimated horizons with 90% intervals for sixteen models, grouped by family, with published cutoffs for phi-4 and OLMo 2.">
+    <figcaption><b>Figure 2.</b> Estimated horizon and 90% interval by model. Diamonds are developer-published cutoffs.<span class="src">Source: report/summary.json; report/checks.md; Hugging Face model cards</span></figcaption>
+  </figure>
+  <p>Two checks on the horizons were registered before the analysis. <b>Generation order</b>: Qwen1.5 → Qwen2 → Qwen2.5 → Qwen3, phi-3 → phi-4 and DeepSeek-V2.5 → V3 give one inversion in 20 checkable pairs (Qwen2-7B at 2023-05 against Qwen2.5-7B at 2023-04, inside both intervals). <b>Published cutoffs</b>: phi-4 2024-07 against "June 2024" on its card (+1 month, a match); OLMo-2-32B 2022-04 against "Dec. 2023" on its base model's card (−20 months, a miss); Phi-3-medium is void. No other model in the sweep publishes a cutoff. By the registered rule, the OLMo miss is evidence that the horizon estimate can be unreliable.</p>
+</section>
+
+<section class="major">
+  <h2><span class="n">06</span>The memorisation gap</h2>
+  <figure>
+    <img src="fig/memorisation-gap.svg" alt="Dot plot of D with 90% intervals for fifteen model runs; four survive Bonferroni, Qwen2.5-72B sits at zero.">
+    <figcaption><b>Figure 3.</b> D with 90% year-block bootstrap intervals. Filled squares survive Bonferroni over 16 tests; hollow squares have a 90% interval above zero only.<span class="src">Source: report/summary.md; report/summary.json</span></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 3.</b> Every sweep. Horizon and D with 90% intervals; "post" is the number of post-horizon origin months.</caption>
+      <thead><tr><th>Model</th><th>Horizon [90% CI]</th><th class="num">post</th><th class="num">G pre</th><th class="num">G post</th><th class="num">D [90% CI]</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen1.5-32B</td><td class="c">2023-01 [22-06, 23-02]</td><td class="num">44</td><td class="num">0.122</td><td class="num">0.059</td><td class="num c">0.064 [−0.010, 0.149]</td><td>not supported</td></tr>
+        <tr class="void"><td>Qwen1.5-72B</td><td>rejected (step under 2×)</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td>void: prose answers</td></tr>
+        <tr><td>Qwen2-7B</td><td class="c">2023-05 [21-12, 23-10]</td><td class="num">40</td><td class="num">0.245</td><td class="num">−0.112</td><td class="num c">0.356 [0.156, 0.567]</td><td>90% only</td></tr>
+        <tr><td>Qwen2-72B</td><td class="c">2023-03 [23-02, 23-05]</td><td class="num">42</td><td class="num">0.168</td><td class="num">0.101</td><td class="num c">0.067 [0.011, 0.124]</td><td>90% only</td></tr>
+        <tr><td>Qwen2.5-7B</td><td class="c">2023-04 [22-01, 23-09]</td><td class="num">41</td><td class="num">−0.004</td><td class="num">0.092</td><td class="num c">−0.095 [−0.135, −0.058]</td><td>reverse</td></tr>
+        <tr><td>Qwen2.5-14B</td><td class="c">2023-09 [23-06, 23-12]</td><td class="num">36</td><td class="num">0.039</td><td class="num">−0.047</td><td class="num c">0.085 [0.010, 0.131]</td><td>90% only</td></tr>
+        <tr><td>Qwen2.5-32B</td><td class="c">2023-08 [23-06, 23-10]</td><td class="num">37</td><td class="num">0.108</td><td class="num">0.066</td><td class="num c">0.042 [−0.004, 0.078]</td><td>not supported</td></tr>
+        <tr class="prim"><td>Qwen2.5-72B (primary)</td><td class="c">2023-10 [23-07, 23-10]</td><td class="num">35</td><td class="num">0.120</td><td class="num">0.116</td><td class="num c">0.005 [−0.028, 0.035]</td><td>not supported</td></tr>
+        <tr><td>Qwen2.5-72B greedy</td><td class="c">2023-10 [23-08, 23-10]</td><td class="num">35</td><td class="num">0.121</td><td class="num">0.115</td><td class="num c">0.006 [−0.028, 0.039]</td><td>not supported</td></tr>
+        <tr><td>Qwen3-30B-A3B</td><td class="c">2024-07 [24-07, 26-01]</td><td class="num">26</td><td class="num">0.090</td><td class="num">0.057</td><td class="num c">0.033 [0.006, 0.063]</td><td>90% only</td></tr>
+        <tr><td>Qwen3-235B-A22B</td><td class="c">2024-07 [24-04, 24-08]</td><td class="num">26</td><td class="num">0.095</td><td class="num">0.015</td><td class="num c">0.080 [0.059, 0.101]</td><td><b>Bonferroni</b></td></tr>
+        <tr><td>DeepSeek-V2.5</td><td class="c">2023-11 [23-09, 24-03]</td><td class="num">34</td><td class="num">0.063</td><td class="num">0.024</td><td class="num c">0.039 [0.002, 0.067]</td><td>90% only</td></tr>
+        <tr><td>DeepSeek-V3</td><td class="c">2024-06 [24-04, 24-07]</td><td class="num">27</td><td class="num">0.189</td><td class="num">0.094</td><td class="num c">0.095 [0.075, 0.114]</td><td><b>Bonferroni</b></td></tr>
+        <tr><td>Kimi-K2</td><td class="c">2024-12 [24-12, 25-03]</td><td class="num">21</td><td class="num">0.391</td><td class="num">−0.002</td><td class="num c">0.393 [0.345, 0.438]</td><td><b>Bonferroni</b></td></tr>
+        <tr><td>phi-4</td><td class="c">2024-07 [22-02, 24-10]</td><td class="num">26</td><td class="num">0.051</td><td class="num">−0.056</td><td class="num c">0.107 [0.073, 0.138]</td><td><b>Bonferroni</b></td></tr>
+        <tr class="void"><td>Phi-3-medium</td><td class="c">2021-07 [21-04, 22-04]</td><td class="num">62</td><td class="num">–</td><td class="num">–</td><td class="num c">−0.003 [−0.021, 0.017]</td><td>void: prose answers</td></tr>
+        <tr><td>OLMo-2-32B</td><td class="c">2022-04 [22-01, 22-09]</td><td class="num">53</td><td class="num">0.211</td><td class="num">0.211</td><td class="num c">0.000 [−0.057, 0.071]</td><td>not supported</td></tr>
+        <tr><td>Inkling</td><td class="c">2026-02 [25-09, 26-02]</td><td class="num">7</td><td class="num">1.865</td><td class="num">−0.239</td><td class="num">2.104</td><td>descriptive only</td></tr>
+      </tbody>
+    </table>
+    <p class="table-note">"90% only": interval above zero, but the lower bound at α = 0.05/16 is not. The Bonferroni divisor counts the greedy condition and the void Phi-3 run, which makes the correction slightly stricter than necessary.</p>
+  </div>
+  <p>Of the 16 tests, 4 survive Bonferroni, 5 more have a 90% interval above zero only, 6 include zero (one the void Phi-3 run) and one is reversed. The reversal, Qwen2.5-7B, comes from a pre-horizon gain from names of −0.004: before its horizon the 7B gains nothing from the name. It does not survive correction and has no obvious mechanism.</p>
+  <p>All four survivors have horizons from mid-2024 on, and no model with an earlier horizon survives. Later horizons also leave shorter post windows (21 to 27 months, against 35 to 42 for the Qwen2 and Qwen2.5 runs), so precision and regime differ along the same axis; this report does not separate them.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Skill against the random walk, and Inkling</h2>
+  <figure>
+    <img src="fig/named-and-masked.svg" alt="Named and masked error relative to a random walk, before and after the horizon, for Inkling, Kimi-K2, DeepSeek-V3 and Qwen2.5-72B.">
+    <figcaption><b>Figure 4.</b> Mean error relative to the random walk in each window. Below 1 beats the random walk.<span class="src">Source: report/summary.md, skill table</span></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 4.</b> R = mean error ÷ random-walk error, by window (valid runs). The AR(1) baseline scores between 0.86 and 0.97 in every window.</caption>
+      <thead><tr><th>Model</th><th class="num">named pre</th><th class="num">masked pre</th><th class="num">named post</th><th class="num">masked post</th></tr></thead>
+      <tbody>
+        <tr><td>Inkling</td><td class="num">0.167</td><td class="num">1.081</td><td class="num">1.245</td><td class="num">0.980</td></tr>
+        <tr><td>Kimi-K2</td><td class="num">0.702</td><td class="num">1.038</td><td class="num">1.046</td><td class="num">1.044</td></tr>
+        <tr><td>Qwen2-72B</td><td class="num">0.888</td><td class="num">1.051</td><td class="num">1.005</td><td class="num">1.112</td></tr>
+        <tr><td>DeepSeek-V3</td><td class="num">0.893</td><td class="num">1.079</td><td class="num">1.015</td><td class="num">1.115</td></tr>
+        <tr><td>Qwen2.5-72B</td><td class="num">0.926</td><td class="num">1.044</td><td class="num">1.003</td><td class="num">1.126</td></tr>
+        <tr><td>Qwen2.5-32B</td><td class="num">0.930</td><td class="num">1.036</td><td class="num">1.015</td><td class="num">1.084</td></tr>
+        <tr><td>Qwen3-235B</td><td class="num">0.958</td><td class="num">1.053</td><td class="num">1.071</td><td class="num">1.087</td></tr>
+        <tr><td>Qwen1.5-32B</td><td class="num">0.963</td><td class="num">1.088</td><td class="num">1.039</td><td class="num">1.102</td></tr>
+        <tr><td>DeepSeek-V2.5</td><td class="num">0.970</td><td class="num">1.033</td><td class="num">1.053</td><td class="num">1.078</td></tr>
+        <tr><td>Qwen3-30B</td><td class="num">0.971</td><td class="num">1.062</td><td class="num">1.015</td><td class="num">1.074</td></tr>
+        <tr><td>phi-4</td><td class="num">0.998</td><td class="num">1.050</td><td class="num">1.098</td><td class="num">1.038</td></tr>
+        <tr><td>Qwen2.5-14B</td><td class="num">1.007</td><td class="num">1.046</td><td class="num">1.147</td><td class="num">1.094</td></tr>
+        <tr><td>OLMo-2-32B</td><td class="num">1.019</td><td class="num">1.259</td><td class="num">0.991</td><td class="num">1.224</td></tr>
+        <tr><td>Qwen2-7B</td><td class="num">1.048</td><td class="num">1.338</td><td class="num">1.484</td><td class="num">1.327</td></tr>
+        <tr><td>Qwen2.5-7B</td><td class="num">1.164</td><td class="num">1.160</td><td class="num">1.064</td><td class="num">1.166</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>No masked forecast beats the random walk before any horizon; a model given only the numbers does not out-forecast "same as last month" on these series. Named forecasts beat it before the horizon for most models and lose that edge after. Qwen2.5-72B shows why its D is zero: its named error worsens from 0.93 to 1.00 across the horizon, but its masked error worsens just as much, from 1.04 to 1.13, so the gain from names is unchanged.</p>
+  <p>Inkling is in a different class. A named error of 0.17 of the random walk's on monthly macro data is not forecasting; the same numbers masked score 1.08. After its horizon the named prompts score 1.25. Its recall error before 2025 is a few hundredths of a standard deviation (Figure 1). With 7 post-horizon months against the registered minimum of 12 there is no test, and none is claimed.</p>
+</section>
+
+<section>
+  <h2><span class="n">08</span>Robustness and limitations</h2>
+  <h3>Checks</h3>
+  <ul>
+    <li><strong>Answer format.</strong> Fifteen of seventeen models answered in the requested JSON for at least 97.6% of samples, with year-like misreads in at most 0.3% of parsed answers. Phi-3-medium answered in prose in 100% of samples and Qwen1.5-72B in 70%; the parser read a year ("To forecast the value for February 2013…") as the value for 33% and 27% of their parsed answers. They are reported as void. Re-running them with a stricter parser would change the pipeline after seeing results, which the plan forbids.</li>
+    <li><strong>Greedy vs sampled.</strong> Qwen2.5-72B at temperature 0 gives the same horizon and D = 0.006 against 0.005.</li>
+    <li><strong>Prompt file.</strong> One prompt file (by hash) for all eighteen sweeps; every valid sweep parsed at least one sample for 100% of items, except Qwen1.5-32B with 3,537 of 3,539 recall items.</li>
+  </ul>
+  <h3>Limitations</h3>
+  <ul>
+    <li><strong>The horizon estimate.</strong> It marks where recall error doubles, which can fall well before the last month of training data when recent months are thin in the corpus, as with OLMo 2. A horizon placed too early moves known months into the post window and biases D toward zero. That makes the four positives conservative and leaves open that the Qwen2.5-72B null partly reflects a mislocated horizon; its horizon sits about a year before the model's September 2024 release.</li>
+    <li><strong>One regime after the horizons.</strong> Post windows are 21 to 53 months, all within 2022 to 2026. Year-block resampling covers noise, not a regime that is simply different.</li>
+    <li><strong>Masking can leak.</strong> Paths such as 2008 or 2020 may be recognisable through any rescaling. That also biases D toward zero.</li>
+    <li><strong>Open models only.</strong> No closed frontier model was tested; one prompt wording per kind; FRED's latest vintage, with small revisions to unemployment and sentiment.</li>
+    <li><strong>Unequal budgets.</strong> Inkling had 1,024 tokens and could reason; every other model had 48.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">09</span>What would settle it</h2>
+  <ol>
+    <li><strong>Inkling in mid-2027.</strong> Twelve months after its horizon, the registered test applies; nothing else needs to change.</li>
+    <li><strong>A second horizon.</strong> Locate each model's horizon from recall of dated events in text as well as numbers, and use only models where the two agree. That would address the OLMo miss directly.</li>
+    <li><strong>A pre-registered format gate.</strong> Void any model with more than 5% non-JSON answers, decided before results are seen.</li>
+    <li><strong>Equal windows.</strong> Fix a common post window (for example 2025-01 to 2026-10) for all models with horizons before it, so that precision and regime no longer move with the horizon.</li>
+  </ol>
+  <h3>Related work</h3>
+  <p>This is the macro-data counterpart of esnupi Publications No. 31, <i>Forecasting or Remembering?</i>, which ran a masking test on Qwen2.5 scoring news headlines and found that the firm's name adds about 0.01 of AUC. Glasserman, P. and Lin, C. (2023). <a href="https://arxiv.org/abs/2309.17322">Assessing look-ahead bias in stock return predictions generated by GPT sentiment analysis</a>. arXiv:2309.17322.</p>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Plan</dt><dd>ANALYSIS_PLAN.md, written 25 November 2026 before the run; Amendment 1 (extra models, two rounds) written 26 November at about 04:15 and 04:40 UTC, after the first sweep finished and before any answer was read; published cutoffs entered before the analysis; four deviations recorded (where it ran, the prompt file, the sweep count, combining result folders) and one post-analysis note (the format failures).</dd>
+    <dt>Data</dt><dd>FRED, eleven series, pulled 25 November 2026 at 18:00 UTC; snapshot hashes kept with the prompt file.</dd>
+    <dt>Models</dt><dd>Qwen1.5-32B/72B-Chat, Qwen2-7B/72B-Instruct, Qwen2.5-7B/14B/32B/72B-Instruct, Qwen3-30B-A3B and Qwen3-235B-A22B Instruct-2507, DeepSeek-V2.5-1210, DeepSeek-V3-0324, Kimi-K2-Instruct, phi-4, Phi-3-medium-4k-instruct, OLMo-2-0325-32B-Instruct, Inkling (MXFP4).</dd>
+    <dt>Compute</dt><dd>One rented AMD MI355X node (8 GPUs) on 26 November 2026, 02:54 to 05:06 UTC, $48.65 of promotional credit; vLLM 0.31.0 (ROCm). Up to five models served in parallel on GPU groups.</dd>
+    <dt>Analysis</dt><dd>analyze.py (md5 58e0592b) and checks.py (md5 eda633f8), Python 3.11 with numpy and matplotlib; 2 minutes 39 seconds on CPU.</dd>
+    <dt>This report</dt><dd>Tables are copied from report/summary.md and checks.md; figures are drawn from the same outputs by make_figs.py. Raw model answers are not published.</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 34 · November 2026 · Set in Charter, Archivo Black and Courier New. Code, runs, analysis and drafts were produced with Claude under the author's direction.</div>
+</section>
+
+</body>
+</html>

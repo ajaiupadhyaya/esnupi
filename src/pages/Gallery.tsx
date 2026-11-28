@@ -3,6 +3,7 @@ import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
+import "@/styles/google-fonts.css";
 import "./gallery.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -125,7 +126,6 @@ export default function Gallery() {
     <main
       ref={rootRef}
       className="gallery-root"
-      data-site-owner={SITE_OWNER_FULL_NAME}
       aria-label={`${SITE_OWNER_FULL_NAME} photography gallery`}
     >
       <div
@@ -266,7 +266,7 @@ export default function Gallery() {
       </section>
 
       <footer className="gallery-foot">
-        <button type="button" className="gallery-foot__back" onClick={() => routeTransition.goto("/")}>
+        <button type="button" className="gallery-foot__back" onClick={() => routeTransition.goto("/desktop")}>
           ← Desktop
         </button>
         <p className="gallery-foot__note">

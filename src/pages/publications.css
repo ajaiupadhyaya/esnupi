@@ -1,0 +1,89 @@
+/* /publications — the reading room for project reports. Rides on the
+   .blue-portfolio base in portfolio.css (colour, type, header, grain, footer);
+   everything here is prefixed pub-. */
+.pub-home { padding:12px 0; text-decoration:none; }
+.pub-home:hover { text-decoration:underline; }
+.pub-hero { padding:48px 0 44px; }
+.pub-hero .bp-introduction { max-width:62ch; }
+.pub-sections-nav { display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+.pub-sections-nav a { display:inline-flex; gap:10px; align-items:baseline; padding:7px 13px; border:1px solid white; font:13px/1.3 var(--bp-mono); text-decoration:none; transition:background .18s,color .18s; }
+.pub-sections-nav a span { opacity:.72; }
+.pub-sections-nav a:hover { background:white; color:var(--bp-blue); }
+
+/* Sections: Research, Notes, Software. */
+.pub-section { scroll-margin-top:16px; }
+.pub-section + .pub-section { margin-top:64px; }
+.pub-section__head { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); align-items:end; gap:24px; padding-bottom:14px; }
+.pub-section__head h2 { font:900 clamp(34px,3.4vw,52px)/1 "Portfolio Grotesk","Arial Black",sans-serif; letter-spacing:-.05em; }
+.pub-section__count { font:14px/1 var(--bp-mono); letter-spacing:0; vertical-align:super; margin-left:4px; }
+.pub-section__head p { font:13px/1.45 var(--bp-mono); opacity:.86; max-width:52ch; justify-self:end; }
+
+.pub-list { list-style:none; margin:0; padding:0; border-top:1px solid rgba(255,255,255,.7); }
+.pub-entry { border-bottom:1px solid rgba(255,255,255,.7); scroll-margin-top:16px; }
+.pub-entry__heading { margin:0; font:inherit; }
+
+/* One row per project. The info wrapper dissolves into the grid on desktop and
+   becomes its own second line on phones. */
+.pub-row { display:grid; grid-template-columns:3ch minmax(0,1fr) auto 16ch 16px; align-items:center; gap:24px; width:100%; margin:0; padding:12px 0; border:0; background:none; color:inherit; font:24px/1.25 Arial,Helvetica,sans-serif; text-align:left; cursor:pointer; transition:color .18s,background .18s; }
+.pub-row:hover { background:white; color:var(--bp-blue); }
+.pub-row:focus-visible { outline:2px solid white; outline-offset:4px; }
+.pub-row__index,.pub-row__info { font:13px/1.3 var(--bp-mono); }
+.pub-row__info { display:contents; }
+.pub-row__year,.pub-row__status { font:13px/1.3 var(--bp-mono); }
+.pub-row__status { text-align:right; }
+.pub-entry:not([data-has-report]) .pub-row__status { opacity:.72; }
+.pub-row__toggle { position:relative; width:16px; height:16px; }
+.pub-row__toggle::before,.pub-row__toggle::after { content:""; position:absolute; left:0; right:0; top:50%; height:1.5px; margin-top:-.75px; background:currentColor; transition:transform .25s; }
+.pub-row__toggle::after { transform:rotate(90deg); }
+.pub-entry[data-open] .pub-row__toggle::after { transform:none; }
+
+/* The open entry: notes on the left (sticky while the PDF scrolls past), the report on the right. */
+.pub-body { display:grid; grid-template-columns:minmax(220px,.34fr) minmax(0,1fr); gap:clamp(24px,3.2vw,52px); padding:20px 0 36px; }
+.pub-about { position:sticky; top:20px; align-self:start; display:flex; flex-direction:column; gap:22px; }
+.pub-abstract { font-size:17px; line-height:1.45; }
+.pub-plate { margin:0; background:white; }
+.pub-plate img { display:block; width:100%; height:auto; max-height:320px; object-fit:contain; }
+.pub-facts { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin:0; font:12px/1.45 var(--bp-mono); }
+.pub-facts dt { opacity:.72; }
+.pub-facts dd { margin:0; }
+.pub-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.pub-actions a { padding:7px 13px; border:1px solid white; font:13px/1.3 var(--bp-mono); text-decoration:none; transition:background .18s,color .18s; }
+.pub-actions a:hover { background:white; color:var(--bp-blue); }
+.pub-links { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; font:12px/1.4 var(--bp-mono); }
+
+.pub-reader { min-width:0; }
+.pub-pdf { display:block; width:100%; height:min(86vh,1100px); border:0; background:white; }
+
+/* Cover — white paper when there's a PDF behind it, a dashed outline while it's still being written. */
+.pub-cover { box-sizing:border-box; display:flex; flex-direction:column; gap:14px; width:min(100%,440px); aspect-ratio:8.5/11; padding:clamp(22px,3vw,36px); background:white; color:var(--bp-blue)!important; text-decoration:none; transition:transform .25s; }
+a.pub-cover:hover { transform:translateY(-3px); }
+.pub-cover[data-pending] { background:none; color:white!important; border:1px dashed rgba(255,255,255,.75); }
+.pub-cover__kicker,.pub-cover__byline,.pub-cover__foot { font:12px/1.4 var(--bp-mono); }
+.pub-cover__kicker { text-transform:uppercase; letter-spacing:.06em; }
+.pub-cover__title { font:900 clamp(26px,2.6vw,38px)/1.05 "Portfolio Grotesk","Arial Black",sans-serif; letter-spacing:-.04em; }
+.pub-cover__foot { margin-top:auto; }
+a.pub-cover .pub-cover__foot { text-decoration:underline; text-underline-offset:5px; }
+
+.pub-footer { margin-top:56px; }
+
+@media(max-width:900px) {
+  .pub-section__head { grid-template-columns:1fr; gap:8px; }
+  .pub-section__head p { justify-self:start; }
+  .pub-body { grid-template-columns:1fr; }
+  .pub-about { position:static; }
+}
+@media(max-width:700px) {
+  .pub-hero { padding:44px 0 40px; }
+  .pub-hero .bp-name { font-size:clamp(40px,11.5vw,96px); }
+  .pub-row { grid-template-columns:2.5ch minmax(0,1fr) 16px; grid-template-areas:"index title toggle" ". info toggle"; column-gap:12px; row-gap:5px; padding:15px 0; font-size:19px; }
+  .pub-row__index { grid-area:index; font-size:12px; }
+  .pub-row__title { grid-area:title; }
+  .pub-row__info { grid-area:info; display:flex; gap:14px; font-size:11px; }
+  .pub-row__year,.pub-row__status { font-size:11px; }
+  .pub-row__toggle { grid-area:toggle; width:14px; height:14px; }
+  .pub-body { padding:14px 0 30px; gap:24px; }
+  .pub-abstract { font-size:16px; }
+  .pub-footer { margin-top:44px; }
+  .pub-section + .pub-section { margin-top:48px; }
+  .pub-sections-nav a { font-size:12px; padding:6px 10px; }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "intmacro",
+  "title": "Interactive macroeconomics textbook",
+  "reportTitle": "An Interactive Macroeconomics Textbook",
+  "year": "2026",
+  "role": "Interactive explainers · Economic modelling · Static-site engineering",
+  "blurb": "A 28-chapter interactive textbook for intermediate macroeconomics, where every model runs as a live simulator in the browser.",
+  "wallText": [
+    "A study companion for intermediate macroeconomics, built while taking the course and live on GitHub Pages. Each of its 28 chapters centres on one model, from Solow and Romer growth to the IS curve, dynamic AD-AS with a Taylor rule and a real business cycle. A simulator sits above the fold, then the intuition, the derivation behind a toggle, common confusions and self-check questions.",
+    "The site is built in Quarto with Observable JS: 149 sliders across 45 cells recompute each model in the reader's browser, with no server or Python kernel. It is the fourth version of the idea. The earlier notebook versions needed a running kernel, so the models were ported line for line into JavaScript. Prerequisite chips, a glossary with keyboard-accessible tooltips and track maps are generated from two YAML files.",
+    "A full audit in September 2026 found that the AD-AS simulator's policy rule taught the opposite of the Taylor principle, diverging at the textbook setting. It also found eight chapters whose chart labels silently drew nothing. Both were fixed and verified by hand. Eight build-script tests gate every deploy, but the simulator maths has no automated tests."
+  ],
+  "tags": [
+    "Economics",
+    "Interactive",
+    "Quarto",
+    "Education",
+    "Data visualisation"
+  ],
+  "tools": [
+    "Quarto",
+    "Observable JS",
+    "Observable Plot",
+    "SCSS",
+    "Python",
+    "pytest",
+    "GitHub Actions"
+  ],
+  "status": "complete",
+  "links": [
+    {
+      "label": "Live site",
+      "href": "https://ajaiupadhyaya.github.io/intmacro/",
+      "kind": "demo"
+    }
+  ],
+  "report": {
+    "src": "/reports/intmacro.pdf",
+    "date": "November 2026",
+    "pages": 6,
+    "title": "An Interactive Macroeconomics Textbook",
+    "abstract": "A 28-chapter interactive companion for intermediate macroeconomics, live on GitHub Pages. Every chapter centres on one model with a simulator: 149 sliders across 45 Observable JS cells, recomputed in the browser with no server or kernel. The models were ported line for line from Python notebooks that needed a live kernel. A September audit fixed an AD-AS policy rule that diverged at the textbook setting and eight charts whose labels drew nothing. Build scripts are tested; the simulator maths is not."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/intmacro/landing.webp",
+      "alt": "Landing page with the title Intermediate Macroeconomics, two buttons and a line drawing of the Solow diagram with the steady state marked in red.",
+      "caption": "Landing page, live site, November 2026",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/intmacro/solow.webp",
+      "alt": "Solow simulator with five parameter sliders above a chart of capital per effective worker rising to a dashed steady-state line at 3.95.",
+      "caption": "Solow model simulator at its defaults",
+      "layout": "half"
+    },
+    {
+      "kind": "image",
+      "src": "/work/intmacro/adas.webp",
+      "alt": "Dynamic AD-AS simulator with six sliders above a chart in which inflation and the real rate settle at 2 and the output gap closes to zero.",
+      "caption": "Dynamic AD-AS with a Taylor rule",
+      "layout": "half"
+    }
+  ],
+  "notes": "Live site verified (HTTP 200, last-modified 3 Sep 2026); it is on github.io (GitHub Pages), which I took to be allowed since it is the live product, not a repo link, but its pages carry 'Edit this page' and 'Source on GitHub' links. The READMEs (current and earlier versions) name the university, the course number and the professor; the brief names none of them and reproduces no course text. Two capstone chapters (Solow and AD-AS exercises) contain six problems each that may derive from course problem sets; I did not screenshot or quote them. Please check they are not reproduced course materials. Git history includes a commit redacting a leaked FRED API key from an archived notebook (ad251a8); the key may still be in public history, so rotate it if not already done (not mentioned in the brief). Old ~/solow*.png screenshots predate the July redesign, so fresh captures were used. Counts are my own (28 chapters, 149 Inputs.range, 45 OJS cells, 64 questions, 8 tests passing on a copy). 29 of 132 commits carry Claude co-author trailers; one commit says four AI agents wrote chapters in the final batch. Only the trailer count is in the colophon."
+}

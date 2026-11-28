@@ -1,6 +1,5 @@
 import path from "node:path";
 import react from "@vitejs/plugin-react";
-import mdx from "@mdx-js/rollup";
 import { imagetools } from "vite-imagetools";
 import { defineConfig } from "vite";
 import type { PluginOption } from "vite";
@@ -16,24 +15,20 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          "vendor-react": ["react", "react-dom", "react-router-dom"],
-          "vendor-three": ["three", "@react-three/fiber", "@react-three/drei"],
+          // `react-dom/client` (not `react-dom`) is where the renderer actually lives.
+          "vendor-react": ["react", "react-dom", "react-dom/client", "react-router-dom"],
           "vendor-p5": ["p5"],
           "vendor-hydra": ["hydra-synth"],
-          "vendor-motion": ["gsap", "lenis", "animejs"],
-          "vendor-chart": ["chart.js", "react-chartjs-2"],
+          "vendor-motion": ["gsap", "lenis"],
           "vendor-xterm": ["@xterm/xterm", "@xterm/addon-fit"],
           "vendor-supabase": ["@supabase/supabase-js"],
-          "vendor-mdx": ["@mdx-js/react"],
-          "vendor-analytics": ["@vercel/analytics"],
+          "vendor-analytics": ["@vercel/analytics/react"],
         },
       },
     },
     chunkSizeWarningLimit: 800,
   },
   plugins: [
-    mdx(),
-    // MDX must be handled only by @mdx-js/rollup — do not pass .mdx/.md through react-babel.
     react({ include: /\.(jsx|js|tsx|ts)$/ }),
     imagetools({
       // imagetools' default `include` is case-sensitive, so an image saved as

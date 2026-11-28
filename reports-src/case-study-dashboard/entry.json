@@ -1,0 +1,57 @@
+{
+  "id": "case-study-dashboard",
+  "title": "Applied Financial Math for Decision-Making",
+  "year": "2026",
+  "role": "Financial mathematics · TypeScript · Data presentation",
+  "blurb": "Five client decisions from an applied financial-math course, solved by a TypeScript engine, re-derived from the workbook, and published as a live dashboard.",
+  "wallText": [
+    "A course case study set at a fictional wealth manager asks five client questions from a supplied Excel workbook: annuities, fund returns, capital budgeting, bonds and money-market yields. The work goes past the workbook: a small TypeScript engine solves every case, a Next.js dashboard presents the answers, and a LaTeX memo is typeset from the same computed numbers.",
+    "All five answers reproduce from the workbook cells to within rounding. Plan C's growing perpetuity ($500,000) beats two annuities; OceanBlue's time-weighted return (9.16%) exceeds its money-weighted return (8.11%); facility Type B has the highest NPV ($1.72M); Bond C the highest current yield (7.85%); Investment C the highest effective annual yield (20.71%).",
+    "The report also flags where an answer rests on an input rather than the maths: at the brief's $15,000 first payment, rather than the workbook's $20,000, Plan A wins Case 1."
+  ],
+  "tags": [
+    "Financial math",
+    "Capital budgeting",
+    "Fixed income",
+    "Dashboard"
+  ],
+  "tools": [
+    "TypeScript",
+    "Next.js",
+    "React",
+    "Recharts",
+    "LaTeX",
+    "Vercel"
+  ],
+  "status": "complete",
+  "links": [
+    {
+      "label": "Open the dashboard",
+      "href": "{CASE_STUDY_URL}",
+      "kind": "demo"
+    }
+  ],
+  "report": {
+    "src": "/reports/case-study-dashboard.pdf",
+    "title": "Applied Financial Math for Decision-Making",
+    "date": "October 2026",
+    "pages": 9,
+    "abstract": "A course case study at a fictional wealth manager, solved by a TypeScript engine and published as a dashboard. All five answers reproduce from the workbook: Plan C's growing perpetuity ($500,000) beats two annuities; OceanBlue's time-weighted return (9.16%) exceeds its money-weighted return (8.11%); facility Type B has the highest NPV ($1.72M); Bond C the highest current yield (7.85%); Investment C the highest effective annual yield (20.71%). Case 1 hinges on an input conflict: at the brief's $15,000, Plan A wins."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/case-study-dashboard/case2_returns.webp",
+      "alt": "Bar chart of a fund's annual returns and capital, showing it held the most money in its one losing year.",
+      "caption": "Why money-weighted return trails time-weighted return for OceanBlue.",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/case-study-dashboard/case3_npv.webp",
+      "alt": "NPV profiles for three facility types across discount rates.",
+      "caption": "NPV profiles: Type B leads at every positive discount rate.",
+      "layout": "wide"
+    }
+  ]
+}

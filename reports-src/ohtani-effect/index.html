@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Ohtani Effect — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A playful question tested seriously: does a big night for Shohei Ohtani predict the next session's returns in eight baseball-adjacent assets?">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "The Ohtani Effect"; }
+  .verdict { margin: 0 0 12pt; padding: 9pt 12pt; border: 0.75pt solid var(--ink); font: 9.4pt/1.45 var(--sans); break-inside: avoid; }
+  .verdict b { display: block; margin-bottom: 3pt; font: 7.5pt/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
+  td.pos { color: var(--blue); font-weight: 700; }
+  td.pass { color: var(--blue); font-weight: 700; }
+  td.fail { color: #c2410c; font-weight: 700; }
+  td.na { color: var(--muted); font-weight: 700; }
+  table.dense { font-size: 8pt; }
+  table.dense td, table.dense th { padding-right: 5pt; }
+  table.dense tbody td { padding-top: 2.6pt; padding-bottom: 2.6pt; }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0011</span><span>November 2026</span></div>
+  <h1 class="cover__title">The Ohtani Effect</h1>
+  <p class="cover__subtitle">A playful question tested seriously: does a big night for Shohei Ohtani predict the next session’s returns in eight baseball-adjacent assets?</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Shohei Ohtani’s game-by-game Statcast line was turned into a performance index and tested against next-session returns for eight assets with a plausible link to baseball attention: SPY, QQQ, EWJ, NKE, DIS, SONY, DKNG and FLUT. The saved pipeline covers 1,111 games from March 2018 to November 2025, aligned to 765 NYSE signal dates, with a long-only rule that buys after top-quintile performances and pays 7 bps per trade. One asset in eight, DraftKings, finished with a positive Sharpe ratio (0.22). Shuffling the games at random yields at least one positive asset 58% of the time, and a best asset at least that good 38% of the time; the deflated Sharpe ratio is 0.18. With the threshold fitted on the Angels years, DraftKings falls from 0.91 to −1.28 in the Dodgers years. The index also tracks the team’s scoring and the weekend calendar more than Ohtani himself. There is no evidence of an Ohtani effect.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 24</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <div class="verdict"><b>Verdict</b>The project’s saved verdict was “weak and asset-specific”. Re-examined from the saved files, the result is weaker than that. One positive asset in eight is what chance produces, it reverses out of sample, and the index behind it tracks the team’s scoreboard and the weekend schedule as much as Ohtani’s own play. There is no evidence that his performance predicts next-day returns in any of the eight assets.</div>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">1 of 8</div><div class="stat__label">Assets with a positive Sharpe after costs (DKNG, 0.22); 4 of 8 before costs</div></div>
+    <div class="stat"><div class="stat__value">58%</div><div class="stat__label">Random shuffles of the games that also give at least one positive asset</div></div>
+    <div class="stat"><div class="stat__value">−1.28</div><div class="stat__label">DKNG Sharpe in the 2024–25 holdout, after 0.91 in 2018–23</div></div>
+    <div class="stat"><div class="stat__value">77%</div><div class="stat__label">Share of the index’s variance that comes from team scoring, not Ohtani’s line</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>The saved result reproduces exactly, and it is weak.</strong> All eight Sharpe ratios recompute to the stored values. Only DraftKings (DKNG) is positive, at 0.22, or 0.14 annualised over calendar days. Before costs four of eight are positive; about 19 percentage points of trading costs decide the sign.</li>
+      <li><strong>One in eight is what chance delivers.</strong> In 10,000 random reshuffles of Ohtani’s games across dates, at least one asset comes out positive 58% of the time and the best of eight beats 0.22 in 38%. DKNG’s probabilistic Sharpe ratio is 0.64 and its deflated Sharpe ratio 0.18, below the usual 0.70 and 0.30 gates.</li>
+      <li><strong>It does not survive out of sample.</strong> With the threshold fitted on 2018–23, DKNG is the only positive asset in that period (0.91) and is −1.28 in 2024–25. The one positive asset in the holdout is QQQ (0.35), which was negative before.</li>
+      <li><strong>The leader changes with every reasonable variation.</strong> Measuring the first session after the game, keeping only single-game dates or charging 15 bps changes which asset leads, or leaves none positive.</li>
+      <li><strong>The index measures the weekend and the scoreboard.</strong> Weekend games are summed into one Monday date, so 116 of the 153 days the rule is long combine two to four games and 107 are Mondays. Two of the index’s terms record the team’s runs rather than Ohtani’s.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Scope and grade of evidence</h2>
+  <p>The project’s own write-up, <code>final_report.md</code>, was never filled in. This report is written from the pipeline’s saved outputs of 1 June 2026, plus robustness checks recomputed here from the same files, with no new data fetched.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Evidence streams, what each rests on and what it can support.</caption>
+      <thead><tr><th style="width:17%">Stream</th><th style="width:33%">Data</th><th style="width:22%">Grade</th><th>Supports</th></tr></thead>
+      <tbody>
+        <tr><td>Ohtani features</td><td>Statcast pitch-level data via pybaseball (MLBAM 660271), aggregated to 1,111 game rows, 5 Mar 2018 – 1 Nov 2025</td><td>Real public data; several fields mislabelled (Section 03)</td><td>The index as built, not a clean measure of individual performance</td></tr>
+        <tr><td>Market returns</td><td>yfinance daily bars for eight tickers, 15,416 rows, Mar 2018 – Dec 2025</td><td>Real vendor data, not point-in-time; two thin early series</td><td>Next-session returns</td></tr>
+        <tr><td>Saved backtest</td><td>backtest_metrics.json and a 5,995-row feature store, one rule at one cost level</td><td>Single run; reproduced exactly here</td><td>The headline 1-of-8 result</td></tr>
+        <tr><td>Robustness (this report)</td><td>Permutation nulls, PSR and DSR, block bootstrap, out-of-sample split and variants, all from the saved files</td><td>Derived here; seeded and scripted</td><td>Whether the headline differs from chance</td></tr>
+        <tr><td>Models</td><td>Ridge, lasso, random forest and a walk-forward splitter in <code>src/models</code></td><td>Code only, never run</td><td>Nothing; no predictions were saved</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">03</span>Data</h2>
+  <h3>The eight assets</h3>
+  <p>The Angels and Dodgers have no listed equity, so every asset is a proxy chosen in the project brief for a story about attention: Japanese markets, sportswear, media and sports betting.</p>
+  <div class="table-wrap">
+    <table class="dense">
+      <caption><b>Table 2.</b> The asset basket, with buy-and-hold return over each asset’s own signal window (Mar 2018 – Nov 2025; DKNG from Jul 2019).</caption>
+      <thead><tr><th style="width:9%">Asset</th><th style="width:24%">Proxy for</th><th class="num" style="width:12%">Signal dates</th><th class="num" style="width:13%">Buy and hold</th><th style="padding-left:14pt">Data note</th></tr></thead>
+      <tbody>
+        <tr><td>SPY</td><td>US market</td><td class="num">765</td><td class="num">+183%</td><td></td></tr>
+        <tr><td>QQQ</td><td>Growth and technology</td><td class="num">765</td><td class="num">+295%</td><td></td></tr>
+        <tr><td>EWJ</td><td>Japanese equities</td><td class="num">765</td><td class="num">+58%</td><td></td></tr>
+        <tr><td>SONY</td><td>Japanese entertainment</td><td class="num">765</td><td class="num">+192%</td><td></td></tr>
+        <tr><td>NKE</td><td>Sportswear, athlete brands</td><td class="num">765</td><td class="num">+5%</td><td></td></tr>
+        <tr><td>DIS</td><td>Media and sports TV</td><td class="num">765</td><td class="num">+12%</td><td></td></tr>
+        <tr><td>DKNG</td><td>Sports betting</td><td class="num">640</td><td class="num">+212%</td><td style="padding-left:14pt">A SPAC until the 24 Apr 2020 merger (35 signal dates)</td></tr>
+        <tr><td>FLUT</td><td>FanDuel’s parent</td><td class="num">765</td><td class="num">+105%</td><td style="padding-left:14pt">Thin before the NYSE listing on 29 Jan 2024</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Prices are Yahoo Finance daily bars; close-to-close returns use the adjusted close, which Yahoo revises retroactively, so this is not a point-in-time record. Before its NYSE listing, Yahoo’s FLUT series averages 1,740 shares a day and 31% of its sessions have zero volume, so many early returns are stale prints.</p>
+  <h3>Ohtani’s games</h3>
+  <p>The pipeline pulls every Statcast pitch thrown to Ohtani and groups the pitches by date: 1,111 game rows, no duplicate dates. Statcast covers any tracked game, so spring-training and postseason games are included; 2024 and 2025 each have more rows (186 and 185) than a 162-game season. Home runs by season match his public totals where there are few extra games, such as 22 in 2018 and 44 in 2023. Pitching statistics are merged onto batting dates, so they appear only on the 92 days in 2021–23 and 2025 when he both pitched and batted.</p>
+  <p>Several aggregated fields do not measure what their names say, and the index uses two of them. <strong>“rbi”</strong> is the rise in the batting team’s score between the first and last pitch Ohtani saw, and <strong>“runs”</strong> is the team’s highest score in that span: both are team scoring, averaging 3.9 and 4.1 a game. <strong>“stolen_bases”</strong> is zero in every row, because Statcast does not record steals as batter events. <strong>“plate_appearances”</strong> counts pitches seen (16.7 a game) and <strong>“at_bats”</strong> counts plate appearances (4.2); neither enters the index.</p>
+
+</section>
+
+<section>
+  <h2><span class="n">04</span>Method</h2>
+  <p>Each game is mapped to the first NYSE session strictly after its date, the <em>signal date</em>, so nothing from a game can reach a price before it ends. Games that map to the same session are summed: a Friday-to-Sunday series becomes one Monday signal, and 1,111 games become 765 signal dates (579 with one game, 36 with two, 140 with three, 10 with four). The signal is the brief’s “simple batting index”, a weighted sum of the game line; asterisks mark terms that, as implemented, are not Ohtani’s own.</p>
+  <div class="eq">I<sub>g</sub> = 2.0 HR + 1.2 H + 0.8 RBI<sup>*</sup> + 0.8 R<sup>*</sup> + 0.7 BB + 0.7 SB<sup>*</sup> − 0.5 SO, &nbsp;&nbsp; I<sub>s</sub> = Σ<sub>g→s</sub> I<sub>g</sub><span class="lbl">(1)</span></div>
+  <p>For each asset the rule is long on signal date <i>s</i> when I<sub>s</sub> exceeds the 80th percentile of the index over that asset’s signal dates (17.92), and flat otherwise. A long position earns the adjusted close-to-close return from <i>s</i> to the next session. Each change in position pays 2 bps of cost plus 5 bps of slippage.</p>
+  <div class="eq">r<sup>net</sup><sub>s</sub> = 1[I<sub>s</sub> &gt; q<sub>0.8</sub>] · (P<sub>s+1</sub>/P<sub>s</sub> − 1) − 0.0007 · |Δ position<sub>s</sub>|<span class="lbl">(2)</span></div>
+  <p>The stored Sharpe ratio is the mean of r<sup>net</sup> over signal dates over its standard deviation, times √252, with flat rows counted as zero.</p>
+  <div class="note"><b>What “next day” means here</b>The rule earns the return from the close of the first session after the game to the close of the second. That is free of look-ahead, but it skips the first session, where an overnight reaction to a late game would show. Section 08 tests that session too.</div>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Results: the saved run</h2>
+  <figure>
+    <img src="fig/equity.svg" alt="Eight small charts of growth of one dollar from 2018 to 2025, one per asset, before and after costs. Only DKNG ends above one dollar after costs, at about 1.06; the others end between 0.63 and 0.87.">
+    <figcaption><b>Figure 1.</b> Growth of $1 by signal date for the saved rule, before costs (orange) and after 7 bps per position change (blue). Panels are ordered by the stored Sharpe ratio shown in each title. The line is flat on the 80% of dates when the rule holds nothing.<span class="src">Source: shohei/data/processed/feature_store.parquet, recomputed with the rule in ohtani-quant-factor/scripts/run_backtest.py; matches reports/backtest_metrics.json.</span></figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table class="dense">
+      <caption><b>Table 3.</b> Saved results by asset, 6 Mar 2018 – 3 Nov 2025. The rule is long on 20% of each asset’s signal dates.</caption>
+      <thead><tr><th>Asset</th><th class="num">Days long</th><th class="num">Winning days, when long</th><th class="num">Return before costs</th><th class="num">Return after costs</th><th class="num">Sharpe, stored</th><th class="num">Sharpe, calendar days</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>DKNG</td><td class="num">128</td><td class="num">50.0%</td><td class="num">+24.4%</td><td class="num">+6.1%</td><td class="num">0.22</td><td class="num">0.14</td></tr>
+        <tr><td>NKE</td><td class="num">153</td><td class="num">48.4%</td><td class="num">+1.7%</td><td class="num">−15.8%</td><td class="num">−0.38</td><td class="num">−0.24</td></tr>
+        <tr><td>QQQ</td><td class="num">153</td><td class="num">49.7%</td><td class="num">+4.2%</td><td class="num">−13.8%</td><td class="num">−0.47</td><td class="num">−0.30</td></tr>
+        <tr><td>SPY</td><td class="num">153</td><td class="num">47.7%</td><td class="num">+4.9%</td><td class="num">−13.2%</td><td class="num">−0.63</td><td class="num">−0.39</td></tr>
+        <tr><td>FLUT</td><td class="num">153</td><td class="num">38.6%</td><td class="num">−20.3%</td><td class="num">−34.0%</td><td class="num">−0.87</td><td class="num">−0.55</td></tr>
+        <tr><td>SONY</td><td class="num">153</td><td class="num">43.1%</td><td class="num">−17.0%</td><td class="num">−31.3%</td><td class="num">−0.87</td><td class="num">−0.55</td></tr>
+        <tr><td>DIS</td><td class="num">153</td><td class="num">43.1%</td><td class="num">−24.2%</td><td class="num">−37.3%</td><td class="num">−1.24</td><td class="num">−0.78</td></tr>
+        <tr><td>EWJ</td><td class="num">153</td><td class="num">45.1%</td><td class="num">−14.4%</td><td class="num">−29.2%</td><td class="num">−1.50</td><td class="num">−0.94</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Returns compound over all signal dates. Calendar-day Sharpe spreads the same returns over every NYSE session in the window, with zeros where the rule holds nothing.</div>
+  </div>
+
+  <p>Costs do most of the damage. The rule enters and exits about 135 times per asset, and 270 position changes at 7 bps remove about 19 percentage points, enough to turn small gains in NKE, QQQ and SPY into losses. Only DKNG’s gross 24.4% absorbs them. Three stored numbers also need translating.</p>
+  <ul>
+    <li><strong>Win rate.</strong> The dashboard’s win rates near 10% divide winning days by all signal dates, including the 80% on which the rule is flat. On days it holds a position, 39–50% are winners: a coin toss.</li>
+    <li><strong>Annualisation.</strong> The rows are signal dates, about 100 a year, but the Sharpe ratio is scaled by √252 as if each were a trading day. That overstates magnitudes about 1.6 times (last column of Table 3). The signs, and the 1-in-8 count, do not change.</li>
+    <li><strong>Benchmark.</strong> The stored “benchmark curve” compounds returns on signal dates only. For SPY it ends at +1.1%, against +183% for buy-and-hold over the same window, because the sessions after Ohtani signal dates happened to be weak: SPY averaged 0.011% on them and 0.095% on all others. The alignment checks out against raw prices; this is the sample, not a bug.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">06</span>What the index actually measures</h2>
+  <figure>
+    <img src="fig/anatomy.svg" alt="Left: share of signal dates by number of games summed; 76% of all signal dates carry one game, but 62% of the days the rule is long carry three games. Right: scatter of the per-game index against its team-scoring terms, correlation 0.95.">
+    <figcaption><b>Figure 2.</b> Left: how many games are summed into each signal date, for all 765 dates (grey) and for the 153 dates on which the rule is long (blue). Right: the index for each of 1,111 games against its two team-scoring terms.<span class="src">Source: shohei/data/interim/ohtani_aligned.parquet, data/raw/ohtani_games.parquet; index from ohtani-quant-factor/src/features/ohtani_features.py.</span></figcaption>
+  </figure>
+  <p><strong>The weekend.</strong> Because games are summed by signal date, a three-game weekend produces an index about three times larger than one game: the mean is 23.3 on three-game dates and 8.1 on single-game dates, against a threshold of 17.92. So 116 of the 153 long days (76%) combine two to four games, and 107 (70%) are Mondays, against 24% of all signal dates. In practice the saved rule mostly buys Monday’s close after a weekend series and sells at Tuesday’s close; only 37 of 579 single-game dates qualify.</p>
+  <p><strong>The scoreboard.</strong> The two terms labelled “rbi” and “runs” record the team’s scoring. They contribute 6.4 of the index’s average 8.0 points per game and 77% of its variance. The index correlates 0.95 with those two terms and 0.67 with Ohtani’s own hits, home runs, walks and strikeouts. A big night for the team counts almost as much as a big night for Ohtani.</p>
+  <p>Neither problem creates a look-ahead, but both blur the question. Section 07 controls for the weekend with a shuffle that keeps it intact, and Section 08 reruns the rule on single-game dates only. A direct check of the index against returns finds nothing either: across the eight assets, the rank correlation between the index and the next return ranges from −0.045 to +0.030 on all dates and from −0.050 to +0.053 on single-game dates, with no |t| above 1.3.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Is one in eight a discovery?</h2>
+  <p>Eight assets were tested and the best one reported. The project brief set the assets and index weights in advance and listed the top-20% rule among a few candidate thresholds, which keeps the search small; any other thresholds tried were not saved. Even so, the best of eight noisy estimates is biased upward. The question is how often a result this good turns up when Ohtani’s games carry no information at all.</p>
+
+  <h3>Analytical corrections</h3>
+  <p>DKNG’s per-row Sharpe is 0.0137 over 640 signal dates, a t-statistic of 0.35. Allowing for its skew (0.84) and fat tails (kurtosis 23), the probabilistic Sharpe ratio is 0.64: a one-sided p-value of 0.36 before any correction for picking the winner, and 0.97 after a Šidák correction for eight trials. The deflated Sharpe ratio, which measures the winner against the best Sharpe expected from eight trials with the observed spread, is 0.18. The trials share signal dates, so the effective number is below eight, but even the uncorrected PSR is under the 0.70 gate.</p>
+
+  <h3>Permutation: shuffling Ohtani’s games</h3>
+  <figure>
+    <img src="fig/permutation.svg" alt="Left: histogram of how many of the eight assets come out positive in 10,000 random shuffles: 42% none, 27% one, 13% two, falling to near zero for eight. Right: histogram of the best Sharpe of eight per shuffle, centred near zero, with 38% at or above DKNG's 0.22.">
+    <figcaption><b>Figure 3.</b> The saved rule rerun on 10,000 random reassignments of the index to signal dates, with one shuffle applied to all eight assets so their correlation is kept. Left: number of assets with a positive Sharpe after costs. Right: the best Sharpe of the eight in each shuffle; the orange line marks DKNG’s 0.22.<span class="src">Source: derived here from shohei/data/processed/feature_store.parquet (reports-src/ohtani-effect/analysis.py, seed 20261104).</span></figcaption>
+  </figure>
+  <p>Shuffling the index across dates keeps everything about the returns and cuts any link to Ohtani. Under that null no asset is positive in 42% of shuffles and exactly one is in 27%; the median is one. At least one positive asset appears 58% of the time, and the best of eight reaches 0.22 in 38%. For DKNG alone, ignoring that it was picked as the winner, 17% of shuffles do as well.</p>
+  <p>Two variants check the shuffle is fair. Shuffling only among dates with the same number of games keeps the weekend structure: at least one asset is positive in 52% of shuffles, and the best beats 0.22 in 32%. Without costs, turnover differences cannot matter: four assets are positive in the real data and at least four in 48% of shuffles. A stationary block bootstrap of DKNG’s returns (2,000 resamples, mean block five rows) puts its Sharpe between −0.97 and 1.33 at 95%, with 37% of resamples at or below zero.</p>
+</section>
+
+<section>
+  <h2><span class="n">08</span>Out of sample and robustness</h2>
+  <h3>Angels years against Dodgers years</h3>
+  <p>The project brief proposed one clean split: train on the Angels years, test on the Dodgers years. The saved rule fits no model, but its threshold used the full sample. Here it is fitted on 2018–23 (511 signal dates, threshold 17.40) and applied unchanged to 2024–25 (254 dates).</p>
+  <figure>
+    <img src="fig/oos.svg" alt="Dumbbell chart of Sharpe ratios by asset in 2018–23 and 2024–25. DKNG falls from 0.91 to −1.28; QQQ rises from −0.62 to 0.35; every other asset is negative in both periods.">
+    <figcaption><b>Figure 4.</b> Sharpe ratio after costs by asset, threshold fitted on 2018–23 (blue) and applied to 2024–25 (orange).<span class="src">Source: derived here from shohei/data/processed/feature_store.parquet.</span></figcaption>
+  </figure>
+  <p>The in-sample winner reverses. DKNG, the only positive asset in 2018–23 at 0.91, loses 23.8% in 2024–25, a Sharpe of −1.28. The one positive asset in the holdout is QQQ, at 0.35 after −0.62 in-sample, and the rank correlation of the eight Sharpe ratios across periods is 0.31. DKNG’s full-period gain comes from 2020 (+20.1%, mostly the first months after its merger), 2022 (+17.6%) and 2023 (+16.2%); it lost money in 2021, 2024 and 2025. An expanding threshold that uses only earlier signal dates changes nothing: DKNG 0.22, every other asset negative.</p>
+
+  <h3>Variations on the rule</h3>
+  <div class="table-wrap">
+    <table class="dense">
+      <caption><b>Table 4.</b> Sharpe ratio after costs (stored convention) under each variant. Positive values are in blue.</caption>
+      <thead><tr><th style="width:27%">Variant</th><th class="num">DKNG</th><th class="num">NKE</th><th class="num">QQQ</th><th class="num">SPY</th><th class="num">FLUT</th><th class="num">SONY</th><th class="num">DIS</th><th class="num">EWJ</th><th class="num">Positive</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>Saved rule, 7 bps</td><td class="num pos">0.22</td><td class="num">−0.38</td><td class="num">−0.47</td><td class="num">−0.63</td><td class="num">−0.87</td><td class="num">−0.87</td><td class="num">−1.24</td><td class="num">−1.50</td><td class="num">1</td></tr>
+        <tr><td>No costs</td><td class="num pos">0.47</td><td class="num pos">0.11</td><td class="num pos">0.19</td><td class="num pos">0.26</td><td class="num">−0.44</td><td class="num">−0.40</td><td class="num">−0.72</td><td class="num">−0.66</td><td class="num">4</td></tr>
+        <tr><td>15 bps a trade</td><td class="num">−0.07</td><td class="num">−0.93</td><td class="num">−1.22</td><td class="num">−1.62</td><td class="num">−1.35</td><td class="num">−1.41</td><td class="num">−1.83</td><td class="num">−2.42</td><td class="num">0</td></tr>
+        <tr><td>First session, open to close</td><td class="num">−0.04</td><td class="num pos">0.02</td><td class="num pos">0.53</td><td class="num">−0.06</td><td class="num pos">0.26</td><td class="num">−0.22</td><td class="num">−0.39</td><td class="num">−0.30</td><td class="num">3</td></tr>
+        <tr><td>First session, close to close</td><td class="num pos">0.15</td><td class="num pos">0.14</td><td class="num pos">0.11</td><td class="num">−0.09</td><td class="num">−0.17</td><td class="num">−0.16</td><td class="num">−0.45</td><td class="num">−0.33</td><td class="num">3</td></tr>
+        <tr><td>Single-game dates only</td><td class="num">−0.19</td><td class="num pos">0.25</td><td class="num">−0.08</td><td class="num">−0.43</td><td class="num">−0.89</td><td class="num">−0.20</td><td class="num pos">0.54</td><td class="num">−0.87</td><td class="num">2</td></tr>
+        <tr><td>Expanding threshold</td><td class="num pos">0.22</td><td class="num">−0.63</td><td class="num">−0.69</td><td class="num">−0.91</td><td class="num">−0.76</td><td class="num">−1.18</td><td class="num">−1.50</td><td class="num">−1.55</td><td class="num">1</td></tr>
+        <tr><td>From 24 Apr 2020 (no SPAC rows)</td><td class="num pos">0.39</td><td class="num">−0.50</td><td class="num">−0.56</td><td class="num">−0.74</td><td class="num">−0.78</td><td class="num">−1.04</td><td class="num">−1.24</td><td class="num">−1.53</td><td class="num">1</td></tr>
+        <tr><td>2018–23, threshold fitted</td><td class="num pos">0.91</td><td class="num">−0.04</td><td class="num">−0.62</td><td class="num">−0.75</td><td class="num">−0.47</td><td class="num">−1.07</td><td class="num">−1.16</td><td class="num">−1.07</td><td class="num">1</td></tr>
+        <tr><td>2024–25, holdout</td><td class="num">−1.28</td><td class="num">−0.51</td><td class="num pos">0.35</td><td class="num">−0.22</td><td class="num">−1.30</td><td class="num">−0.54</td><td class="num">−1.43</td><td class="num">−2.45</td><td class="num">1</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">First-session variants measure the session right after the game: open to close is tradeable after a night game; close to close includes the overnight move. Each variant is another trial, not a new candidate.</div>
+  </div>
+  <p>DKNG leads where the trading days stay the same (no costs, the expanding threshold, no SPAC rows) and, narrowly, on the first session close to close (0.15 against NKE’s 0.14). On the first session’s tradeable open-to-close return it is −0.04, on single-game dates −0.19 and in the holdout −1.28, and in each of those a different asset leads. That is what noise looks like. The dashboard’s event study agrees: on the 102 dates with an “attention shock” (two home runs, eight total bases or ten strikeouts pitched, summed by signal date), next-session returns beat other dates for seven of eight assets, but no difference has |t| above 1.35, and the assets move together, so these are not independent confirmations.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 5.</b> The best asset, DKNG, against the checks a promotion decision would need.</caption>
+      <thead><tr><th style="width:32%">Check</th><th style="width:48%">Result</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Reproduces from saved files</td><td>All eight Sharpe ratios and returns match exactly</td><td class="pass">Passes</td></tr>
+        <tr><td>Beats random shuffles of the games</td><td>38% of shuffles give a best asset at least as good</td><td class="fail">Fails</td></tr>
+        <tr><td>Probabilistic Sharpe ≥ 0.70</td><td>0.64</td><td class="fail">Fails</td></tr>
+        <tr><td>Deflated Sharpe ≥ 0.30 (8 trials)</td><td>0.18</td><td class="fail">Fails</td></tr>
+        <tr><td>Bootstrap lower 5% above zero</td><td>−0.79 (95% interval −0.97 to 1.33)</td><td class="fail">Fails</td></tr>
+        <tr><td>Positive in the holdout</td><td>−1.28 in 2024–25</td><td class="fail">Fails</td></tr>
+        <tr><td>Survives higher costs</td><td>−0.07 at 15 bps a trade</td><td class="fail">Fails</td></tr>
+        <tr><td>Positive across seasons</td><td>Positive in 2019, 2020, 2022 and 2023; negative in 2021, 2024 and 2025</td><td class="na">Mixed</td></tr>
+        <tr><td>Index predicts returns (rank IC)</td><td>−0.009, t = −0.24</td><td class="fail">Fails</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">09</span>Limitations</h2>
+  <ul>
+    <li><strong>The index is not a clean measure of Ohtani.</strong> Team scoring supplies most of its variance, steals are always zero and weekend games are summed. This tests the index as built; it cannot rule out an effect of a cleaner measure, though nothing in the data hints at one.</li>
+    <li><strong>Daily bars, small and correlated sample.</strong> The saved rule trades the second session after a game; the first-session variants use daily prices with no spread. With 153 trading days per asset and eight assets that move together, an effect of a few basis points a day is far below what the sample can detect.</li>
+    <li><strong>Data.</strong> Yahoo prices are revised and not point-in-time. FLUT before January 2024 is thin with many stale prices, and DKNG before April 2020 is a SPAC trading at $10–12.</li>
+    <li><strong>One saved run.</strong> Only the baseline rule was run; the model code never executed, the notebooks are stubs, and unsaved trials cannot be counted. Costs are flat, and holding across non-adjacent signal dates is charged nothing, which slightly understates them.</li>
+  </ul>
+  <h3>What would settle it</h3>
+  <p>A fair retest needs a clean measure and an untouched sample. Rebuild the index from Ohtani’s own line (true runs batted in, runs, steals and plate appearances from game logs), one value per game with no weekend sums. Write down one asset, one horizon and one threshold before the 2026 season and judge them on that season alone. A media-attention series such as search or news volume, already listed as future work, would test the mechanism: if great games do not move attention, they are unlikely to move prices. The backtest also needs calendar-day returns and a true buy-and-hold benchmark. Until then, the honest answer to the question on the cover is no.</p>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>shohei, pipeline in ohtani-quant-factor/. Four commits, 1 Jun – 14 Aug 2026 (last 9b93fa4). Built from a written research brief for a coding agent (shohei_ohtani_quant_trading_handoff.md), which sets the assets, the index weights and the candidate thresholds.</dd>
+    <dt>Saved results</dt><dd>reports/backtest_metrics.json and validation_report.json; data/processed/feature_store.parquet and backtest_trades.parquet (5,995 rows each); dashboard-data/latest/research_summary.json (verdict “weak_and_asset_specific_signal”) and manifest.json (1 Jun 2026, 16:02 UTC).</dd>
+    <dt>Raw data</dt><dd>data/raw/ohtani_games.parquet (1,111 rows, 5 Mar 2018 – 1 Nov 2025, pybaseball statcast_batter and statcast_pitcher); market_data.parquet (15,416 rows, 1 Mar 2018 – 31 Dec 2025, yfinance).</dd>
+    <dt>Code and tests</dt><dd>src/data/calendar_align.py, fetch_baseball.py; src/features/ohtani_features.py; src/backtest/engine.py, costs.py, metrics.py; scripts/run_backtest.py. Seven test functions, including a no-look-ahead test; not re-run here.</dd>
+    <dt>This report</dt><dd>analysis.py (in this report’s source folder) reads copies of the saved files with no network access and writes results.json; charts.py draws the figures. 10,000 permutations per null, seed 20261104; 2,000 stationary-bootstrap resamples. The fetching pipeline was not re-run.</dd>
+    <dt>Software</dt><dd>Python 3.11+ with uv, pandas, pybaseball, yfinance, pandas-market-calendars, Streamlit; a Next.js 14 dashboard. Analysis here: Python 3.12, NumPy, matplotlib.</dd>
+    <dt>Sharpe, defined</dt><dd>Stored: mean ÷ standard deviation of net returns over signal-date rows, × √252, flat rows as zero. Calendar: the same returns over every NYSE session in the window.</dd>
+    <dt>PSR / DSR, defined</dt><dd>Probabilistic Sharpe ratio: probability the true Sharpe exceeds zero, given sample length, skew and kurtosis. Deflated: the same, measured against the best Sharpe expected from N trials (Bailey and López de Prado, 2014).</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 24 · November 2026 · Set in Charter, Archivo Black and Courier New. Educational research, not investment advice.</div>
+</section>
+
+</body>
+</html>

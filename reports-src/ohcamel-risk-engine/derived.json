@@ -1,0 +1,228 @@
+{
+  "graph": {
+    "named_nodes_nine_etf_book": 106,
+    "tick_ran": 27,
+    "roll_ran": 17
+  },
+  "events": {
+    "named_nodes": 106,
+    "samples": 501,
+    "sha": "ac9f3fa9dc43",
+    "generated_at": "2026-10-31 22:45:40.058672000Z",
+    "rows": [
+      {
+        "event": "Price tick, 0.5% move",
+        "ran_min": 27,
+        "ran_max": 27,
+        "median_us": 27.0
+      },
+      {
+        "event": "Fill of 10 shares",
+        "ran_min": 24,
+        "ran_max": 26,
+        "median_us": 27.0
+      },
+      {
+        "event": "New daily return (bar close)",
+        "ran_min": 17,
+        "ran_max": 17,
+        "median_us": 160.0
+      },
+      {
+        "event": "New factor return",
+        "ran_min": 1,
+        "ran_max": 1,
+        "median_us": 6.0
+      },
+      {
+        "event": "Cash change of $1,000",
+        "ran_min": 2,
+        "ran_max": 2,
+        "median_us": 0.0
+      },
+      {
+        "event": "Same price, new time",
+        "ran_min": 2,
+        "ran_max": 2,
+        "median_us": 1.0
+      }
+    ]
+  },
+  "bench": {
+    "sizes": [
+      10,
+      100,
+      400
+    ],
+    "incremental_us": [
+      19.93,
+      93.28,
+      492.08
+    ],
+    "polled_us": [
+      72.29,
+      5108.27,
+      79443.61
+    ],
+    "time_ratio": [
+      3.627195183140994,
+      54.762757289879936,
+      161.44450089416355
+    ],
+    "word_ratio": [
+      6.7864806866952785,
+      111.81858802502235,
+      436.5272757419997
+    ],
+    "graph_nodes": [
+      63.0,
+      342.0,
+      1272.0
+    ],
+    "nodes_per_tick": [
+      25.6,
+      25.2,
+      26.0
+    ]
+  },
+  "crisis_reproduced": {
+    "gfc/historical": {
+      "n": 570,
+      "exceptions": 25,
+      "burst": 5
+    },
+    "gfc/parametric": {
+      "n": 570,
+      "exceptions": 27,
+      "burst": 5
+    },
+    "gfc/ewma": {
+      "n": 570,
+      "exceptions": 34,
+      "burst": 5
+    },
+    "covid/historical": {
+      "n": 339,
+      "exceptions": 18,
+      "burst": 8
+    },
+    "covid/parametric": {
+      "n": 339,
+      "exceptions": 22,
+      "burst": 10
+    },
+    "covid/ewma": {
+      "n": 339,
+      "exceptions": 23,
+      "burst": 5
+    },
+    "rates-2022/historical": {
+      "n": 340,
+      "exceptions": 24,
+      "burst": 4
+    },
+    "rates-2022/parametric": {
+      "n": 340,
+      "exceptions": 22,
+      "burst": 4
+    },
+    "rates-2022/ewma": {
+      "n": 340,
+      "exceptions": 22,
+      "burst": 4
+    }
+  },
+  "covid_burst": {
+    "parametric": [
+      "2020-02-14",
+      "2020-03-16"
+    ],
+    "ewma": [
+      "2020-01-24",
+      "2020-02-24"
+    ]
+  },
+  "exp_a01": {
+    "spy": {
+      "verdict": "fail: 1 of 5 gates failed (regimes_positive); PBO 0.786, above 0.5",
+      "regimes": {
+        "2018_q4_selloff": -0.11235806810834315,
+        "2020_covid": -0.13894850342890397,
+        "2022_rate_shock": -0.1952949048973377,
+        "2023_recovery": 0.11142612184493528,
+        "2024": 0.21151211233076306
+      },
+      "dsr": 0.398942349577739,
+      "psr": 0.9769533438969177,
+      "pbo": 0.786013986013986,
+      "sharpe_by_bps": {
+        "0.0": 0.6967259207234977,
+        "5.0": 0.6756261152351423,
+        "15.0": 0.6333589913673892,
+        "30.0": 0.56987952192816
+      }
+    },
+    "tlt": {
+      "verdict": "fail: 5 of 5 gates failed (holdout_positive, dsr, psr, bootstrap_sharpe_lower5, regimes_positive); PBO 0.981, above 0.5",
+      "regimes": {
+        "2018_q4_selloff": 0.027356127951693177,
+        "2020_covid": 0.11431579837309314,
+        "2022_rate_shock": -0.027847204790844682,
+        "2023_recovery": -0.0639085721473942,
+        "2024": -0.1584929995876213
+      },
+      "dsr": 0.0027679370078420164,
+      "psr": 0.23385235491306616,
+      "pbo": 0.9813519813519813,
+      "sharpe_by_bps": {
+        "0.0": -0.22945533933977974,
+        "5.0": -0.25744151840511315,
+        "15.0": -0.3131934858613057,
+        "30.0": -0.3961027105437629
+      }
+    }
+  },
+  "exp_k01": {
+    "verdict": "POOLED DM vs EWMA p = 1 (need < 0.05) \u00b7 IN 10% MCS ON 2 OF 9 (need 5)",
+    "pooled": {
+      "days": 231,
+      "mean_diff": 0.6184787313778166,
+      "stat": 9.415318135661034,
+      "p_one_sided": 1.0
+    },
+    "mean_rank": {
+      "gjr": 1.778,
+      "ewma": 2.667,
+      "garch": 2.667,
+      "egarch": 2.714,
+      "kronos": 4.667
+    },
+    "kronos_ratio": {
+      "SPY": 6.797,
+      "QQQ": 7.958,
+      "IWM": 1.723,
+      "TLT": 1.407,
+      "IEF": 1.482,
+      "GLD": 31.61,
+      "XLE": 29.897,
+      "XLF": 1.872,
+      "XLK": 7.405
+    },
+    "ewma_ratio": {
+      "SPY": 1.068,
+      "QQQ": 1.015,
+      "IWM": 1.002,
+      "TLT": 1.061,
+      "IEF": 1.023,
+      "GLD": 0.991,
+      "XLE": 0.978,
+      "XLF": 1.041,
+      "XLK": 0.956
+    },
+    "in_mcs": [
+      "TLT",
+      "IEF"
+    ],
+    "rows": 2079
+  }
+}

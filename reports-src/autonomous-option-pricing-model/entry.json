@@ -1,0 +1,50 @@
+{
+  "id": "autonomous-option-pricing-model",
+  "title": "Autonomous Option Pricing Model",
+  "year": "2026",
+  "role": "Derivatives pricing · Testing · Risk overlays",
+  "blurb": "The options layer of a quant-trading platform: a tested Black–Scholes–Merton pricer that prices hedges offline and reads live SPY volatility for an engine built never to trade.",
+  "wallText": [
+    "The options layer of the quant-trading project is a 932-line Black–Scholes–Merton module covering prices, Greeks and implied volatility, pinned by 46 tests. It prices hedges for an offline overlay and reads live SPY implied volatility for an always-on engine that monitors markets and, by design, never trades.",
+    "Re-running the code shows implied-volatility round trips accurate to about 2.5×10⁻⁹ and analytic Greeks that agree with finite differences. On matched synthetic paths, a rolling 5%-OTM put cuts a 15-day crash's drawdown from 28.1% to 13.0% but barely touches a slow 120-day decline.",
+    "The report is candid about the gaps: the live read solves against a stale daily close, and none of the 319 saved research experiments is a hedge run."
+  ],
+  "tags": [
+    "Options",
+    "Black–Scholes",
+    "Greeks",
+    "Hedging"
+  ],
+  "tools": [
+    "Python",
+    "NumPy",
+    "pandas",
+    "SciPy",
+    "pytest",
+    "Hypothesis"
+  ],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/autonomous-option-pricing-model.pdf",
+    "date": "October 2026",
+    "pages": 9,
+    "abstract": "The options layer of the quant-trading project is a 932-line Black–Scholes–Merton module (prices, Greeks, implied volatility) pinned by 46 tests. It prices hedges for an offline overlay and reads live SPY implied volatility for an always-on engine that never trades. Re-running the code shows round-trip accuracy near 2.5×10⁻⁹. On matched synthetic paths a 5%-OTM put cuts a 15-day crash's drawdown from 28.1% to 13.0% but barely touches a slow decline. The live read solves against a stale price."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/autonomous-option-pricing-model/overlay.webp",
+      "alt": "Equity curves of an unhedged book and three hedged books through a synthetic decline.",
+      "caption": "Unhedged and hedged books through the same synthetic decline.",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/autonomous-option-pricing-model/verification.webp",
+      "alt": "Error between analytic Greeks and finite differences by step size, and implied-volatility round-trip error.",
+      "caption": "Verification: analytic Greeks against finite differences, and IV round trips.",
+      "layout": "wide"
+    }
+  ]
+}

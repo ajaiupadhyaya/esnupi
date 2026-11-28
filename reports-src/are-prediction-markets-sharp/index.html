@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Are Prediction Markets Sharp? — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="Kalshi, Polymarket and the Betfair Exchange closing line in European football: a registered report with the exploratory 2025–26 season reported and the pre-registered test due after 30 June 2027.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Are Prediction Markets Sharp?"; }
+  .pending { margin: 12pt 0 12pt; padding: 11pt 14pt 6pt; border: 0.75pt dashed var(--blue); font: 9pt/1.45 var(--sans); break-inside: avoid; }
+  .pending h3 { margin: 0 0 5pt; font: 900 12pt/1.15 var(--display); letter-spacing: -0.02em; color: var(--blue); }
+  .pending ul { margin: 3pt 0 5pt; }
+  .pending .meta { font: 7.5pt/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 5pt; }
+  .refs { columns: 2; column-gap: 16pt; margin: 4pt 0 0; padding-left: 0; list-style: none; font: 7.2pt/1.4 var(--sans); }
+  .refs li { break-inside: avoid; margin-bottom: 3pt; padding-left: 10pt; text-indent: -10pt; }
+  .refs li::marker { content: none; }
+  table.tight tbody td { padding-top: 2.2pt; padding-bottom: 2.2pt; }
+  .cov { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16pt; }
+  .cov table { font-size: 7.9pt; }
+  .cov tbody td { padding-top: 2pt; padding-bottom: 2pt; }
+  .eq .op { font-style: normal; }
+  .appendix h3 { margin-top: 10pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0006</span><span>November 2026</span></div>
+  <h1 class="cover__title">Are Prediction Markets Sharp?</h1>
+  <p class="cover__subtitle">Kalshi, Polymarket and the Betfair Exchange closing line in European football: a registered report whose pre-registered test runs once, after 30 June 2027.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Sport is now the largest category on the new event-contract exchanges, but existing studies score these markets only against outcomes. This registered report compares them with the benchmark sports bettors use, the Betfair Exchange closing line. Across 18 European football leagues in 2025–26, 3,426 Kalshi and 3,851 Polymarket match-winner markets are paired with Betfair’s closing odds on the same fixtures. The paired log-score difference is −0.0003 nats per match for Kalshi (s.e. 0.0004) and −0.0005 for Polymarket (s.e. 0.0006): both indistinguishable from the exchange, while the ordinary bookmaker average is clearly worse (−0.0022, s.e. 0.0005). At kickoff both venues price slightly more extremely than Betfair. Read an hour earlier, Polymarket’s gap disappears and Kalshi’s shrinks by about 40%, which points to late team news more than to bias. All of this is exploratory. The confirmatory test, that Kalshi is within ±0.002 nats of the close on 2026–27 matches played after the plan was tagged, has not been run; its result will be added after the window closes on 30 June 2027.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 29</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Do Kalshi and Polymarket price a football match as well as the market that has priced sport for decades? The 2025–26 season, reported here, was explored freely and used to design the test. The confirmatory half was fixed in a signed plan before any of its matches were played, and runs once after 30 June 2027.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">−0.0003</div><div class="stat__label">Kalshi minus Betfair close, log score per match (s.e. 0.0004, 3,426 matches)</div></div>
+    <div class="stat"><div class="stat__value">−0.0005</div><div class="stat__label">Polymarket minus Betfair close (s.e. 0.0006, 3,851 matches)</div></div>
+    <div class="stat"><div class="stat__value">−0.0022</div><div class="stat__label">Ordinary bookmaker average minus Betfair close (s.e. 0.0005): the yardstick</div></div>
+    <div class="stat"><div class="stat__value">±0.002</div><div class="stat__label">Pre-registered equivalence margin, nats per match; tested once after 30 June 2027</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings (2025–26, exploratory)</h3>
+    <ol>
+      <li><strong>The venues match the exchange.</strong> Neither venue’s kickoff probabilities score differently from the Betfair closing line, on the log score or the Brier score. Both 90% intervals lie inside ±0.002 nats per match.</li>
+      <li><strong>They beat ordinary bookmakers.</strong> The bookmaker-average close trails Betfair by 0.0022 nats per match (s.e. 0.0005) and Pinnacle by 0.0018 (s.e. 0.0011). The paired design can see a gap about half that size: Kalshi’s minimum detectable effect over a season is 0.0012.</li>
+      <li><strong>The kickoff gap is mostly late information.</strong> At kickoff both venues’ calibration slopes sit below Betfair’s, by 0.018 (Kalshi) and 0.012 (Polymarket): their prices are a little more extreme. Read 60 minutes earlier, Polymarket’s gap is −0.001; Kalshi’s is −0.011 (s.e. 0.005), persistent but below what one season can detect.</li>
+      <li><strong>Matching is not adding information.</strong> Kalshi’s and Betfair’s log probabilities are so nearly collinear that an opinion pool cannot tell them apart. Longshot losses and liquidity effects are within noise.</li>
+      <li><strong>The real test was registered before its data existed.</strong> H1 covers every 2026–27 league match kicking off after 19:22:02 UTC on 25 October 2026, through 30 June 2027. Its script runs once; power is about 0.97 if 70% of a season remains.</li>
+    </ol>
+  </div>
+
+  <p>The design carries as much weight as the estimate. Pairing within each match cancels most match-level noise, an equivalence test turns an expected “no difference” into a claim with a stated margin, and a git-tagged plan with a self-checking script makes the confirmatory result hard to tune after the fact.</p>
+</section>
+
+<section class="major">
+  <h2><span class="n">02</span>Scope and grade of evidence</h2>
+  <p>Every number in Sections 05 and 06 comes from the 2025–26 season, which was looked at freely and shaped the plan. None of it is confirmatory.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Evidence streams, their grade, and what each can and cannot show.</caption>
+      <thead><tr><th style="width:20%">Stream</th><th style="width:29%">Data</th><th style="width:17%">Grade</th><th>Supports</th></tr></thead>
+      <tbody>
+        <tr><td>Accuracy against the close</td><td>2025–26, 18 divisions; 3,426 Kalshi and 3,851 Polymarket pairs with Betfair</td><td>Real data, exploratory</td><td>Whether the venues matched the exchange in one season. Not a confirmatory test.</td></tr>
+        <tr><td>Calibration and timing</td><td>Same fixtures; venues read at kickoff and 30, 60, 120 minutes before</td><td>Real data, exploratory</td><td>Direction and rough size of the late-information pattern. Kalshi’s persistent gap is below the detection limit.</td></tr>
+        <tr><td>Information, returns, liquidity</td><td>Same panel</td><td>Real data, exploratory, underpowered</td><td>Patterns only. The Kalshi information test is uninformative.</td></tr>
+        <tr><td>Confirmatory test (H1)</td><td>2026–27 league fixtures after the plan’s tag, to 30 June 2027</td><td>Pre-registered; not yet observed</td><td>Nothing yet. Added after the window closes.</td></tr>
+        <tr><td>Dry run of the script</td><td>Dec 2025 – Jun 2026 slice of the exploratory season</td><td>Script test</td><td>That the confirmatory code runs end to end. Not a result.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><b>Registered report</b>The plan was signed and frozen as the annotated git tag <code>pap-v1</code> at 2026-10-25 19:22:02 UTC and pushed to its remote 84 seconds later, before any confirmatory fixture had kicked off. It discloses that the equivalence framing was chosen after seeing 2025–26. This edition reports stage one; the confirmatory section stays open until the window closes on 30 June 2027.</div>
+
+  <h2><span class="n">03</span>Question, benchmark and data</h2>
+  <p>Since mid-2025 most of the volume on Kalshi, the CFTC-regulated event-contract exchange, and on Polymarket, its crypto-settled rival, has been sport (Pew Research Center 2026). Studies of these venues compare prices with realised frequencies: Bürgi, Deng and Whelan (2025) find Kalshi fairly accurate and subject to a favourite–longshot bias; Cardozo and Rivero-Wildemauwe (2026) find the bias across 588 million Polymarket trades, except in sport. None compares prices with the <em>closing line</em>, the last price of the sharpest pre-existing market and the standard benchmark in sports betting. Diercks, Katz and Wright (2026) make such a benchmark comparison for Kalshi’s macro contracts; this study does it for football.</p>
+  <ul>
+    <li><strong>Fixtures and the close.</strong> Results and closing 1X2 odds from Football-Data.co.uk: 6,555 league fixtures in 18 divisions, 6,171 with Betfair Exchange closing odds. Pinnacle covers about 40% of 2025–26 and none of 2026–27, so it is only a yardstick.</li>
+    <li><strong>Kalshi.</strong> 3,855 settled match events, each with home, away and tie markets. The price is the mid of the closing yes-bid and yes-ask in the last minute candle at or before kickoff, falling back to the last trade when the book is one-sided or wider than ten cents (one fixture). Median spread at kickoff 1.3 cents; median volume 131,404 contracts per match.</li>
+    <li><strong>Polymarket.</strong> 4,292 closed full-time-result events; the price is the last CLOB price-history point at or before kickoff. Median reported volume is $95,680 per fixture, including wash trading.</li>
+    <li><strong>Matching.</strong> By normalised team-name similarity within a day, with a minimum score and a margin over the runner-up: 3,788 Kalshi and 4,204 Polymarket events match (98% each). Fixtures whose venue settlement disagrees with the official result are dropped (4 and 6). Each source’s three prices are divided by their sum.</li>
+  </ul>
+  <p>Raw responses are not committed or redistributed; a manifest records the URL, SHA-256 and size of each. This report publishes aggregates only.</p>
+
+  <div class="table-wrap">
+    <div style="font:8pt/1.4 var(--sans);color:var(--muted);padding-bottom:5pt"><b style="color:var(--ink)">Table 2.</b> Fixtures priced in 2025–26 by division: Betfair close (BF), Kalshi (K), Polymarket (PM).</div>
+    <div class="cov">
+      <table>
+        <thead><tr><th>Division</th><th class="num">BF</th><th class="num">K</th><th class="num">PM</th></tr></thead>
+        <tbody>
+          <tr><td>Premier League</td><td class="num">358</td><td class="num">379</td><td class="num">380</td></tr>
+          <tr><td>EFL Championship</td><td class="num">516</td><td class="num">409</td><td class="num">434</td></tr>
+          <tr><td>EFL League One</td><td class="num">519</td><td class="num">46</td><td class="num">91</td></tr>
+          <tr><td>National League</td><td class="num">539</td><td class="num">0</td><td class="num">77</td></tr>
+          <tr><td>Scottish Premiership</td><td class="num">216</td><td class="num">145</td><td class="num">150</td></tr>
+          <tr><td>Bundesliga</td><td class="num">288</td><td class="num">306</td><td class="num">303</td></tr>
+          <tr><td>2. Bundesliga</td><td class="num">285</td><td class="num">117</td><td class="num">185</td></tr>
+          <tr><td>Serie A</td><td class="num">359</td><td class="num">379</td><td class="num">378</td></tr>
+          <tr><td>Serie B</td><td class="num">359</td><td class="num">143</td><td class="num">261</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>Division</th><th class="num">BF</th><th class="num">K</th><th class="num">PM</th></tr></thead>
+        <tbody>
+          <tr><td>LaLiga</td><td class="num">349</td><td class="num">379</td><td class="num">373</td></tr>
+          <tr><td>LaLiga2</td><td class="num">437</td><td class="num">188</td><td class="num">295</td></tr>
+          <tr><td>Ligue 1</td><td class="num">287</td><td class="num">302</td><td class="num">302</td></tr>
+          <tr><td>Ligue 2</td><td class="num">287</td><td class="num">0</td><td class="num">181</td></tr>
+          <tr><td>Eredivisie</td><td class="num">287</td><td class="num">213</td><td class="num">268</td></tr>
+          <tr><td>Belgian Pro League</td><td class="num">290</td><td class="num">214</td><td class="num">0</td></tr>
+          <tr><td>Primeira Liga</td><td class="num">285</td><td class="num">221</td><td class="num">244</td></tr>
+          <tr><td>Süper Lig</td><td class="num">287</td><td class="num">216</td><td class="num">276</td></tr>
+          <tr><td>Greek Super League</td><td class="num">223</td><td class="num">119</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-note">Totals: BF 6,171, K 3,776, PM 4,198 (summed here). A fixture enters a paired comparison only if both sources priced it. Venue counts can exceed Betfair’s where the close is missing.</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Measures and estimators</h2>
+  <p>The unit is a match, with three outcomes priced by each source. For fixture <i>i</i> with result <i>r<sub>i</sub></i>, the paired log-score difference between venue <i>v</i> and Betfair, in nats and positive when the venue was more accurate, is</p>
+  <div class="eq">d<sub>i</sub> = log p<sub>v,i</sub>(r<sub>i</sub>) − log p<sub>BF,i</sub>(r<sub>i</sub>)<span class="lbl">(1)</span></div>
+  <p>The Brier difference, with the score summed over the three outcomes, reverses the sign so that positive still favours the venue:</p>
+  <div class="eq">d<sup>B</sup><sub>i</sub> = Σ<sub>o</sub> (p<sub>BF,i</sub>(o) − y<sub>io</sub>)<sup>2</sup> − Σ<sub>o</sub> (p<sub>v,i</sub>(o) − y<sub>io</sub>)<sup>2</sup><span class="lbl">(2)</span></div>
+  <p>Both scores are strictly proper (Gneiting and Raftery 2007). Standard errors of means are CR1 cluster-robust by division × ISO week, because matches in one league on one weekend share shocks; in practice clustering barely matters (Kalshi: 0.0004 clustered, 0.0005 assuming independence). The minimum detectable effect (MDE) is 2.80 standard errors: 5% two-sided, 80% power.</p>
+  <p><strong>Calibration</strong> is the slope <i>b</i> of a logit over the three outcome rows of each match; above 1 means favourites are underpriced and longshots overpriced. Venue and Betfair are fitted jointly on the same rows, each with its own intercept and slope, so the gap has a clustered standard error. <strong>Information content</strong> is tested with a logarithmic opinion pool fitted by maximum likelihood (Genest and Zidek 1986); β<sub>v</sub> = 0 means Betfair encompasses the venue.</p>
+  <div class="eq">logit Pr(y = 1) = a<sub>s</sub> + b<sub>s</sub> · logit p<sub>s</sub>, &nbsp; s ∈ {v, BF} &nbsp;&nbsp;&nbsp;&nbsp; Pr(o) <span class="op">∝</span> exp{β<sub>BF</sub> log p<sub>BF</sub>(o) + β<sub>v</sub> log p<sub>v</sub>(o)}<span class="lbl">(3)</span></div>
+  <p><strong>Equivalence.</strong> A test of “no difference” can only fail to reject, so it cannot confirm a precise zero. The confirmatory hypothesis is instead tested by two one-sided tests (Schuirmann 1987; Lakens 2017). The null is non-equivalence, |E[d]| ≥ δ; with each one-sided test at 5%, equivalence holds exactly when the 90% interval lies inside the margin:</p>
+  <div class="eq">equivalent <span class="op">⇔</span> d̄ ± 1.645 · s.e.(d̄) <span class="op">⊂</span> (−δ, δ), &nbsp; δ = 0.002 nats<span class="lbl">(4)</span></div>
+  <p>The margin is the 2025–26 gap between the bookmaker-average close and Betfair (−0.0022 ± 0.0005), so the claim reads: Kalshi is closer to the exchange than ordinary bookmakers are. Margins are removed proportionally, with Shin’s (1993) method as a robustness check.</p>
+</section>
+
+<section class="major">
+  <h2><span class="n">05</span>Accuracy against the closing line</h2>
+  <p>Kalshi and Polymarket are statistically indistinguishable from the Betfair close on both scores (Table 3). Both yardsticks are less accurate than the exchange, as expected, which is a useful check on the pipeline and sets the scale: ordinary bookmakers sit about 0.002 nats per match behind it.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 3.</b> Accuracy against the Betfair Exchange closing line, 2025–26 (exploratory).</caption>
+      <thead><tr><th>Source</th><th class="num">Matches</th><th class="num">Clusters</th><th class="num">Log score, mean d</th><th class="num">s.e.</th><th class="num">MDE</th><th class="num">Brier, mean</th><th class="num">s.e.</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>Kalshi</td><td class="num">3,426</td><td class="num">353</td><td class="num">−0.0003</td><td class="num">0.0004</td><td class="num">0.0012</td><td class="num">−0.0002</td><td class="num">0.0003</td></tr>
+        <tr><td>Polymarket</td><td class="num">3,851</td><td class="num">389</td><td class="num">−0.0005</td><td class="num">0.0006</td><td class="num">0.0017</td><td class="num">−0.0003</td><td class="num">0.0004</td></tr>
+        <tr><td>Pinnacle (yardstick)</td><td class="num">2,634</td><td class="num">267</td><td class="num">−0.0018</td><td class="num">0.0011</td><td class="num">0.0031</td><td class="num">−0.0010</td><td class="num">0.0007</td></tr>
+        <tr><td>Bookmaker average (yardstick)</td><td class="num">6,170</td><td class="num">609</td><td class="num">−0.0022</td><td class="num">0.0005</td><td class="num">0.0015</td><td class="num">−0.0012</td><td class="num">0.0003</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Each source paired with Betfair on the fixtures both priced. d &gt; 0: source more accurate. s.e. clustered by division × ISO week. MDE: 5% two-sided, 80% power.</div>
+  </div>
+
+  <p>The precision comes from the pairing. A match’s log score swings by a nat or more with the result, but two venues pricing the same outcome at the same moment differ by far less: the per-match standard deviation of <i>d</i> is 0.027 nats for Kalshi and 0.037 for Polymarket.</p>
+
+  <figure>
+    <img src="fig/equivalence.svg" alt="Forest plot of mean paired score differences with 90% intervals for ten specifications against a shaded equivalence band from −0.002 to +0.002. Kalshi's primary interval, Polymarket's, and most variants lie inside the band; Kalshi read 60 and 120 minutes before kickoff and the bookmaker average fall outside.">
+    <figcaption><b>Figure 1.</b> The pre-registered equivalence test run through the confirmatory code on the whole exploratory season. Each line is a 90% interval; equivalence holds if it lies inside the shaded ±0.002 band. The Brier row is in Brier units, as in the source table.<span class="src">Source: sharp-markets/paper/generated/tab_robust.tex (sharpmkt.confirm on 2025–26), redrawn.</span></figcaption>
+  </figure>
+
+  <p>Figure 1 previews the confirmatory test on data that cannot confirm it. Kalshi’s interval is [−0.0010, +0.0004], inside the margin, and so are Polymarket’s, the Brier score, Shin de-vigging, the top five leagues alone and finer clustering. The reads an hour or more before kickoff fail: their means barely move, but they are noisier against Betfair’s close. The bookmaker average fails, as a yardstick should.</p>
+
+  <h3>Calibration</h3>
+  <p>On the same outcome rows, binned by price, Kalshi’s and Betfair’s points lie on top of each other, including where both leave the diagonal (Figure 2). The fitted slopes are 1.014 (s.e. 0.040) for Kalshi and 1.032 (s.e. 0.041) for Betfair. One season cannot detect an absolute favourite–longshot bias smaller than about 0.11 in slope, but it measures the gap between the two precisely, because the noise is shared.</p>
+
+  <figure>
+    <img src="fig/calibration.svg" alt="Left: calibration scatter of observed frequency against price for Kalshi at kickoff and the Betfair close in 18 bins, both hugging the diagonal and overlapping. Right: observed minus price by bin for both sources, moving together, mostly inside a grey binomial band.">
+    <figcaption><b>Figure 2.</b> Calibration of Kalshi at kickoff and of the Betfair close on the same outcome rows, 2025–26, in 18 price bins of at least 30 rows. Right: residual by bin; the grey band is ±1.96 binomial standard errors around a perfectly calibrated price, computed here from each bin’s row count, ignoring clustering (a visual guide only).<span class="src">Source: sharp-markets/paper/generated/fig_calib_kalshi.csv, fig_calib_betfair.csv; slopes from docs/power.md.</span></figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Timing, information, returns and liquidity</h2>
+  <p>Read at kickoff, both venues’ calibration slopes are slightly <em>lower</em> than Betfair’s on the same rows, by 0.018 for Kalshi and 0.012 for Polymarket (s.e. 0.003 each): their probabilities are a little more extreme. The natural explanation is timing. The venues are read in the last minute, Football-Data’s “closing” snapshot is taken some time earlier, and the last half hour brings team news. Reading the venues earlier, from the same candles and on the same fixtures at every offset (quotes stay live, median staleness 0–1 minutes), tests that.</p>
+
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 4.</b> Reading the venues earlier, 2025–26 (exploratory). Betfair’s snapshot is fixed.</caption>
+      <thead><tr><th>Venue</th><th class="num">Minutes before kickoff</th><th class="num">Matches</th><th class="num">Slope gap to Betfair</th><th class="num">s.e.</th><th class="num">Log score, mean d</th><th class="num">s.e.</th></tr></thead>
+      <tbody>
+        <tr><td>Kalshi</td><td class="num">0</td><td class="num">3,255</td><td class="num">−0.018</td><td class="num">0.003</td><td class="num">−0.0004</td><td class="num">0.0004</td></tr>
+        <tr><td>Kalshi</td><td class="num">30</td><td class="num">3,255</td><td class="num">−0.010</td><td class="num">0.003</td><td class="num">−0.0003</td><td class="num">0.0006</td></tr>
+        <tr><td>Kalshi</td><td class="num">60</td><td class="num">3,255</td><td class="num">−0.011</td><td class="num">0.005</td><td class="num">−0.0009</td><td class="num">0.0008</td></tr>
+        <tr><td>Kalshi</td><td class="num">120</td><td class="num">3,255</td><td class="num">−0.013</td><td class="num">0.005</td><td class="num">−0.0011</td><td class="num">0.0009</td></tr>
+        <tr><td>Polymarket</td><td class="num">0</td><td class="num">3,850</td><td class="num">−0.012</td><td class="num">0.003</td><td class="num">−0.0005</td><td class="num">0.0006</td></tr>
+        <tr><td>Polymarket</td><td class="num">30</td><td class="num">3,850</td><td class="num">−0.004</td><td class="num">0.003</td><td class="num">+0.0000</td><td class="num">0.0006</td></tr>
+        <tr><td>Polymarket</td><td class="num">60</td><td class="num">3,850</td><td class="num">−0.001</td><td class="num">0.005</td><td class="num">+0.0000</td><td class="num">0.0008</td></tr>
+        <tr><td>Polymarket</td><td class="num">120</td><td class="num">3,850</td><td class="num">−0.001</td><td class="num">0.005</td><td class="num">−0.0004</td><td class="num">0.0008</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <img src="fig/timing.svg" alt="Two panels against minutes before kickoff. Left: calibration-slope gap to Betfair; Polymarket's rises from −0.012 at kickoff to about zero at −60 and −120 minutes, while Kalshi's rises from −0.018 to about −0.011 and stays below zero. Right: log-score differences for both venues stay near zero at every read time.">
+    <figcaption><b>Figure 3.</b> Left: calibration-slope gap to the Betfair close by read time, with 95% intervals; negative means more extreme. Right: mean log-score difference by read time, with 95% intervals from the table’s rounded standard errors.<span class="src">Source: sharp-markets/paper/generated/fig_timing_kalshi.csv, fig_timing_pm.csv, tab_timing.tex.</span></figcaption>
+  </figure>
+
+  <p>Polymarket’s gap is gone 30–60 minutes before kickoff: Betfair’s closing snapshot behaves like a price from about that window, and the last half hour is what makes Polymarket more extreme. Kalshi’s gap shrinks by about 40% but persists, at −0.011 (s.e. 0.005) at −60 minutes and −0.013 at −120. Accuracy barely moves: the paired change in log score from a read 60 minutes out to the kickoff read is +0.0005 (s.e. 0.0008) for Kalshi and −0.0006 (s.e. 0.0007) for Polymarket.</p>
+  <div class="note"><b>Reported, not tested</b>At −60 minutes the slope-gap standard error is 0.005, so one season’s minimum detectable gap is about 0.014, larger than Kalshi’s persistent −0.011. The plan keeps calibration exploratory and reports the season’s finding as a pattern: the last half hour before kickoff makes prediction-market prices more extreme than the exchange’s close.</div>
+
+  <h3>Information content</h3>
+  <p>The opinion pool cannot separate Kalshi from Betfair (Table 5): their log probabilities are so nearly collinear that the weights trade off one for one, and the minimum detectable weight on Kalshi exceeds 1 (“all Kalshi, no Betfair”). The test was dropped for Kalshi; for Polymarket it is borderline and secondary.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 5.</b> Logarithmic opinion pool with Betfair, 2025–26 (exploratory).</caption>
+      <thead><tr><th>Venue</th><th class="num">Matches</th><th class="num">β<sub>BF</sub> (s.e.)</th><th class="num">β<sub>v</sub> (s.e.)</th><th class="num">corr(β<sub>BF</sub>, β<sub>v</sub>)</th><th class="num">MDE for β<sub>v</sub></th></tr></thead>
+      <tbody>
+        <tr><td>Kalshi</td><td class="num">3,426</td><td class="num">+1.07 (0.67)</td><td class="num">−0.04 (0.66)</td><td class="num">−1.00</td><td class="num">1.84</td></tr>
+        <tr><td>Polymarket</td><td class="num">3,851</td><td class="num">+0.84 (0.20)</td><td class="num">+0.22 (0.19)</td><td class="num">−0.98</td><td class="num">0.53</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Returns by price</h3>
+  <p>Returns at each venue’s normalised price show the classic favourite–longshot shape (Figure 4). Before fees and the spread, outcomes priced under 10% lose 23% of the stake on Kalshi and 35% on Polymarket, but on about 330 rows per venue with standard errors of 0.18 and 0.16: noise in one season. The 0.25–0.50 bucket sits about two standard errors above zero (+2.3% and +1.6%), weak evidence among ten estimates from the same matches.</p>
+  <figure>
+    <img src="fig/returns.svg" alt="Dot plot of return per unit staked by price bucket for Kalshi and Polymarket with 95% whiskers. Longshots under 0.10 lose 23% and 35% with very wide whiskers; other buckets sit near zero.">
+    <figcaption><b>Figure 4.</b> Return to a unit stake at the venue’s normalised price, by price bucket, with 95% intervals (±1.96 clustered s.e.). Before fees and the bid–ask spread. Not a trading result.<span class="src">Source: sharp-markets/paper/generated/tab_flb.tex, redrawn.</span></figcaption>
+  </figure>
+
+  <h3>Liquidity and league tier</h3>
+  <p>Regressing <i>d</i> on standardised log volume and a top-five-league indicator finds nothing detectable: for Kalshi, −0.0007 (s.e. 0.0006) per standard deviation of log volume and +0.0011 (s.e. 0.0010) for the top five; for Polymarket (3,516 matches), +0.0005 (s.e. 0.0011) and +0.0012 (s.e. 0.0016). No single division stands out.</p>
+</section>
+
+<section class="major">
+  <h2><span class="n">07</span>The pre-registered test</h2>
+  <p>The plan was signed by the author and frozen as the annotated tag <code>pap-v1</code> at 2026-10-25 19:22:02 UTC (T0), binding the plan, every file under <code>src/</code>, <code>pyproject.toml</code> and <code>uv.lock</code>.</p>
+
+  <div class="note"><b>Hypothesis H1</b>At kickoff, Kalshi’s match probabilities are as accurate as the Betfair Exchange closing line, to within δ = 0.002 nats per match. Null: non-equivalence, |E[d]| ≥ δ. Two one-sided tests at 5% each with the clustered standard error; equivalence is declared if and only if the 90% interval lies inside (−δ, δ). The mean, its 95% interval and the test of E[d] = 0 are reported alongside, not as confirmatory.</div>
+
+  <ul>
+    <li><strong>Sample.</strong> Every league fixture in the 18 divisions kicking off after T0 and on or before 30 June 2027 and priced by both Kalshi and Betfair; none had been played when the plan was written. Below 1,500 fixtures, H1 is reported as exploratory (at 1,500 the expected standard error is about 0.00066, for power of about 0.83).</li>
+    <li><strong>Secondary.</strong> Polymarket (H2) and the robustness variants of Figure 1 are reported beside H1, none confirmatory. Timing, calibration, returns and liquidity stay exploratory.</li>
+    <li><strong>Single run.</strong> <code>sharpmkt.confirm</code> runs once, on or after 1 July 2027. It refuses unless <code>pap-v1</code> is an annotated tag that HEAD descends from, every bound file matches its blob at the tag with nothing modified or untracked, and the window has closed. It then creates an attempt marker by exclusive creation, pulls the 2026–27 data itself (the first read of the outcomes) and writes its output once, to be committed unedited. Every pipeline module refuses 2026–27 unless this script started it.</li>
+  </ul>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 6.</b> Power of the equivalence test (δ = 0.002, α = 0.05) by share of a season remaining after T0, if the true difference is zero.</caption>
+      <thead><tr><th>Venue</th><th class="num">100%</th><th class="num">70%</th><th class="num">60%</th><th class="num">40%</th></tr></thead>
+      <tbody>
+        <tr class="hl"><td>Kalshi (H1)</td><td class="num">1.00</td><td class="num">0.97</td><td class="num">0.94</td><td class="num">0.78</td></tr>
+        <tr><td>Polymarket (H2)</td><td class="num">0.90</td><td class="num">0.74</td><td class="num">0.64</td><td class="num">0.35</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Standard error from 2025–26, scaled by the square root of the share. Power is a little lower if the true difference equals the 2025–26 estimate (−0.0003).</div>
+  </div>
+
+  <p><strong>The script has been tested, not used.</strong> A dry run on a December-to-June slice of the exploratory season gave, on 2,592 Kalshi fixtures, a mean of +0.00002 (s.e. 0.00053), a 90% interval of [−0.00086, +0.00090] and TOST p = 0.0001; Polymarket passed narrowly and the bookmaker yardstick failed, as intended. That shows the code works. It is not a result.</p>
+
+  <div class="pending">
+    <div class="meta">Section reserved · stage two</div>
+    <h3>Confirmatory results: to be added after 30 June 2027</h3>
+    <p>Unedited from the script’s output: the window’s fixture counts; H1’s mean, standard error, 90% interval, TOST p-value and verdict; H2 and the robustness variants; and the exploratory analyses, labelled as such. Deviations from the plan will be listed with date and reason; none had been recorded at freeze.</p>
+  </div>
+</section>
+
+<section class="major">
+  <h2><span class="n">08</span>Robustness and limitations</h2>
+  <p>Within the exploratory season the accuracy result holds under Brier scoring, Shin de-vigging, the top five leagues alone and finer clusters, and dropping the one last-trade fallback changes nothing in the dry run. It does not survive reading Kalshi an hour or more before kickoff, where the interval widens past the margin. The limits that matter:</p>
+  <ul>
+    <li><strong>One season, looked at freely.</strong> Every number above is exploratory, and the equivalence framing and margin were chosen after seeing it, as the plan discloses.</li>
+    <li><strong>The closing snapshot is not time-stamped.</strong> Football-Data’s closing odds are collected near kickoff, not to the minute, so the timing analysis cannot be exact.</li>
+    <li><strong>Coverage differs by venue and grew during the season.</strong> Kalshi lists no National League or Ligue 2 and only 46 League One fixtures; Polymarket lists no Belgian or Greek matches.</li>
+    <li><strong>Volume is a weak liquidity measure.</strong> Kanoria, Ma, Sethi and Sirolly (2025) estimate that about a quarter of Polymarket’s volume is wash trading.</li>
+    <li><strong>Settlement occasionally disagrees with the official result</strong> (ten fixtures dropped).</li>
+    <li><strong>Matching is not adding information.</strong> If the venues’ market makers quote off the exchange, they will match it almost by construction; the collinearity in Table 5 is consistent with that. This design can show the venues are as sharp as the exchange, not that they add to it.</li>
+    <li><strong>Narrow confirmatory scope:</strong> one venue, one season, one sport. Returns are before fees and are not a trading result.</li>
+  </ul>
+
+  <h2><span class="n">09</span>What would settle it</h2>
+  <p>The confirmatory run settles the main question for 2026–27: one data pull on or after 1 July 2027, one execution of the bound script, and an unedited result whatever it says. If about 70% of the season remained at signing, as the plan assumed, it has power of about 0.97 to confirm equivalence if Kalshi truly matches the exchange, and it will say so plainly if Kalshi falls outside the margin or the sample falls short of 1,500 fixtures.</p>
+  <p>Two questions would remain. Whether Kalshi is structurally more extreme than the exchange, beyond late news, needs a timing-matched read with more data: the persistent gap of about 0.011 sits below one season’s detection limit of about 0.014, and if the standard error scales with the square root of the sample, two pooled seasons would bring that limit near 0.010 (arithmetic for this edition). Whether the venues add information rather than copy it needs a setting where they cannot quote off the exchange, such as matches Betfair does not list.</p>
+</section>
+
+<section class="appendix major">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>sharp-markets, four commits on 25 Oct 2026: pipeline 47169eb; confirmatory script bd2587c; plan signed 6612512 (tag pap-v1, 19:22:02 UTC); paper 31a4c7f (tag stage1-v1, 19:39:16 UTC).</dd>
+    <dt>Key files</dt><dd>paper/main.tex and main.pdf (the 10-page source paper); paper/make_inputs.py and paper/generated/; docs/power.md; docs/pap/pre-analysis-plan.md; docs/results/dryrun_2526.md; src/sharpmkt/confirm.py.</dd>
+    <dt>Data</dt><dd>Football-Data.co.uk CSVs; Kalshi public API (markets, minute candles); Polymarket Gamma and CLOB APIs; no keys needed. Raw data are not committed or redistributed; data/raw/MANIFEST.json records each response’s URL, SHA-256 and size.</dd>
+    <dt>Interests</dt><dd>The author holds no accounts or positions on Kalshi, Polymarket or Betfair and will not trade on them during the confirmatory window.</dd>
+    <dt>Software</dt><dd>Python 3.12, polars, numpy, scipy, pyarrow, requests; pytest and ruff. 23 test functions in three files (pipeline 10, confirmatory script 9, estimators 4), counted for this edition, not re-run.</dd>
+    <dt>This edition</dt><dd>All four figures are redrawn from paper/generated/; no estimate was recomputed. Drawing aids computed here: whiskers in Figures 3 (right) and 4 (±1.96 × the tables’ s.e.) and the band in Figure 2. Slopes, per-match s.d. and Polymarket volume are from docs/power.md.</dd>
+  </dl>
+
+  <h3>Definitions</h3>
+  <dl>
+    <dt>Closing line</dt><dd>The last price a market quotes before an event starts; here, Betfair Exchange closing odds as published by Football-Data.co.uk.</dd>
+    <dt>Nats</dt><dd>Units of the natural-log score; 0.002 nats per match is about the 2025–26 gap between ordinary bookmakers and the exchange. De-vigging removes a bookmaker’s margin from implied probabilities.</dd>
+    <dt>CR1, MDE, TOST</dt><dd>Cluster-robust standard errors with the factor G/(G−1) (Cameron and Miller 2015); minimum detectable effect, 2.80 × s.e.; two one-sided tests, equivalent when the 90% interval lies inside ±δ.</dd>
+  </dl>
+
+  <h3>References</h3>
+  <ul class="refs">
+    <li>Bürgi, C., W. Deng and K. Whelan (2025). Makers and takers: the economics of the Kalshi prediction market. CESifo WP 12122.</li>
+    <li>Cameron, A. C. and D. L. Miller (2015). A practitioner’s guide to cluster-robust inference. J. Human Resources 50(2), 317–372.</li>
+    <li>Cardozo, M. and J. I. Rivero-Wildemauwe (2026). The favorite–longshot bias in prediction markets: evidence from Polymarket. arXiv 2609.12878.</li>
+    <li>Diercks, A., J. D. Katz and J. Wright (2026). Kalshi and the rise of macro markets. FEDS 2026-010; NBER WP 34702.</li>
+    <li>Genest, C. and J. V. Zidek (1986). Combining probability distributions: a critique and an annotated bibliography. Statistical Science 1(1), 114–135.</li>
+    <li>Gneiting, T. and A. E. Raftery (2007). Strictly proper scoring rules, prediction, and estimation. JASA 102(477), 359–378.</li>
+    <li>Kanoria, Y., H. Ma, R. Sethi and A. Sirolly (2025). Network-based detection of wash trading. SSRN Working Paper.</li>
+    <li>Lakens, D. (2017). Equivalence tests: a practical primer for t tests, correlations, and meta-analyses. SPPS 8(4), 355–362.</li>
+    <li>Pew Research Center (2026). Prediction markets’ trading volume doubled between May and July, largely driven by sports. 23 Sep 2026.</li>
+    <li>Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. J. Pharmacokinetics and Biopharmaceutics 15(6), 657–680.</li>
+    <li>Shin, H. S. (1993). Measuring the incidence of insider trading in a market for state-contingent claims. Economic Journal 103(420), 1141–1153.</li>
+  </ul>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 29 · November 2026 · Set in Charter, Archivo Black and Courier New.<br>The source study’s code, analysis and drafts were produced with Claude (Anthropic) in Claude Code under the author’s direction; the author set the questions, made the design decisions and signed the plan. Not betting or investment advice.</div>
+</section>
+
+</body>
+</html>

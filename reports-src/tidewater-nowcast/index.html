@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidewater: A Pre-registered Shipping Nowcast — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="Port calls, chokepoint transits and live AIS as an early read on Maersk's quarter: the data audit, the registered test and the replay engineering, written before any forecast is scored.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Tidewater: A Pre-registered Shipping Nowcast"; }
+  .cover__title { hyphens: manual; }
+  .nowrap { white-space: nowrap; }
+  .verdict { margin: 10pt 0 12pt; padding: 9pt 12pt; border: 0.75pt solid var(--ink); font: 9.2pt/1.45 var(--sans); break-inside: avoid; }
+  .verdict b { display: block; margin-bottom: 3pt; font: 7.5pt/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
+  .criteria { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 8pt 0 12pt; border-top: 0.75pt solid var(--ink); border-bottom: 0.75pt solid var(--rule); font: 8.3pt/1.42 var(--sans); break-inside: avoid; }
+  .criteria > div { padding: 8pt 10pt 8pt 0; }
+  .criteria > div + div { padding-left: 10pt; border-left: 0.5pt solid var(--rule); }
+  .criteria b { display: block; margin-bottom: 4pt; font: 7.5pt/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
+  .arch + .arch { margin-top: 6pt; }
+  .arch__box { hyphens: none; }
+  .arch__label { flex: 0 0 0.8in; align-self: center; padding-right: 6pt; font: 7pt/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .arch-note { margin: 5pt 0 10pt; font: 8pt/1.4 var(--sans); color: var(--muted); }
+  ul.tight li, ol.tight li { margin-bottom: 2pt; }
+  td.ok { color: var(--blue); font-weight: 700; }
+  td.no { color: #c2410c; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0012</span><span>November 2026</span></div>
+  <h1 class="cover__title long">Tidewater: A <span class="nowrap">Pre-registered</span> Shipping Nowcast</h1>
+  <p class="cover__subtitle">Port calls, chokepoint transits and live AIS as an early read on Maersk’s quarter: the data audit, the registered test and the replay engineering, written before any forecast is scored.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Container shipping is visible weeks before a carrier reports. Tidewater asks whether public port and chokepoint activity can estimate the year-on-year growth in A.P. Møller-Mærsk’s Ocean loaded volume and freight rate better than repeating last quarter’s figure. This report comes before any answer. It audits the panel: 53,808 port-days for 19 candidate ports and 17,004 chokepoint-days for six chokepoints from IMF PortWatch, complete from January 2019 but all captured on 8 October 2026, so none of it was visible at any of the 28 historical decision times. It sets out the registered test, a fixed ridge model against a naive baseline with at most eight scorable quarters per target, and the C, C++20 and OCaml replay layer built around it. No model has been fitted to real data and no forecast has been scored.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 23</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Tidewater asks a narrow question that can be answered wrong: can public observations of container shipping estimate the growth in Maersk’s loaded volume and freight rate, before the company reports them, better than last quarter’s growth does? The project wrote down its test before loading any history, then audited the data and built the machinery to seal a forecast and score it. No forecast exists yet. This report covers the pre-registration and the audit; the result belongs to a later edition.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">53,808</div><div class="stat__label">Port-day records, 19 candidate ports, 1 Jan 2019 – 2 Oct 2026, no missing days</div></div>
+    <div class="stat"><div class="stat__value">17,004</div><div class="stat__label">Chokepoint-day records, six chokepoints, 1 Jan 2019 – 4 Oct 2026</div></div>
+    <div class="stat"><div class="stat__value">0 of 56</div><div class="stat__label">Target rows admitted to the model; all remain audit-only candidates</div></div>
+    <div class="stat"><div class="stat__value">81</div><div class="stat__label">Python tests passing, re-run for this report on 4 Nov 2026</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>There is no forecast yet.</strong> A fresh clone on 4 November 2026 holds no sealed forecast and no model fitted to real data. No target row has cleared admission review, and the rate model’s freight-index input has no admissible history.</li>
+      <li><strong>The panel is complete but not point-in-time.</strong> All 195,432 vintage rows were captured in one pass on 8 October 2026. The project’s own point-in-time query returns zero rows at every one of the 28 historical decision times, so any retrospective score must be labelled revision-exposed.</li>
+      <li><strong>The registered test is small, and the design says so.</strong> With YoY features from 2020Q1, 16 required training quarters and two unresolved releases, at most eight quarters per target can be scored, none with an 80% interval. The first interval appears at the sealed 2026Q3 forecast.</li>
+      <li><strong>The targets carry vintage traps.</strong> Maersk’s Q1 2020 loaded-rate growth is 5.66 pp in the original release and 3.96 pp if a later restated figure is spliced in. The plan fixes numerator and comparative to the same release.</li>
+      <li><strong>The panel records two route shocks.</strong> Bab el-Mandeb container transits fell from 19.3 a day (Jan–Sep 2023) to 5.9 (2024 – Q3 2026) as the Cape of Good Hope rose from 5.9 to 19.6. Hormuz fell from 12.8 a day in Q4 2025 to 0.5 in Q3 2026.</li>
+    </ol>
+  </div>
+
+  <p>The software is further along than the research. A Python package keeps every provider page with its SHA-256 and capture time, refuses observations dated after their capture, and seals forecasts with a detached checksum. A native layer adds pre-trade limits in C and paper replay in C++20, and an OCaml auditor independently re-derives the replay’s cash, fees and positions.</p>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Scope and grade of evidence</h2>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Evidence streams and what each can and cannot show. None yet supports a claim of forecast skill.</caption>
+      <thead><tr><th style="width:15%">Stream</th><th style="width:33%">Data</th><th style="width:19%">Grade</th><th>Supports</th></tr></thead>
+      <tbody>
+        <tr><td>Port activity</td><td>IMF PortWatch daily container port calls and import/export estimates, 19 candidate ports</td><td>Real, public; revision-exposed</td><td>Activity history; a prospective feature from 8 Oct 2026. Not Maersk cargo.</td></tr>
+        <tr><td>Chokepoints</td><td>PortWatch daily container transits and capacity, six chokepoints</td><td>Real, public; revision-exposed</td><td>Route shifts and context. Not registered model features.</td></tr>
+        <tr><td>Targets</td><td>28 Maersk release workbooks, 2019Q1 – 2026Q2; 56 YoY candidates</td><td>Real, issuer-published; audit-only</td><td>The series to be nowcast and its vintages. Not yet verified labels.</td></tr>
+        <tr><td>Live AIS</td><td>Two regional streams since 7 Oct 2026; one audited hour</td><td>Real; receipt audit</td><td>Collector integrity. No vessel classification or Maersk attribution.</td></tr>
+        <tr><td>Freight rates</td><td>None admissible. A Bloomberg request was drafted; no export was retained</td><td>Missing</td><td>Nothing yet. The rate model’s one licensed input has no history.</td></tr>
+        <tr><td>Synthetic checks</td><td>Two walk-forward runs on fabricated 14-fold panels; replay fixtures and a 100,000-event benchmark</td><td>Synthetic</td><td>That timing, accounting and risk rules are enforced. No skill or performance.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="n">03</span>The question</h2>
+  <p>Each quarter Maersk reports two Ocean operating numbers: <em>loaded volume</em>, in thousands of forty-foot equivalent units (FFE), and <em>average loaded freight rate</em>, in USD per FFE. They arrive weeks after the quarter closes, but ships are visible while it runs: PortWatch, an IMF and UN Global Platform service built on satellite AIS, publishes daily container port calls and chokepoint transits. Since the Gemini Cooperation with Hapag-Lloyd launched in February 2025, much of Maersk’s Asian network runs through a few hubs. If activity there leads the reported figures, it is an early, public read on trade and on one carrier’s earnings. Each target is a YoY change in percentage points, 100 · (V<sub>q</sub> / V<sub>q−4</sub> − 1), with both values read from the same release workbook.</p>
+
+  <figure>
+    <img src="fig/targets.svg" alt="Two side-by-side bar charts by quarter from 2019 to 2026Q2. Loaded volume YoY ranges from about −16 to +15 percentage points. Loaded freight rate YoY rises to +87 in 2021Q3, falls to −58 in 2023Q3 and swings again in 2024; 2024Q4 and 2025Q3 are marked n/a.">
+    <figcaption><b>Figure 1.</b> The two targets as same-release candidates, YoY in pp: loaded volume (left), loaded freight rate (right). 2024Q4 and 2025Q3 are unresolved.<span class="src">Source: tidewater/docs/release_target_summary.json (56 audit-only candidates, label_verified = false).</span></figcaption>
+  </figure>
+
+  <p>The two targets behave very differently. Volume growth stays between −15.8 pp (2020Q2) and +15.1 pp (2021Q2). Rate growth reached +86.5 pp in 2021Q3, fell to −58.5 pp in 2023Q3 and jumped to +54.5 pp in 2024Q3. In 2026Q2 volume grew 4.1 pp and the rate 21.6 pp. Volume times rate is not freight revenue: in Q2 2026, 3,361k FFE at USD 2,746 gives about USD 9.23bn against reported freight revenue of USD 8.58bn, which is recognised on a different timing basis.</p>
+
+  <h2><span class="n">04</span>The panel</h2>
+  <p>The first capture pulled PortWatch metadata (2,065 ports, 28 chokepoints), then daily history from 1 January 2019 for 19 candidate ports in five groups: six Asian hubs, four Vietnamese ports, four secondary Chinese ports, three Southeast Asian feeders and two European controls. All 69 series run to their endpoints with no missing days. Every port is still a <code>candidate</code>: no terminal geofence has been reviewed, and two overlaps (Shanghai and Yangshan; Saigon and Cat Lai) are unresolved.</p>
+
+  <figure>
+    <img src="fig/chokepoints.svg" alt="Six small line charts of daily container transits from 2019 to October 2026. Bab el-Mandeb and Suez drop sharply in December 2023; the Cape of Good Hope triples at the same time; the Strait of Hormuz falls to near zero in 2026; Malacca and the Taiwan Strait show no comparable break.">
+    <figcaption><b>Figure 2.</b> Container vessel transits per day, 28-day trailing mean. Shading marks December 2023 onward; y-scales differ. The late-2021 step in Malacca is in the source series; its cause was not examined.<span class="src">Source: tidewater/data/warehouse.duckdb, table portwatch_vintages (transits, n_container); IMF PortWatch, captured 8 Oct 2026.</span></figcaption>
+  </figure>
+
+  <p>After ships began avoiding the Red Sea at the end of 2023, Bab el-Mandeb transits fell from 19.3 a day in January–September 2023 to an average of 5.9 from January 2024 to September 2026, and Suez from 19.5 to 9.0. The Cape of Good Hope rose from 5.9 to 19.6, so those trades took a much longer route. In 2026 Strait of Hormuz transits fell from 12.8 a day in Q4 2025 to 0.8 in Q2 and 0.5 in Q3, consistent with the disruption the project’s source notes record for Q2. Chokepoints are context here, not registered features, so they cannot be used to tune the model.</p>
+
+  <figure>
+    <img src="fig/port_heatmap.svg" alt="Heat map of 19 ports by 27 quarters from 2020Q1 to 2026Q3, coloured from orange for falls to blue for rises in container port calls. Large swings cluster in 2021–2022 at Yantian, Ningbo, Port Klang and Laem Chabang; most cells after 2023 are pale; 2026Q3 is orange for most ports.">
+    <figcaption><b>Figure 3.</b> Year-on-year change in quarterly container port calls, 2020Q1 – 2026Q3: 513 complete, comparable port-quarters. Colours clip at ±40%; the extremes are −75% and +237%. Calendar quarters, not adjusted for Lunar New Year.<span class="src">Source: tidewater/data/features/portwatch_quarterly.json (tidewater features, as of 8 Oct 2026 00:14 UTC; portcalls_container).</span></figcaption>
+  </figure>
+
+  <p>At port level the series are noisy. The median absolute YoY change is 6.4%, and 64 of the 513 port-quarters move by more than 20%: 35 of those fall in 2021–2022, and four ports (Port Klang, Yantian, Ningbo, Laem Chabang) account for 36. In 2026Q3, the latest complete quarter, calls were below a year earlier at 17 of 19 ports. The hubs ranged from −10.0% (Singapore) to −34.0% (Yangshan), while Cai Mep rose 66.5%. That is a description, not a forecast: calls count every carrier’s visits, not Maersk’s loaded containers, and transshipment can count one box twice.</p>
+  <div class="note"><b>Deliberately absent</b>No candidate feature is plotted against either target. Before the registered evaluation, that would be an unregistered look at the very relationship the study exists to test.</div>
+
+  <h2><span class="n">05</span>The point-in-time audit</h2>
+  <p>A nowcast is honest only if every input existed when the forecast was made. Every warehouse row carries two clocks: <code>observed_at</code>, the day the activity happened, and <code>available_at</code>, when the project captured it. The query <code>portwatch_pit(as_of)</code> returns the latest vintage captured by the cutoff and nothing observed or captured after it. Loading rejects any page whose hash differs from its manifest and any observation dated after its own capture, and the session is pinned to UTC so the host’s timezone cannot shift a date.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 2.</b> What the audit checked and found.</caption>
+      <thead><tr><th style="width:31%">Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Coverage</td><td>69 series (57 port, 12 chokepoint); zero missing days between endpoints.</td></tr>
+        <tr><td>Capture clocks</td><td>One snapshot per dataset, 8 Oct 2026: ports 00:03:33 UTC, chokepoints 00:07:18 UTC; 195,432 vintage rows.</td></tr>
+        <tr><td>PIT query at the 28 historical decisions (23 May 2019 – 12 Aug 2026)</td><td class="no">0 rows visible at every decision.</td></tr>
+        <tr><td>PIT query at the 2026Q3 cutoff (4 Nov 2026, 16:00 UTC)</td><td class="ok">195,432 rows visible.</td></tr>
+        <tr><td>Issuer workbooks</td><td>Broad archive: 5 workbooks, 76 observations, 34 quarters; 9 of 9 annual volume reconciliations pass; 0 conflicts. Release-linked: 28 of 30 releases captured, 56 candidates; three cells differ from the archive, one of them an economic vintage difference.</td></tr>
+        <tr><td>Decision calendar</td><td>28 decisions at the prior Copenhagen session’s 17:00 closing-auction boundary. For 2024–2027 all 44 official weekday closures match the library; 19 earlier decisions rest on library rules alone.</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">PIT counts produced for this report by running the project’s macro, verbatim, on a read-only warehouse copy.</div>
+  </div>
+
+  <p>The third row is the central finding. History downloaded in October 2026 carries whatever revisions the provider has made since, and what was published on any earlier date cannot be recovered. Strict point-in-time history begins at the first capture. The evaluator therefore demands an explicit posture (<code>prospective</code>, <code>revision_exposed_research</code> or <code>synthetic_validation</code>), and a retrospective study can only run under the second. Every PortWatch input to the 2026Q3 forecast was captured weeks before its cutoff, so that forecast would be the first strictly prospective observation.</p>
+
+  <div class="note"><b>A vintage trap, kept rather than fixed</b>Maersk’s original Q1 2020 report gives a loaded rate of USD 1,999/FFE against 1,892 a year earlier (5.655 pp); the Q1 2021 report restates Q1 2020 as 1,967 (3.964 pp if spliced). Both original PDFs and a restatement workbook are archived with checksums, and neither figure overwrites the other.</div>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 3.</b> Why none of the 56 target rows is admitted. A row can carry several blockers.</caption>
+      <thead><tr><th>Blocker</th><th class="num">Rows</th><th>What clears it</th></tr></thead>
+      <tbody>
+        <tr><td>First-disclosure timing</td><td class="num">56</td><td>Corroborated publication times, including earlier trading updates</td></tr>
+        <tr><td>Reporting basis</td><td class="num">56</td><td>Comparable segment definitions before regimes are pooled</td></tr>
+        <tr><td>Feature-group admission</td><td class="num">56</td><td>Reviewed port groups and approved feature joins</td></tr>
+        <tr><td>Period-end review</td><td class="num">40</td><td>Explicit quarter-end dates where workbook headers are stale</td></tr>
+        <tr><td>Historical calendar evidence</td><td class="num">38</td><td>Official holiday tables for 2019–2023 (19 decisions × 2)</td></tr>
+        <tr><td>Freight history unavailable</td><td class="num">28</td><td>A dated, admissible freight-index history (every rate row)</td></tr>
+        <tr><td>No comparable activity</td><td class="num">8</td><td>None: 2019 has no prior-year PortWatch data</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">From the research packet’s review register (packet.json, 8 Oct 2026). Admitted model rows: 0.</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">06</span>The sealed design and the evaluation plan</h2>
+  <p>The plan was part of the project’s first commit on 7 October 2026, before the daily history was loaded and before any model code existed. It was amended three times that day, each amendment headed “before any empirical model run”. Its choices are fixed:</p>
+  <ul class="tight">
+    <li><strong>Hypothesis.</strong> Port activity and lagged freight indices beat the previous quarter’s YoY at estimating Maersk’s Ocean volume and rate YoY.</li>
+    <li><strong>Baseline.</strong> The latest earlier disclosed quarter’s YoY. With 2024Q4 and 2025Q3 unresolved, it falls back two quarters for 2025Q1 and 2025Q4.</li>
+    <li><strong>Candidate.</strong> <code>StandardScaler → Ridge(alpha = 10)</code>, SVD solver, expanding window, ≥ 16 disclosed training quarters, ≤ 8 features, no search; separate volume and rate panels.</li>
+    <li><strong>Features.</strong> Hub container calls YoY, Vietnam container calls YoY, China estimated container exports YoY, and a spot freight-rate blend still waiting for licensed inputs. No post-September AIS enters the Q3 features.</li>
+    <li><strong>Decision clock.</strong> The previous Copenhagen session’s 17:00 closing auction, from an exchange calendar. For 2026Q3, features cut off at 17:00 on 4 November; the publication deadline is 23:59.</li>
+  </ul>
+  <p>Metrics are MAE in percentage points, MAE relative to the baseline, YoY sign accuracy, fold count and interval coverage. Intervals use only the errors of earlier folds whose outcomes were disclosed by the current decision. With <i>n</i> such errors the 80% radius is an order statistic, withheld below eight; the paired baseline-minus-model error difference gets an exploratory moving-block bootstrap (blocks of four folds, 2,000 repeats, seed 20261007).</p>
+  <div class="eq">r = |e|<sub>(k)</sub>, &nbsp; k = ⌈0.8 (n + 1)⌉, &nbsp; n ≥ 8; &nbsp;&nbsp; interval = ŷ ± r<span class="lbl">(1)</span></div>
+
+  <figure>
+    <img src="fig/folds.svg" alt="Grid of nine rows and quarters from 2019 to 2026Q3. Each fold row shows light training cells from 2020Q1 up to a dark blue scored quarter, from 2024Q1 to 2026Q2; the last row ends in an orange sealed 2026Q3 cell. Only the sealed row has an 80% interval.">
+    <figcaption><b>Figure 4.</b> What the registered walk-forward can score. A row needs a same-release target and a comparable PortWatch YoY, leaving 24 quarters (2020Q1 – 2026Q2). With 16 required for training, eight folds per target can be scored, none with the eight earlier errors an interval needs.<span class="src">Derived for this report from tidewater/src/tidewater/research/walkforward.py (SPEC) and docs/release_target_summary.json.</span></figcaption>
+  </figure>
+
+  <p>The constraint is arithmetic. At the sealed 2026Q3 forecast <i>n</i> = 8 and <i>k</i> = ⌈7.2⌉ = 8, so the interval’s radius is the largest of eight revision-exposed errors. Sign accuracy will say little for volume, because all eight scorable volume targets are positive (+0.1 to +9.3 pp); the rate targets split four and four.</p>
+
+  <h3>What would count as success, and what as failure</h3>
+  <p>The plan sets a primary metric but no significance threshold. Read plainly, for each target separately:</p>
+  <div class="criteria">
+    <div><b>Supports the hypothesis</b>Model MAE below the baseline’s on the same scored folds, reported with its block interval, and the sealed 2026Q3 record scored against the issuer’s figure without edits.</div>
+    <div><b>Counts against it</b>Model MAE equal to or above the baseline’s. The project’s build brief commits to saying so on the site. Matching the baseline adds nothing.</div>
+    <div><b>Decides nothing</b>A revision-exposed score not labelled as one; a single prospective quarter on its own; any accuracy figure read as trading evidence, which needs separate price and cost tests.</div>
+  </div>
+  <p>For scale, this report computed the registered baseline’s errors on the eight scorable folds from the audit-only candidates. Repeating last quarter’s YoY misses volume by a mean of 3.13 pp (0.18 to 6.43) and the rate by 28.35 pp (8.79 to 52.21). That is the bar to beat, not a model result, and it shows how much the rate target depends on its missing freight input.</p>
+
+  <h3>The forecast ledger</h3>
+  <p><code>write_forecast</code> seals a record only if the decision time precedes the report and is no later than the record’s creation, which itself precedes the report. Every feature and consensus input must have been available by the decision, each interval must bracket its point, and a model version and training-manifest hash are required. Files are created exclusively, and the SHA-256 sits in a separate file because a file cannot contain its own hash. A local hash proves integrity, not time; the plan calls for a public GitHub or OpenTimestamps stamp.</p>
+  <div class="verdict"><b>Status, 4 November 2026</b>The latest commit is dated 8 October 2026, and a fresh clone for this report holds no forecast record. The README lists sealing a timestamped Q3 forecast before 5 November among its next steps; the gates in Table 3 were open at that commit. If a record is sealed later, the rules above decide whether it counts.</div>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Engineering: capture, replay and audit</h2>
+  <p>A Python research path carries data from provider pages to a sealed forecast. A native paper-trading path is checked by an auditor that shares no code with the engine it checks.</p>
+  <div style="break-inside: avoid">
+  <div class="arch">
+    <div class="arch__label">Research</div>
+    <div class="arch__box"><b>Capture</b>Pages + <span class="nowrap">SHA-256</span> manifest; AIS journals by UTC hour</div><div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Warehouse</b>DuckDB vintages with two clocks</div><div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Packet</b>Features, targets, decision clocks, review register</div><div class="arch__arrow">→</div>
+    <div class="arch__box"><b>Evaluator</b>Expanding ridge, disclosed-error intervals</div><div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>Ledger</b>Write-once record, detached hash</div>
+  </div>
+  <div class="arch">
+    <div class="arch__label">Replay</div>
+    <div class="arch__box"><b>Intents</b>Decision time, input availability, target units</div><div class="arch__arrow">→</div>
+    <div class="arch__box"><b>C risk gate</b>Stateless ABI: limits, staleness, kill switch</div><div class="arch__arrow">→</div>
+    <div class="arch__box"><b>C++20 replay</b>Delayed fills, participation cap, cash ledger</div><div class="arch__arrow">→</div>
+    <div class="arch__box hl"><b>OCaml auditor</b>Re-derives cash, fees, positions, equity</div>
+  </div>
+  </div>
+
+  <dl class="spec">
+    <dt>Stack</dt><dd>Python 3.12 (DuckDB 1.4.1, PyArrow, httpx, websockets, scikit-learn 1.9.1, exchange-calendars 4.13.2); C11; C++20; OCaml; a read-only React console</dd>
+    <dt>Operations</dt><dd>AIS collector in an isolated container on a rented cloud server; terminal observatory; localhost-only web console over hashed snapshots</dd>
+    <dt>Quality gates</dt><dd>pytest with Hypothesis, ruff, strict mypy; CMake with <code>-Werror</code> and address/UB sanitizers; three CI jobs (web, Python, native)</dd>
+    <dt>Size</dt><dd>3,226 lines of Python, 1,291 lines of tests in 16 files, 303 lines of C, C++ and OCaml, 1,911 lines of console code; 22 commits</dd>
+  </dl>
+
+  <h3>The hard problems</h3>
+  <ol class="tight">
+    <li><strong>Resumable capture.</strong> Offset paging failed after 51,000 records of the first backfill. Pagination now walks an increasing object-ID cursor; <code>pull --resume</code> requires a matching saved request and re-checks every completed page’s hash, and <code>.partial</code> snapshots never feed a model.</li>
+    <li><strong>A replay that cannot see the future.</strong> A fill needs a quote strictly later than its intent. Fills take at most 1% of bar volume and pay the quoted spread plus 5 bps commission; intents expire after 24 hours. Held marks older than five minutes defer additions but permit exits, and a 10% drawdown latch blocks new risk without inventing a liquidation.</li>
+    <li><strong>An auditor that does not trust the engine.</strong> The OCaml auditor rebuilds the ledger from first principles. Tests forge a fill under a stale mark and doctor a cash cell, and require the auditor to reject both.</li>
+  </ol>
+
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 4.</b> Verification evidence.</caption>
+      <thead><tr><th style="width:24%">Check</th><th style="width:44%">Result</th><th>When</th></tr></thead>
+      <tbody>
+        <tr><td>Python test suite</td><td class="ok">81 passed</td><td>Re-run 4 Nov 2026 (115 s)</td></tr>
+        <tr><td>Native, sanitizers on</td><td><b style="color:var(--blue)">2 of 2 passed</b> (risk boundaries, replay accounting); 3 of 3 with the OCaml auditor in the project’s record</td><td>Re-run 4 Nov 2026 without an OCaml compiler; record 8 Oct 2026</td></tr>
+        <tr><td>Replay benchmark</td><td>100,000 synthetic quote events in 0.194–0.202 s (median 505,470/s); audit 0.056–0.061 s</td><td>Project record; laptop, 5 repeats</td></tr>
+        <tr><td>Live AIS receipt</td><td>One hour: 5,925 and 2,639 frames by region, all 60 minutes active, 0 malformed lines</td><td>8 Oct 2026, 01:28–02:28 UTC</td></tr>
+        <tr><td>AIS restore drill</td><td>2 journals, 6,057,794 bytes; hashes and per-minute counts match the server’s audit</td><td>8 Oct 2026, one manual drill</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="n">08</span>Limitations</h2>
+  <ul class="tight">
+    <li><strong>No result.</strong> No model fitted to real data, no forecast sealed, none scored.</li>
+    <li><strong>Revision exposure.</strong> One capture per dataset; PortWatch’s past revisions are unknown. Strict point-in-time history starts on 8 October 2026.</li>
+    <li><strong>Activity is not Maersk cargo.</strong> Calls and transits count every carrier. Ports are unreviewed candidates, two overlap, and quarters are not adjusted for Lunar New Year.</li>
+    <li><strong>Audit-only targets.</strong> Dissemination times are a proposed date-only bound; 40 rows need period-end review; reporting basis is unreviewed; two releases are missing.</li>
+    <li><strong>No freight history; small samples.</strong> The rate model cannot run as registered without freight data, and each target has eight scorable folds with overlapping windows and dependent errors.</li>
+    <li><strong>Young, unclassified AIS.</strong> Collection began on 7 October, after Q3 ended; AIS types 70–79 mark cargo ships, not specifically container ships; day-long reliability, backups and alerts are pending.</li>
+    <li><strong>Narrow replay; no public timestamp.</strong> Long-only, single currency, no dividends, FX or borrowing, synthetic fixtures only. The repository is private, and local checksums do not prove when files were written.</li>
+  </ul>
+
+  <h2><span class="n">09</span>What would settle it</h2>
+  <p>Four steps, in order. Clear the admission register: corroborate disclosure times, review reporting basis and period ends, add official calendars for 2019–2023 and approve the port groups. Obtain a freight-index history with publication dates, or drop the rate target from the confirmatory test and say so. Run the registered evaluation once under its revision-exposed label and publish volume and rate MAE against the baseline, whatever they show. Then seal each quarter’s forecast publicly before the report and score it afterwards without edits, so that the prospective record grows one strict observation at a time. The infrastructure for all four exists; what is missing is admitted evidence, and quarters.</p>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Repository</dt><dd>ajaiupadhyaya/tidewater (private), v0.2.0, commit a20fe5f, 8 Oct 2026; 22 commits on 7–8 Oct 2026. A read-only clone and a copy of the ignored data folder were used for this report.</dd>
+    <dt>Plan</dt><dd>docs/preregistration.md, first committed in 902a70d and amended in 06d07fc, 39a569e and 106154d (all 7 Oct 2026); config/model.yaml, config/feature_registry.yaml.</dd>
+    <dt>Activity data</dt><dd>data/warehouse.duckdb, table portwatch_vintages, 195,432 rows, from IMF PortWatch (public, no key); docs/data_audit.json. Raw pages and the warehouse are private and not redistributed.</dd>
+    <dt>Features, targets</dt><dd>data/features/portwatch_quarterly.json (1,824 per-port quarters, 1,539 complete and comparable); docs/release_target_summary.json; docs/decision_calendar_summary.json; research packet packet.json, 8 Oct 2026. Engineering: docs/native_benchmark.json, ais_receipt_coverage_sample.json, ais_restore_drill.json.</dd>
+    <dt>This report</dt><dd>All four figures were drawn here from the files above (charts.py). PIT counts come from the project’s macro run on a read-only warehouse copy; fold counts and baseline errors are derived from the registered specification; chokepoint and port-call statistics are computed from the warehouse and features file. Tests re-run 4 Nov 2026 with the pinned uv lock (Python 3.12).</dd>
+  </dl>
+  <div class="colophon">Ajai Upadhyaya · esnupi Publications No. 23 · November 2026 · Set in Charter, Archivo Black and Courier New. The project’s build specification was written for an AI coding agent, and the implementation was AI-assisted.</div>
+</section>
+
+</body>
+</html>

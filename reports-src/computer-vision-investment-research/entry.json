@@ -1,0 +1,52 @@
+{
+  "id": "computer-vision-investment-research",
+  "title": "Tracking the NBA Finals with YOLOv8",
+  "reportTitle": "Tracking the 2025 NBA Finals with YOLOv8",
+  "year": "2025",
+  "role": "Computer vision · Sports analytics · Evaluation",
+  "blurb": "What a general-purpose person detector can and cannot recover from broadcast highlights of the 2025 NBA Finals, and how to tell whether it is right.",
+  "wallText": [
+    "An exploratory pipeline ran YOLOv8 over about twelve minutes of 2025 NBA Finals Game 1 highlights, logging 236,658 person boxes, then derived possessions, shot locations, an expected-field-goal model and movement zones from those boxes alone.",
+    "Detection is the strong stage, with a median of 11 people found per frame, but only 30% of boxes clear the 0.6 confidence cut. The possession heuristic over-segments, yielding 3,352 segments of which 1,307 are zero frames long. The xFG model's 0.997 AUC comes from fitting labels that a rule generated from its own inputs, so it measures the rule, not shooting.",
+    "The report maps what turning broadcast video into trustworthy data still needs: camera calibration, persistent player identity, and labels that come from the game rather than from the features."
+  ],
+  "tags": [
+    "Computer vision",
+    "YOLOv8",
+    "Sports analytics",
+    "Evaluation"
+  ],
+  "tools": [
+    "Python",
+    "Ultralytics YOLOv8",
+    "OpenCV",
+    "pandas",
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "status": "complete",
+  "links": [],
+  "report": {
+    "src": "/reports/computer-vision-investment-research.pdf",
+    "title": "Tracking the 2025 NBA Finals with YOLOv8",
+    "date": "October 2026",
+    "pages": 8,
+    "abstract": "An exploratory pipeline ran YOLOv8 over about 12 minutes of 2025 NBA Finals Game 1 highlights, logging 236,658 person boxes, then derived possessions, shot locations, an xFG model and movement zones from those boxes alone. Only 30% of boxes clear the 0.6 confidence cut. The possession heuristic yields 3,352 segments, 1,307 of them zero frames long. The xFG model's 0.997 AUC comes from fitting labels generated from its own inputs. The report maps what turning video into data still needs."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/computer-vision-investment-research/detections.webp",
+      "alt": "Histogram of detection confidence and a time series of person boxes per frame through the highlight clip.",
+      "caption": "Detection confidence and boxes per frame through the clip.",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/computer-vision-investment-research/screen_density.webp",
+      "alt": "Heat map of confident detection centres in screen coordinates with six k-means movement zones.",
+      "caption": "Where confident detections fall on screen, with the six movement zones.",
+      "layout": "wide"
+    }
+  ]
+}

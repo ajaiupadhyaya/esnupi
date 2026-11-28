@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumi — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="An iPhone light meter for film photographers built on a physical EV engine, with a companion meter and LiDAR focus readout for a Lubitel 166 TLR.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Lumi"; }
+  .arch2 { margin: 12pt 0 4pt; font: 7.6pt/1.38 var(--sans); break-inside: avoid; }
+  .arch2 .row { display: flex; align-items: stretch; }
+  .arch2 .box { flex: 1; padding: 6pt 7pt; border: 0.75pt solid var(--ink); background: #fff; }
+  .arch2 .box.hl { background: var(--wash); border-color: var(--blue); }
+  .arch2 .box.quiet { border-color: var(--rule); }
+  .arch2 .box b { display: block; margin-bottom: 2pt; font: 7.2pt/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--blue); }
+  .arch2 .box.quiet b { color: var(--muted); }
+  .arch2 .arrow { flex: 0 0 13pt; align-self: center; text-align: center; color: var(--blue); font: 10pt/1 var(--sans); }
+  .arch2 .down { display: flex; padding: 1pt 0; color: var(--blue); font: 10pt/1.2 var(--sans); }
+  .arch2 .down span { flex: 1; text-align: center; }
+  h3 .k { font: 8pt/1 var(--mono); color: var(--blue); margin-right: 5pt; letter-spacing: .04em; }
+  .shots.phone { --cols: 3; gap: 14pt; width: 82%; margin-left: auto; margin-right: auto; }
+  .shotlabels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14pt; width: 82%; margin: 4pt auto 0; font: 7.2pt/1.35 var(--mono); color: var(--muted); }
+  .eq { font-size: 10pt; }
+  td.no { color: #b8401a; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0205</span><span>November 2026</span></div>
+  <h1 class="cover__title">Lumi</h1>
+  <p class="cover__subtitle">An iPhone light meter for film photographers. It reads the light from the phone's own auto-exposure as a physical exposure value, then picks the shutter and aperture a real film camera can be set to.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Lumi is an offline iPhone light meter in Swift 6 and SwiftUI: 3,630 lines in 39 files, with 23 film profiles and 12 camera profiles. It turns the camera's auto-exposure settings into an absolute EV at ISO 100, offsets it by where the metered patch sits relative to middle grey, and adds the photographer's compensation. A cost-based solver then picks a dial setting, weighing underexposure three times as heavily as overexposure and treating a shutter too slow to hand-hold as the costliest failure. All 54 unit tests passed in the last saved run (21 July 2026). Lumi has a live support and privacy site but is not on the App Store, and its accuracy against a reference meter has not been measured. A smaller predecessor adds a LiDAR focus readout for a Lubitel 166 camera.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 15</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Many of the film cameras people still shoot have no meter, or one that no longer works. Lumi is for those photographers: point the phone, choose the film and the camera, and it shows an aperture and shutter speed that exist on that camera's dials, with no network, accounts or ads.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">54</div><div class="stat__label">Unit tests, all passed (21 Jul 2026), plus 4 UI screenshot tests</div></div>
+    <div class="stat"><div class="stat__value">23 · 12</div><div class="stat__label">Film profiles (ISO, bias, latitude, reciprocity) · camera profiles (real dials)</div></div>
+    <div class="stat"><div class="stat__value">4</div><div class="stat__label">Metering modes: average, centre-weighted, 5% spot, 16 × 16 matrix</div></div>
+    <div class="stat"><div class="stat__value">3.6k</div><div class="stat__label">Lines of Swift 6 in 39 files, strict concurrency</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>What it does</h3>
+    <ol>
+      <li><strong>Measures light, not pixel brightness.</strong> The camera's auto-exposure gives the EV of a scene that renders as middle grey. Lumi adds how many stops the metered patch sits from middle grey, computed in linear light. A flag records whether a reading is absolute (device) or only relative (Simulator).</li>
+      <li><strong>Recommends settings you can dial.</strong> Every aperture and shutter pair on the chosen camera is scored by what it would cost the photograph. Inside a third of a stop exposure error is free, underexposure costs three times overexposure, and a shutter slower than the hand-held limit costs most of all.</li>
+      <li><strong>Knows the film.</strong> Each profile carries ISO, a default exposure bias (Portra 160: +0.7 EV), latitude in both directions, and a reciprocity table that corrects exposures of a second or longer.</li>
+      <li><strong>Keeps advice separate from measurement.</strong> Vision scene labels and golden-hour sun context suggest a bias but are never applied unless the photographer turns that on. Location is requested only when Sun Assist is enabled.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>The product</h2>
+  <p>The live meter fills the screen with the recommendation. The readout shows the aperture and shutter in large type, with ISO, EV and the active bias beneath and a luminance histogram showing clipped highlights. Below them sit the four metering modes, the chosen film and the chosen camera. Spot mode meters a circle covering 5% of the frame wherever the photographer taps. Readings pause while the phone is moving (above 0.35 rad/s) and are smoothed with an exponential average (α = 0.18), so the number holds still while you set the dials.</p>
+  <figure>
+    <div class="shots phone">
+      <img src="img/01-live-meter.jpg" alt="Lumi live meter: f/11 at 1/60 in large type, ISO 160, EV 12.7 and +0.7 EV beneath, a histogram, the average metering mode selected, a Backlit Portrait suggestion of +0.7 EV with an Apply button, and Portra 160 and Lubitel Universal 166 chosen.">
+      <img src="img/02-spot-metering.jpg" alt="Lumi in spot mode with a yellow circle marking the metered spot on a gradient scene and the same f/11 at 1/60 readout.">
+      <img src="img/03-film-picker.jpg" alt="The film stock picker: a list of films such as CineStill 400D and 800T, Fomapan 100, 200 and 400, Acros 100 II and Provia 100F, each with its bias and dynamic range.">
+    </div>
+    <div class="shotlabels"><span>Live meter, average mode</span><span>Spot mode</span><span>Film picker</span></div>
+    <figcaption><b>Figure 1.</b> Simulator captures in Lumi's screenshot-demo mode (iPhone 17 Pro). The scene is a drawn gradient and the reading is staged (EV<sub>100</sub> 12.6, with a fixed "Backlit Portrait" scene label), because the Simulator has no camera. The f/11 at 1/60 shown is what the real solver returns for that staged reading. These are not field measurements.<span class="src">Source: lightmeter/docs/screenshots/01–03; staged values in Lumi/ViewModels/LiveMeterViewModel.swift</span></figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="n">03</span>How it is built</h2>
+  <p>Lumi is SwiftUI with MVVM and injected services. The metering, exposure and reciprocity code is pure Swift with no UI or camera dependency, which is what lets 54 tests pin it without a device.</p>
+  <div class="arch2" role="img" aria-label="Data flow: the camera service delivers a luma plane stamped with the auto-exposure settings; the metering pipeline turns it into EV100; the smoother and motion gate stabilise it; the exposure engine applies compensation; the solver chooses a dial pair and reciprocity corrects long exposures.">
+    <div class="row">
+      <div class="box quiet"><b>CameraService</b>AVFoundation, Y′ luma plane per frame, stamped with aperture, exposure time and ISO from continuous auto-exposure</div>
+      <div class="arrow">→</div>
+      <div class="box hl"><b>MeteringPipeline</b>Mode → patch luma → linear light → stops from 18% grey → absolute EV<sub>100</sub> (+ calibration trim)</div>
+      <div class="arrow">→</div>
+      <div class="box"><b>Stabilise</b>Motion gate (0.35 rad/s) · EVSmoother α 0.18 · lock</div>
+      <div class="arrow">→</div>
+      <div class="box hl"><b>ExposureEngine + Solver</b>Bias sum → target EV · cost-ranked pairs on real dials · reciprocity</div>
+    </div>
+    <div class="down"><span>↑</span><span></span><span></span><span>↑</span></div>
+    <div class="row">
+      <div class="box quiet"><b>Profiles · JSON</b>films.json (23) and cameras.json (12): apertures, shutter strings, leaf or focal-plane, focal length</div>
+      <div class="arrow"></div>
+      <div class="box quiet"><b>Advisory only</b>VisionService (scene classification every 0.5 s) · SunService (golden and blue hour). Suggestions, off by default.</div>
+      <div class="arrow"></div>
+      <div class="box quiet"><b>Persistence</b>Preferences, per-film and per-camera bias, calibration offset (±3 stops), on device</div>
+    </div>
+  </div>
+  <p class="table-note" style="margin-bottom:10pt">Figure 2. Data flow. Type names and constants from the repository.</p>
+  <dl class="spec">
+    <dt>Language</dt><dd>Swift 6 with complete strict concurrency; SwiftUI, MVVM, actors for Vision analysis. 3,630 lines in 39 files.</dd>
+    <dt>Frameworks</dt><dd>AVFoundation (video data output, exposure state), Vision (<span class="mono">VNClassifyImageRequest</span>), Core Motion, Core Location. No third-party code.</dd>
+    <dt>Platform</dt><dd>iOS 18+, iPhone. XcodeGen project. Version 1.0.0 archived locally; a privacy manifest is included.</dd>
+    <dt>Website</dt><dd>Static support and privacy site on Vercel: lumi-meter.vercel.app (live; checked 4 November 2026).</dd>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+
+  <h3><span class="k">4.1</span>A physical exposure value from the phone's own auto-exposure</h3>
+  <p>A naive phone meter treats pixel brightness as light, but brightness depends on what the camera's auto-exposure chose. Lumi uses that choice. For lens f-number <i>N</i>, exposure time <i>t</i> and sensor ISO <i>S</i>, the settings the auto-exposure settled on define the EV<sub>100</sub> of a scene that renders as middle grey:</p>
+  <div class="eq">EV<sub>AE</sub> = log<sub>2</sub>(N<sup>2</sup> / t) − log<sub>2</sub>(S / 100)<span class="lbl">(1)</span></div>
+  <p>The metered patch is then placed relative to middle grey. The luma plane is gamma-encoded, so its mean is first decoded with the sRGB transfer function. The tests pin that the encoded midpoint is not one stop from grey, and that doubling linear light is exactly one stop.</p>
+  <div class="eq">EV<sub>100</sub> = EV<sub>AE</sub> + log<sub>2</sub>( lin(Y′) / 0.18 ) + c<span class="lbl">(2)</span></div>
+  <p>Here <i>c</i> is a per-phone calibration trim, zero by default and settable within ±3 stops against a known reference. Identical frames under different auto-exposure settings therefore report different light, and a synthetic Sunny-16 scene lands near EV 15; both are tests. The film's ISO and the photographer's compensation then give the target the dial pair must match. Positive bias means more exposure, which lowers the target:</p>
+  <div class="eq">EV<sub>target</sub> = EV<sub>100</sub> + log<sub>2</sub>(ISO / 100) − (b<sub>film</sub> + b<sub>user</sub> + b<sub>manual</sub> + b<sub>vision</sub> + b<sub>sun</sub>), &nbsp; EV<sub>pair</sub> = log<sub>2</sub>(N<sup>2</sup> / t)<span class="lbl">(3)</span></div>
+
+  <h3><span class="k">4.2</span>Choosing a pair a film camera can actually use</h3>
+  <p>The first version ranked dial pairs by how close they came to the target EV. That is wrong for film. Negative stock has stops of latitude, so a third of a stop is nearly free, while a shaken frame cannot be recovered. <span class="mono">ExposureSolver</span> scores every aperture and shutter on the camera's real dials (Bulb excluded):</p>
+  <div class="eq">cost = max(|e| − ⅓, 0) · (3 if under, 1 if over) + 1.75 · log<sub>2</sub>(t / t<sub>safe</sub>)<sup>+</sup> + 0.3 · softness(N)<span class="lbl">(4)</span></div>
+  <p>Here <i>e</i> is the pair's error in stops. The hand-held limit <i>t</i><sub>safe</sub> is 1/focal length, doubled for leaf shutters, which have no mirror slap: 1/37.5 s on the Lubitel's 75 mm lens. The softness term, a bounded preference for about 60% of the way down the aperture range, is only a tiebreaker. When it was larger it overrode the photographer's own compensation, and <span class="mono">testSoftnessNeverOverridesCompensation</span> now guards that. Ties go to the faster shutter. Table 1 shows the difference on the default pairing.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Recommendation for a Lubitel 166 (f/4.5–22; 1/15–1/250 s, leaf shutter) loaded with Portra 160 (+0.7 EV bias), by scene brightness. "Nearest EV" ranks by exposure error alone, as the first version did.</caption>
+      <thead><tr><th>Scene EV<sub>100</sub></th><th>Nearest EV only</th><th class="num">Error</th><th>Lumi's solver</th><th class="num">Error</th></tr></thead>
+      <tbody>
+        <tr><td>9 (dim interior)</td><td class="no">f/5.6 at 1/15 · shake risk</td><td class="num">−0.10</td><td>f/4.5 at 1/30 · slightly slow</td><td class="num">+0.27</td></tr>
+        <tr><td>10</td><td class="no">f/8 at 1/15 · shake risk</td><td class="num">−0.07</td><td>f/4.5 at 1/60</td><td class="num">+0.27</td></tr>
+        <tr><td>11 (open shade)</td><td class="no">f/8 at 1/30 · shake risk</td><td class="num">−0.07</td><td>f/5.6 at 1/60</td><td class="num">−0.10</td></tr>
+        <tr><td>12</td><td>f/5.6 at 1/125</td><td class="num">−0.04</td><td>f/8 at 1/60</td><td class="num">−0.07</td></tr>
+        <tr><td>13 (overcast)</td><td>f/8 at 1/125</td><td class="num">−0.01</td><td>f/11 at 1/60</td><td class="num">−0.15</td></tr>
+        <tr><td>15 (Sunny 16)</td><td>f/16 at 1/125</td><td class="num">−0.01</td><td>f/11 at 1/250</td><td class="num">−0.09</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Error in stops; positive = underexposed. Computed for this brief by porting ExposureSolver.swift and the bundled profiles to Python (reports-src/lumi/charts.py); illustrative scene values.</div>
+  </div>
+
+  <h3><span class="k">4.3</span>Reciprocity, latitude and honest warnings</h3>
+  <p>Film loses sensitivity in long exposures. For measured exposures of one second or more, each profile's reciprocity table is interpolated linearly and extrapolated beyond its last point. For Portra 160, a metered 3 s becomes 3.75 s and 10 s becomes 17.25 s. Reciprocity is reported as information, not as a warning. Warnings come from the film's latitude: two stops over is fine on Portra (latitude +4 / −2 stops) but 2.5 stops under raises a warning, and an exposure failure outranks a shake warning. Each rule is a named test.</p>
+
+  <h3><span class="k">4.4</span>Saying what is a measurement</h3>
+  <p>The metering result carries an <span class="mono">isAbsolute</span> flag, true only when real auto-exposure settings were available. On the Simulator Lumi falls back to a relative brightness scale and labels it as not a measurement. The Vision classifier maps labels such as snow (+1.0), beach (+0.7) and sky (−0.3) to suggested biases, and a histogram check flags bright edges around a dark centre as backlight. The suggestion appears as a card with an Apply button and is never folded in silently. Auto-exposure is kept continuous and unbiased, because Lumi reads it as its measurement and a UI offset would corrupt it.</p>
+</section>
+
+<section class="major">
+  <h2><span class="n">05</span>The predecessor: Lubitel Meter</h2>
+  <p>Lumi grew out of a smaller app written for one camera: the Lubitel 166 Universal, a medium-format twin-lens reflex with no meter and no rangefinder. Lubitel Meter (885 lines including tests, 11–22 July 2026) runs on an iPhone 15 Pro Max. It meters with the same APEX maths, and it reads the LiDAR depth map, averaging a centre box, to tell the photographer which mark to set on the camera's distance scale and how deep the sharp zone will be. Depth of field uses the 75 mm focal length and a 0.05 mm circle of confusion for 6 × 6 negatives:</p>
+  <div class="eq">H = f<sup>2</sup>/(N c) + f, &nbsp; near = d(H − f)/(H + d − 2f), &nbsp; far = d(H − f)/(H − d), or ∞ when d ≥ H<span class="lbl">(5)</span></div>
+  <figure>
+    <img src="fig/dof.svg" alt="Horizontal bars showing the sharp zone at each focus-scale mark for f/8 and f/16: at 3 m, 2.48 to 3.79 m at f/8 and 2.12 to 5.14 m at f/16; at 10 m, f/16 reaches infinity. The region beyond 5 m is shaded as beyond LiDAR range.">
+    <figcaption><b>Figure 3.</b> Sharp zone at each mark on the Lubitel's focus scale, from the app's depth-of-field formula. At f/16 the hyperfocal distance is 7.11 m and at f/8 14.1 m. LiDAR depth runs out at about 5 m, per the project notes, so focusing at 10 m or infinity cannot come from a measurement.<span class="src">Computed for this brief from lubitel-meter/LubitelMeter/DepthOfFieldCalculator.swift and LubitelSpecs.swift.</span></figcaption>
+  </figure>
+  <p>Its 23 unit tests pin the maths against hand-computed references: a Sunny-16 scene gives exactly LV<sub>100</sub> = 15.000, and 75 mm at f/16 focused at 3 m gives 2.12–5.14 m. They also caught a real bug. The slow-shutter warning compared exposure durations the wrong way round, so it fired at 1/250 s and stayed silent at 1/15 s. The cost-based exposure ranking began here, with the same weights Lumi uses. One question is still open: the app never selects a depth format explicitly, and whether depth data arrives on the phone was never confirmed. The last commit adds an on-device diagnostics overlay built to answer that, and no result is recorded.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Quality</h2>
+  <p>I counted 58 test methods: 54 unit tests in three files (22 for the solver, 15 for metering accuracy against synthetic frames, 17 for EV maths, profiles and formatting) and 4 UI tests that capture the App Store screenshots. Two saved result bundles from 21 July 2026 (iPhone 17 Pro simulator) show all 54 unit tests passing. Their test names match the current files exactly; a third bundle, from the screenshot run, is incomplete. Lubitel Meter's 23 tests passed according to its own handoff note; no result bundle was saved.</p>
+  <p><strong>Not measured.</strong> <span class="mono">docs/accuracy-validation.md</span> defines the test that matters: 11 scenes against a Sekonic L-308, passing if Lumi is within ±0.3 EV on 9 of them. No results are recorded, so Lumi's accuracy against a reference meter is unknown. Its launch-time and CPU budgets are likewise unmeasured. One limitation is visible in the code: the metering modes average gamma-encoded luma and linearise the average. For a high-contrast frame that reads darker than an average of linear light, which a field calibration would absorb only partly.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Status and limits</h2>
+  <ul>
+    <li><strong>Not on the App Store.</strong> A version 1.0.0 archive, App Store metadata, a privacy policy and the live support site exist. Creating the App Store Connect record, uploading and TestFlight are still listed as manual steps.</li>
+    <li><strong>Accuracy unverified.</strong> The ±0.3 EV protocol has not been run. The bundled film biases and reciprocity tables are the app's own starting values, not measured characteristic curves.</li>
+    <li><strong>Lubitel Meter is a personal tool.</strong> It runs only on the developer's phone, its depth readout is unconfirmed on the device, and it has no exposure-compensation or tap-to-focus controls.</li>
+  </ul>
+  <div class="colophon">Sources: ~/Documents/lightmeter at d85fad4 (14 August 2026; work dated 21 July) and ~/Documents/lubitel-meter at cb57dd4 (22 July 2026). Site checked with curl on 4 November 2026.<br>Ajai Upadhyaya · esnupi Publications No. 15 · November 2026 · Set in Charter, Archivo Black and Courier New. Development was AI-assisted: Lumi was built from a written design brief with a coding agent, and Lubitel Meter's first code was generated in Claude, then fixed and tested.</div>
+</section>
+
+</body>
+</html>

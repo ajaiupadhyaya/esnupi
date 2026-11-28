@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rental-Implied Depreciation of AI Accelerators — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="How fast AI accelerators lose value, read from nine years of posted GPU rental prices, and what that means for hyperscaler useful lives.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "Rental-Implied Depreciation"; }
+  .cover__title { max-width: 6.2in; }
+  table.tight { font-size: 7.9pt; }
+  table.tight td, table.tight th { padding-right: 5pt; }
+  .ci { font: 6.8pt/1.3 var(--mono); color: var(--muted); }
+  .colophon p { margin: 0 0 3pt; }
+  td .ci { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Report · Esn-0014</span><span>November 2026</span></div>
+  <h1 class="cover__title long">Rental-Implied Depreciation of AI Accelerators</h1>
+  <p class="cover__subtitle">How fast GPUs lose value, read from nine years of posted rental prices, and why the published estimates disagree.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>Published estimates of how fast AI accelerators lose value run from roughly flat to about 40% a year, and hyperscalers depreciate servers over five to six years. This study rebuilds the question from {{nPanelRows}} listing-months of posted rental prices for seven NVIDIA chips, V100 to B200, October 2017 to November 2026. Realized rents fall slowly: the V100's changes by {{nPathVHundredNine}} log points over nine years. The shape of the age profile depends on the market read: spot prices fall late, list prices that move fall early, and {{nListUnchanged}} of on-demand and reserved month-to-month observations do not move at all. With seven chips, valid inference leaves no strategy with a significant rate or shape. Rents stay far above operating cost, so economic life is set by obsolescence, not by rents reaching cost; a power-constrained retirement model puts it at {{nPThreeMedian}} years.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 32</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">Reported earnings at the largest AI spenders now depend on one estimate: how many years a server lasts. Microsoft, Alphabet, Amazon, Meta, Oracle and CoreWeave all lengthened server lives between 2020 and 2025, and Amazon partly reversed in 2025. This study asks what the rental market says about that estimate. It builds an open panel of posted GPU rents, separates age from calendar time four different ways, turns rents into asset values, and restates seven firms' earnings under the result.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">{{nPanelRows}}</div><div class="stat__label">Listing-months of posted rents, 7 NVIDIA chips, Oct 2017 – Nov 2026</div></div>
+    <div class="stat"><div class="stat__value">{{nListUnchanged}}</div><div class="stat__label">On-demand and reserved month-to-month observations with no price change</div></div>
+    <div class="stat"><div class="stat__value">{{nCovWcuLo}}–{{nCovWcuHi}}</div><div class="stat__label">Coverage of the pre-registered 95% bootstrap interval in a simulation of this panel</div></div>
+    <div class="stat"><div class="stat__value">{{nPThreeMedian}} yrs</div><div class="stat__label">Median retirement age in the power-constrained model; rents never fall to operating cost</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Key findings</h3>
+    <ol>
+      <li><strong>Realized rents fall slowly and unevenly.</strong> Holding seller, region and contract fixed, the V100's rent changes by {{nPathVHundredFour}} log points over four years and {{nPathVHundredNine}} over nine. The H100's rose {{nPathHHundredOne}} in its first year, fell to {{nPathHHundredThree}} at three years and recovered to {{nPathHHundredFour}} in the 2026 shortage.</li>
+      <li><strong>Posted prices mostly measure pricing habits.</strong> {{nListUnchanged}} of on-demand and reserved transitions show no change; AWS has charged ${{nAwsVHundredPrice}} an hour for an on-demand V100 in every year from {{nAwsVHundredFirstYear}} to {{nAwsVHundredLastYear}}.</li>
+      <li><strong>The market read sets the shape.</strong> The rate of decline in years 0–2 minus years 2–4 is {{nFourShapeSpot}} for spot prices (back-loaded) and {{nShapeListMovers}} for list prices that change at least once (front-loaded, as the front-loading hypothesis H1 predicts).</li>
+      <li><strong>Valid inference removes the precision.</strong> The pooled shape, {{nFourShape}}, excludes zero under the pre-registered bootstrap, which a simulation shows covers only {{nCovWcuLo}}–{{nCovWcuHi}} of the time. Under the restricted bootstrap, p = {{nFourShapeWcrP}}. No strategy that identifies a rate finds a significant decline over years 0–4.</li>
+      <li><strong>Rents never reach operating cost; book lives are not contradicted by rents.</strong> An H100 rents for ${{nValRentNow}} an hour against about ${{nValOpex}} of power and maintenance. Along the realized path it loses {{nValRealLostThree}} of its value by year three, slower than any five- or six-year straight line.</li>
+    </ol>
+  </div>
+  <p>This is a condensed edition of a 19-page working paper with a full replication package: every number in both is produced by code from archived raw files, and a fresh rebuild reproduced the paper's numbers exactly.</p>
+</section>
+
+<section class="major">
+  <h2><span class="n">02</span>Scope and grade of evidence</h2>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 1.</b> Evidence streams, their grade and what each can support.</caption>
+      <thead><tr><th style="width:17%">Stream</th><th style="width:33%">Data</th><th style="width:20%">Grade</th><th>Supports</th></tr></thead>
+      <tbody>
+        <tr><td>Price panel</td><td>{{nPanelRows}} listing-months: AWS price files, SkyPilot catalog history, archived neocloud pages, live collection from Oct 2026</td><td>Real posted prices; {{nHyperscalerShare}} hyperscaler; no transaction or marketplace prices</td><td>What posted rents did. Not what large buyers pay.</td></tr>
+        <tr><td>Age profiles</td><td>Hedonic regressions on {{nSampleRows}} listing-months, four identification strategies</td><td>Real data; 7 chip clusters; specifications logged before any regression</td><td>A range of profiles under stated assumptions; no single identified rate.</td></tr>
+        <tr><td>Asset values</td><td>Present value of net rent on each profile, with cost assumptions</td><td>Model on real rents; hosting cost excluded</td><td>Shape of the value curve; upper bounds on value.</td></tr>
+        <tr><td>Triangulation</td><td>Own inference benchmark on five GPUs, reserved-price term structure, retirement Monte Carlo</td><td>Real measurements and one price snapshot; calibrated model</td><td>Economic life under power constraints.</td></tr>
+        <tr><td>Restatement</td><td>SEC XBRL facts and 56 quoted useful-life disclosures, 7 firms</td><td>Real filings; GPU share of capex assumed</td><td>Sign and range of earnings effects, as a grid.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="n">03</span>Data</h2>
+  <p>The unit is one posted price for a provider, SKU, chip, GPU count, region, contract type and term in one month, in dollars per GPU-hour. From {{nRawRows}} archived rows, zone-level spot prices become one regional daily median and daily observations one monthly median; where two sources record the same offer, the more direct one is kept. Real prices are in 2025 dollars. The estimation sample is {{nSampleRows}} listing-months for seven NVIDIA chips (Table 2). Google Cloud alone is {{nGoogleShare}} of it, because it publishes every region and machine shape.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 2.</b> Estimation sample by chip.</caption>
+      <thead><tr><th>Chip</th><th class="num">Listing-months</th><th class="num">Providers</th><th class="num">First month</th><th class="num">Ages (months)</th><th class="num">Hyperscaler / neocloud</th><th class="num">Max / min provider</th></tr></thead>
+      <tbody>
+{{SAMPLE_ROWS}}
+      </tbody>
+    </table>
+    <div class="table-note">Ages since the Epoch AI release month. The last two columns are median ratios of median on-demand prices in months where both are observed.</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Method</h2>
+  <p>For listing <i>i</i> of chip <i>c</i> in month <i>t</i>, log real price is modelled as</p>
+  <div class="eq">ln p<sub>ict</sub> = α<sub>c</sub> + g(a<sub>ct</sub>) + δ<sub>t</sub> + X<sub>i</sub>′β + ε<sub>ict</sub><span class="lbl">(1)</span></div>
+  <p>with chip effects α, month effects δ, controls for provider × region, contract × term, GPU count, price basis and form factor, and age profile g. Because age equals month minus vintage, a linear trend in age can be moved into α and δ, so the linear part of g is not identified (Hall 1968). Its curvature is, but only from differences in calendar trends across vintages. The study therefore reports each chip's realized path first, then four strategies side by side: a vintage effect priced by specifications (1a, 1b); a frontier-relative obsolescence term with no month effects (2); a successor event study (3); and a shape-only profile with the linear rate swept from 0 to −0.40 log points a year (4).</p>
+  <p>Inference is at the chip level, which leaves seven clusters. The pre-registered method was an unrestricted wild cluster bootstrap. An adversarial review, written by a reader with only the code and result tables, argued it would be too narrow; the restricted version (WCR), a test-inversion interval and a coverage simulation on this panel's design were added before writing up.</p>
+  <p>Value at age <i>a</i> is the present value of remaining net rent, 730 · max(u·p − o, 0) a month, discounted at r with a 2% annual failure rate, to a nine-year horizon, the oldest age observed. Operating cost o is system power × PUE × electricity plus maintenance at 4% of capital cost a year.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Age profiles</h2>
+  <figure>
+    <img src="fig/cohort_paths.svg" alt="Three lines of log real price by age relative to each chip's first half-year: V100 drifting down to about −0.4 by year nine, A100 40GB falling to −0.45 at five years then recovering, H100 rising to +0.24 in year one, falling to −0.5 at three years and recovering near zero.">
+    <figcaption><b>Figure 1.</b> Observed cohort paths with 95% intervals (CR1 by provider-region), holding seller and contract fixed; no month effects.<span class="src">Source: gpu-econ-life/paper/tables/p5_cohort_paths.csv, redrawn.</span></figcaption>
+  </figure>
+  <p>The realized paths need no identification assumption. They are long flat stretches, sharp falls and demand-driven rebounds, and the 2026 shortage reversed part of the decline for every chip still on sale. The projection strategies (Table 3) price a log point of TFLOP/s at {{nTflopsCoef}} log points of rent and find no decline over years 0–2: strategy 1a's rate is {{nOneARateEarly}} a year [{{nOneARateEarlyLo}}, {{nOneARateEarlyHi}}], and it turns negative ({{nOneARateEarlyNoHTwoHundred}}) when the H200 is left out. Every point estimate of the shape is positive.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 3.</b> Age profile by strategy, log points a year. Brackets: pre-registered bootstrap; WCR p: restricted bootstrap.</caption>
+      <thead><tr><th style="width:31%">Strategy and assumption</th><th class="num">Rate, years 0–2</th><th class="num">Rate, years 2–4</th><th class="num">Early − late (H1: &lt; 0)</th></tr></thead>
+      <tbody>
+{{STRATEGY_ROWS}}
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <img src="fig/shape_by_market.svg" alt="Dot plot of the early-minus-late rate with intervals: +0.47 for all listings under the pre-registered bootstrap with a narrow interval, the same point with a wide restricted-bootstrap interval crossing zero, +0.19 with providers weighted equally, +0.87 for spot prices, −0.13 for on-demand, and −0.52 for list prices that change.">
+    <figcaption><b>Figure 2.</b> Strategy 4's shape by sample and inference. Intervals: pre-registered bootstrap, WCR test inversion, or ±1.96 provider-clustered standard errors (equal weights, list prices that change).<span class="src">Source: gpu-econ-life/paper/tables/p5_summary.csv, p5_review_wcr_interval.csv, p5_review_weighting.csv, p5_review_repricing_shape.csv.</span></figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="n">06</span>What survives valid inference</h2>
+  <p>The simulation keeps this panel's rows, fixed effects and regressors and draws errors with the estimated residual structure under a true shape of zero ({{MC_REPS}} replications per design). The pre-registered intervals miss far too often; the restricted bootstrap is conservative (Table 4). Under it the pooled shape has p = {{nFourShapeWcrP}} and a 95% interval of [{{nFourShapeWcrLo}}, {{nFourShapeWcrHi}}].</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 4.</b> Coverage of nominal 95% intervals for the shape when the truth is zero.</caption>
+      <thead><tr><th>Method</th><th class="num">Chip-month shocks i.i.d.</th><th class="num">Chip shocks a random walk</th></tr></thead>
+      <tbody>
+{{COV_ROWS}}
+      </tbody>
+    </table>
+  </div>
+  <p>Two further checks bound what the shape can mean. With a linear calendar trend for each chip, the quadratic term is unidentified; at a zero quadratic term the shape is {{nShapeChipTrendZero}}. Reassigning release dates across chips, the actual assignment gives the largest shape of {{nPermAssignments}} assignments (p = {{nPermP}}), so the curvature is tied to release order, but that test cannot separate an age effect from demand trends ordered by vintage, such as the shortages that hit the newest chips.</p>
+  <p>The successor event study finds no drop when a new generation arrives: prices in the year after a successor's release are {{nHTwo}} [{{nHTwoLo}}, {{nHTwoHi}}] relative to the six months before, and re-dating events to the successor's first cloud listing does not change that.</p>
+  <div class="note"><b>The reading</b>The projection strategies establish neither the speed nor the shape of the age profile in this sample. The realized paths are the better guide to the rate, and the dependence of the shape on which market is read is itself the finding that reconciles the published estimates.</div>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Asset values and economic life</h2>
+  <figure>
+    <img src="fig/value_curves.svg" alt="Value of an H100 relative to value at release against age: the realized path and the frontier-relative path decline almost linearly to zero at nine years, above both the five- and six-year straight lines; an assumed decline of 0.40 a year falls below them early and flattens later.">
+    <figcaption><b>Figure 3.</b> H100 value relative to value at release along three rent paths, base case (r 10%, utilization 70%, PUE 1.3), against straight-line schedules.<span class="src">Source: gpu-econ-life/paper/tables/p6_value_curves.csv.</span></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 5.</b> H100 values by rent path, base case; range over the r × u × PUE grid in brackets.</caption>
+      <thead><tr><th>Rent path</th><th class="num">Implied launch rent</th><th class="num">Value lost, year 1</th><th class="num">By year 3</th><th class="num">Straight-line-equivalent life (yrs)</th><th class="num">V(0) / capex</th></tr></thead>
+      <tbody>
+{{VALUE_ROWS}}
+      </tbody>
+    </table>
+    <div class="table-note">Straight-line-equivalent life: 2 × ∫ V(a)/V(0) da, the straight-line life with the same average book value. Operating cost excludes hosting, so V(0)/capex is an upper bound.</div>
+  </div>
+  <p>Two features matter more than the levels. First, rents never fall to operating cost within the horizon: the H100's neocloud rent of ${{nValRentNow}} an hour is many times its ${{nValOpex}} of power and maintenance, so the end of each curve is set by the horizon. With a six-year horizon the realized path's straight-line-equivalent life is {{nValRealSleSix}} years instead of {{nValRealSle}}. Rents alone do not pin down economic life; the retirement decision does. Second, only a steep assumed decline produces a front-loaded curve, and it implies an H100 launch rent of ${{nValFourFortyRentZero}} an hour, far above any rent in the panel.</p>
+  <p>A companion analysis measures economic life three other ways (Table 6). Old chips are priced close to their measured output today. Life to operating cost is long, {{nPTwoLopexLo}}–{{nPTwoLopexHi}} years for the H100 from reserved-price ratios. In a Monte Carlo where an old chip is evicted when a newer one would earn more in the same power slot, median retirement is {{nPThreeMedian}} years; about {{nMarkupShare}} of today's rent is scarcity markup at the calibrated level, and removing it lengthens life to {{nPThreeNoScarcity}} years.</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 6.</b> Economic life by method, years since release.</caption>
+      <thead><tr><th>Generation (age now)</th><th class="num">Benchmark discount vs H200</th><th class="num">Life to opex, term structure</th><th class="num">Retirement age, constrained (P10–P90)</th><th class="num">Retirement, abundant power</th></tr></thead>
+      <tbody>
+{{TRI_ROWS}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">08</span>What it means for reported earnings</h2>
+  <p>No firm reports GPUs separately, so each year's cash capital expenditure from XBRL is multiplied by an assumed server share (0.6) and GPU share of server spend (0.3–0.8). For Microsoft in fiscal 2026, ${{nAcctMsftCapexBn}} billion of capital expenditure becomes a GPU base of ${{nAcctMsftGpuCapexBn}} billion at a GPU share of one half. Each year's purchases are depreciated under the firm's disclosed lives, applied prospectively as the firms did, and under each alternative schedule.</p>
+  <figure>
+    <img src="fig/restatement.svg" alt="Dot plot of the change in operating income for five hyperscalers: the realized-path schedule raises income by about 3 to 15 percent, while a four-year straight line and the assumed steep decline lower it by about 3 percent, and by about 11 percent for Oracle.">
+    <figcaption><b>Figure 4.</b> Change in latest-year operating income against the disclosed book life, GPU share of server capex 0.5.<span class="src">Source: gpu-econ-life/paper/tables/p7_restatement.csv.</span></figcaption>
+  </figure>
+  <div class="table-wrap">
+    <table class="tight">
+      <caption><b>Table 7.</b> Change in operating income, latest fiscal year (USD bn in brackets).</caption>
+      <thead><tr><th>Firm</th><th class="num">Realized-path schedule</th><th class="num">4-year straight line</th><th class="num">Assumed −0.40/yr</th></tr></thead>
+      <tbody>
+{{REST_ROWS}}
+      </tbody>
+    </table>
+  </div>
+  <p>The sign follows the rent path. Read through the realized paths, posted rents imply that book lives are, if anything, conservative: operating income would be {{nAcctRealOiPctLo}}–{{nAcctRealOiPctHi}} higher. Only an assumed steep age decline, which the data do not establish, produces the large overstatements in the public debate; the largest is {{nAcctFourFortyWorstFirm}}'s {{nAcctFourFortyWorstPct}}.</p>
+</section>
+
+<section>
+  <h2><span class="n">09</span>Robustness and limitations</h2>
+  <ul>
+    <li><strong>Posted, not transacted, prices.</strong> The panel is {{nHyperscalerShare}} hyperscaler list and spot prices. Marketplaces restrict automated collection and negotiated prices are private, so the results describe the posted-price market.</li>
+    <li><strong>Seven clusters.</strong> Every inference statement rests on seven chip generations; Table 4 is why the restricted bootstrap is the honest headline.</li>
+    <li><strong>Weighting.</strong> Weighting providers equally cuts the pooled shape from {{nFourShape}} to {{nShapeEqualProv}}; dropping Google leaves {{nShapeNoGoogle}}.</li>
+    <li><strong>Age zero.</strong> Age is measured from Epoch's release month, which precedes the first cloud listing by several months for some chips.</li>
+    <li><strong>Costs and shares.</strong> Hosting, network and staff costs are excluded for lack of a sourced figure, and the restatement's server and GPU shares are assumptions shown as grids; capex excludes finance-lease additions.</li>
+  </ul>
+
+  <h2><span class="n">10</span>What would settle it</h2>
+  <p>A transacted-price panel by contract type, two more years of Hopper and Blackwell rents (which add vintages, the binding constraint on inference), a sourced hosting cost, and disclosure of the GPU share of server spending would each narrow the range. The panel, code and identification range are built so that each choice can be revisited as those arrive.</p>
+</section>
+
+<section class="appendix">
+  <h2><span class="n">A</span>Data and reproducibility</h2>
+  <dl>
+    <dt>Source</dt><dd>gpu-econ-life: Python 3.12 with polars, DuckDB, pyfixest and statsmodels; LaTeX paper (19 pages) whose every number is a macro written from a result table.</dd>
+    <dt>Data</dt><dd>AWS price-list offer files, SkyPilot catalog history (used, not redistributed), Wayback Machine pages for Lambda, CoreWeave and Paperspace, live collection; Epoch AI hardware data (CC BY 4.0); EIA Form 861M; BLS CPI-U; SEC EDGAR XBRL and filings. Every raw file has a sidecar with source URL, retrieval time and HTTP status, and a SHA-256 in the release manifest.</dd>
+    <dt>Decisions</dt><dd>26 logged methodological decisions with dates and alternatives; specifications for the age profiles logged before any regression.</dd>
+    <dt>Verification</dt><dd>529 tests; a fresh-clone rebuild from raw data reproduced every number quoted in the paper exactly, with tables matching to floating-point noise.</dd>
+    <dt>This edition</dt><dd>Figures redrawn from the committed result tables; every number here comes from those tables.</dd>
+  </dl>
+  <h2><span class="n">B</span>Definitions</h2>
+  <dl>
+    <dt>Early − late rate</dt><dd>Average annual log change over years 0–2 minus that over years 2–4. Negative means a front-loaded decline (H1).</dd>
+    <dt>WCR</dt><dd>Restricted wild cluster bootstrap: imposes the null hypothesis when generating draws, recommended with few, unequal clusters.</dd>
+    <dt>Life to opex</dt><dd>Age at which rent, decaying at the implied rate, falls to operating cost.</dd>
+  </dl>
+  <div class="colophon">
+    <p>Ajai Upadhyaya · esnupi Publications No. 32 · November 2026 · Set in Charter, Archivo Black and Courier New.</p>
+    <p>The code, analysis and drafts were produced with Claude (Anthropic) running in Claude Code under the author's direction; the author set the research questions and hypotheses and approved the results.</p>
+  </div>
+</section>
+
+</body>
+</html>

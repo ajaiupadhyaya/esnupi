@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PRISM RUSH — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A one-thumb rhythm arcade game for iPhone, built to test game feel: a 120 Hz Metal renderer, audio-clocked gameplay and Core Haptics fired from one feedback table.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "PRISM RUSH"; }
+  .arch2 { margin: 12pt 0 4pt; font: 7.6pt/1.38 var(--sans); break-inside: avoid; }
+  .arch2 .row { display: flex; align-items: stretch; }
+  .arch2 .box { flex: 1; padding: 6pt 7pt; border: 0.75pt solid var(--ink); background: #fff; }
+  .arch2 .box.hl { background: var(--wash); border-color: var(--blue); }
+  .arch2 .box.quiet { border-color: var(--rule); }
+  .arch2 .box b { display: block; margin-bottom: 2pt; font: 7.2pt/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--blue); }
+  .arch2 .box.quiet b { color: var(--muted); }
+  .arch2 .arrow { flex: 0 0 13pt; align-self: center; text-align: center; color: var(--blue); font: 10pt/1 var(--sans); }
+  .arch2 .down { display: flex; padding: 1pt 0; color: var(--blue); font: 10pt/1.2 var(--sans); }
+  .arch2 .down span { flex: 1; text-align: center; }
+  h3 .k { font: 8pt/1 var(--mono); color: var(--blue); margin-right: 5pt; letter-spacing: .04em; }
+  .shots.phone { --cols: 4; gap: 9pt; }
+  .shots figcaption { display: none; }
+  .shotlabels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9pt; margin-top: 4pt; font: 7.2pt/1.35 var(--mono); color: var(--muted); letter-spacing: .02em; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0204</span><span>November 2026</span></div>
+  <h1 class="cover__title">PRISM RUSH</h1>
+  <p class="cover__subtitle">A one-thumb rhythm arcade game for iPhone, built to test how far game feel can be pushed and measured: a 120 Hz Metal renderer, gameplay timed to the audio clock, and haptics fired from the same event as every sound and flash.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>PRISM RUSH is a portrait iPhone game in Swift and Metal: 7,355 lines of Swift and 659 lines of Metal shaders, built over three days in October 2026. A pure, deterministic simulation runs at a fixed 120 Hz. Its musical clock is anchored to the moment the first audio sample is heard, and one feedback table sends every game event to visuals, camera, time, sound, haptics and HUD together. On an iPhone 15 Pro Max the first renderer measured 118–120 fps, with a 95th-percentile frame interval of 8.34 ms and 0.2–0.7 ms of CPU per frame. All 149 tests passed in the last saved run. The current print-style renderer has not been measured on a device, the research telemetry has collected no data, and the game is not on the App Store.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 16</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">You steer a comet up a tunnel with one thumb, collect crystals that match your colour, and dodge black shards, and the music builds with your chain. The game is small on purpose. Almost all of the engineering is in the feedback around it: frame pacing, timing against the music, and haptics designed together with sound and image.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">118–120</div><div class="stat__label">fps measured on iPhone 15 Pro Max (first renderer), p95 frame interval 8.34 ms</div></div>
+    <div class="stat"><div class="stat__value">0.2–0.7</div><div class="stat__label">ms of CPU per frame on device: simulation, feedback, scene build and encode</div></div>
+    <div class="stat"><div class="stat__value">149</div><div class="stat__label">Swift Testing tests (249 cases with arguments); last saved run all passed</div></div>
+    <div class="stat"><div class="stat__value">8.0k</div><div class="stat__label">Lines: 7,355 Swift in 64 files plus 659 lines of Metal shaders</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>Highlights</h3>
+    <ol>
+      <li><strong>Frame pacing at a real 120 Hz.</strong> The simulation steps at a fixed 1/120 s, decoupled from the display, and the renderer interpolates between steps. Raising the display link's minimum rate from 80 to 120 Hz took the 95th-percentile frame interval from 12.5 ms to 8.34 ms.</li>
+      <li><strong>Gameplay on the audio clock.</strong> Musical time starts at the host time when stem sample 0 becomes audible, output latency included. The simulation snaps back if it drifts more than 25 ms. Crystals are scheduled so that a head-on hit lands within ±45 ms of an eighth-note tick.</li>
+      <li><strong>One event, six channels.</strong> A data table sends each simulation event to visual effects, camera, time, sound, haptics and HUD. Tests require at least five channels for every major event and three for every minor one.</li>
+      <li><strong>Haptics as a designed palette.</strong> Thirteen Core Haptics patterns are written once as Swift data and generated into AHAP files, which a test checks against the spec. A limiter caps transients at 25 a second, and a five-minute bot run asserts the cap.</li>
+      <li><strong>Deterministic and replayable.</strong> The same seed and inputs give an identical event log over 120 s. A test fails the build if simulation code imports UIKit, Metal or AVFoundation.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="major">
+  <h2><span class="n">02</span>The product</h2>
+  <p>A run lasts about a minute. Matching crystals grow the chain and the score multiplier, gates change the comet's colour, and shards end the chain or the run. The current renderer, "Riso Chase", puts the camera behind the comet and prints the whole frame like a risograph poster. A full-screen pass separates the frame into cyan, magenta, yellow and black plates and halftones each at its own screen angle on off-white paper. Hits knock the plates out of register by up to 16 pixels. The neon first renderer remains available in debug builds.</p>
+  <figure>
+    <div class="shots phone">
+      <img src="img/phase1-attract.jpg" alt="Title screen: PRISM RUSH over a pink and grey halftone tunnel, with a yellow comet and crystals, and Daily Run, Collection and Settings buttons.">
+      <img src="img/phase1-run-high.jpg" alt="A run in the cyan ink: score 12900, multiplier x1, chain 7 and a surge meter, with cyan diamond crystals approaching the comet down a halftone tunnel.">
+      <img src="img/phase1-run.jpg" alt="A run in the magenta ink: score 15650, multiplier x4, chain 39, magenta crystals ahead of a pink comet.">
+      <img src="img/phase1-classic.jpg" alt="The first renderer: a glowing lime comet on a dark neon tunnel collecting glowing crystals, with PERFECT labels, score 14,600 and three hearts.">
+    </div>
+    <div class="shotlabels"><span>Attract mode: the bot plays under the title</span><span>Riso, ×1, cyan ink, High quality tier</span><span>Riso, ×4, magenta ink, chain 39</span><span>First renderer (neon), kept for debug</span></div>
+    <figcaption><b>Figure 1.</b> Simulator captures (iPhone 17 Pro) from the Riso Chase phase-1 checkpoint, 15 October 2026. The autopilot bot drives every run shown, which is how the screenshots were taken without synthesising touches. The ink changes with the colour you are matching.<span class="src">Source: prism-rush/docs/riso/phase1-*.png</span></figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="n">03</span>How it is built</h2>
+  <p>The game is layered so the core can be tested without a phone. Input becomes a <span class="mono">SimInput</span> value. The pure simulation turns it into <span class="mono">SimEvent</span>s, and a feedback director fans those out to the platform. Haptics, audio, motion and the clock sit behind protocols with logging fakes, so tests can count what would have buzzed or played.</p>
+  <div class="arch2" role="img" aria-label="Architecture: touch, motion and the autopilot produce SimInput; the deterministic simulation steps at 120 Hz and emits events; the feedback director maps each event to renderer, audio, haptics and HUD.">
+    <div class="row">
+      <div class="box quiet"><b>Input</b>TouchSteering (coalesced touches, relative drag) · Core Motion tilt and shake at 100 Hz · AutopilotInput bot</div>
+      <div class="arrow">→</div>
+      <div class="box hl"><b>Sim · pure Swift, 120 Hz</b>World, Spawner (28 phrases on a 1/16 grid), FlowDirector, Scoring, Collision. Two clocks: simTime (hit-stop freezes it) and musicTime.</div>
+      <div class="arrow">→</div>
+      <div class="box"><b>FeedbackDirector</b>FeedbackTable: one row per SimEvent, channels vfx · cam · time · sfx · hap · ui, scaled by the Juice dial</div>
+    </div>
+    <div class="down"><span></span><span></span><span>↓</span></div>
+    <div class="row">
+      <div class="box"><b>Renderer</b>Metal on an rgba16Float EDR layer · Riso print pass or v1 bloom chain · GPU particles in a ring buffer</div>
+      <div class="arrow"></div>
+      <div class="box"><b>AudioEngine</b>Six synthesized stems, 360,000 samples each, phase-locked · SFX pool · BeatClock</div>
+      <div class="arrow"></div>
+      <div class="box"><b>HapticDirector</b>13 patterns (AHAP + Swift) · reused players · 25/s limiter</div>
+      <div class="arrow"></div>
+      <div class="box quiet"><b>HUD · Meta · Telemetry</b>SwiftUI · ranks, chests, daily run · local JSONL</div>
+    </div>
+  </div>
+  <p class="table-note" style="margin-bottom:10pt">Figure 2. Layers and data flow. Names are the repository's own types.</p>
+  <dl class="spec">
+    <dt>Language</dt><dd>Swift with strict concurrency: 7,355 lines in 64 files. Metal Shading Language: 659 lines in two files (first renderer and Riso).</dd>
+    <dt>Frameworks</dt><dd>Metal (CAMetalLayer, compute and render pipelines), CADisplayLink, Core Haptics with AHAP, AVAudioEngine, Core Motion, SwiftUI. No third-party code.</dd>
+    <dt>Audio</dt><dd>Every sound is synthesised at launch (state-variable filter, PolyBLEP saws, ADSR, noise) at 48 kHz on a background task. There are no audio files.</dd>
+    <dt>Build</dt><dd>XcodeGen; iOS 17 minimum. Shaders ship as source and compile at launch with <span class="mono">makeLibrary(source:)</span>, because this Xcode install has no offline Metal toolchain. A test compiles them on the simulator GPU so shader errors fail the run.</dd>
+    <dt>Tests</dt><dd>Swift Testing: 149 tests in 12 files, 1,748 lines, run on the iPhone 17 Pro simulator.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+
+  <h3><span class="k">4.1</span>Frame pacing: a real 120 Hz, and an honest measure of it</h3>
+  <p>ProMotion iPhones can run anywhere from 10 to 120 Hz, and asking for 120 does not guarantee it. <span class="mono">DisplayDriver</span> sets <span class="mono">preferredFrameRateRange</span> to a minimum, maximum and preferred rate of 120 (30–60 in Low Power Mode). Each frame is driven from the link's <span class="mono">targetTimestamp</span>. <span class="mono">FixedStepLoop</span> runs the simulation in whole 1/120 s steps, clamps any gap to 0.1 s and returns an interpolation alpha for the renderer, so the game plays identically at 60, 80 or 120 Hz. When 80 Hz was the allowed floor, iOS ran about 15% of frames at 80 Hz (112 fps average, 12.5 ms p95). With 120 as the floor the measured rate was 118–120 fps at an 8.34 ms p95.</p>
+  <p>Two measurement traps were found and written down. The first CPU reading of 8 ms included time blocked on the in-flight semaphore and the drawable; excluding it gave the true 0.2–0.7 ms. GPU time from command-buffer timestamps stayed at 4–6 ms whatever the load. Cutting particles tenfold, bloom to two levels and resolution to 0.75× did not move it, which points to the GPU clocking down to fill the frame, so real GPU cost needs a Metal System Trace. Three frames may be in flight, and the Riso renderer now waits for a slot before taking a drawable instead of holding one while blocked. A quality governor reads thermal state and Low Power Mode every 5 s. It drops a tier at once but only steps back up after 15 s of better conditions. Each tier sets particles (20k to 2k), bloom levels (5 to 2) and render scale (1.0 to 0.6).</p>
+
+  <figure>
+    <img src="fig/timing.svg" alt="Log-scale chart of time constants: sim step 8.33 ms; measured p95 frame interval 8.34 ms at a 120 Hz floor and 12.5 ms at 80 Hz; resync threshold 25 ms; pluck held up to 40 ms for the next sixteenth; PERFECT haptic second tap at 40 ms; Perfect window plus or minus 45 ms; hit-stop 40 to 80 ms; a sixteenth note 117 ms; a beat 469 ms.">
+    <figcaption><b>Figure 3.</b> The timing budget. Blue points were measured on device; orange are constants in the code. Everything rhythmic sits on the 128 BPM grid, and the frame interval sits under the 8.33 ms simulation step.<span class="src">Source: prism-rush DECISIONS.md (M4, M5), Core/FixedStepLoop.swift, Sim/World.swift, Audio/AudioEngine.swift, App/GameController.swift; reports-src/prism-rush/charts.py</span></figcaption>
+  </figure>
+
+  <h3><span class="k">4.2</span>Input: nothing between the thumb and the comet</h3>
+  <p>Steering is a relative drag anywhere on the screen. <span class="mono">TouchSteering</span> reads every coalesced touch sample the system delivered between frames, not just the latest. It converts horizontal travel to world units (the world is 10 units wide) and hands the total to the next simulation step, with no smoothing filter to add lag. Tilt and shake are polled per frame from Core Motion at 100 Hz, with no handler queue and no allocation. Shake fires above 2.5 g, with a 0.6 s refractory window. Every input is part of <span class="mono">SimInput</span>, so a recorded run, hit-stops included, replays exactly. Hit-stop, the brief freeze that sells an impact, is limited to tier-ups, Nova and death. A test holds it to 80 ms or less while the player is steering, so a freeze never feels like dropped input. Tap-to-first-step restart latency is shown in the in-game diagnostics, but no input-to-photon latency has been recorded.</p>
+
+  <h3><span class="k">4.3</span>Beat sync: the simulation keeps the music's time</h3>
+  <p>All six stems are loops of exactly 360,000 samples, four bars at 128 BPM and 48 kHz, scheduled on one shared future host time, so they are phase-locked by construction. <span class="mono">BeatClock</span> starts at that host time plus the session's output latency and IO buffer, the moment sample 0 is actually heard. Each run starts the simulation's music time on that clock. If a frame stall or backgrounding pushes the two more than 25 ms apart, a resync value enters through <span class="mono">SimInput</span>, so replays stay exact. The simulation keeps two clocks: <span class="mono">simTime</span> freezes in hit-stop, while <span class="mono">musicTime</span> never pauses, and spawning reads the music.</p>
+  <p>The timing is designed so that Perfect is a skill. The pickup and crystal radii make contact happen one unit before the centres meet, about 140 ms at 7 units a second. The spawner therefore schedules each crystal to reach that contact point exactly on the sixteenth-note grid. A head-on hit then lands within ±45 ms of the eighth-note tick, and an edge clip lands late. The collect sound is held for the next sixteenth only if that adds 40 ms or less, and plays at once otherwise. Its pitch climbs a pentatonic scale with the chain and folds back down an octave to stay in key. Music layers change on the next bar line; Nova's drop lands immediately.</p>
+
+  <h3><span class="k">4.4</span>Haptics designed with the sound, and kept from tiring the hand</h3>
+  <p>The palette is thirteen patterns from <span class="mono">TICK</span> to <span class="mono">CRASH</span>. <span class="mono">PERFECT</span>, for example, is a crisp double tap with transients 40 ms apart, and <span class="mono">TIER_UP</span> is a strong transient followed by a 250 ms decaying rumble. The spec is Swift data. <span class="mono">scripts/gen-ahap.sh</span> generates the bundled AHAP files from it, and a test checks each file against the spec for event counts, curves and duration, and checks that both forms build a valid pattern. At runtime each pattern gets one reusable advanced player, created lazily, with intensity scaled through dynamic parameters. An engine reset rebuilds every player, and the engine stops in the background. Fatigue rules are enforced in code. A wrapper admits at most 25 transients in any one-second window and carries up to +0.5 intensity from dropped plays into the next one. Only tier-up, hit, crash and Nova may exceed 0.9 intensity, and only beat-synced patterns repeat. One bug is worth recording: authored intensities were being scaled twice (0.7 × 0.7) until cue intensity was redefined as a multiplier.</p>
+
+  <h3><span class="k">4.5</span>Test-gated content and respectful design</h3>
+  <p>Each of the 28 phrases must leave a gap the comet fits through. A bot at skill 0.95 must also play each phrase alone for 30 s on three seeds without a single hit. The bot found a phrase that swept the crystal line through a spinning shard, and the phrase was rerouted. The adaptive Flow Director keeps a 20-second window, aims for a 75% collect rate and weights phrases on a bell curve around the current difficulty, falling off faster for harder phrases. A uniformity test (70,000 draws) caught a random-number bug where operator precedence made every pick return the first option. On the design side, a flash limiter allows at most 3 full-screen flashes a second, and Reduce Motion removes shake, zoom and chromatic aberration. Juice at 0 is a genuinely flat game. Chests are cosmetic-only, seeded so they cannot be rerolled, with a published pity rule.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Quality</h2>
+  <p>I counted 149 <span class="mono">@Test</span> functions in 12 files. The README's milestone table stops at 113 because it was last updated at the first visual overhaul. The last saved result bundle (15 October 2026, iPhone 17 Pro simulator, iOS 26.5) shows all 149 passing, 249 cases once arguments are expanded, and none failing.</p>
+  <p><strong>Measured on device</strong> (iPhone 15 Pro Max, 13 October 2026, first renderer): 118–120 fps, an 8.34 ms p95 frame interval, 0.2–0.7 ms CPU per frame, and 2.63× EDR headroom in a normally lit room. <strong>Not measured:</strong> the Riso renderer on device (its spec sets a 120 fps, sub-2 ms CPU budget, still to be checked), GPU cost through Instruments, input-to-photon latency, and the 30-minute soak. There is no CI.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Tests by suite, counted from PrismRushTests/.</caption>
+      <thead><tr><th style="width:26%">Suite</th><th class="num">Tests</th><th>What they pin</th></tr></thead>
+      <tbody>
+        <tr><td>Riso renderer</td><td class="num">29</td><td>CPU mirror of the CMYK separation, chase camera springs and kicks, mesh winding, uniform layouts, shader compile</td></tr>
+        <tr><td>Meta</td><td class="num">19</td><td>Rank curve, chest pity and catalogue reachability, daily seed, ghost encoding</td></tr>
+        <tr><td>Feedback</td><td class="num">18</td><td>Channel fan-out per event, Juice 0 is flat, flash limit, Reduce Motion, hit-stop cap</td></tr>
+        <tr class="hl"><td>Simulation</td><td class="num">15</td><td>Identical event log over 120 s, platform-free imports, bot survival on five seeds</td></tr>
+        <tr><td>Audio</td><td class="num">15</td><td>Beat grid exact after 10 minutes, bar-line layering, phase-locked stems, resync as input</td></tr>
+        <tr><td>Hardware</td><td class="num">13</td><td>Shake threshold, tilt saturation, governor tiers and hysteresis, EDR clamp</td></tr>
+        <tr><td>Scoring · Render · Phrases</td><td class="num">28</td><td>Points, chain and Surge; sprite layout; phrase gaps and zero-hit bot play</td></tr>
+        <tr><td>Haptics · Telemetry</td><td class="num">12</td><td>AHAP matches spec, 25/s cap over five minutes, JSONL events and A/B alternation</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Last saved run: build/Logs/Test/Test-PrismRush-2026.10.15_23-11-56.xcresult, read with xcresulttool.</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Status and limits</h2>
+  <ul>
+    <li><strong>Not released.</strong> The game is installed only on the developer's own iPhone, has no App Store listing or TestFlight build, and its repository has no remote.</li>
+    <li><strong>The research half is built but unused.</strong> Telemetry, a Juice dial, an A/B mode that alternates Subtle and Max juice each run, and an exportable reward timeline all exist. No sessions have been recorded or analysed, so the question the game was built to answer, whether more juice changes how long people play, is still open.</li>
+    <li><strong>Work in progress.</strong> The Riso Chase redesign (phase 1 of its plan) is the default renderer on a feature branch, awaiting the owner's review on device. A separate ground-up redesign was prototyped on another branch and set aside. App icon, UI smoke tests and the soak test are still to do.</li>
+  </ul>
+  <div class="colophon">Source: ~/Documents/prism-rush, branch feat/riso-chase at 784ddb5 (15 October 2026); 49 commits across six branches. Measurements as recorded in DECISIONS.md.<br>Ajai Upadhyaya · esnupi Publications No. 16 · November 2026 · Set in Charter, Archivo Black and Courier New. Development was AI-assisted: every commit on the current branch carries a Claude co-author trailer, and the build followed a written handoff spec.</div>
+</section>
+
+</body>
+</html>

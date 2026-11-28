@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhotoEditor — Ajai Upadhyaya</title>
+<meta name="author" content="Ajai Upadhyaya">
+<meta name="description" content="A macOS photo editor that puts film-negative conversion first: an enlarger-style print engine on the GPU, a non-destructive edit stack and a SQLite catalog.">
+<link rel="stylesheet" href="../report.css">
+<style>
+  :root { --running-title: "PhotoEditor"; }
+  .arch2 { margin: 12pt 0 4pt; font: 7.6pt/1.38 var(--sans); break-inside: avoid; }
+  .arch2 .row { display: flex; align-items: stretch; }
+  .arch2 .box { flex: 1; padding: 6pt 7pt; border: 0.75pt solid var(--ink); background: #fff; }
+  .arch2 .box.hl { background: var(--wash); border-color: var(--blue); }
+  .arch2 .box.quiet { border-color: var(--rule); }
+  .arch2 .box b { display: block; margin-bottom: 2pt; font: 7.2pt/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--blue); }
+  .arch2 .box.quiet b { color: var(--muted); }
+  .arch2 .arrow { flex: 0 0 13pt; align-self: center; text-align: center; color: var(--blue); font: 10pt/1 var(--sans); }
+  .arch2 .down { display: flex; padding: 1pt 0; color: var(--blue); font: 10pt/1.2 var(--sans); }
+  .arch2 .down span { flex: 1; text-align: center; }
+  .eq { font-size: 10pt; }
+  h3 .k { font: 8pt/1 var(--mono); color: var(--blue); margin-right: 5pt; letter-spacing: .04em; }
+  figure.bordered img { border: 0.5pt solid var(--rule); }
+  figure.w86 img { width: 80%; margin: 0 auto; }
+  figure.w86 figcaption { padding: 0 10%; }
+  figure.w90 img { width: 90%; margin: 0 auto; }
+  figure.w90 figcaption { padding: 0 5%; }
+  .tight p { margin-bottom: 6pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover__block"></div>
+  <div class="cover__kicker"><span>Technical brief · Esn-0201</span><span>November 2026</span></div>
+  <h1 class="cover__title">PhotoEditor</h1>
+  <p class="cover__subtitle">A macOS photo editor built around the scanned film negative: an enlarger-style print engine on the GPU, a non-destructive edit stack, and a catalog that never touches the original file.</p>
+  <div class="cover__byline">Ajai Upadhyaya</div>
+  <p class="cover__abstract"><strong>Abstract</strong>PhotoEditor is a native macOS editor written in Swift and Metal: 19,902 lines of Swift and 439 lines of Core Image kernels, built in 144 commits between 18 July and 19 August 2026. Negative conversion is the first of fourteen pipeline stages. Its print engine turns scan values into per-channel density, applies a separate paper gamma to each channel, then a paper curve with a soft toe and shoulder. A one-button Auto solves every setting from the scan without searching. The last saved run of the 531 tests (14 August 2026) passed 526, skipped 5 and failed none. Four versions were released, up to a notarized v2.0.0. The August engine work is not yet released, there is no CI, and the sample photographs in the README are synthetic.</p>
+  <div class="cover__foot"><span>esnupi · Publications · No. 19</span><span>ajaiupadhyaya.com/publications</span></div>
+</section>
+
+<section>
+  <h2><span class="n">01</span>Summary</h2>
+  <p class="lede">PhotoEditor is a non-destructive photo editor for macOS, built for photographers who shoot film and digitise their negatives with a scanner or a phone over a lightbox. It does the usual develop work too. The difference is that it starts from the negative: conversion is stage 01, and nothing leaves the machine.</p>
+
+  <div class="stats" style="--cols:4">
+    <div class="stat"><div class="stat__value">531</div><div class="stat__label">XCTest methods in 64 files; last saved run 526 passed, 5 skipped, 0 failed</div></div>
+    <div class="stat"><div class="stat__value">19.9k</div><div class="stat__label">Lines of Swift in 100 files, plus 439 lines of Metal in 6 kernel files</div></div>
+    <div class="stat"><div class="stat__value">4</div><div class="stat__label">Releases, v1.1.0 to v2.0.0; v2.0.0 verified as notarized Developer ID</div></div>
+    <div class="stat"><div class="stat__value">144</div><div class="stat__label">Commits over 33 days, 18 July to 19 August 2026</div></div>
+  </div>
+
+  <div class="findings">
+    <h3>What it does</h3>
+    <ol>
+      <li><strong>Converts negatives the way an enlarger prints them.</strong> Scan values become per-channel density. Each channel gets its own paper gamma, then a paper curve with a toe and shoulder, then a highlight rolloff that fades to white without shifting hue. All of it runs in one Metal kernel, and a Swift copy of the same maths is held to it by a test.</li>
+      <li><strong>One Auto button that measures rather than guesses.</strong> It throws out pixels that can only be backlight and finds the film frame on a lightbox scan. It then solves the base, white point and three gammas directly from the scan's statistics and sets exposure with a single bisection. Frames on one roll share one solve.</li>
+      <li><strong>A full develop module.</strong> Fourteen numbered stages; the mixer, black and white, grading, calibration, point colour and channel curves collapse into one 32<sup>3</sup> lookup table. Masks (brush, gradients, luminance and colour range, on-device Vision subject, person and sky) combine by add, subtract and intersect. Heal, clone and content-aware remove complete the module.</li>
+      <li><strong>Non-destructive by construction.</strong> An edit is one JSON value, replayed through the same render path for preview and export. Originals are referenced by URL and never written. The catalog is SQLite, through GRDB, with eight named migrations.</li>
+      <li><strong>Old photos never change.</strong> Process versions and render versions freeze earlier maths. Golden tests and a conformance suite covering every edit field enforce the freeze.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>The product</h2>
+  <p>The interface is drawn rather than assembled from stock macOS controls. Faders fill outward from their neutral point, so an untouched photograph shows empty grooves and every edit is visible without reading a number. The develop column is numbered in render order, 01 FILM to 14 EFFECTS, with a lit spine beside any stage that carries an edit. Monospaced type is kept for measured values, and every interface grey is exactly neutral (R = G = B), so the chrome cannot tint white-balance judgements.</p>
+  <figure class="bordered w86">
+    <img src="img/develop-crop.jpg" alt="The PhotoEditor develop workspace: a tool rail on the left, a coastal sunset image on the canvas, and on the right a histogram with shadow and highlight clipping readouts above numbered develop sections, with the Light and Presence sections open and their faders moved from neutral.">
+    <figcaption><b>Figure 1.</b> The develop workspace, July 2026 (version 2.1 interface). The faders under 06 Light and 07 Presence show edits as bars running from neutral; the histogram is measured in display space. The library sidebar has been cropped out. The coastal photograph is a synthetic stand-in made for the README, not a real scan; the real negatives the conversion engine was tuned on are personal and are not reproduced here.<span class="src">Source: totallynotanopensourcelightroom/docs/media/figures/develop.jpg (cropped)</span></figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2><span class="n">03</span>How it is built</h2>
+  <p>The edit state is one flat <span class="mono">Codable</span> value, <span class="mono">EditStack</span>, stored as JSON in the catalog. <span class="mono">EditRenderer</span> replays it as a lazy Core Image graph in a fixed order, and the same graph feeds the screen and the exported file. There is exactly one render path, because a preview-only shortcut is a preview that can disagree with the export.</p>
+  <div class="arch2" role="img" aria-label="Architecture: a decoded source passes through a memoised developed-source stage, then the develop chain, then to the Metal canvas or export. The edit stack, stored in the GRDB SQLite catalog, drives every stage.">
+    <div class="row">
+      <div class="box quiet"><b>Source</b>ImageDecoder: TIFF, JPEG, PNG, HEIC. RAW goes through CIRAWFilter, so white balance and exposure act on sensor data.</div>
+      <div class="arrow">→</div>
+      <div class="box hl"><b>Developed source · memoised</b>01 Film (print engine) · 02 Frame (crop, straighten, keystone) · 03 Optics (defringe) · 04 Retouch (heal, clone, remove)</div>
+      <div class="arrow">→</div>
+      <div class="box"><b>Develop chain</b>White balance, light, presence · one 32<sup>3</sup> LUT for all colour tools · tone curve · local masks · detail · effects</div>
+      <div class="arrow">→</div>
+      <div class="box"><b>Output</b>Metal canvas (viewport-sized, EDR) · display-space histogram · full-resolution export</div>
+    </div>
+    <div class="down"><span>↑</span></div>
+    <div class="row">
+      <div class="box quiet"><b>EditStack · JSON</b>Every field decodes leniently, so adding a control never invalidates an existing library. Process version and render version select frozen maths.</div>
+      <div class="arrow">↔</div>
+      <div class="box quiet"><b>CatalogStore · GRDB / SQLite</b>Entries, stocks, presets, snapshots, virtual copies and rolls, under eight named migrations. Edit metadata only; originals referenced by URL.</div>
+    </div>
+  </div>
+  <p class="table-note" style="margin-bottom:10pt">Figure 2. Data flow. Stage names and numbers are the app's own; file names from Sources/.</p>
+
+  <dl class="spec">
+    <dt>Language</dt><dd>Swift 5: 19,902 lines in 100 files under Sources/. Metal Core Image kernels: Film, Tone, Color, LocalTone, Effects and a probe, 439 lines.</dd>
+    <dt>Frameworks</dt><dd>SwiftUI and AppKit, Core Image with custom <span class="mono">.ci.metal</span> kernels, Metal (<span class="mono">CIRenderDestination</span> into a Metal layer), Vision for subject and person masks, CIRAWFilter. GRDB 6 for SQLite.</dd>
+    <dt>Data</dt><dd>Catalog in ~/Library/Application Support/PhotoEditor/. Originals are never copied or written; an edit is a few kilobytes of JSON.</dd>
+    <dt>Build and ship</dt><dd>XcodeGen (<span class="mono">project.yml</span> is the source of truth); macOS 14 or later. <span class="mono">scripts/notarize.sh</span> signs with Developer ID, notarizes and staples. MIT licence.</dd>
+    <dt>Tests</dt><dd>XCTest: 531 methods in 64 files, 12,522 lines. Real-scan and Lightroom-parity fixtures stay on the developer's machine and are never committed.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Engineering notes</h2>
+
+  <h3><span class="k">4.1</span>From one colour matrix to a print engine</h3>
+  <p>The first converter, still used for photos converted before August, removes the orange mask, inverts and balances in a single <span class="mono">CIColorMatrix</span>. For a channel with base <i>b</i> and gain <i>g</i>, it divides out the base, flips and rescales. These three steps collapse into one affine map. It runs on gamma-encoded values, because inverting in linear light crushes the highlights.</p>
+  <div class="eq">out = g · (1 − x / b) = −(g / b) · x + g<span class="lbl">(1)</span></div>
+  <p>The matrix is fast, but each channel has only one gain. A single gain scales shadows and highlights together. A negative with cyan shadows and warm highlights (crossover, the defining problem of colour-negative work) therefore has no setting that fixes both ends. The August print engine replaces it with the model an enlarger implements. Scan transmittance <i>T</i> becomes density above the film base. A straight line with its own gamma for each channel follows, then a paper curve built from a soft knee that approaches 1 but never reaches it:</p>
+  <div class="eq">D<sub>c</sub> = log<sub>10</sub>(D<sub>min,c</sub> / T<sub>c</sub>), &nbsp; s<sub>c</sub> = 10<sup>γ<sub>c</sub>(D<sub>c</sub> − D<sub>max,c</sub>) + o<sub>c</sub></sup><span class="lbl">(2)</span></div>
+  <div class="eq">k(x) = x (1 + x<sup>κ</sup>)<sup>−1/κ</sup>, &nbsp; paper(n) = 1 − k<sub>q</sub>(1 − k<sub>p</sub>(n))<span class="lbl">(3)</span></div>
+  <p>The paper curve acts on the brightest channel, <i>n</i> = max(<i>s</i>). The other two channels follow by ratio, so hue is preserved exactly through the midtones. Above 75% output, one shared weight (at most 0.9) pulls all three channels towards neutral. Bright colours therefore fade to white instead of shifting through orange and yellow. The offset <i>o</i><sub>c</sub> carries print exposure and an enlarger-style filter pack whose warmth and tint shifts sum to zero. Every taste judgement is a named constant in <span class="mono">PaperResponse.swift</span>. The Metal kernel <span class="mono">Film.ci.metal</span> mirrors that file line by line, and <span class="mono">testKernelAgreesWithTheSwiftModel</span> holds the two together.</p>
+  <figure>
+    <img src="fig/conversion.svg" alt="Three panels. Left: paper output against straight-line value for shoulder settings 0, 40 and 100, compared with a hard clip at 1. Middle: green-channel output against scene stops for the single-matrix model, a flat curve, and the print engine, an S-curve from near black to white. Right: red-minus-green and blue-minus-green against scene stops; for the matrix they cross zero only at the median, blue positive in the shadows and negative in the highlights; for the print engine both are zero everywhere.">
+    <figcaption><b>Figure 3.</b> (a) The paper shoulder at three slider settings (toe at its default of 30). (b–c) A synthetic crossover negative from the test suite, rendered by both converters. The matrix gains are chosen to make the frame median exactly neutral, the best one gain per channel can do. The cast still reaches 1.3% of the display range in the shadows and 3.9% four stops above the median. The print engine's Auto solve leaves R, G and B equal at every tone, to within 3 × 10<sup>−16</sup>. Filtration is set to zero here; the app's house look adds a deliberate warm offset.<span class="src">Computed for this brief by porting PaperResponse.swift, FilmNegativeConverter.swift, AutoInvert.swift and the FilmSim fixture (Tests/PrintEngineSupport.swift) to Python; reports-src/photoeditor/charts.py.</span></figcaption>
+  </figure>
+
+  <h3><span class="k">4.2</span>An Auto button that refuses to guess</h3>
+  <p>Auto measures a downsampled linear render and solves without searching. First it drops pixels that cannot have passed through film: anything near clip in all three channels, and, under a masked-film hypothesis, anything bluer than an orange mask allows (blue above 0.9 × red). The hypothesis is kept only if the surviving pixels still read as orange-masked. The base is then the 98th percentile, not the maximum, because on a lightbox the top of the histogram is bare panel. The white point is the 99.5th percentile of density and the shadow anchor the 0.5th. Each gamma puts its channel's shadow anchor on one shared target black, so both ends of all three channels coincide and crossover cannot occur:</p>
+  <div class="eq">γ<sub>c</sub> = log<sub>10</sub>(0.004) / (D<sub>low,c</sub> − D<sub>max,c</sub>)<span class="lbl">(4)</span></div>
+  <p>Forty bisection steps on print exposure then place the median at middle grey under the exact rendering the photo will get. Any term that fell back to a default is reported by name instead of hidden behind a confident number.</p>
+  <p>Phone-on-lightbox scans needed two more pieces, tuned on real rolls. <span class="mono">FrameDetector</span> marks backlight with an absolute luma line at 0.80 and finds the film from row and column profiles. A tightly framed box must prove it is backlit, with mean luma inside at least 6× that outside (genuine frames measured 6.1–35.2×, false slivers 1.4–5.2×). It keeps the film rebate on purpose: a crop tight to the picture drove the solved red gamma to 3.55–6.91, against about 0.66 for a correct solve. <span class="mono">RollAnalysis</span> pools a roll's statistics and solves base and gammas once, letting only exposure vary per frame. On one real roll, per-frame solving had let red gamma drift from 2.27 to 4.07 across five frames.</p>
+
+  <h3><span class="k">4.3</span>One render path that stays cheap to scrub</h3>
+  <p>Rendering only assembles a lazy graph and skips any filter at its neutral value. The developed source (film, geometry, defringe, retouch) is memoised, so a tone slider never re-runs a heal or a conversion. The colour tools are pure colour-to-colour functions, so <span class="mono">ColorCubeBuilder</span> samples them all into one 32<sup>3</sup> cube applied in sRGB: one GPU pass however many are in use. The Metal drawable is always window-sized and Core Image pulls only the pixels the visible region needs, so zooming into a 60-megapixel frame costs the same as fitting it. The histogram is measured in display space; in linear light, sRGB 50% grey sat at 0.21 and a normal frame reported about 28% shadow clipping. The catalog writes a folder import in one transaction and computes library order in SQL, so the grid fetches a screenful instead of decoding every edit. Tests at 20,000 on-disk rows require a count in under 0.05 s and a deep page at under a fifth of a full load.</p>
+
+  <h3><span class="k">4.4</span>Fixing the maths without changing anyone's photos</h3>
+  <p>Process Version 2 (July) fixed measured defects. Contrast pivoted at linear 0.5 instead of display middle grey, positive Highlights did nothing, and Saturation +50 dropped a bright red's display luma from 0.43 to 0.21. The fixes apply only to new photos: version 1 renders through <span class="mono">LegacyToneRenderer</span>, frozen verbatim. Film conversion follows the same rule, with its own render versions and golden bit-stability tests. A conformance suite renders a test chart at both extremes of every control. Neutral must be a bit-exact no-op, each extreme must change the image, and the direction must match the label. A reflection check fails if any edit-stack field is left uncovered. The suite found three dead controls: negative Texture and Clarity silently clamped to zero by <span class="mono">CIUnsharpMask</span>; luminance noise reduction that sharpened more than it smoothed; and a slider range two thirds below the sensor noise floor.</p>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Quality</h2>
+  <p>I counted 531 <span class="mono">func test</span> methods in 64 files; the README's 281 is the count from the 2.1 design pass. The last saved result bundle (14 August 2026) ran all 531 in 137 seconds: 526 passed, 5 skipped, 0 failed. The skips are the gated catalog sweep, the Lightroom parity test and three RAW tests, which need files that are not in the repository. The real-scan corpus tests did run, against negatives kept on the developer's machine because they are personal photographs.</p>
+  <div class="table-wrap">
+    <table>
+      <caption><b>Table 1.</b> Tests by area, counted from Tests/ (file assignment by this brief).</caption>
+      <thead><tr><th style="width:31%">Area</th><th class="num">Files</th><th class="num">Tests</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr><td>Develop, colour and rendering</td><td class="num">21</td><td class="num">190</td><td>Control conformance, process versions, calibration, RAW sensor domain</td></tr>
+        <tr class="hl"><td>Film conversion and print engine</td><td class="num">19</td><td class="num">120</td><td>Kernel agreement, golden lattice, Auto, frame detection, roll consistency, real-scan corpora</td></tr>
+        <tr><td>Catalog, presets and workflow</td><td class="num">8</td><td class="num">75</td><td>Migrations, paging at 20k rows, export, scoped copy and paste</td></tr>
+        <tr><td>Masks and retouch</td><td class="num">8</td><td class="num">74</td><td>Mask algebra, range masks, Vision masks, heal and clone</td></tr>
+        <tr><td>Editor and interface</td><td class="num">8</td><td class="num">72</td><td>Undo, zoom maths, compare modes, tool activation</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">Last saved run: build/DerivedData/Logs/Test/Test-PhotoEditor-2026.08.14_12-08-57, read with xcresulttool. Totals: 64 files, 531 tests.</div>
+  </div>
+  <p><strong>Gaps.</strong> There is no CI; a workflow is specified in the 19 August plan but was never added, so the passing suite is visible only in local result bundles. The one timed test measures graph assembly, not GPU rendering (about 76 µs warm), and no frame-time or catalog-sweep measurements were saved. The Lightroom parity harness reports ΔE2000 against exported references, but its fixtures are not committed and no parity numbers exist in the repository.</p>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Status and limits</h2>
+  <ul>
+    <li><strong>Shipped:</strong> four GitHub releases, v1.1.0 (19 July), v1.2.0 and v1.2.1 (21 July) and v2.0.0 (24 July 2026). For this brief the v2.0.0 archive was checked with <span class="mono">spctl</span> and <span class="mono">stapler</span>: Gatekeeper accepts it as a notarized Developer ID app with hardened runtime and a stapled ticket.</li>
+    <li><strong>Unreleased:</strong> the print engine, the Minilab layers (tone profiles, cast correction, rolls), frame detection and the August develop grammar. The changelog lists 2.1.0 and 2.2.0 as released, but neither was tagged, and the README's download line still names 2.1.0. A 19 August plan to ship all of it as 2.3.0 stops before publishing, pending the author's own in-app review.</li>
+    <li><strong>Approximate by design:</strong> the 20 built-in stock profiles are labelled starting points, not measured emulations. Stock matching ranks candidates by base chromaticity and does not identify a C-41 stock. The sky mask is a colour heuristic (there is no public Vision sky API), and content-aware remove is a CPU PatchMatch search.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="colophon">Source: ~/Documents/totallynotanopensourcelightroom, commit 3d4f8a3 (19 August 2026). Results read from its 14 August 2026 xcresult bundles.<br>Ajai Upadhyaya · esnupi Publications No. 19 · November 2026 · Set in Charter, Archivo Black and Courier New. Development was AI-assisted: 108 of the 144 commits carry a Claude co-author trailer.</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "id": "delegating-to-the-machine",
+  "title": "Delegating to the Machine",
+  "year": "2026",
+  "role": "Empirical economics · Pre-registration · Asset pricing",
+  "blurb": "A pre-registered study of how people hand tasks to an AI model, across six Anthropic Economic Index releases, and whether industry stock returns priced it.",
+  "wallText": [
+    "Most measures of AI exposure score what a language model could do. This paper studies what people actually hand to one. It joins six Anthropic Economic Index releases, which classify Claude conversations to O*NET tasks and record whether the user handed the task over or worked through it, to occupations, employment weights, 113 countries and the 49 Fama–French industries. Every hypothesis, test and decision rule was fixed in a signed pre-analysis plan, frozen as a git tag, before the confirmatory outcomes were read.",
+    "Of four behavioural hypotheses, one is supported: holding task mix fixed, countries with higher usage and income delegate less (joint p < 0.001). Delegation does not fall with education or wages. The apparent rise over time, 4.98 percentage points a year, is a single step at a change in how conversations were classified, and it fails the pre-registered release-level test (p = 0.927). Checking is not more common where errors are costly. Observed delegation and human-rated theoretical exposure rank industries similarly, with a Spearman correlation of 0.716.",
+    "The market test asks whether more delegation-exposed industries earned unusual six-factor alpha from April 2025 to August 2026. The slope, 1.96 pp per standard deviation, sits near its 1990–2022 average, and neither H5 nor H5b is rejected. The plan's own power analysis showed the test could only detect departures of 7.43 pp or more, so a pre-set rule reports the market evidence as what it can and cannot yet say. The paper, the frozen plan, 38 robustness rows and a replication package that rebuilds every number are public."
+  ],
+  "tags": ["AI and work", "Pre-registration", "Empirical economics", "Asset pricing", "Reproducibility"],
+  "tools": ["Python", "polars", "statsmodels", "SciPy", "NumPy", "pytest", "Quarto"],
+  "status": "complete",
+  "links": [
+    { "label": "SSRN preprint", "href": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7667658", "kind": "writeup" },
+    { "label": "Replication package (Zenodo DOI)", "href": "https://doi.org/10.5281/zenodo.23631272", "kind": "external" }
+  ],
+  "report": {
+    "src": "/reports/delegating-to-the-machine.pdf",
+    "date": "November 2026",
+    "pages": 12,
+    "abstract": "Most AI-exposure measures score what models could do; this pre-registered study asks what people hand to one. Across six Anthropic Economic Index releases matched to O*NET tasks, one of four behavioural hypotheses is supported: countries differ in delegation beyond task mix. Delegation does not fall with education or wages, and its apparent rise is one step at a classification change. Observed and theoretical exposure rank industries alike (Spearman 0.716). Industry returns did not depart from history, but the test could only detect effects of 7.43 pp per SD or more."
+  },
+  "media": [
+    {
+      "kind": "image",
+      "src": "/work/delegating-to-the-machine/market.webp",
+      "alt": "Left: the slope of industry alpha on delegation exposure in each of 378 historical 17-month windows from 1990 to 2021, ranging from about −3.6 to 7.4 pp, inside a shaded band of the historical mean plus or minus the 7.43 pp minimum detectable effect, with the 2025–26 estimate of 1.96 and its interval at the right. Right: H5 and H5b slopes with intervals under the primary and six other specifications.",
+      "caption": "The market test against its own history: the 2025–26 slope sits well inside what the test could detect.",
+      "layout": "wide"
+    },
+    {
+      "kind": "image",
+      "src": "/work/delegating-to-the-machine/could_does.webp",
+      "alt": "Two scatter plots, one point per Fama–French industry, of observed delegation exposure against two theoretical exposure scores; most industries lie along an increasing band, Software far above the rest, finance and real estate to the right of the band and textiles above it.",
+      "caption": "Could versus does: observed delegation against theoretical exposure across 49 industries.",
+      "layout": "wide"
+    }
+  ],
+  "notes": "Links: the DOI was verified. doi.org's handle API resolves 10.5281/zenodo.23631272 to Zenodo, and the Zenodo API shows record 23631273 (v1.0.0, open, published 2026-10-25), whose concept DOI is 23631272. The inventory listed the version DOI (…273); the edition uses the concept (all-versions) DOI given in the brief and in CITATION.cff. The SSRN link could NOT be verified: SSRN returns HTTP 403 to every automated request, its homepage and an unrelated paper included, so curl says nothing either way. The repo README records the posting (abstract 7667658). Please open the SSRN link in a browser before publishing and drop it if the abstract is not public. Numbers: all come from committed result files (docs/results/, docs/paper/_variables.yml, docs/pap/power.md); no analysis was re-run. Figure 5's historical slopes were recomputed from data/derived/rq3/historical_alphas.npz and the Design B vector and reproduce the frozen b̄ = 1.650 and s = 2.271 exactly (asserted in charts.py). Derived here and labelled as such: the R12/R13 intervals (estimate ± 2.0796·s), the 58.7% share of historical windows below 1.958, the 1.53 pp spread needed to reach the 5 pp threshold, and the ~2.77 million published release rows. Red-team figures (1,498 checks, 143 first-time failures, all fixed in wording, labels or labelled diagnostics) are counted from docs/redteam/challenges.csv. The post-freeze disclosure reports an earlier Task 16 count of 708 pairs (87 fails); the edition uses the fuller file. The test count (974) is a grep for 'def test_' and was not executed. Left out for length: the country and state choropleth maps, the Design A, event-study, Fama–MacBeth and Eisfeldt-replication analyses (exploratory), the H6 gap–return slope, and the itemised deviation log (D-1 to D-3, C entries). Privacy and licensing: nothing private in the repo. Fama–French and AIOE raw files are not redistributed; only industry-level aggregates appear in figures. The paper's AI-assistance disclosure is one line in the colophon, and its statement that Anthropic did not fund, review or approve the study is in the limitations. No GitHub link."
+}
