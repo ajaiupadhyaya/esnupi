@@ -1,5 +1,6 @@
 import { Analytics } from "@vercel/analytics/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
 import { RouteTransitionProvider } from "@/components/layout/RouteTransition";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import Home from "@/pages/Home";
@@ -34,7 +35,7 @@ export default function App() {
                 element={(
                   <Suspense fallback={<RouteFallback />}>
                     {/* The desktop is all windows and icons, so its page heading is for screen readers only. */}
-                    <h1 className="seo-visually-hidden">AJ Upadhyaya — desktop</h1>
+                    <h1 className="seo-visually-hidden">{SITE_OWNER_FULL_NAME} — desktop</h1>
                     <MacintoshDesktop />
                   </Suspense>
                 )}
