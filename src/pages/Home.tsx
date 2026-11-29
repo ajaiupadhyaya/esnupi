@@ -164,7 +164,7 @@ export default function Home() {
           <p className="ajh-cap">
             Financial Engineering, 2027
             <br />
-            <a href="https://ajaiupadhyaya.com">http://ajaiupadhyaya.com</a>
+            <a href="https://www.ajaiupadhyaya.com">http://ajaiupadhyaya.com</a>
           </p>
         </div>
 
