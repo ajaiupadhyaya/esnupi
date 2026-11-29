@@ -125,7 +125,6 @@ export default function Gallery() {
     <main
       ref={rootRef}
       className="gallery-root"
-      data-site-owner={SITE_OWNER_FULL_NAME}
       aria-label={`${SITE_OWNER_FULL_NAME} photography gallery`}
     >
       <div

@@ -14,10 +14,6 @@
     <meta name="creator" content="Ajai Upadhyaya" />
     <meta name="publisher" content="Ajai Upadhyaya" />
     <meta name="application-name" content="Ajai Upadhyaya — Official Portfolio" />
-    <meta
-      name="keywords"
-      content="Ajai Upadhyaya, Ajai Upadhyaya portfolio, ajaiupadhyaya, Ajai Upadhyaya finance, Ajai Upadhyaya quantitative finance, Ajai Upadhyaya photography"
-    />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="googlebot" content="index, follow, max-image-preview:large" />
 
@@ -103,37 +99,36 @@
       }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@300;400;500;600&family=La+Belle+Aurore&family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Public+Sans:opsz,wght@8..144,200;8..144,300;8..144,400;8..144,500;8..144,700&family=Special+Elite&family=VT323&display=swap"
-    />
+    <!-- No font links here: the home page uses system fonts, and other routes load theirs
+         through src/lib/siteFonts.ts so nothing blocks the first paint. -->
   </head>
   <body>
-    <div class="seo-visually-hidden">
-      <h1>Ajai Upadhyaya</h1>
-      <p>
-        Official portfolio of Ajai Upadhyaya at
-        <a href="https://www.ajaiupadhyaya.com/">ajaiupadhyaya.com</a>.
-      </p>
-      <nav aria-label="Ajai Upadhyaya site map">
-        <ul>
-          <li><a href="/">Ajai Upadhyaya home</a></li>
-          <li><a href="/publications">Ajai Upadhyaya publications</a></li>
-          <li><a href="/gallery">Ajai Upadhyaya photography gallery</a></li>
-          <li><a href="/feltmoon">Ajai Upadhyaya felt moon</a></li>
-        </ul>
-      </nav>
-      <nav aria-label="Ajai Upadhyaya profiles">
-        <ul>
-          <li><a href="https://github.com/ajaiupadhyaya" rel="me">Ajai Upadhyaya on GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/ajai-u/" rel="me">Ajai Upadhyaya on LinkedIn</a></li>
-          <li><a href="https://ajaiupadhyaya.substack.com/" rel="me">Ajai Upadhyaya on Substack</a></li>
-        </ul>
-      </nav>
+    <!-- Fallback for crawlers and no-JS visitors. React replaces #root's children on mount,
+         so visitors with JS never get a second h1 or a duplicate nav. -->
+    <div id="root">
+      <div class="seo-visually-hidden">
+        <h1>Ajai Upadhyaya</h1>
+        <p>Research, software and film photography.</p>
+        <nav aria-label="Site">
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/publications">Publications</a></li>
+            <li><a href="/basis">BASIS research notes</a></li>
+            <li><a href="/film">Film photographs</a></li>
+            <li><a href="/photolab">Photo lab</a></li>
+            <li><a href="/gallery">Gallery</a></li>
+            <li><a href="/feltmoon">Felt Moon</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Profiles">
+          <ul>
+            <li><a href="https://github.com/ajaiupadhyaya" rel="me">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/ajai-u/" rel="me">LinkedIn</a></li>
+            <li><a href="https://ajaiupadhyaya.substack.com/" rel="me">Substack</a></li>
+          </ul>
+        </nav>
+      </div>
     </div>
-    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <style>
       .seo-visually-hidden {

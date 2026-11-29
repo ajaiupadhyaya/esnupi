@@ -5,7 +5,6 @@ import { RouteTransitionProvider } from "@/components/layout/RouteTransition";
 import { ResumeOverlayHost } from "@/components/resume/ResumeOverlayHost";
 import { isResumeNavState } from "@/lib/resume";
 import { SiteLayout } from "@/components/layout/SiteLayout";
-import { MacintoshDesktop } from "@/components/desktop/MacintoshDesktop";
 import Home from "@/pages/Home";
 import NotFound from "@/pages/NotFound";
 // Eager: the sheet is already in the entry bundle via ResumeOverlayHost, and a lazy chunk
@@ -14,6 +13,9 @@ import Resume from "@/pages/Resume";
 import { lazy, Suspense } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 
+/* Lazy so the desktop (and the p5, hydra, xterm and Supabase code it pulls in) stays off the
+   home page. Safe only because no CSS in its chunk @imports a remote stylesheet; see siteFonts.ts. */
+const MacintoshDesktop = lazy(() => import("@/components/desktop/MacintoshDesktop").then((m) => ({ default: m.MacintoshDesktop })));
 const Basis = lazy(() => import("@/pages/Basis"));
 const FeltMoon = lazy(() => import("@/pages/FeltMoon"));
 const Film = lazy(() => import("@/pages/Film"));
@@ -33,13 +35,22 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div data-site-owner={SITE_OWNER_FULL_NAME}>
+      <div>
         <RouteTransitionProvider>
           <Routes location={background ?? location}>
             <Route element={<SiteLayout />}>
               <Route path="/" element={<Home />} />
               {/* The Mac desktop sim lives here now; "/" is the plain home page. */}
-              <Route path="/desktop" element={<MacintoshDesktop />} />
+              <Route
+                path="/desktop"
+                element={(
+                  <Suspense fallback={<RouteFallback />}>
+                    {/* The desktop is all windows and icons, so its page heading is for screen readers only. */}
+                    <h1 className="seo-visually-hidden">{SITE_OWNER_FULL_NAME} — desktop</h1>
+                    <MacintoshDesktop />
+                  </Suspense>
+                )}
+              />
               <Route
                 path="/gallery"
                 element={(

@@ -1,7 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap");
-
 /* Mac OS 8–inspired "Platinum" shell — aesthetic references System 7–8 / macintosh.js.
-   Fonts are preloaded from index.html to avoid a render-blocking @import here. */
+   Fonts come from src/lib/siteFonts.ts. Never @import a remote stylesheet here: this CSS ships
+   with a lazy chunk, and a failed remote @import makes Vite's CSS preload throw. */
 
 /* =========================================================== */
 /* CRT Monitor chassis — Y2K iMac / Macintosh plastic housing  */

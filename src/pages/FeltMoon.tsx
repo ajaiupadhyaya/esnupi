@@ -259,7 +259,6 @@ export default function FeltMoon() {
   return (
     <main
       className={`fm-root${curatorMode ? " fm-root--curator" : ""}`}
-      data-site-owner={SITE_OWNER_FULL_NAME}
       aria-label={`${SITE_OWNER_FULL_NAME} felt moon room`}
     >
       {/* Living plaster: particle field, split order / chaos, reacts to

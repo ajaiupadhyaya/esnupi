@@ -19,8 +19,7 @@ There is no test runner and no lint script. `tsc -b` during `build` is the only 
 
 `vite.config.ts` accepts both `VITE_*` and `NEXT_PUBLIC_*` prefixes. All env vars are optional — every integration degrades to a no-op when its keys are absent:
 
-- `VITE_GITHUB_USER` — GitHub demo panel
-- `VITE_SPLINE_URL` — Spline embed
+- `VITE_CASE_STUDY_URL` — case study dashboard (in-desktop Browser + archive links)
 - `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` — shared photobook + visitor log (`hasSupabaseConfig` in `src/lib/supabaseClient.ts` gates this; if false, `supabase` is `null` and callers must check)
 - `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — aliases
 
@@ -30,7 +29,7 @@ Supabase schema lives in `supabase/*.sql` and must be applied manually in the SQ
 
 ### Routing layer (thin)
 
-`src/App.tsx` is a small React Router shell. `Home` (`src/pages/Home.tsx`) is at `/`. `MacintoshDesktop` is at `/desktop` and is **not** lazy — keep it eager: when it was lazy, its CSS chunk (`macintosh-desktop.css` `@import`s fonts.googleapis.com) made Vite's CSS preload throw on any network that blocks Google Fonts, and the whole route fell into `ErrorBoundary`. Everything else (`/gallery`, `/film`, `/feltmoon`, `/photolab`, `/basis`, `/publications`) is `React.lazy` + `Suspense`. Rooms opened from the desktop (`/gallery`, `/feltmoon`, `/lab`) send their "← desktop" links to `/desktop`; `/film` and `/photolab` link "← ajaiupadhyaya.com" to `/`. The whole tree is wrapped in `ErrorBoundary` → `RouteTransitionProvider` (GSAP route fades) → `LenisGsapProvider` (smooth scroll + GSAP registration, registered once in `main.tsx`).
+`src/App.tsx` is a small React Router shell. `Home` (`src/pages/Home.tsx`) is at `/`. `Home` is the only eager route. `MacintoshDesktop` (`/desktop`) and everything else (`/gallery`, `/film`, `/feltmoon`, `/photolab`, `/basis`, `/publications`) is `React.lazy` + `Suspense`, which keeps p5, hydra, xterm and Supabase out of the home page's bundle. **Never put a remote `@import` (e.g. fonts.googleapis.com) in any CSS file:** route CSS ships with lazy chunks, a failed remote `@import` makes Vite's CSS preload throw on networks that block the host, and the route lands in `ErrorBoundary`. That is what once forced the desktop to stay eager. Fonts load through `src/lib/siteFonts.ts` instead (see "Fonts and SEO"). Rooms opened from the desktop (`/gallery`, `/feltmoon`) send their "← desktop" links to `/desktop`; `/film` and `/photolab` link "← ajaiupadhyaya.com" to `/`. The whole tree is wrapped in `ErrorBoundary` → `RouteTransitionProvider` (GSAP route fades) → `LenisGsapProvider` (smooth scroll + GSAP registration, registered once in `main.tsx`).
 
 `/film` (`src/pages/Film.tsx`) and `/` (`src/pages/Home.tsx`) opt out of the site's chrome: `SiteLayout` skips the grain/vignette/topo/JPEG overlays and the crosshair cursor for them (the `isBare` branch). For `/film`, and the page sets `data-film-page` on `<html>` while mounted so the field, overscroll, and scrollbars follow `prefers-color-scheme` instead of the site's dark-only tokens. It is the only light-capable surface on the site. Its lightbox portals into `<body>` and carries `data-lenis-prevent` — the attribute `LenisGsapProvider` checks — so global smooth scroll doesn't drive the page behind the overlay.
 
@@ -86,11 +85,18 @@ Panels live in `src/components/desktop/panels/` (content windows like Photobook,
 
 The live wallpaper is `hydra-synth` (`HydraBackground.tsx`) with random or authored "moods" from `lib/authoredHydraSketches.ts` and `lib/randomHydraSketch.ts`. To avoid prop-drilling a ref through the whole desktop, `src/lib/hydraStage.ts` exposes a **module-level imperative bus** (`pulse`, `invert`, `setMouse`, `setHueRotation`, `setPaused`, `setMood`, `setMatrix`, `setBlur`, `spinHue`, `setShaderLabEngaged`, `setShaderLabParams`). `HydraBackground` installs the real impl on mount; everything else (window-open feedback, project hover hue rotation, Konami code, Control Panels) calls the bus directly. When adding a new visual effect, extend `HydraStageImpl` and install in `HydraBackground` — don't pass refs.
 
-`P5MacBackground.tsx` is an alternate p5-based background; only one runs at a time, controlled by user preference in `controlSettings.ts`. Hydra-synth needs the Vite shim `define: { global: "globalThis" }` (regl dep references Node's `global`) — don't remove.
+**Current state:** `SiteLayout` only mounts `HydraBackground` on `/lab`, and that route no longer exists, so Hydra never runs and every bus call is a no-op; `/desktop` gets `P5MacBackground`. The Control Panels "Hydra Wallpaper" toggle and Shader Lab therefore do nothing visible until Hydra is mounted somewhere again (or removed, which would also let the CSP drop `'unsafe-eval'`). Both backgrounds are lazy imports in `SiteLayout`.
+
+`P5MacBackground.tsx` is an alternate p5-based background. Hydra-synth needs the Vite shim `define: { global: "globalThis" }` (regl dep references Node's `global`) — don't remove.
+
+### Fonts and SEO
+
+- **Fonts.** The home page uses system fonts only. Every other route uses the Google families in `src/lib/siteFonts.ts`, which `SiteLayout` injects as a non-blocking `<link>` when the route isn't `/`; if fonts.googleapis.com is blocked, the link removes itself and the fallback stacks stay. Don't add a Google Fonts `<link>` to `index.html` (it blocks the first paint of every page) or an `@import` to any CSS (see Routing).
+- **SEO.** One real `h1` per page. `index.html` has a crawler and no-JS fallback (an `h1` plus site links) *inside* `#root`, which React replaces on mount. `/desktop` and the `/basis` index have visually hidden `h1`s. Don't add hidden keyword lists, off-screen copy or a `keywords` meta tag: Google treats hidden keyword text as spam and ignores the meta tag. Titles, meta and JSON-LD come from `SiteSeoHead` and `index.html`.
 
 ### MDX, photography, audio
 
-- MDX is wired through `@mdx-js/rollup` only. The `@vitejs/plugin-react` `include` is explicitly restricted to `/\.(jsx|js|tsx|ts)$/` so babel doesn't touch `.mdx`. Don't broaden that include. `/lab` route + `src/content/*.mdx`.
+- MDX (BASIS issues in `src/content/basis/`) is wired through `@mdx-js/rollup` only. The `@vitejs/plugin-react` `include` is explicitly restricted to `/\.(jsx|js|tsx|ts)$/` so babel doesn't touch `.mdx`. Don't broaden that include.
 - Photography catalog: `src/photography/manifest.ts` + `library.ts` → `buildFilmPhotoLibrary()` → `FILM_PHOTO_ITEMS` in `windowRegistry.ts` (desktop Photos window) and `src/pages/Film.tsx` (the `/film` route). Photos are loaded via `import.meta.glob` with `?responsive` so `vite-imagetools` produces WebP/JPG variants at 1024/2048 widths (4 outputs per photo). AVIF was tried but sharp's AVIF encoder pushed the Vercel build past 10 min for 75 photos. WebP gives ~95% of AVIF's compression at ~10x the speed. Render with `<ResponsivePicture image={photo.image} />` from `@/components/ui/ResponsivePicture`. The one exception is `src/p5mac/p5starCollageSketch.ts` which uses `p.loadImage()` — that needs a plain URL, so `skyline3.jpg` is imported without `?responsive`.
 - Two imagetools traps, both hit in production before:
   - `as=picture` returns `sources` as an **object keyed by format** (`{webp: srcset, jpeg: srcset}`), not an array. `src/types/imagetools.d.ts` is hand-written and does not validate against reality, so `tsc` cannot catch a wrong `ResponsiveImage` shape — a mismatch only surfaces as a runtime crash inside `ResponsivePicture`.
@@ -109,7 +115,7 @@ Session/visit state is in `localStorage` via `lib/visitMemory.ts` (visit count, 
 
 - Two of the most-edited files are large: `MacintoshDesktop.tsx` (~1.2k lines) and `macintosh-desktop.css` (~5k lines). Prefer adding to the existing file in the same section over creating a parallel file, unless you're carving out a self-contained module.
 - `windowRegistry.INITIAL` must contain an entry for every `AnyWindowId` — TypeScript will enforce this; if you add a window id, add the title/size or the build breaks.
-- The repo ships `node_modules/`, `dist/`, and `.vercel/` — none of these should be touched by code changes.
-- Vendor chunks are configured in `vite.config.ts` (`build.rollupOptions.output.manualChunks`). New heavy deps belong in an existing or new `vendor-*` chunk; otherwise they land in the entry bundle.
+- `node_modules/`, `dist/`, and `.vercel/` are build/local state (the first two are gitignored) — code changes shouldn't touch them.
+- Vendor chunks are configured in `vite.config.ts` (`build.rollupOptions.output.manualChunks`). New heavy deps belong in an existing or new `vendor-*` chunk; otherwise they land in the entry bundle. List the module path the app actually imports (`react-dom/client`, `@vercel/analytics/react`): a bare package name can resolve to a stub, leaving the real code in whichever chunk pulls it in first. After changing chunks or routes, check `dist/index.html`: the home page should modulepreload only `vendor-react`, `vendor-analytics` and `vendor-motion`.
 - `vite-imagetools` is wired with a `defaultDirectives` callback that only activates on imports tagged `?responsive`. Other image imports pass through Vite's default asset handling unchanged.
 - `HydraBackground` and `P5MacBackground` short-circuit on mobile (`max-width: 640px`) and `prefers-reduced-motion: reduce`. Don't reintroduce eager WebGL/p5 startup on those code paths.

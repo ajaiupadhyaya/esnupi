@@ -763,7 +763,6 @@ function MacintoshDesktopInner() {
         activeId === null && "mac-desktop-root--defocused",
         midnightDrift && "mac-desktop-root--midnight-drift",
       )}
-      data-site-owner={SITE_OWNER_FULL_NAME}
       aria-label={`${SITE_OWNER_FULL_NAME} portfolio desktop`}
       onPointerDown={(e) => {
         lastActiveRef.current = Date.now();
