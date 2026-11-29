@@ -29,7 +29,11 @@
     <link rel="me" href="https://www.linkedin.com/in/ajai-u/" />
     <link rel="me" href="https://ajaiupadhyaya.substack.com/" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="canonical" href="https://ajaiupadhyaya.com/" />
+    <!--
+      No canonical or og:url here. This file is served for every route, so a
+      hard-coded "/" told Google that every page was a copy of the home page.
+      SiteSeoHead sets both per route once the app loads.
+    -->
 
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="Ajai Upadhyaya" />
@@ -40,7 +44,6 @@
       content="Ajai Upadhyaya: finance and quantitative work, film photography, and writing. Richmond, VA."
     />
     <meta property="og:image" content="https://ajaiupadhyaya.com/og-cover.png" />
-    <meta property="og:url" content="https://ajaiupadhyaya.com/" />
     <meta property="profile:first_name" content="Ajai" />
     <meta property="profile:last_name" content="Upadhyaya" />
     <meta property="profile:username" content="ajaiupadhyaya" />

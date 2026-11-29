@@ -1,0 +1,76 @@
+/* ──────────────────────────────────────────────────────────────────────────
+ * Not found. Same plain rules as the home page and BASIS: system
+ * Helvetica/Arial and system mono, the home page's blue, no web fonts.
+ * It carries its own white field because it can render under the dark
+ * shell (unknown paths) or inside /basis. Classes are prefixed `nf-`.
+ * ────────────────────────────────────────────────────────────────────────── */
+
+.nf-root {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: clamp(96px, 22vh, 220px) 22px 96px;
+  background: #fff;
+  color: #000;
+  font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nf-root > * {
+  max-width: 34rem;
+}
+
+.nf-cap {
+  margin: 0 0 18px;
+  color: #160bff;
+  font-family: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
+  font-size: 12px;
+}
+
+.nf-title {
+  margin: 0;
+  font-family: inherit;
+  font-size: clamp(40px, 7vw, 72px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.nf-body {
+  margin: 22px 0 0;
+}
+
+.nf-path {
+  font-family: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.nf-links {
+  margin: 34px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid #000;
+  list-style: none;
+}
+
+.nf-links li + li {
+  margin-top: 6px;
+}
+
+.nf-links a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.nf-links a:hover {
+  color: #160bff;
+}
+
+.nf-links a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

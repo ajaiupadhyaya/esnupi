@@ -5,8 +5,9 @@ import { RouteTransitionProvider } from "@/components/layout/RouteTransition";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { MacintoshDesktop } from "@/components/desktop/MacintoshDesktop";
 import Home from "@/pages/Home";
+import NotFound from "@/pages/NotFound";
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 const Basis = lazy(() => import("@/pages/Basis"));
 const FeltMoon = lazy(() => import("@/pages/FeltMoon"));
@@ -82,7 +83,8 @@ export default function App() {
                   )}
                 />
               ))}
-              <Route path="*" element={<Navigate to="/" replace />} />
+              {/* A real "not found" page (noindex), not a redirect home: Google counts that as a soft 404. */}
+              <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
         </RouteTransitionProvider>
