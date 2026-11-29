@@ -1,6 +1,6 @@
 /* TEAM */
 Owner: Ajai Upadhyaya
-Site: https://ajaiupadhyaya.com/
+Site: https://www.ajaiupadhyaya.com/
 GitHub: https://github.com/ajaiupadhyaya
 LinkedIn: https://www.linkedin.com/in/ajai-u/
 Substack: https://ajaiupadhyaya.substack.com/
