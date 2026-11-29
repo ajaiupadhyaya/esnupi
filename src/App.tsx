@@ -14,6 +14,7 @@ const Film = lazy(() => import("@/pages/Film"));
 const Gallery = lazy(() => import("@/pages/Gallery"));
 const PhotoLab = lazy(() => import("@/pages/PhotoLab"));
 const Publications = lazy(() => import("@/pages/Publications"));
+const Resume = lazy(() => import("@/pages/Resume"));
 
 function RouteFallback() {
   return <div aria-hidden style={{ minHeight: "40vh" }} />;
@@ -67,6 +68,15 @@ export default function App() {
                 element={(
                   <Suspense fallback={<RouteFallback />}>
                     <Publications />
+                  </Suspense>
+                )}
+              />
+              {/* The résumé as a page. Opened from the home page it's an overlay (see ResumeOverlayHost). */}
+              <Route
+                path="/resume"
+                element={(
+                  <Suspense fallback={<RouteFallback />}>
+                    <Resume />
                   </Suspense>
                 )}
               />
