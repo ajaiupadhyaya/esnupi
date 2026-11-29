@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ajaiupadhyaya.com/sitemap.xml
+Sitemap: https://www.ajaiupadhyaya.com/sitemap.xml
 
 # Optional machine-readable site summary for AI crawlers
-# https://ajaiupadhyaya.com/llms.txt
+# https://www.ajaiupadhyaya.com/llms.txt
