@@ -74,7 +74,9 @@ function peakProbability(n: number) {
 /** `minLeft`: px from the field's left edge the mound must start after (keeps it off the name). */
 function buildField(w: number, h: number, mean: number, seed: number, minLeft: number): Field {
   const floor = Math.max(60, h - CAPTION_SPACE);
-  const cols = Math.max(9, Math.round(w / (w < 700 ? 24 : 28)));
+  // Wire spacing sets the bead size: it grows with the window, up to 44px.
+  const spacing = w < 700 ? 24 : Math.min(44, Math.max(32, w / 36));
+  const cols = Math.max(9, Math.round(w / spacing));
   const pitch = w / cols;
   const n = Math.min(12, cols - 3);
   const nominalRow = pitch * 0.9;
