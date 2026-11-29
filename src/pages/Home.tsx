@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ParticleFigure } from "@/components/home/ParticleFigure";
 import { GaltonIntro } from "@/components/home/GaltonIntro";
 import { MosaicPhoto } from "@/components/home/MosaicPhoto";
 import { Signature } from "@/components/home/Signature";
 import { useRouteTransition } from "@/components/layout/RouteTransition";
 import { BASIS_ISSUES, formatIssueNumber } from "@/lib/basisIssues";
+import { preloadResumeImage, type ResumeNavState, type ResumeOrigin } from "@/lib/resume";
 import { HOME_INDEX, INDEX_SECTIONS, type IndexEntry, type IndexKind } from "@/lib/homeIndex";
 import {
   SITE_OWNER_EMAIL,
@@ -50,11 +52,14 @@ function FilterList({
   counts,
   onPick,
   className,
+  children,
 }: {
   filter: Filter;
   counts: Record<Filter, number>;
   onPick: (f: Filter) => void;
   className: string;
+  /** Extra items after the filters (the side column's "Resume PDF" link). */
+  children?: ReactNode;
 }) {
   return (
     <ul className={`ajh-filter ${className}`}>
@@ -66,6 +71,7 @@ function FilterList({
           </button>
         </li>
       ))}
+      {children}
     </ul>
   );
 }
@@ -83,8 +89,35 @@ function useInternalLink() {
   );
 }
 
+/**
+ * "Resume PDF": a plain click opens /resume over the home page (the sheet grows out of this
+ * link). It deliberately skips the route transition, which would play the CRT collapse.
+ */
+function useResumeLink() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  return useCallback(
+    (origin: ResumeOrigin) => ({
+      href: "/resume",
+      "data-resume-origin": origin,
+      onPointerEnter: preloadResumeImage,
+      onFocus: preloadResumeImage,
+      onTouchStart: preloadResumeImage,
+      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        if (window.location.pathname === "/resume") return;
+        const state: ResumeNavState = { backgroundLocation: location, origin };
+        navigate("/resume", { state });
+      },
+    }),
+    [navigate, location],
+  );
+}
+
 export default function Home() {
   const go = useInternalLink();
+  const resumeLink = useResumeLink();
   const [filter, setFilter] = useState<Filter>("all");
   const [contactOpen, setContactOpen] = useState(false);
   const [sigRun, setSigRun] = useState(0);
@@ -149,6 +182,12 @@ export default function Home() {
               <a href="/basis" onClick={go("/basis")}>
                 <span className="ajh-dot" aria-hidden />
                 BASIS
+              </a>
+            </li>
+            <li>
+              <a {...resumeLink("panel")}>
+                <span className="ajh-dot" aria-hidden />
+                Resume PDF
               </a>
             </li>
           </ul>
@@ -249,7 +288,11 @@ export default function Home() {
         </div>
 
         <aside className="ajh-side" aria-label="Filter works">
-          <FilterList filter={filter} counts={counts} onPick={setFilter} className="ajh-filter--side" />
+          <FilterList filter={filter} counts={counts} onPick={setFilter} className="ajh-filter--side">
+            <li className="ajh-filter__resume">
+              <a {...resumeLink("side")}>Resume PDF</a>
+            </li>
+          </FilterList>
         </aside>
 
         {/* ── The RAW page: film frames on blue ─────────────────────────── */}

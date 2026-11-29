@@ -2,11 +2,13 @@ import { Analytics } from "@vercel/analytics/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
 import { RouteTransitionProvider } from "@/components/layout/RouteTransition";
+import { ResumeOverlayHost } from "@/components/resume/ResumeOverlayHost";
+import { isResumeNavState } from "@/lib/resume";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { MacintoshDesktop } from "@/components/desktop/MacintoshDesktop";
 import Home from "@/pages/Home";
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 const Basis = lazy(() => import("@/pages/Basis"));
 const FeltMoon = lazy(() => import("@/pages/FeltMoon"));
@@ -21,11 +23,16 @@ function RouteFallback() {
 }
 
 export default function App() {
+  const location = useLocation();
+  /* /resume opened from the home page keeps the home page mounted underneath the sheet. */
+  const background =
+    location.pathname === "/resume" && isResumeNavState(location.state) ? location.state.backgroundLocation : null;
+
   return (
     <ErrorBoundary>
       <div data-site-owner={SITE_OWNER_FULL_NAME}>
         <RouteTransitionProvider>
-          <Routes>
+          <Routes location={background ?? location}>
             <Route element={<SiteLayout />}>
               <Route path="/" element={<Home />} />
               {/* The Mac desktop sim lives here now; "/" is the plain home page. */}
@@ -95,6 +102,7 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
+          <ResumeOverlayHost />
         </RouteTransitionProvider>
         <Analytics />
       </div>

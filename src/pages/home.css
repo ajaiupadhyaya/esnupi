@@ -422,6 +422,26 @@ html[data-home-page] body {
   display: none;
 }
 
+/* "Resume PDF" under WRITING: set like the filters, a step below them. */
+.ajh-filter__resume {
+  margin-top: 14px;
+}
+
+.ajh-filter__resume a {
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.ajh-filter__resume a:hover,
+.ajh-filter__resume a:focus-visible {
+  color: var(--ajh-blue);
+}
+
 .ajh-filter sup {
   margin-left: 2px;
   font-size: 9px;
