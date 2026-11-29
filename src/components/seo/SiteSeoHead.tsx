@@ -5,6 +5,8 @@ import { buildStructuredDataGraph } from "@/lib/structuredData";
 import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
 
 const JSON_LD_ID = "site-json-ld";
+const INDEX_ROBOTS = "index, follow, max-image-preview:large";
+const NOINDEX_ROBOTS = "noindex, follow";
 
 function upsertMeta(
   key: string,
@@ -53,6 +55,8 @@ export function SiteSeoHead() {
 
     document.title = meta.title;
     upsertCanonical(meta.canonicalUrl);
+    upsertMeta("robots", INDEX_ROBOTS);
+    upsertMeta("googlebot", INDEX_ROBOTS);
 
     upsertMeta("description", meta.description);
     upsertMeta("author", SITE_OWNER_FULL_NAME);
@@ -75,4 +79,25 @@ export function SiteSeoHead() {
   }, [pathname]);
 
   return null;
+}
+
+/**
+ * Marks the current page `noindex` and drops its canonical, for pages that
+ * render "not found". Vercel serves every path with a 200 (SPA rewrite), so
+ * without this Google files bad URLs as soft 404s.
+ *
+ * SiteSeoHead renders before the route outlet, so its effect runs first on
+ * every navigation and resets robots to `index`; this re-applies `noindex`
+ * after it, keyed on the pathname.
+ */
+export function useNoIndex() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    upsertMeta("robots", NOINDEX_ROBOTS);
+    upsertMeta("googlebot", NOINDEX_ROBOTS);
+    document.querySelector('link[rel="canonical"]')?.remove();
+    document.querySelector('meta[property="og:url"]')?.remove();
+    document.title = `Not found | ${SITE_OWNER_FULL_NAME}`;
+  }, [pathname]);
 }

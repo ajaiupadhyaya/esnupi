@@ -1,8 +1,9 @@
 import { useCallback, useEffect } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useRouteTransition } from "@/components/layout/RouteTransition";
 import { BASIS_ISSUES, formatIssueDate, formatIssueNumber, type BasisIssue } from "@/lib/basisIssues";
 import { SITE_OWNER_SUBSTACK } from "@/lib/siteIdentity";
+import NotFound from "@/pages/NotFound";
 import "./basis.css";
 
 /** A plain click goes through the site's route transition; modified clicks stay native. */
@@ -134,7 +135,7 @@ export default function Basis() {
     window.scrollTo(0, 0);
   }, [slug]);
 
-  if (slug && !issue) return <Navigate to="/basis" replace />;
+  if (slug && !issue) return <NotFound />;
 
   return (
     <div className="bas-root">

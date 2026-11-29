@@ -4,8 +4,9 @@ import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
 import { RouteTransitionProvider } from "@/components/layout/RouteTransition";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import Home from "@/pages/Home";
+import NotFound from "@/pages/NotFound";
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 /* Lazy so the desktop (and the p5, hydra, xterm and Supabase code it pulls in) stays off the
    home page. Safe only because no CSS in its chunk @imports a remote stylesheet; see siteFonts.ts. */
@@ -93,7 +94,8 @@ export default function App() {
                   )}
                 />
               ))}
-              <Route path="*" element={<Navigate to="/" replace />} />
+              {/* A real "not found" page (noindex), not a redirect home: Google counts that as a soft 404. */}
+              <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
         </RouteTransitionProvider>
