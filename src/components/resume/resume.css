@@ -114,6 +114,20 @@
   opacity: 1;
 }
 
+/* The page image failed to load: say what the sheet does instead of showing a blank page. */
+.rs-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--rs-blue);
+  font: 15px/1.4 var(--rs-mono);
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 @media (max-width: 900px) {
   .rs-bar {
     padding: 0 16px;

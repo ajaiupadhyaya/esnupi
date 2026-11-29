@@ -31,6 +31,7 @@ function measure(): SheetRect {
 export function ResumeSheet({ mode, origin, phase, onClose, onExited }: ResumeSheetProps) {
   const [rect, setRect] = useState<SheetRect>(measure);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
   const layerRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
@@ -146,8 +147,11 @@ export function ResumeSheet({ mode, origin, phase, onClose, onExited }: ResumeSh
             alt="Ajai Upadhyaya's résumé, one page. Opens the PDF."
             data-loaded={loaded ? "" : undefined}
             onLoad={() => setLoaded(true)}
+            onError={() => setFailed(true)}
+            hidden={failed}
             decoding="async"
           />
+          {failed && <span className="rs-fallback">Open the résumé (PDF) ↗</span>}
         </a>
       </div>
     </div>

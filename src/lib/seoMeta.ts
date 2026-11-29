@@ -22,7 +22,7 @@ const BASE = SITE_OWNER_DOMAIN.replace(/\/$/, "");
 export const SITE_INDEXABLE_ROUTES = [
   { path: "/", label: `${SITE_OWNER_FULL_NAME} home` },
   { path: "/publications", label: `${SITE_OWNER_FULL_NAME} publications and project reports` },
-  { path: "/resume", label: `${SITE_OWNER_FULL_NAME} résumé (PDF)` },
+  { path: "/resume", label: `${SITE_OWNER_FULL_NAME} résumé` },
   { path: "/basis", label: `BASIS, research notes by ${SITE_OWNER_FULL_NAME}` },
   { path: "/gallery", label: `${SITE_OWNER_FULL_NAME} photography gallery` },
   { path: "/film", label: `${SITE_OWNER_FULL_NAME} film photography` },

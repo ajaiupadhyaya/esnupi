@@ -40,7 +40,8 @@ def main() -> int:
         return 1
 
     PDF_OUT.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src, PDF_OUT)
+    if src.resolve() != PDF_OUT.resolve():  # re-rendering the installed PDF: nothing to copy
+        shutil.copyfile(src, PDF_OUT)
     IMG_DIR.mkdir(parents=True, exist_ok=True)
     for width, quality in WIDTHS.items():
         zoom = width / w
