@@ -67,7 +67,11 @@ export function ResumeSheet({ mode, origin, phase, onClose, onExited }: ResumeSh
       if (items.length === 0) return;
       const first = items[0];
       const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      if (!layerRef.current.contains(document.activeElement)) {
+        // Focus fell to <body> (a click on the blue field): don't let Tab walk into the page behind.
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {

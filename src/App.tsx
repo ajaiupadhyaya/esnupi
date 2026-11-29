@@ -7,6 +7,9 @@ import { isResumeNavState } from "@/lib/resume";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { MacintoshDesktop } from "@/components/desktop/MacintoshDesktop";
 import Home from "@/pages/Home";
+// Eager: the sheet is already in the entry bundle via ResumeOverlayHost, and a lazy chunk
+// would flash the dark fallback before a pasted /resume link paints.
+import Resume from "@/pages/Resume";
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
@@ -16,7 +19,6 @@ const Film = lazy(() => import("@/pages/Film"));
 const Gallery = lazy(() => import("@/pages/Gallery"));
 const PhotoLab = lazy(() => import("@/pages/PhotoLab"));
 const Publications = lazy(() => import("@/pages/Publications"));
-const Resume = lazy(() => import("@/pages/Resume"));
 
 function RouteFallback() {
   return <div aria-hidden style={{ minHeight: "40vh" }} />;
@@ -79,14 +81,7 @@ export default function App() {
                 )}
               />
               {/* The résumé as a page. Opened from the home page it's an overlay (see ResumeOverlayHost). */}
-              <Route
-                path="/resume"
-                element={(
-                  <Suspense fallback={<RouteFallback />}>
-                    <Resume />
-                  </Suspense>
-                )}
-              />
+              <Route path="/resume" element={<Resume />} />
               {/* BASIS, the research notes: issue list and one issue per slug. */}
               {["/basis", "/basis/:slug"].map((path) => (
                 <Route

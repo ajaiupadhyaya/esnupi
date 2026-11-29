@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { isResumeExitState, isResumeNavState, originSelector, type ResumeOrigin } from "@/lib/resume";
@@ -15,8 +15,12 @@ export function ResumeOverlayHost() {
   const location = useLocation();
   const navigate = useNavigate();
   const [shown, setShown] = useState<Shown | null>(null);
+  /* Set by the first ✕/Esc; until the next navigation lands, further closes are ignored, so a
+     double-click can't go back twice (and off the site). */
+  const closing = useRef(false);
 
   useLayoutEffect(() => {
+    closing.current = false;
     const state: unknown = location.state;
     if (location.pathname === "/resume" && isResumeNavState(state)) {
       const { origin } = state;
@@ -37,16 +41,22 @@ export function ResumeOverlayHost() {
     const body = document.body;
     const prevHtml = html.style.overflow;
     const prevBody = body.style.overflow;
+    const prevGutter = html.style.scrollbarGutter;
+    // Classic scrollbars (Windows, Linux): keep the scrollbar's space so the page doesn't reflow.
+    if (window.innerWidth > html.clientWidth) html.style.scrollbarGutter = "stable";
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
     return () => {
       html.style.overflow = prevHtml;
       body.style.overflow = prevBody;
+      html.style.scrollbarGutter = prevGutter;
     };
   }, [locked]);
 
   const onClose = useCallback(() => {
-    if (shown?.phase === "enter") navigate(-1);
+    if (closing.current || shown?.phase !== "enter") return;
+    closing.current = true;
+    navigate(-1);
   }, [navigate, shown?.phase]);
 
   const onExited = useCallback(() => {

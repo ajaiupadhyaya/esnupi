@@ -65,35 +65,35 @@ export function preloadResumeImage(): void {
   img.src = RESUME_SRC;
 }
 
-/** Print the real PDF (not the web page). Falls back to opening it in a new tab. */
+type UAData = { brands?: { brand: string }[] };
+
+/**
+ * Print the real PDF (not the web page). Desktop Chrome/Edge print a same-origin PDF from a hidden
+ * iframe, which opens the print dialog directly. Everywhere else (Safari, Firefox, phones, where
+ * Android can't even render a PDF in a frame) open the PDF in a new tab instead. That happens
+ * synchronously inside the click, so popup blockers allow it, and the user prints from the viewer.
+ */
 export function printResume(): void {
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const brands = (navigator as Navigator & { userAgentData?: UAData }).userAgentData?.brands ?? [];
+  const chromium = brands.some((b) => /Chromium/i.test(b.brand));
+  if (!finePointer || !chromium) {
+    window.open(RESUME_PDF_HREF, "_blank", "noopener");
+    return;
+  }
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.tabIndex = -1;
   frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
-  let done = false;
-  const fallback = () => {
-    if (done) return;
-    done = true;
-    frame.remove();
-    window.open(RESUME_PDF_HREF, "_blank", "noopener");
-  };
-  const timer = window.setTimeout(fallback, 4000);
   frame.onload = () => {
-    if (done) return;
     try {
-      const win = frame.contentWindow;
-      if (!win) throw new Error("no frame window");
-      win.focus();
-      win.print();
-      done = true;
-      window.clearTimeout(timer);
-      // Leave the frame long enough for the print dialog to read it.
-      window.setTimeout(() => frame.remove(), 60_000);
+      frame.contentWindow?.focus();
+      frame.contentWindow?.print();
     } catch {
-      window.clearTimeout(timer);
-      fallback();
+      /* Same-origin, so this shouldn't throw; if it does the Download button still works. */
     }
+    // Leave the frame long enough for the print dialog to read it.
+    window.setTimeout(() => frame.remove(), 60_000);
   };
   frame.src = RESUME_PDF_HREF;
   document.body.appendChild(frame);

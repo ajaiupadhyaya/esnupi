@@ -51,6 +51,8 @@ function flipTo(base: ReturnType<typeof baseRect>, to: DOMRect) {
  */
 export function useSheetMotion(refs: SheetMotionRefs, { phase, origin, onExited }: SheetMotionOptions): void {
   const timeline = useRef<gsap.core.Timeline | null>(null);
+  /** True while an exit is under way (or was cut short): a re-enter must undo it, not replay from the link. */
+  const exiting = useRef(false);
   const onExitedRef = useRef(onExited);
   onExitedRef.current = onExited;
 
@@ -69,10 +71,27 @@ export function useSheetMotion(refs: SheetMotionRefs, { phase, origin, onExited 
 
     if (phase === "enter") {
       const from = originRect(origin);
+      const resuming = exiting.current;
+      exiting.current = false;
       // Landed on /resume directly, or reduced motion: show the sheet at rest.
       if (reduce || !origin) {
+        if (resuming) gsap.set([sheet, img, bar, field], { clearProps: "transform,opacity" });
         settle();
         return;
+      }
+      // Forward pressed mid-exit: the exit left inline transform/opacity behind. Tween back from
+      // wherever it stopped rather than snapping to the link and growing again.
+      if (resuming) {
+        const t = gsap.timeline({ onComplete: () => gsap.set(img, { clearProps: "opacity" }) });
+        t.to(field, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0);
+        t.to(sheet, { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1, duration: 0.45, ease: "power3.out" }, 0);
+        t.call(settle, [], 0.45);
+        t.to(img, { opacity: 1, duration: 0.3, ease: "power1.out" }, 0.45);
+        t.to(bar, { opacity: 1, duration: 0.25, ease: "power1.out" }, 0.6);
+        timeline.current = t;
+        return () => {
+          t.kill();
+        };
       }
       // Opacity only (not visibility): the close button inside must stay focusable while it fades in.
       gsap.set(bar, { opacity: 0 });
@@ -93,6 +112,7 @@ export function useSheetMotion(refs: SheetMotionRefs, { phase, origin, onExited 
     }
 
     // Exit.
+    exiting.current = true;
     if (reduce) {
       onExitedRef.current?.();
       return;
