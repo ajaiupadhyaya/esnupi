@@ -24,7 +24,8 @@ export function SiteLayout() {
     pathname === "/" ||
     pathname.startsWith("/film") ||
     pathname.startsWith("/basis") ||
-    pathname.startsWith("/publications");
+    pathname.startsWith("/publications") ||
+    pathname.startsWith("/resume");
 
   return (
     <div
