@@ -1,0 +1,109 @@
+{
+  "verdict": "revise",
+  "issues": [
+    {
+      "severity": "major",
+      "quote": "The low-regime scatter shows the slope directly.",
+      "problem": "The referenced figure (low_regime.svg) is a time-series line chart of spread and reserves over the low weeks, not a scatter. It cannot show a slope 'directly'. Its alt text only reports a range and a mean.",
+      "fix": "Either change the chart to a true scatter of spread against reserves with the fitted line, or reword to 'The chart shows the spread and reserves moving together over the low weeks' and drop 'directly'."
+    },
+    {
+      "severity": "major",
+      "quote": "With the reserve level held in the model, a weekly change in the TGA adds nothing visible, so the TGA works through reserves.",
+      "problem": "Overstated and mechanistic. The test mixes a level (reserves) with a change (weekly TGA), and the two are not like for like. The dTGA coefficient is −0.06 (−0.96 to 0.84), which is too wide to rule out an effect comparable to the headline slope. Reserves and the TGA correlate at −0.89, so the data cannot separate them. 'Nothing visible' becomes a causal pathway claim. Section 4 has the same problem in its heading and in 'Once the reserve level is known, a TGA build adds nothing this data can see'.",
+      "fix": "Say the TGA change has no detectable incremental coefficient, with the interval stated, and that the two drivers cannot be separated here. Drop 'works through reserves' from the Summary and the section title, or soften it to 'is consistent with'."
+    },
+    {
+      "severity": "major",
+      "quote": "The Treasury statement changed its account labels twice, in October 2021 and April 2022.",
+      "problem": "These two dates are not supported by results.json, the log or a cited source. The code only shows that the account_type labels differ and that the new format puts the balance in open_today_bal.",
+      "fix": "Verify the dates against the DTS data and cite the source, or remove them and say only that the label and field changed. The 0.999 correlation is supported."
+    },
+    {
+      "severity": "major",
+      "quote": "has responded to reserves only when the Fed's overnight reverse repo facility (ON RRP) was nearly empty",
+      "problem": "'Only' and the title's 'once the reverse repo buffer is empty' imply an identified regime switch at a nearly empty facility. The draft's own exploratory result says the data cannot locate the threshold (bootstrap interval 50 to 800 billion, the whole grid). Results at 300 and 500 billion are similar. The common-support check shows a negative high-RRP slope. The regime is also confounded with the post-2024 period. The lead and title state more than Section 6 allows.",
+      "fix": "Reword the title and lead to the sample-specific finding, e.g. 'In weeks when ON RRP was below 200 billion dollars, SOFR−IORB rose with falling reserves; above it, no slope was detectable.' Put the threshold-identification and time-confounding caveat in the lead alongside the five-spell caveat. Avoid 'empty'."
+    },
+    {
+      "severity": "major",
+      "quote": "Levels use the persistent variation, and that is where most of the evidence sits.",
+      "problem": "This is a post-hoc rationalisation of a specification that fails the author's own strict rule. Persistent variation in trending series is exactly where spurious fit is a risk, as the Limits table says. The sentence reads as dismissing the weaker result.",
+      "fix": "Say plainly that the pre-specified answer rests on a levels regression, that the first-difference version gives a weaker answer, and that the data cannot tell which is the better description of the relationship."
+    },
+    {
+      "severity": "minor",
+      "quote": "In the low regime, reserves ranged from 2.85 to 3.47 trillion dollars, a span of about 620 billion. Across that span the fitted slope implies about 15 bp (6.2 × 2.40)",
+      "problem": "The audit flagged 620. The span from results.json is 34.74682 − 28.48021 = 6.27 hundred billion, about 627 billion. 'About 620' is slightly off and 6.2 is rounded from the rounded endpoints. The 15 bp conclusion survives (6.27 × 2.40 ≈ 15.0).",
+      "fix": "Write 'about 630 billion' and '6.3 × 2.40' (or use the unrounded span). Label the 21 dropped quarter-end weeks as 278 − 257 so the figure is traceable."
+    },
+    {
+      "severity": "minor",
+      "quote": "Year-ends add 5.7 to 6.0 bp, and mid-month coupon settlements add 1.1 to 1.6 bp",
+      "problem": "The flags are nested (a year-end day is also flagged as month-end and quarter-end), so the year-end coefficient is incremental to the 2.7 and 0.7 bp. The text says 'a further 0.7' for quarter-ends but does not make clear that year-ends stack on top. The 'relative to ordinary days' framing is therefore ambiguous.",
+      "fix": "State that month-end, quarter-end and year-end coefficients are cumulative, and give the implied year-end total, or say each is incremental."
+    },
+    {
+      "severity": "minor",
+      "quote": "The daily sample runs from 29 July 2021 to 27 November 2026, 1,330 business days.",
+      "problem": "The daily regression table uses n = 1,329 (the first day has no weekly reserves match). The draft never explains the one-day difference. The daily model also repeats each weekly reserve value across about five days, so it is not independent confirmation, yet the Summary lists 'a daily version' among things the answer survives.",
+      "fix": "Add a note that one day is dropped for lack of a matched weekly reserve value. Say the daily result reuses the same weekly reserve information and is a consistency check, not a separate test."
+    },
+    {
+      "severity": "minor",
+      "quote": "The brief's joint form makes this explicit.",
+      "problem": "'The brief' is internal pipeline vocabulary that the reader cannot interpret. The text also does not say whether this specification was pre-specified. It is not in results.json's exploratory list.",
+      "fix": "Replace with 'A joint specification' and state whether it was fixed in advance."
+    },
+    {
+      "severity": "minor",
+      "quote": "That passes the rule I set before running anything.",
+      "problem": "The rule is stated two ways: 'its 95% interval excludes the high-RRP slope' (a point) and 'the answer is no if the two intervals overlap'. Under the first wording the first-difference result would pass (0.67 to 2.92 excludes 0.38). The text applies the second wording and says it fails. The timing of the pre-specification cannot be checked from the repo.",
+      "fix": "State the rule once, precisely, as non-overlap of the two slope intervals. Point to a committed spec file or commit hash if the pre-specification claim is kept."
+    },
+    {
+      "severity": "minor",
+      "quote": "Quantitative tightening ended on 1 December 2025.",
+      "problem": "This external fact, and the listed confounders ('reserve-management purchases', 'bill issuance'), have no cited source. The style guide requires numbers and facts to come from the code or a cited source.",
+      "fix": "Cite the FOMC or New York Fed statement for the QT end date in Sources. Mark the confounder list as unmeasured conjecture."
+    },
+    {
+      "severity": "minor",
+      "quote": "If funding stress does not show up in haircuts, it has to show up somewhere.",
+      "problem": "A non-sequitur. Stress could also show up in quantities, or not at all. The draft then tests only the price margin.",
+      "fix": "Rephrase as 'one place it could show up is the repo rate'."
+    },
+    {
+      "severity": "minor",
+      "quote": "HAC errors with 4 lags and 8-week blocks both assume that dependence dies out within about two months.",
+      "problem": "Four HAC lags correspond to about one month, not two. A 26-week bootstrap on 278 weeks gives only about 10 blocks, so that interval is itself rough. Calling it 'the honest one' leans on a choice made after seeing the output.",
+      "fix": "Fix the HAC description. Note that the 26-week blocks give about 10 blocks and are exploratory, and say that the 'honest' label is a judgement made after seeing the output."
+    },
+    {
+      "severity": "minor",
+      "quote": "## 8. Limits",
+      "problem": "The Limits table has 9 rows and the style guide allows 4–8. The lead paragraph is 6 sentences against a 3–5 limit.",
+      "fix": "Merge two rows (e.g. 'Trending series' with 'Regime is confounded with time', or 'Vintage' into 'No haircut or transaction data') and trim one sentence from the lead."
+    }
+  ],
+  "interview_questions": [
+    "Your own threshold search puts the break at 425 billion dollars with a 95% interval covering the whole 50–800 billion grid. Why should I believe 'ON RRP is nearly empty' is a regime at all, rather than a proxy for calendar time after November 2024?",
+    "All 101 low weeks sit in five spells, and 26-week blocks leave you roughly ten blocks. What does a 0.45 to 3.98 bp interval from about ten blocks actually mean, and why not just report that the effective sample is about five?",
+    "The first-difference slopes overlap and the common-support check gives a negative high-RRP slope. Why is the levels regression the right primary model rather than a spurious fit between two trending series?",
+    "You claim the TGA works through reserves. How can you say that from a level-versus-change test with an interval of −0.96 to 0.84 and a −0.89 correlation between the two drivers?",
+    "Weekly averages of SOFR−IORB against weekly average reserves, with IORB resetting at policy meetings and RRP spiking at quarter-ends. How much of the low-regime slope is just quarter-end and month-end composition, given that dropping quarter-end weeks changes nothing but the spells themselves are cut at those weeks?"
+  ],
+  "author_checklist": [
+    "Confirm the pre-specification claim: show a commit or spec file dated before the first run that fixes the 200 billion threshold, weekly frequency, flags, 4 HAC lags and the decision rule, and state the rule in one consistent form.",
+    "Check the DTS account-label change dates (October 2021, April 2022) against the raw data, or delete them.",
+    "Replace or relabel the low_regime figure so the text matches it (scatter versus time series) and re-check the alt text.",
+    "Recompute and correct the reserve span (about 627 billion) and the implied 15 bp, and explain the 1,330 versus 1,329 daily n.",
+    "Confirm that the five low-RRP spells are not split mainly by quarter-end RRP spikes, and say so in Section 5 if they are.",
+    "Check the FEDS Note URL and date, add a source for the QT end date, and make sure the title and lead no longer imply an identified threshold or a causal reserves mechanism."
+  ],
+  "one_line": "The numbers largely match results.json and the caveats are candid, but the title, lead and TGA claims overstate what a five-spell, unidentified-threshold, levels-only result supports. The figure description, unsourced statement dates and a few rounding and spec-labelling slips also need fixing.",
+  "unmatched_numbers": [
+    "21",
+    "620"
+  ]
+}

@@ -1,0 +1,137 @@
+export const meta = {
+  number: 12,
+  title: "Repo rates move with reserves once the reverse repo buffer is empty",
+  date: "2026-12-01",
+  dek: "With the Fed's ON RRP facility below 200 billion dollars, SOFR rose 2.40 bp against IORB per 100 billion dollar fall in reserves, against 0.04 bp otherwise. Five low-RRP spells carry the result, and it says nothing about haircuts.",
+};
+
+Since August 2021, the spread of SOFR over the interest rate on reserve balances (IORB) has responded to reserves only when the Fed's overnight reverse repo facility (ON RRP) was nearly empty. In 101 weeks with ON RRP below 200 billion dollars, the spread rose 2.40 bp per 100 billion dollar fall in reserves (95% interval 1.67 to 3.13). In 177 weeks above that level the slope was 0.04 bp (−0.10 to 0.18). That passes the rule I set before running anything. The biggest caveat is that all 101 low-RRP weeks fall after November 2024 in only five separate spells, so the effective sample is much smaller than the week count suggests. The data contain no haircuts, so the result shows that the repo price moves. It does not show that haircuts stay still.
+
+**[Read the code →](https://github.com/ajaiupadhyaya/esnupi/tree/main/lab/runs/2026-12-01-repo-price-not-quantity)** One script downloads the public FRED and Treasury series, caches them, and reproduces every number and figure on this page.
+
+## Summary
+
+- **What it is.** A regression of the weekly SOFR−IORB spread on bank reserves, and separately on the Treasury General Account (TGA), with the slope allowed to differ when ON RRP take-up is below 200 billion dollars. The sample is 278 weeks from 4 August 2021 to 25 November 2026.
+- **What it found.** Per 100 billion dollars, the reserves slope is 2.40 bp in the low-RRP regime and 0.04 bp in the high-RRP regime, a difference of 2.37 bp (95% interval 1.62 to 3.11). For a TGA rise the slopes are 1.78 bp and 0.14 bp. With the reserve level held in the model, a weekly change in the TGA adds nothing visible, so the TGA works through reserves.
+- **How firm it is.** The pre-specified answer is yes. The answer survives a block bootstrap, a daily version and other thresholds. It weakens in first differences, where the intervals overlap. With 26-week bootstrap blocks the interval for the difference widens to 0.45 to 3.98 bp. A data-chosen threshold search cannot locate the break at all.
+- **What it does not show.** It does not show anything about haircuts, who borrows, or why. It cannot separate reserve scarcity from dealer balance-sheet limits, and it cannot separate the regime from the passage of time. It describes an association in one stretch of history and is not a forecast.
+
+## 1. The question and the rule
+
+A recent FEDS Note, "The Surprising Stability of Hedge Fund Repo Haircuts", prompted the question. If funding stress does not show up in haircuts, it has to show up somewhere. The natural place is the repo rate. I asked how far SOFR moves against IORB when reserves fall or the TGA rises, and whether that response is steeper once ON RRP no longer holds spare cash. The intuition is that while money funds park hundreds of billions at the facility, a drain on reserves can be met from that buffer. Once the buffer is gone, the drain has to be priced.
+
+I fixed the decision rule before running anything. The answer is yes if the low-RRP slope is positive and its 95% interval excludes the high-RRP slope. The answer is no if the two intervals overlap. I also fixed the 200 billion dollar threshold, the weekly frequency, the calendar flags and the HAC lag length in advance. Everything else on this page came after and is labelled exploratory.
+
+## 2. Data and sample
+
+All data are free and public, retrieved on 1 December 2026.
+
+| Series | Source | Frequency | Use |
+| --- | --- | --- | --- |
+| SOFR | FRED | Daily | Repo rate |
+| IORB | FRED | Daily, from 29 July 2021 | Administered rate; sets the sample start |
+| RRPONTSYD | FRED | Daily | ON RRP take-up, regime split |
+| WRESBAL | FRED | Weekly average | Bank reserves |
+| WTREGEN | FRED | Weekly average | TGA |
+| Operating cash balance | Treasury Daily Treasury Statement | Daily | TGA for the daily model |
+
+The weekly frequency was forced, because reserves are only published as weekly averages. Weeks end on Wednesday to match the Thursday-to-Wednesday FRED averages. I averaged daily SOFR−IORB and ON RRP over the same window, so every variable is a contemporaneous weekly average. The weekly sample is 278 weeks. The daily sample runs from 29 July 2021 to 27 November 2026, 1,330 business days.
+
+The Treasury statement changed its account labels twice, in October 2021 and April 2022. In its newest format the balance sits in a different field from before, and my first pass missed it. After the fix, the weekly average of the daily TGA correlates 0.999 with FRED's weekly series.
+
+The regime is low when weekly average ON RRP is below 200 billion dollars. That gives 101 low weeks and 177 high weeks. The first low week is 6 November 2024, and the low weeks form only five separate spells. That fact matters more than any other number on this page.
+
+![Weekly SOFR minus IORB averaged −9.3 bp in 177 weeks with ON RRP at or above 200 billion dollars and −2.1 bp in 101 weeks below it](/basis/repo-price-not-quantity/spread_rrp.svg)
+
+The chart shows SOFR drifting up toward IORB as the facility drained. The mean spread was −9.3 bp in the high regime and −2.1 bp in the low regime, with a standard deviation of 5.5 bp in the low regime. Even with the buffer gone, SOFR sat below IORB on average.
+
+## 3. What the primary test found
+
+The model is ordinary least squares on weekly data. The spread is regressed on reserves (or the TGA) in units of 100 billion dollars. The slope is allowed to differ by regime, with a regime intercept, plus flags for weeks containing a month-end, a quarter-end or a mid-month coupon settlement. Standard errors are Newey-West with 4 lags. Reserves enter with the sign flipped, so a positive slope means the spread rises as reserves fall. Reserves and the TGA are run in separate regressions.
+
+| Driver, per 100 billion dollars | High-RRP slope (95% interval) | Low-RRP slope (95% interval) | Difference (95% interval) |
+| --- | --- | --- | --- |
+| Reserves fall, weekly | 0.04 (−0.10 to 0.18) | 2.40 (1.67 to 3.13) | 2.37 (1.62 to 3.11) |
+| TGA rise, weekly | 0.14 (−0.09 to 0.37) | 1.78 (1.15 to 2.41) | 1.64 (0.98 to 2.30) |
+| Reserves, 8-week block bootstrap | −0.22 to 0.20 | 1.55 to 3.26 | 1.48 to 3.28 |
+| TGA, 8-week block bootstrap | −0.17 to 0.42 | 1.10 to 2.81 | 0.86 to 2.66 |
+| Reserves fall, daily (n = 1,329) | 0.05 (−0.06 to 0.16) | 2.45 (1.87 to 3.03) | 2.39 |
+| TGA rise, daily | 0.12 (−0.06 to 0.30) | 1.85 (1.34 to 2.36) | 1.73 |
+
+![The reserves slope is 0.04 bp per 100 billion dollars in the high-RRP regime and 2.40 bp in the low-RRP regime, and the TGA slope is 0.14 and 1.78 bp](/basis/repo-price-not-quantity/slopes.svg)
+
+In plain terms, a 100 billion dollar fall in reserves came with SOFR about 2.4 bp higher relative to IORB when the buffer was empty, and with no detectable change when it was not. In the low regime, reserves ranged from 2.85 to 3.47 trillion dollars, a span of about 620 billion. Across that span the fitted slope implies about 15 bp (6.2 × 2.40), which is large next to the regime's 5.5 bp standard deviation of the spread.
+
+The weekly regressions explain 70% of the spread's variance for reserves and 62% for the TGA. The block bootstrap resamples moving 8-week blocks 2,000 times. Its intervals are a little wider than the HAC ones and lead to the same answer. The daily version uses daily TGA and ON RRP, spreads each weekly reserve average across the days of its week, and uses 10 HAC lags. It was not pre-specified as the primary test, and it agrees.
+
+The daily model also prices the calendar, relative to ordinary days. Month-ends add about 2.7 bp. Quarter-ends add a further 0.7 bp. Year-ends add 5.7 to 6.0 bp, and mid-month coupon settlements add 1.1 to 1.6 bp, with the range depending on whether reserves or the TGA is the driver.
+
+![In the 101 low-RRP weeks reserves ranged from 2.85 to 3.47 trillion dollars while the spread averaged −2.1 bp](/basis/repo-price-not-quantity/low_regime.svg)
+
+The low-regime scatter shows the slope directly. Fitting the low weeks alone gives 2.43 bp per 100 billion dollar fall in reserves (1.68 to 3.18) and 1.78 bp per 100 billion dollar TGA rise (1.15 to 2.41), on n = 101. That regression is exploratory.
+
+## 4. The TGA works through reserves
+
+A TGA build drains reserves almost one for one, all else equal. In the low regime the two series correlate at −0.89. The reserves slope and the TGA slope are therefore two views of one relationship, not two findings.
+
+The brief's joint form makes this explicit. It puts the reserve level and the weekly change in the TGA in one regression, both interacted with the regime, on n = 277. The low-RRP reserve coefficient is 2.41 bp per 100 billion dollar fall (1.68 to 3.14), essentially unchanged. The low-RRP coefficient on the weekly TGA change is −0.06 (−0.96 to 0.84). Once the reserve level is known, a TGA build adds nothing this data can see. I read the TGA slope as reserves seen from the Treasury's side.
+
+## 5. Five spells, not 101 weeks
+
+Each of the 101 low weeks is not an independent draw. Neighbouring weeks share the same balance sheet, the same bill supply and the same policy setting, and the whole regime fits into five spells. HAC errors with 4 lags and 8-week blocks both assume that dependence dies out within about two months. Here it does not.
+
+Lengthening the bootstrap blocks shows what that costs. These runs are exploratory.
+
+| Block length | Draws | 95% interval for the reserves slope difference |
+| --- | --- | --- |
+| 8 weeks | 2,000 | 1.48 to 3.28 |
+| 13 weeks | 1,000 | 1.29 to 3.43 |
+| 26 weeks | 995 | 0.45 to 3.98 |
+
+At 26 weeks the interval still excludes zero, but its lower end is a fifth of the point estimate. I treat the 26-week interval as the honest one. The sign of the difference is well supported. Its size is known only to within a factor of several.
+
+## 6. Exploratory checks
+
+Everything in this section was chosen after the primary result and is exploratory.
+
+1. **Other thresholds give the same pattern.** At 100, 300 and 500 billion dollars, the low-regime reserves slope is 2.47, 2.35 and 2.10 bp, on 72, 112 and 142 low weeks. The high-regime slope stays near zero in each case, and the difference interval excludes zero. The TGA low slopes are 1.70, 1.60 and 1.49 bp.
+2. **The data cannot find the threshold.** A search over thresholds from 50 to 800 billion dollars, picking the one with the lowest squared error, puts the reserves break at 425 billion. Its bootstrap 95% interval is 50 to 800 billion, the whole grid. For the TGA the search picks 75 billion, with an interval of 50 to 450 billion. "ON RRP near empty" describes a regime. It is not evidence that 200 billion, or any other level, is special.
+3. **Quarter-ends do not drive it.** After dropping the 21 weeks that contain a quarter-end (n = 257), the reserves slope is 2.43 bp in the low regime and 0.00 bp in the high regime.
+4. **First differences are weaker.** In weekly changes the reserves slope is 1.80 bp (0.67 to 2.92) in the low regime and 0.38 bp (−0.29 to 1.05) in the high regime. The difference is 1.42 bp (0.12 to 2.73, p = 0.03). The two slope intervals overlap, since 0.67 is below 1.05, so on the strict rule this specification does not give a clean yes. Levels use the persistent variation, and that is where most of the evidence sits.
+5. **No sign of a change when QT ended.** Quantitative tightening ended on 1 December 2025. Before that, the low-RRP reserves slope is 3.03 bp (2.12 to 3.93) on 49 low weeks, against 0.04 bp in the high regime. All 52 weeks after it are low-RRP. There the reserves slope is 3.27 bp (1.25 to 5.28), and the TGA slope is 1.15 bp (−0.99 to 3.28). The post-QT interval is too wide to rule out a change in either direction.
+6. **The regime is not only lower reserves.** Restricting to weeks with reserves between 2.85 and 3.47 trillion dollars leaves 101 low and 121 high-RRP weeks. At the same reserve level, the spread is 5.4 bp higher when ON RRP is below 200 billion (3.4 to 7.4). Low RRP shifts the level as well as the slope. In that restricted sample the high-RRP slope turns negative, −0.69 bp (−1.25 to −0.12). I have no explanation for that sign, and it is a reminder that the high regime is not a clean baseline.
+
+## 7. What this says about haircuts
+
+The motivating question was whether the price of repo, rather than its terms, absorbs funding stress. This page answers half of it. When the reserve buffer was gone, the rate moved with reserves, by about 2.4 bp per 100 billion dollars on the primary estimate. Whether haircuts moved too is a separate question this data cannot reach. The FEDS Note's title reports stable hedge fund haircuts. I cite it as motivation only and have not tested its finding. The two fit together, but only by consistency. Two results that sit side by side are not evidence that one causes the other.
+
+## 8. Limits
+
+| Limit | What it means |
+| --- | --- |
+| Five low-RRP spells | All 101 low weeks fall after November 2024. HAC and 8-week bootstrap intervals overstate precision. The 26-week interval, 0.45 to 3.98 bp, is the fair one. |
+| Regime is confounded with time | Bill issuance, dealer positions, the end of QT, reserve-management purchases and tax dates all coincide with the low regime. This is association, not cause. |
+| Reserves and TGA are nearly collinear | They correlate at −0.89 in the low regime, so the two slopes are not independent estimates. |
+| No haircut or transaction data | The page shows that the price moves. It does not show that haircuts do not, or who was borrowing. |
+| Scarcity versus balance sheets | Reserve scarcity and dealer balance-sheet limits cannot be separated. Calendar flags capture only part of the balance-sheet effect. |
+| Weekly reserves | The daily model spreads weekly averages across the days of each week, so it uses days not yet observed. The daily result is descriptive, not predictive. |
+| A level spread | IORB moves with policy, and SOFR sits below IORB when reserves are abundant. The low-regime mean is still −2.1 bp, so the spread level is not a pure scarcity measure. |
+| Trending series | Level regressions on trending data carry a risk of spurious fit. The first-difference check is weaker and fails the strict rule. |
+| Vintage | The data were downloaded on 1 December 2026, and FRED can revise them. |
+
+## 9. What I'd do next
+
+1. **Use daily reserves.** Build them from H.4.1 components to remove the weekly-average mismatch.
+2. **Test dispersion, not the mean.** Add SOFR percentile spreads and tri-party and GCF rates. If price is the margin that moves, the tails should move first.
+3. **Control for supply.** Add net bill issuance and primary-dealer net positions from the New York Fed.
+4. **Look at haircuts directly.** OFR's tri-party repo data is the nearest free source of haircuts. Comparing them across the same five spells would test the other half of the question.
+
+## 10. How this was made
+
+The code, analysis and drafts were produced with Claude, Anthropic's language model, through an automated research pipeline under my direction. I chose to pursue the question, reviewed the code and results, edited the draft and take responsibility for the content.
+
+## Sources
+
+Project: [code and results for this issue](https://github.com/ajaiupadhyaya/esnupi/tree/main/lab/runs/2026-12-01-repo-price-not-quantity). Data: [FRED](https://fred.stlouisfed.org) series SOFR, IORB, RRPONTSYD, WRESBAL and WTREGEN, used for the spread, the regime split, reserves and the weekly TGA; [U.S. Treasury Fiscal Data, Daily Treasury Statement](https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/), operating cash balance, used for the daily TGA. Motivation: [FEDS Note, "The Surprising Stability of Hedge Fund Repo Haircuts"](https://www.federalreserve.gov/econres/notes/feds-notes/the-surprising-stability-of-hedge-fund-repo-haircuts-20261125.html), cited for its question and not tested here; [Quantocracy links, 19 November 2026](https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11192026/). Methods: Newey and West (1987) for HAC standard errors; Künsch (1989) for the moving block bootstrap; Hansen (2000) for the threshold regression used in the exploratory search.
+
+This is a description of one stretch of public money-market data, not a forecast of funding rates and not a trading signal. The 200 billion dollar threshold, the weekly specification, the reading of the 26-week interval as the fair one, and the link to the haircut question are mine to argue with.

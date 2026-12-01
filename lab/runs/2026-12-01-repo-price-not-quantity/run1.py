@@ -1,0 +1,1 @@
+import subprocess;r=subprocess.run(["python","analysis.py"],capture_output=True,text=True);print(r.stdout[-5000:]);print(r.stderr[-2000:])

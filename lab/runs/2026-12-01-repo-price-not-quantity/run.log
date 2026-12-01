@@ -1,0 +1,22 @@
+04:44:39 scout: 45 feed items, 2 feed errors
+04:45:38 scout: picked 'repo-price-not-quantity' — Does repo price, not haircut, absorb funding stress?
+04:45:45 research[1]: run_python(probe.py) -> ok
+04:47:16 research[2]: run_python(analysis.py) -> ERR
+04:47:22 research[3]: run_python(patch.py) -> ok
+04:47:24 research[4]: run_python(dts.py) -> ok
+04:47:28 research[5]: run_python(patch.py) -> ok
+04:47:40 research[5]: run_python(run1.py) -> ok
+04:47:48 research[6]: run_python(dbg.py) -> ok
+04:47:53 research[7]: run_python(dbg2.py) -> ok
+04:48:09 research[8]: run_python(patch.py) -> ok
+04:48:15 research[9]: run_python(show.py) -> ok
+04:48:39 research[10]: run_python(patch.py) -> ok
+04:49:00 research[11]: run_python(patch.py) -> ok
+04:49:41 research[12]: write_file(notes.md) -> ok
+04:50:00 research[13]: run_python(patch.py) -> ok
+04:50:00 research[13]: list_files() -> ok
+04:50:17 research: reproducibility re-run exit=0, figures=['low_regime.svg', 'slopes.svg', 'spread_rrp.svg']
+04:51:38 writer: draft 2923 words
+04:53:13 referee: revise — 0 blocking, 2 unmatched numbers
+04:54:22 writer: revision 3176 words
+04:55:38 referee: revise — 0 blocking, 2 unmatched numbers

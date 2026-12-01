@@ -1,0 +1,16 @@
+{
+  "finished": true,
+  "summary": "Weekly (n=278, Aug 2021\u2013Nov 2026) regression of SOFR\u2212IORB on reserves/TGA with an ON RRP<$200bn interaction, Newey-West and block bootstrap. Low-RRP slope is 2.40 bp per $100bn fall in reserves (CI 1.67\u20133.13) vs 0.04 (\u22120.10\u20130.18) when RRP is high; TGA 1.78 vs 0.14 per $100bn rise. The intervals do not overlap, so the brief's rule gives \"yes\", and the daily spec, threshold variants and pre/post-QT check agree. Caveats: only 5 low-RRP spells, so the 26-week block CI for the difference is wide (0.45\u20133.98); first differences are weaker and the intervals overlap slightly; the threshold is weakly identified (bootstrap CI spans the whole grid, exploratory); reserves and TGA are collinear (\u22120.89) in the low regime; no haircut data. Deliverables: analysis.py, results.json, figures/*.svg (3), notes.md.",
+  "turns": 14,
+  "missing": [],
+  "repro": {
+    "ran": true,
+    "exit": 0,
+    "results_written": true,
+    "figures": [
+      "low_regime.svg",
+      "slopes.svg",
+      "spread_rrp.svg"
+    ]
+  }
+}

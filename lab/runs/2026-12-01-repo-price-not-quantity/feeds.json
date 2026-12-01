@@ -1,0 +1,323 @@
+{
+  "items": [
+    {
+      "source": "Jane Street Blog",
+      "title": "Writing a DSL for high performance parallel programming in OxCaml",
+      "url": "https://blog.janestreet.com/writing-a-dsl-for-high-performance-parallel-programming-in-oxcaml/",
+      "date": "Fri, 06 Nov 2026",
+      "summary": "The following is part of a series of posts about 2026 summer intern projects\u2014for more, see \u201cWhat the interns have wrought, special jumbo 2026 edition\u201d"
+    },
+    {
+      "source": "Jane Street Blog",
+      "title": "Our software engineering interviews are changing (a little)",
+      "url": "https://blog.janestreet.com/software-engineering-interviews-are-changing-a-little/",
+      "date": "Mon, 02 Nov 2026",
+      "summary": "Over the last few years, LLMs have changed how software gets built and that\u2019s no different for us at Jane Street. Most of our engineers now use them every day not only for writing code, but also for reading, debugging, and reviewing code, and plenty of things that aren\u2019t code at all."
+    },
+    {
+      "source": "Jane Street Blog",
+      "title": "Flex Model: an event-driven feature engineering system",
+      "url": "https://blog.janestreet.com/flex-model-an-event-driven-feature-engineering-system/",
+      "date": "Tue, 13 Oct 2026",
+      "summary": "Neural networks are a tool we use heavily in many trading strategies. But raw market data can\u2019t be fed to a neural net as-is. It\u2019s an unstructured input that needs normalization and feature extraction first."
+    },
+    {
+      "source": "Jane Street Blog",
+      "title": "Building and testing a config management orchestrator for Windows",
+      "url": "https://blog.janestreet.com/config-management-orchestrator-for-windows/",
+      "date": "Tue, 06 Oct 2026",
+      "summary": "The following is part of a series of posts about 2026 summer intern projects\u2014for more, see \u201cWhat the interns have wrought, special jumbo 2026 edition\u201d"
+    },
+    {
+      "source": "Jane Street Blog",
+      "title": "Scaling and benchmarking a critical message bus using a new indexing strategy",
+      "url": "https://blog.janestreet.com/scaling-and-benchmarking-a-critical-message-bus/",
+      "date": "Mon, 05 Oct 2026",
+      "summary": "The following is part of a series of posts about 2026 summer intern projects\u2014for more, see \u201cWhat the interns have wrought, special jumbo 2026 edition\u201d"
+    },
+    {
+      "source": "Jane Street Blog",
+      "title": "How recurring network maintenance exposed 6 bugs",
+      "url": "https://blog.janestreet.com/how-recurring-network-maintenance-exposed-6-bugs/",
+      "date": "Fri, 02 Oct 2026",
+      "summary": "Jane Street does a lot of network maintenance over the weekends. In each maintenance, a cabinet may lose connectivity for 15 to 25 minutes. Our internal Kafka infrastructure is supposed to be resilient to these partitions, and reconnect when connectivity resumes. For several months this year, it didn\u2019t: processes segfaulted, leaked hundreds of thousands of sockets, or crashed in a surge of half a "
+    },
+    {
+      "source": "Jane Street Blog",
+      "title": "Results from the ASIC puzzle",
+      "url": "https://blog.janestreet.com/asic-puzzle-results/",
+      "date": "Fri, 02 Oct 2026",
+      "summary": ""
+    },
+    {
+      "source": "Jane Street Blog",
+      "title": "A resilient kernel log reporter",
+      "url": "https://blog.janestreet.com/linux-engineering-kernel-reporter-index/",
+      "date": "Thu, 01 Oct 2026",
+      "summary": "The following is part of a series of posts about 2026 summer intern projects\u2014for more, see \u201cWhat the interns have wrought, special jumbo 2026 edition\u201d"
+    },
+    {
+      "source": "Quantocracy, Author at Quantocracy",
+      "title": "Recent Quant Links from Quantocracy as of 11/28/2026",
+      "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11282026/",
+      "date": "Sun, 29 Nov 2026",
+      "summary": "This is a summary of links recently featured on Quantocracy as of Saturday, 11/28/2026. To see our most recent links, visit the Quant Mashup. Read on readers! Introducing True Backtesting [Investment Idiocy] How should you backtest a new trading strategy idea? Yeah, yeah. I hear you say. I know how to do this. I&#039;ve read [&#8230;] The post Recent Quant Links from Quantocracy as of 11/28/2026 a"
+    },
+    {
+      "source": "Quantocracy, Author at Quantocracy",
+      "title": "Recent Quant Links from Quantocracy as of 11/24/2026",
+      "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11242026/",
+      "date": "Wed, 25 Nov 2026",
+      "summary": "This is a summary of links recently featured on Quantocracy as of Tuesday, 11/24/2026. To see our most recent links, visit the Quant Mashup. Read on readers! Fitting blunt instrument weights [Investment Idiocy] This is &#8230; pauses to check&#8230; post #12 in my 2026 series on portfolio optimisation. And it will be the last! But [&#8230;] The post Recent Quant Links from Quantocracy as of 11/24/"
+    },
+    {
+      "source": "Quantocracy, Author at Quantocracy",
+      "title": "Recent Quant Links from Quantocracy as of 11/19/2026",
+      "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11192026/",
+      "date": "Fri, 20 Nov 2026",
+      "summary": "This is a summary of links recently featured on Quantocracy as of Thursday, 11/19/2026. To see our most recent links, visit the Quant Mashup. Read on readers! Podcast: When the market has no choice [Trading the Breaking] In this episode, listeners will discover: Prices reflect obligations as much as investment decisions: Fund redemptions, financing pressure, [&#8230;] The post Recent Quant Links f"
+    },
+    {
+      "source": "Quantocracy, Author at Quantocracy",
+      "title": "Recent Quant Links from Quantocracy as of 11/16/2026",
+      "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11162026/",
+      "date": "Tue, 17 Nov 2026",
+      "summary": "This is a summary of links recently featured on Quantocracy as of Monday, 11/16/2026. To see our most recent links, visit the Quant Mashup. Read on readers! AI for systematic traders &#8211; this is the least stupid way to do it [Investment Idiocy] Anyone who has spent more than 5 nano seconds following me on [&#8230;] The post Recent Quant Links from Quantocracy as of 11/16/2026 appeared first on"
+    },
+    {
+      "source": "Quantocracy, Author at Quantocracy",
+      "title": "Recent Quant Links from Quantocracy as of 11/15/2026",
+      "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11152026/",
+      "date": "Mon, 16 Nov 2026",
+      "summary": "This is a summary of links recently featured on Quantocracy as of Sunday, 11/15/2026. To see our most recent links, visit the Quant Mashup. Read on readers! The Capacity of Equity Anomalies [Quantpedia] Every practitioner knows the pitch: a strategy with a Sharpe ratio of 1 and a t-stat above 2.0 must be a great [&#8230;] The post Recent Quant Links from Quantocracy as of 11/15/2026 appeared first"
+    },
+    {
+      "source": "Quantocracy, Author at Quantocracy",
+      "title": "Recent Quant Links from Quantocracy as of 11/11/2026",
+      "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11112026/",
+      "date": "Thu, 12 Nov 2026",
+      "summary": "This is a summary of links recently featured on Quantocracy as of Wednesday, 11/11/2026. To see our most recent links, visit the Quant Mashup. Read on readers! The Modified Gerber Statistic [Portfolio Optimizer] A previous blog post described the Gerber statistic1, a measure of co-movement introduced in Gerber et al.1 built upon the idea of [&#8230;] The post Recent Quant Links from Quantocracy as"
+    },
+    {
+      "source": "Quantocracy, Author at Quantocracy",
+      "title": "Recent Quant Links from Quantocracy as of 11/09/2026",
+      "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11092026/",
+      "date": "Tue, 10 Nov 2026",
+      "summary": "This is a summary of links recently featured on Quantocracy as of Monday, 11/09/2026. To see our most recent links, visit the Quant Mashup. Read on readers! RSI(2) Pullback From 2007, Tested on the 20 Years After: 84% Claimed, 80.7% Measured [Nullius Research] In February 2007 a trading author published a short rule for the [&#8230;] The post Recent Quant Links from Quantocracy as of 11/09/2026 ap"
+    },
+    {
+      "source": "Quantocracy, Author at Quantocracy",
+      "title": "Recent Quant Links from Quantocracy as of 11/08/2026",
+      "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11082026/",
+      "date": "Mon, 09 Nov 2026",
+      "summary": "This is a summary of links recently featured on Quantocracy as of Sunday, 11/08/2026. To see our most recent links, visit the Quant Mashup. Read on readers! Correlation Acceleration: Detecting Market Stress Through Rising ETF Correlations [Quantpedia] During periods of market stress, assets that normally behave differently often begin to move together. Correlations rise, diversification [&#8230;] "
+    },
+    {
+      "source": "Liberty Street Economics",
+      "title": "As Corporate Bond Markets Grow, Is Bank Lending Shrinking?",
+      "url": "https://libertystreeteconomics.newyorkfed.org/2026/11/as-corporate-bond-markets-grow-is-bank-lending-shrinking/",
+      "date": "Tue, 24 Nov 2026",
+      "summary": "The size of global corporate bond markets has increased dramatically over the past three decades. As of the end of 2024, nonfinancial corporate bonds issued by U.S. firms accounted for 29 percent of U.S. GDP. In other advanced economies, though bond markets remain smaller than in the U.S., corporate bonds were on average 11 percent of GDP in the same year. This growth is usually read as a shift fr"
+    },
+    {
+      "source": "Liberty Street Economics",
+      "title": "What Do Foreign Trends Tell Us About Future U.S. Labor Force Dynamics?",
+      "url": "https://libertystreeteconomics.newyorkfed.org/2026/11/what-do-foreign-trends-tell-us-about-future-u-s-labor-force-dynamics/",
+      "date": "Mon, 23 Nov 2026",
+      "summary": "Growth in the U.S. working-age population has fallen to near zero with the recent sharp drop in net immigration. Given the ongoing decline in the native-born working-age population, the available labor supply could soon begin to shrink. The demographic path the U.S. may soon navigate has already been trod by several other advanced economies that have experienced more rapid population aging and his"
+    },
+    {
+      "source": "Liberty Street Economics",
+      "title": "Does the Stock Market Stigmatize Banks that Borrow from the Fed?",
+      "url": "https://libertystreeteconomics.newyorkfed.org/2026/11/does-the-stock-market-stigmatize-banks-that-borrow-from-the-fed/",
+      "date": "Tue, 17 Nov 2026",
+      "summary": "Banks may resist borrowing from the Federal Reserve during a panic if such borrowing is stigmatized (that is, viewed by the market as a sign of financial weakness), thus hampering the Fed\u2019s ability to resolve the crisis. The problem may be particularly acute for publicly traded banks since their stock prices immediately reflect the market's opinion of them. In this post, based on a recent paper , "
+    },
+    {
+      "source": "Liberty Street Economics",
+      "title": "Can Workers Predict Job Finding and Job Loss?",
+      "url": "https://libertystreeteconomics.newyorkfed.org/2026/11/can-workers-predict-job-finding-and-job-loss/",
+      "date": "Mon, 16 Nov 2026",
+      "summary": "Workers\u2019 perceptions of the labor market may differ from aggregate labor market statistics. Individuals might be overly optimistic about their chance of finding a job, or too pessimistic about the odds of losing their current position. In this post, we compare subjective beliefs of future job-finding and job-loss from the New York Fed\u2019s Survey of Consumer Expectations (SCE) with their realized cou"
+    },
+    {
+      "source": "Liberty Street Economics",
+      "title": "Banking System Vulnerability: 2026 Update",
+      "url": "https://libertystreeteconomics.newyorkfed.org/2026/11/banking-system-vulnerability-2026-update/",
+      "date": "Thu, 12 Nov 2026",
+      "summary": "As in previous years, we provide in this post an update on the vulnerability of the U.S. banking system based on four analytical models that capture different aspects of this vulnerability. We use data through 2026:Q2 to update our analysis and discuss how the vulnerability measures have changed since our last update one year ago ."
+    },
+    {
+      "source": "Liberty Street Economics",
+      "title": "A Look at the Wider Divide in Credit Card Delinquency by Income",
+      "url": "https://libertystreeteconomics.newyorkfed.org/2026/11/a-look-at-the-wider-divide-in-credit-card-delinquency-by-income/",
+      "date": "Tue, 10 Nov 2026",
+      "summary": "Credit card delinquency rose sharply between 2022 and 2024, and the increase was steepest among borrowers in lower-income neighborhoods. Here, we check in on credit card performance by neighborhood income and trace when the borrowers who are now struggling with their payments were issued cards. We find that during the pandemic, an increasing share of new credit cards went to borrowers with lower i"
+    },
+    {
+      "source": "Liberty Street Economics",
+      "title": "Has U.S. Monetary Policy Really Improved? A 150\u2011Year Perspective",
+      "url": "https://libertystreeteconomics.newyorkfed.org/2026/11/has-u-s-monetary-policy-really-improved-a-150-year-perspective/",
+      "date": "Mon, 09 Nov 2026",
+      "summary": "Has U.S. monetary policy actually improved over time? Or was the apparent success of the modern Federal Reserve mostly the result of more favorable economic conditions and better luck? In this post, we summarize our paper , * which develops a framework for comparing monetary policy across different economic environments. Our approach asks how close policy came to the best response given the econom"
+    },
+    {
+      "source": "Liberty Street Economics",
+      "title": "The U.S. Oil Sector\u2019s Role in Restraining Prices",
+      "url": "https://libertystreeteconomics.newyorkfed.org/2026/11/the-u-s-oil-sectors-role-in-restraining-prices/",
+      "date": "Thu, 05 Nov 2026",
+      "summary": "The start of the Middle East conflict in early 2026 caused an unprecedented drop in global petroleum supply. In response, oil prices jumped\u2014but not to unprecedentedly high levels. The U.S. oil sector was a key factor in moderating the shock. For one, its steady increases in drilling helped create a large oversupply in the global market before the conflict, making it less of a challenge to offset t"
+    },
+    {
+      "source": "FRB: FEDS Notes",
+      "title": "FEDS Note: The Surprising Stability of Hedge Fund Repo Haircuts",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/the-surprising-stability-of-hedge-fund-repo-haircuts-20261125.html",
+      "date": "Wed, 25 Nov 2026",
+      "summary": "Samuel J. Hempel , R. Jay Kahn , Mia R. Kurta, and Ioana Neamtu Haircuts are a primary way cash lenders in the $12 trillion U.S. repo market protect themselves against losses if a borrower defaults. Haircuts in the Treasury repo market have drawn growing attention from policymakers and researchers since March 2020, particularly in the dealer-to-customer segment, such as dealers lending to hedge fu"
+    },
+    {
+      "source": "FRB: FEDS Notes",
+      "title": "FEDS Note: Why Has Global Trade Remained Resilient Despite High Trade Policy Uncertainty?",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/why-has-global-trade-remained-resilient-despite-high-trade-policy-uncertainty-20261124.html",
+      "date": "Tue, 24 Nov 2026",
+      "summary": "Juan M. Londono , Sai Ma , and Sophia Qin Trade policy uncertainty reached historic highs in 2025 and remained elevated through the first half of 2026, with media coverage increasingly focused on tariffs, shipping disruptions, and changing trade rules. Yet global trade continued to expand during this period, with little evidence of a widespread deterioration in trade flows."
+    },
+    {
+      "source": "FRB: FEDS Notes",
+      "title": "FEDS Note: Increasing International Interdependence: Global Supply Chains and Cross-Border Macroeconomic Spillovers",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/increasing-international-interdependence-global-supply-chains-and-cross-border-macroeconomic-spillovers-20261120.html",
+      "date": "Fri, 20 Nov 2026",
+      "summary": "Francois de Soyres International production is increasingly organized through networks of firms that source inputs, assemble products, and supply customers across borders. As these networks deepen, conditions in one country matter more for output and prices in another, so domestic outcomes depend less on domestic conditions alone and more on the economies and sectors on which domestic production r"
+    },
+    {
+      "source": "FRB: FEDS Notes",
+      "title": "FEDS Note: Europe\u2019s Natural Gas Outlook for the Upcoming Winter 2026/2027",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/europes-natural-gas-outlook-for-the-upcoming-winter-2026-2027-20261120.html",
+      "date": "Fri, 20 Nov 2026",
+      "summary": "Johannes Fleck Europe is entering the 2026&#8211;27 winter with unusually low natural gas inventories. At the end of September 2026, gas storage in the EU was about 72 percent full, the lowest fill rate for that month since EU-wide data are available (from 2011) and about 11 percentage points below last September."
+    },
+    {
+      "source": "FRB: FEDS Notes",
+      "title": "FEDS Note: When productivity booms, do interest rates rise?",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/when-productivity-booms-do-interest-rates-rise-20261120.html",
+      "date": "Fri, 20 Nov 2026",
+      "summary": "Antoine Lepetit , and David Miller Long-term interest rates have risen sharply since the COVID period. Concurrently, advances in artificial intelligence (AI) have raised the prospect of a sustained increase in productivity growth. As many observers have noted, standard macroeconomic theory predicts that expectations of faster productivity growth should push interest rates higher."
+    },
+    {
+      "source": "FRB: FEDS Notes",
+      "title": "FEDS Note: U.S. Private Credit Vehicles: Institutional Structure and Aggregate Balance Sheets",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/u-s-private-credit-vehicles-institutional-structure-and-aggregate-balance-sheets-20261109.html",
+      "date": "Mon, 9 Nov 2026 ",
+      "summary": "Katie Brinkman, Christine Dobridge , Tim Dore , Simon Glossner , Elizabeth Holmquist , Nam Nguyen, Maria Perozek , and Irina Stefanescu The expansion of private credit has become one of the most significant developments in financial markets over the past decade. Yet, estimates of the size of the market vary considerably, in part because the term private credit is used to describe different instrum"
+    },
+    {
+      "source": "FRB: FEDS Notes",
+      "title": "FEDS Note: A Common Pattern behind Diverging Fortunes: U.S. Tariffs and Exports from Canada and Mexico",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/a-common-pattern-behind-diverging-fortunes-u-s-tariffs-and-exports-from-canada-and-mexico-20261109.html",
+      "date": "Mon, 9 Nov 2026 ",
+      "summary": "Chris Avalos, Musa Orak , and Avani Pradhan The 2025 U.S. tariff increases were followed by sharply different export outcomes in Canada and Mexico. Comparing the 12 months ending in April 2026 with calendar year 2024, Canadian goods exports to the United States fell about 10 percent, while Mexican exports rose about 16 percent, even though Mexico faced a higher average tariff exposure (figure 1). "
+    },
+    {
+      "source": "FRB: FEDS Notes",
+      "title": "FEDS Note: Gold Reserve Relocations: Are They Always Bad News for U.S. Dollar Reserves?",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/gold-reserve-relocations-are-they-always-bad-news-for-u-s-dollar-reserves-20261109.html",
+      "date": "Mon, 9 Nov 2026 ",
+      "summary": "Colin Weiss This note reviews several publicized gold reserve relocations by central banks in the Netherlands, France, and Germany since 2013 and any concurrent changes in their U.S. dollar reserve allocations. Generally, the choice of where to custody gold reserves may in part reflect the perceived risk of sanctions or expropriation in the jurisdiction of custody alongside other considerations li"
+    },
+    {
+      "source": "q-fin updates on arXiv.org",
+      "title": "Emulating an Integrated Assessment Model to Project Long-Term Emissions and Carbon Dioxide Removal Pathways to 2300",
+      "url": "https://arxiv.org/abs/2611.34963",
+      "date": "Mon, 30 Nov 2026",
+      "summary": "arXiv:2611.34963v1 Announce Type: new Abstract: Integrated Assessment Models (IAMs) are essential tools for exploring climate change mitigation pathways, but they typically generate emission scenarios only until 2100. To address the growing need for longer-term scenarios beyond 2100, we developed an emulator of the IAM REMIND-MAgPIE. This emulator, emIAM, captures the behavior of the IAM by using "
+    },
+    {
+      "source": "q-fin updates on arXiv.org",
+      "title": "Paying for Progress: Innovation Diffusion Under Regulation",
+      "url": "https://arxiv.org/abs/2611.35123",
+      "date": "Mon, 30 Nov 2026",
+      "summary": "arXiv:2611.35123v1 Announce Type: new Abstract: A regulated price breaks the link between the value a technology creates and the return to adopting it. We ask what finances adoption when the price does not reward it, and how a budget-constrained payer should intervene, using transcatheter aortic valve replacement (TAVR) under Medicare. For three years Medicare paid TAVR the rate of the procedure i"
+    },
+    {
+      "source": "q-fin updates on arXiv.org",
+      "title": "Actionable Organizational States and Decision Complexity",
+      "url": "https://arxiv.org/abs/2611.35130",
+      "date": "Mon, 30 Nov 2026",
+      "summary": "arXiv:2611.35130v1 Announce Type: new Abstract: Organizational performance indicators become useful for intervention when they can be connected to changes that management can specify, evaluate, and implement. This paper develops an organizational decision framework around a common description of practices and their permitted transitions. A1, A2, and A3 identify operational states; transition recor"
+    },
+    {
+      "source": "q-fin updates on arXiv.org",
+      "title": "Unpriced Internal Externalities and Structural Inefficiency in Organizations",
+      "url": "https://arxiv.org/abs/2611.35139",
+      "date": "Mon, 30 Nov 2026",
+      "summary": "arXiv:2611.35139v1 Announce Type: new Abstract: Organizations can devote substantial effort to improvement while obtaining limited aggregate benefits. This paper examines internal externalities: cross-effects of organizational mechanisms that are not fully incorporated into the decisions governing their use. We represent recurring mechanisms as primitives with signed effects across explicitly valu"
+    },
+    {
+      "source": "q-fin updates on arXiv.org",
+      "title": "Multifractal Flexibly Detrended Fluctuation Analysis as Feature Engineering for Attention-Augmented LSTM Commodity Price Forecasting",
+      "url": "https://arxiv.org/abs/2611.35157",
+      "date": "Mon, 30 Nov 2026",
+      "summary": "arXiv:2611.35157v1 Announce Type: new Abstract: This paper investigates whether rolling multifractal regime descriptors, computed via Multifractal Flexibly Detrended Fluctuation Analysis (MFFDFA), can improve deep-learning-based commodity return forecasting. We implement a vectorised MFFDFA algorithm following Rak and Zi\\k{e}ba (2015) and extract rolling estimates of the generalised Hurst exponent"
+    },
+    {
+      "source": "q-fin updates on arXiv.org",
+      "title": "Fourier-Block CTMC Pricing of American Futures Options under Jump-Diffusion Models",
+      "url": "https://arxiv.org/abs/2611.35557",
+      "date": "Mon, 30 Nov 2026",
+      "summary": "arXiv:2611.35557v1 Announce Type: new Abstract: American futures-option pricing under stochastic volatility and jumps requires repeated propagation of option values over a large joint price--variance grid. We develop a Fourier-block continuous-time Markov chain (CTMC) framework that exploits conditional translation invariance in the transformed price coordinate. For the constructed periodic CTMC, "
+    },
+    {
+      "source": "q-fin updates on arXiv.org",
+      "title": "The Graded Kilobyte: Assembling a Commodity Market for AI Inference",
+      "url": "https://arxiv.org/abs/2611.35740",
+      "date": "Mon, 30 Nov 2026",
+      "summary": "arXiv:2611.35740v1 Announce Type: new Abstract: Today AI inference is sold in heterogeneous, hard-to-compare units that are not well aligned with buyers' incentives. It is also largely a credence good: buyers cannot reliably judge quality even after the answer arrives. We argue that solving these two problems is enough for a commodity market in AI inference to assemble itself. For measurement, we "
+    },
+    {
+      "source": "q-fin updates on arXiv.org",
+      "title": "Characterization of BSDE-induced dynamic risk measures via acceptance sets",
+      "url": "https://arxiv.org/abs/2611.35922",
+      "date": "Mon, 30 Nov 2026",
+      "summary": "arXiv:2611.35922v1 Announce Type: new Abstract: We characterize dynamic risk measures induced by backward stochastic differential equations (BSDEs), in a Brownian filtration, directly through their acceptance sets. To include risk measures that are not cash-additive, we work with leveled acceptance families, which collect the positions whose risk does not exceed a given level. We show that time-co"
+    },
+    {
+      "source": "Alpha Architect",
+      "title": "Noise Traders Matter! How Household Biases Show Up in Stock Prices",
+      "url": "https://alphaarchitect.com/household-biases-stock-prices/",
+      "date": "Mon, 30 Nov 2026",
+      "summary": "Households own less than a fifth of Norway's stock market. In a new model, they account for far more of the cross-stock variation in price changes, and the most biased households do much of it. Noise Traders Matter! How Household Biases Show Up in Stock Prices was originally published at Alpha Architect . Please read the Alpha Architect disclosures at your convenience."
+    },
+    {
+      "source": "Alpha Architect",
+      "title": "When Insider Trading Signals Reach You, the Alpha is Already Gone",
+      "url": "https://alphaarchitect.com/insider-trading-signals/",
+      "date": "Fri, 27 Nov 2026",
+      "summary": "Sixty years of academic literature agrees: legal insider trading carries information. When corporate insiders buy their own stock in the open market, future returns tend to be positive. Cluster buying by multiple insiders at once is even more predictive. The signal is real \u2014 so why can\u2019t most investors act on it? When Insider Trading Signals Reach You, the Alpha is Already Gone was originally publ"
+    },
+    {
+      "source": "Alpha Architect",
+      "title": "Why Clearer Loan Disclosure Beats a Standardized Contract",
+      "url": "https://alphaarchitect.com/removing-the-fine-print/",
+      "date": "Mon, 16 Nov 2026",
+      "summary": "A Chilean consumer-loan study finds clearer loan disclosure cut missed payments by 13.7 percentage points (40%) and default by 98%. Standardized contracts had no overall effect. Why Clearer Loan Disclosure Beats a Standardized Contract was originally published at Alpha Architect . Please read the Alpha Architect disclosures at your convenience."
+    },
+    {
+      "source": "Alpha Architect",
+      "title": "Is the Illiquidity Premium Really Gone?",
+      "url": "https://alphaarchitect.com/illiquidity-premium/",
+      "date": "Fri, 13 Nov 2026",
+      "summary": "Liquidity risk, short-sale constraints, and trading implementation are deeply connected. Any attempt to measure or harvest an illiquidity premium should account explicitly for the cost and availability of stock borrowing\u2014not just volume, spreads, or price impact. Is the Illiquidity Premium Really Gone? was originally published at Alpha Architect . Please read the Alpha Architect disclosures at you"
+    },
+    {
+      "source": "Alpha Architect",
+      "title": "Cybersecurity and Financial Stability",
+      "url": "https://alphaarchitect.com/cybersecurity/",
+      "date": "Mon, 09 Nov 2026",
+      "summary": "Are individual banks investing enough in cybersecurity to protect not only themselves but also the broader financial system? And could the threat of a bank run change how much protection banks are willing to provide? Cybersecurity and Financial Stability was originally published at Alpha Architect . Please read the Alpha Architect disclosures at your convenience."
+    }
+  ],
+  "errors": [
+    "https://www.bis.org/doclist/all_rss.rss: HTTPError: 404 Client Error: Not Found for url: https://www.bis.org/doclist/all_rss.rss",
+    "https://www.aqr.com/Insights/Research/rss: no entries"
+  ]
+}

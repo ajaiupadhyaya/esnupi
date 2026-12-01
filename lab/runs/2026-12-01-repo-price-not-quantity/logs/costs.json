@@ -1,0 +1,201 @@
+{
+  "run_usd": 1.4220484999999998,
+  "by_stage": {
+    "scout": 0.10317799999999999,
+    "research": 0.41255849999999994,
+    "write": 0.55175,
+    "referee": 0.354562
+  },
+  "calls": [
+    {
+      "stage": "scout",
+      "model": "claude-sonnet-5-5",
+      "in": 15699,
+      "cache_w": 0,
+      "cache_r": 0,
+      "out": 7178,
+      "searches": 0,
+      "usd": 0.10318
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 4,
+      "cache_w": 6561,
+      "cache_r": 0,
+      "out": 601,
+      "searches": 0,
+      "usd": 0.02242
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 1098,
+      "cache_r": 6561,
+      "out": 12383,
+      "searches": 0,
+      "usd": 0.12724
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 13359,
+      "cache_r": 7659,
+      "out": 754,
+      "searches": 0,
+      "usd": 0.04171
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 989,
+      "cache_r": 21018,
+      "out": 230,
+      "searches": 0,
+      "usd": 0.00688
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 544,
+      "cache_r": 22007,
+      "out": 698,
+      "searches": 0,
+      "usd": 0.01054
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 2304,
+      "cache_r": 22551,
+      "out": 766,
+      "searches": 0,
+      "usd": 0.01568
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 1057,
+      "cache_r": 24855,
+      "out": 591,
+      "searches": 0,
+      "usd": 0.01104
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 1441,
+      "cache_r": 25912,
+      "out": 602,
+      "searches": 0,
+      "usd": 0.01222
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 1945,
+      "cache_r": 27353,
+      "out": 652,
+      "searches": 0,
+      "usd": 0.01412
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 2750,
+      "cache_r": 29298,
+      "out": 1632,
+      "searches": 0,
+      "usd": 0.02613
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 2120,
+      "cache_r": 32048,
+      "out": 1100,
+      "searches": 0,
+      "usd": 0.01951
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 2325,
+      "cache_r": 34168,
+      "out": 5804,
+      "searches": 0,
+      "usd": 0.06727
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 5844,
+      "cache_r": 36493,
+      "out": 829,
+      "searches": 0,
+      "usd": 0.02655
+    },
+    {
+      "stage": "research",
+      "model": "claude-sonnet-5-5",
+      "in": 2,
+      "cache_w": 1196,
+      "cache_r": 42337,
+      "out": 402,
+      "searches": 0,
+      "usd": 0.01125
+    },
+    {
+      "stage": "write",
+      "model": "claude-opus-5-5",
+      "in": 15645,
+      "cache_w": 13145,
+      "cache_r": 0,
+      "out": 9478,
+      "searches": 0,
+      "usd": 0.31786
+    },
+    {
+      "stage": "referee",
+      "model": "claude-sonnet-5-5",
+      "in": 28534,
+      "cache_w": 0,
+      "cache_r": 0,
+      "out": 13266,
+      "searches": 0,
+      "usd": 0.18973
+    },
+    {
+      "stage": "write",
+      "model": "claude-opus-5-5",
+      "in": 10594,
+      "cache_w": 0,
+      "cache_r": 13145,
+      "out": 9444,
+      "searches": 0,
+      "usd": 0.23388
+    },
+    {
+      "stage": "referee",
+      "model": "claude-sonnet-5-5",
+      "in": 29012,
+      "cache_w": 0,
+      "cache_r": 0,
+      "out": 10681,
+      "searches": 0,
+      "usd": 0.16483
+    }
+  ]
+}

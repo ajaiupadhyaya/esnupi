@@ -1,0 +1,181 @@
+{
+  "proposals": [
+    {
+      "slug": "repo-price-not-quantity",
+      "title": "Does repo price, not haircut, absorb funding stress?",
+      "question": "Since mid-2021, how many basis points does SOFR minus IORB rise per $100bn fall in bank reserves or rise in the Treasury General Account (TGA)? Is that slope steeper when the Fed's overnight reverse repo (ON RRP) facility is near empty?",
+      "claim": "Yes if the slope is positive and the 95% interval for the low-RRP regime excludes the high-RRP slope. No if the two intervals overlap. That would mean the repo rate is not the margin that moves, which fits the Fed note's finding that haircuts barely move.",
+      "inspired_by": [
+        {
+          "title": "FEDS Note: The Surprising Stability of Hedge Fund Repo Haircuts",
+          "url": "https://www.federalreserve.gov/econres/notes/feds-notes/the-surprising-stability-of-hedge-fund-repo-haircuts-20261125.html"
+        },
+        {
+          "title": "Recent Quant Links from Quantocracy as of 11/19/2026 (When the market has no choice)",
+          "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11192026/"
+        }
+      ],
+      "data": [
+        {
+          "source": "FRED",
+          "series_or_endpoint": "SOFR, IORB, RRPONTSYD, WRESBAL, WTREGEN",
+          "why": "Daily repo rate, administered rate, RRP take-up, weekly reserves and TGA balance."
+        },
+        {
+          "source": "U.S. Treasury fiscal data",
+          "series_or_endpoint": "Daily Treasury Statement, TGA closing balance",
+          "why": "Daily TGA, to avoid the weekly FRED series if needed."
+        }
+      ],
+      "method": "Regress the daily SOFR−IORB spread on the TGA change and reserve level. Add a threshold interaction on RRP balance (for example below $200bn) and dummies for month-end, quarter-end and settlement days. Use Newey-West standard errors and a block bootstrap on the threshold, and check a pre/post split around the end of quantitative tightening.",
+      "will_not_show": "It does not measure haircuts or who borrows, since there is no transaction-level data, and it cannot separate dealer balance-sheet limits from reserve scarcity.",
+      "feasibility": 4,
+      "signal_to_recruiters": 5,
+      "risk": "Only about 5 years of post-IORB data, so the low-RRP regime has few independent episodes and the threshold may be weakly identified."
+    },
+    {
+      "slug": "correlation-acceleration-oos",
+      "title": "Does rising sector correlation improve volatility forecasts out of sample?",
+      "question": "Does the 20-day change in average pairwise correlation among the nine original SPDR sector ETFs improve out-of-sample forecasts of 21-day-ahead SPY realized volatility, relative to a HAR-RV benchmark?",
+      "claim": "Yes if adding the correlation-change term lowers out-of-sample QLIKE loss and a Diebold-Mariano test rejects equal accuracy at 5%. No otherwise. The 'correlation acceleration' stress signal is then redundant with lagged volatility.",
+      "inspired_by": [
+        {
+          "title": "Recent Quant Links from Quantocracy as of 11/08/2026 (Correlation Acceleration, Quantpedia)",
+          "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11082026/"
+        }
+      ],
+      "data": [
+        {
+          "source": "Yahoo Finance (yfinance)",
+          "series_or_endpoint": "SPY and XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY daily adjusted closes, 1999–2026",
+          "why": "Realized volatility and rolling pairwise correlations from daily returns."
+        }
+      ],
+      "method": "Fit HAR-RV (daily, weekly and monthly lags) and HAR plus the correlation level and its 20-day change. Use an expanding window with re-estimation, and score with QLIKE and MSE. Test with Diebold-Mariano (HAC) and report results with and without 2008 and 2020.",
+      "will_not_show": "It does not show a tradeable edge or any forecast of direction, only whether the signal adds volatility information.",
+      "feasibility": 5,
+      "signal_to_recruiters": 4,
+      "risk": "Correlation is a mechanical function of market volatility, so the increment is likely about zero. That is a valid null but a less exciting one."
+    },
+    {
+      "slug": "ai-productivity-real-yields",
+      "title": "Do AI-news days move real yields the way theory says?",
+      "question": "Is the daily change in the 10-year TIPS yield positively related to the return on an AI-exposed equity basket relative to the market since 2023, and is that relation larger than before 2023 or in placebo baskets?",
+      "claim": "Yes if the post-2023 beta of the 10-year real yield on the AI-minus-market return is positive and the bootstrap interval excludes zero and the placebo betas. No otherwise. That would mean markets are not pricing AI as a productivity shock to the natural rate on a daily horizon.",
+      "inspired_by": [
+        {
+          "title": "FEDS Note: When productivity booms, do interest rates rise?",
+          "url": "https://www.federalreserve.gov/econres/notes/feds-notes/when-productivity-booms-do-interest-rates-rise-20261120.html"
+        }
+      ],
+      "data": [
+        {
+          "source": "FRED",
+          "series_or_endpoint": "DFII10, DGS10, T10YIE",
+          "why": "Real yield, nominal yield and breakeven to separate real-rate moves from inflation moves."
+        },
+        {
+          "source": "Yahoo Finance (yfinance)",
+          "series_or_endpoint": "NVDA, MSFT, AVGO and similar large-cap AI names against SPY and an equal-weight non-tech basket",
+          "why": "AI-exposed minus market return, plus placebo baskets."
+        }
+      ],
+      "method": "Regress daily ΔDFII10 on the AI-minus-market return, controlling for the market return and ΔT10YIE. Allow a 2023 structural break and use HAC standard errors. Run a placebo using random same-size baskets of large-cap stocks, and a leave-one-stock-out check.",
+      "will_not_show": "It does not show that AI raises productivity or that the neutral rate has moved, only whether the daily co-movement has the predicted sign.",
+      "feasibility": 4,
+      "signal_to_recruiters": 4,
+      "risk": "The AI basket is confounded with growth and duration exposure and with equity-bond correlation regimes, so a positive beta may not be about productivity."
+    },
+    {
+      "slug": "oil-breakeven-passthrough-2026",
+      "title": "Did the 2026 oil shock pass through to breakevens less than past shocks?",
+      "question": "Is the beta of 5-year breakeven inflation changes on WTI changes during the 2026 Middle East supply shock lower than in 2008, 2011, 2022 and calm periods?",
+      "claim": "Yes if the 2026 beta's 95% interval lies below the 2022 beta's interval. No if the intervals overlap. That would not support the New York Fed's argument that US supply dampened the shock's effect.",
+      "inspired_by": [
+        {
+          "title": "Liberty Street Economics: The U.S. Oil Sector's Role in Restraining Prices",
+          "url": "https://libertystreeteconomics.newyorkfed.org/2026/11/the-u-s-oil-sectors-role-in-restraining-prices/"
+        },
+        {
+          "title": "FEDS Note: Europe's Natural Gas Outlook for the Upcoming Winter 2026/2027",
+          "url": "https://www.federalreserve.gov/econres/notes/feds-notes/europes-natural-gas-outlook-for-the-upcoming-winter-2026-2027-20261120.html"
+        }
+      ],
+      "data": [
+        {
+          "source": "FRED",
+          "series_or_endpoint": "DCOILWTICO, DCOILBRENTEU, T5YIE, T5YIFR",
+          "why": "Daily oil prices and market-implied inflation expectations."
+        }
+      ],
+      "method": "Regress weekly changes in T5YIE on weekly log oil returns in each episode window. Use HAC standard errors and a pairwise bootstrap for the difference in betas, and control for equity returns and the dollar index (DTWEXBGS). Check robustness to window choice by moving the shock start date by ±4 weeks.",
+      "will_not_show": "It does not identify the cause of any difference, since US supply, Fed credibility and the size of the shock are all confounded.",
+      "feasibility": 4,
+      "signal_to_recruiters": 3,
+      "risk": "The 2026 window is short, so the interval may be too wide to separate it from past episodes. Breakevens also carry TIPS liquidity noise."
+    },
+    {
+      "slug": "factor-decay-power",
+      "title": "Can we detect factor decay with the data we have?",
+      "question": "For the published Ken French factors, what share of the decline in mean return after publication is distinguishable from zero. How many more years of data are needed to detect a 50% decay at 80% power?",
+      "claim": "Yes, detectable, if the pooled post-publication return is below the in-sample return with a 95% bootstrap interval excluding zero, and the power analysis gives under 10 more years. No if the pooled interval includes zero or the required sample is longer.",
+      "inspired_by": [
+        {
+          "title": "Recent Quant Links from Quantocracy as of 11/09/2026 (RSI(2) pullback, 84% claimed, 80.7% measured)",
+          "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11092026/"
+        },
+        {
+          "title": "Recent Quant Links from Quantocracy as of 11/15/2026 (The Capacity of Equity Anomalies)",
+          "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11152026/"
+        }
+      ],
+      "data": [
+        {
+          "source": "Kenneth French Data Library",
+          "series_or_endpoint": "Fama-French 5 factors, Momentum, ST and LT Reversal, monthly through 2026",
+          "why": "Factors with known publication years, with about 15 or more years of post-publication data for most."
+        }
+      ],
+      "method": "Split each factor at its publication year, estimate the in-sample and post-publication means with a stationary bootstrap, and pool the decay ratio with a random-effects model. Run a Monte Carlo power analysis using each factor's own volatility.",
+      "will_not_show": "It does not separate publication-driven arbitrage from data mining or from regime change, and it does not account for trading costs.",
+      "feasibility": 5,
+      "signal_to_recruiters": 4,
+      "risk": "A small set of factors with arbitrary publication dates. The pooled result may be dominated by one or two, and the power analysis may simply say 'no, not detectable'."
+    }
+  ],
+  "pick": "repo-price-not-quantity",
+  "why_pick": "It is the most novel, it uses current data that includes the post-QT regime, and it tests a real microstructure claim about price versus quantity adjustment using only FRED and Treasury data.",
+  "picked": {
+    "slug": "repo-price-not-quantity",
+    "title": "Does repo price, not haircut, absorb funding stress?",
+    "question": "Since mid-2021, how many basis points does SOFR minus IORB rise per $100bn fall in bank reserves or rise in the Treasury General Account (TGA)? Is that slope steeper when the Fed's overnight reverse repo (ON RRP) facility is near empty?",
+    "claim": "Yes if the slope is positive and the 95% interval for the low-RRP regime excludes the high-RRP slope. No if the two intervals overlap. That would mean the repo rate is not the margin that moves, which fits the Fed note's finding that haircuts barely move.",
+    "inspired_by": [
+      {
+        "title": "FEDS Note: The Surprising Stability of Hedge Fund Repo Haircuts",
+        "url": "https://www.federalreserve.gov/econres/notes/feds-notes/the-surprising-stability-of-hedge-fund-repo-haircuts-20261125.html"
+      },
+      {
+        "title": "Recent Quant Links from Quantocracy as of 11/19/2026 (When the market has no choice)",
+        "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-11192026/"
+      }
+    ],
+    "data": [
+      {
+        "source": "FRED",
+        "series_or_endpoint": "SOFR, IORB, RRPONTSYD, WRESBAL, WTREGEN",
+        "why": "Daily repo rate, administered rate, RRP take-up, weekly reserves and TGA balance."
+      },
+      {
+        "source": "U.S. Treasury fiscal data",
+        "series_or_endpoint": "Daily Treasury Statement, TGA closing balance",
+        "why": "Daily TGA, to avoid the weekly FRED series if needed."
+      }
+    ],
+    "method": "Regress the daily SOFR−IORB spread on the TGA change and reserve level. Add a threshold interaction on RRP balance (for example below $200bn) and dummies for month-end, quarter-end and settlement days. Use Newey-West standard errors and a block bootstrap on the threshold, and check a pre/post split around the end of quantitative tightening.",
+    "will_not_show": "It does not measure haircuts or who borrows, since there is no transaction-level data, and it cannot separate dealer balance-sheet limits from reserve scarcity.",
+    "feasibility": 4,
+    "signal_to_recruiters": 5,
+    "risk": "Only about 5 years of post-IORB data, so the low-RRP regime has few independent episodes and the threshold may be weakly identified."
+  }
+}

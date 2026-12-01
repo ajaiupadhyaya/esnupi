@@ -1,0 +1,12 @@
+s=open("analysis.py").read()
+exec(s.split("# ---------------- primary")[0])
+print(R["tga_weekly_vs_dts_corr"], daily.tga.notna().sum(), len(daily))
+dd = daily.copy()
+dd["wkend"] = dd.index.to_series().apply(lambda t: t + pd.offsets.Week(weekday=2) if t.weekday() != 2 else t)
+dd["res"]=dd.wkend.map(wk.res); dd["tga100"]=dd.tga/100
+dd=dd.dropna(subset=["res","tga100","spread"]); print(len(dd))
+dd["L"]=(dd.rrp<THR).astype(int)
+print(dd[["me","qe","ye","mid","L"]].sum()); print(np.linalg.matrix_rank(dd[["me","qe","ye","mid","L"]].assign(c=1).values))
+print(dd[dd.ye==1].index.tolist())
+print(dd.groupby("L")[["me","qe","ye","mid"]].sum())
+print(daily.loc["2025-12-29":"2026-01-03",["sofr","iorb","spread","rrp","tga","me","qe","ye"]])

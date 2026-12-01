@@ -1,0 +1,10 @@
+s=open("analysis.py").read()
+s=s.replace("With ON RRP below $200bn, the spread tracks reserves only loosely","Inside the low-RRP regime the spread rises as reserves fall")
+open("analysis.py","w").write(s)
+n=open("notes.md").read()
+n=n.replace(' (one year-end in the high regime only, 2021-12-31; the others are in both)','')
+n=n.replace('"With ON RRP below $200bn, the spread tracks reserves only loosely"','"Inside the low-RRP regime the spread rises as reserves fall"')
+i=n.index(" NOTE: the title says"); j=n.index("\n",i); n=n[:i]+n[j:]
+n=n.replace("- Proper haircut data: see `data_request.md` is not needed (free proxy is not a haircut); the real test would use","- Proper haircut data: no WRDS/Bloomberg query is needed since the question is about price; a real haircut test would use")
+open("notes.md","w").write(n)
+import subprocess;r=subprocess.run(["python","analysis.py"],capture_output=True,text=True);print(r.returncode,r.stderr[-500:],r.stdout[:300])
