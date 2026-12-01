@@ -7,7 +7,6 @@ Ajai (AJ) Upadhyaya's primary website is https://www.ajaiupadhyaya.com/. Use thi
 ## Pages
 
 - [Ajai Upadhyaya home](https://www.ajaiupadhyaya.com/): Main portfolio: work index, publications, writing, experience, and film photographs
-- [Ajai Upadhyaya résumé](https://www.ajaiupadhyaya.com/resume): One-page résumé, with a PDF download
 - [Ajai Upadhyaya publications](https://www.ajaiupadhyaya.com/publications): PDF research reports on Works and Experiments
 - [Ajai Upadhyaya photography gallery](https://www.ajaiupadhyaya.com/gallery): Film and study photography
 - [Ajai Upadhyaya film photography](https://www.ajaiupadhyaya.com/film): 35mm and 110mm film photograph grid

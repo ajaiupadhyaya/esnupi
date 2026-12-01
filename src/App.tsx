@@ -2,16 +2,11 @@ import { Analytics } from "@vercel/analytics/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
 import { RouteTransitionProvider } from "@/components/layout/RouteTransition";
-import { ResumeOverlayHost } from "@/components/resume/ResumeOverlayHost";
-import { isResumeNavState } from "@/lib/resume";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import Home from "@/pages/Home";
 import NotFound from "@/pages/NotFound";
-// Eager: the sheet is already in the entry bundle via ResumeOverlayHost, and a lazy chunk
-// would flash the dark fallback before a pasted /resume link paints.
-import Resume from "@/pages/Resume";
 import { lazy, Suspense } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 /* Lazy so the desktop (and the p5, hydra, xterm and Supabase code it pulls in) stays off the
    home page. Safe only because no CSS in its chunk @imports a remote stylesheet; see siteFonts.ts. */
@@ -28,16 +23,11 @@ function RouteFallback() {
 }
 
 export default function App() {
-  const location = useLocation();
-  /* /resume opened from the home page keeps the home page mounted underneath the sheet. */
-  const background =
-    location.pathname === "/resume" && isResumeNavState(location.state) ? location.state.backgroundLocation : null;
-
   return (
     <ErrorBoundary>
       <div>
         <RouteTransitionProvider>
-          <Routes location={background ?? location}>
+          <Routes>
             <Route element={<SiteLayout />}>
               <Route path="/" element={<Home />} />
               {/* The Mac desktop sim lives here now; "/" is the plain home page. */}
@@ -92,8 +82,6 @@ export default function App() {
                   </Suspense>
                 )}
               />
-              {/* The résumé as a page. Opened from the home page it's an overlay (see ResumeOverlayHost). */}
-              <Route path="/resume" element={<Resume />} />
               {/* BASIS, the research notes: issue list and one issue per slug. */}
               {["/basis", "/basis/:slug"].map((path) => (
                 <Route
@@ -110,7 +98,6 @@ export default function App() {
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
-          <ResumeOverlayHost />
         </RouteTransitionProvider>
         <Analytics />
       </div>
