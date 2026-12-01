@@ -1,5 +1,5 @@
 import {
-  SITE_BRAND,
+  SITE_OWNER_DISPLAY_NAME,
   SITE_OWNER_DOMAIN,
   SITE_OWNER_FULL_NAME,
   SITE_OWNER_GITHUB,
@@ -47,7 +47,7 @@ export function resolveSeoMeta(pathname: string): SeoMeta & { canonicalUrl: stri
 
   if (normalized === "/basis" || normalized.startsWith("/basis/")) {
     return {
-      title: `BASIS — Research Notes | ${SITE_OWNER_FULL_NAME}`,
+      title: `BASIS — Research Notes | ${SITE_OWNER_DISPLAY_NAME}`,
       description: `BASIS is a set of research notes by ${SITE_OWNER_FULL_NAME}: models, experiments, and what the numbers said.`,
       canonicalPath: normalized,
       ogType: "website",
@@ -57,7 +57,7 @@ export function resolveSeoMeta(pathname: string): SeoMeta & { canonicalUrl: stri
 
   if (normalized === "/publications") {
     return {
-      title: `${SITE_OWNER_FULL_NAME} — Publications | ${SITE_BRAND}`,
+      title: `${SITE_OWNER_DISPLAY_NAME} — Publications`,
       description: `Research reports by ${SITE_OWNER_FULL_NAME}: AI delegation, prediction markets, private credit, GPU depreciation, computer vision, machine learning, and option pricing. Read in the browser or download the PDF.`,
       canonicalPath: "/publications",
       ogType: "website",
@@ -67,7 +67,7 @@ export function resolveSeoMeta(pathname: string): SeoMeta & { canonicalUrl: stri
 
   if (normalized === "/gallery") {
     return {
-      title: `${SITE_OWNER_FULL_NAME} — Photography Gallery | ${SITE_BRAND}`,
+      title: `${SITE_OWNER_FULL_NAME} — Photography Gallery`,
       description: `Film and study photography by ${SITE_OWNER_FULL_NAME}. Gallery of images and sequences from ${SITE_OWNER_FULL_NAME}'s portfolio.`,
       canonicalPath: "/gallery",
       ogType: "website",
@@ -77,7 +77,7 @@ export function resolveSeoMeta(pathname: string): SeoMeta & { canonicalUrl: stri
 
   if (normalized === "/resume") {
     return {
-      title: `${SITE_OWNER_FULL_NAME} — Résumé | ${SITE_BRAND}`,
+      title: `${SITE_OWNER_DISPLAY_NAME} — Résumé`,
       description: `The one-page résumé of ${SITE_OWNER_FULL_NAME}: financial engineering at VCU, research, internships, and skills. View it or download the PDF.`,
       canonicalPath: "/resume",
       ogType: "profile",
@@ -87,7 +87,7 @@ export function resolveSeoMeta(pathname: string): SeoMeta & { canonicalUrl: stri
 
   if (normalized === "/film") {
     return {
-      title: `${SITE_OWNER_FULL_NAME} — Film Photography | ${SITE_BRAND}`,
+      title: `${SITE_OWNER_FULL_NAME} — Film Photography`,
       description: `35mm and 110mm film photographs by ${SITE_OWNER_FULL_NAME}. New York, Richmond, California, and Charlottesville, scanned and catalogued on ajaiupadhyaya.com.`,
       canonicalPath: "/film",
       ogType: "website",
@@ -97,7 +97,7 @@ export function resolveSeoMeta(pathname: string): SeoMeta & { canonicalUrl: stri
 
   if (normalized === "/photolab") {
     return {
-      title: `literaturevendingmachine photolab — Film Developing & Scanning | ${SITE_BRAND}`,
+      title: `literaturevendingmachine photolab — Film Developing & Scanning`,
       description:
         "C-41, black & white, and ECN-2 film developing and scanning, hand-processed in Richmond & Midlothian, Virginia. Mail-in orders welcome nationwide.",
       canonicalPath: "/photolab",
@@ -108,7 +108,7 @@ export function resolveSeoMeta(pathname: string): SeoMeta & { canonicalUrl: stri
 
   if (normalized === "/feltmoon") {
     return {
-      title: `${SITE_OWNER_FULL_NAME} — Felt Moon | ${SITE_BRAND}`,
+      title: `${SITE_OWNER_FULL_NAME} — Felt Moon`,
       description: `Interactive felt room and horizontal scroll experience by ${SITE_OWNER_FULL_NAME}. Part of the ${SITE_OWNER_FULL_NAME} portfolio.`,
       canonicalPath: "/feltmoon",
       ogType: "website",
@@ -117,8 +117,8 @@ export function resolveSeoMeta(pathname: string): SeoMeta & { canonicalUrl: stri
   }
 
   return {
-    title: `${SITE_OWNER_FULL_NAME} — Official Portfolio | ${SITE_BRAND}`,
-    description: `${SITE_OWNER_FULL_NAME}: finance and quantitative work, film photography, and writing. Richmond, VA.`,
+    title: `${SITE_OWNER_DISPLAY_NAME} — Financial Engineering & Research`,
+    description: `${SITE_OWNER_DISPLAY_NAME}: financial engineering at VCU (class of 2027), quantitative research, software, and film photography. Richmond, VA.`,
     canonicalPath: "/",
     ogType: "profile",
     canonicalUrl: canonicalUrl("/"),

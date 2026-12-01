@@ -2,9 +2,15 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { resolveSeoMeta, SITE_OG_IMAGE } from "@/lib/seoMeta";
 import { buildStructuredDataGraph } from "@/lib/structuredData";
-import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
+import {
+  SITE_OWNER_DISPLAY_NAME,
+  SITE_OWNER_DOMAIN,
+  SITE_OWNER_FULL_NAME,
+  SITE_OWNER_SHORT_NAME,
+} from "@/lib/siteIdentity";
 
 const JSON_LD_ID = "site-json-ld";
+const ARTICLE_JSON_LD_ID = "article-json-ld";
 const INDEX_ROBOTS = "index, follow, max-image-preview:large";
 const NOINDEX_ROBOTS = "noindex, follow";
 
@@ -100,4 +106,84 @@ export function useNoIndex() {
     document.querySelector('meta[property="og:url"]')?.remove();
     document.title = `Not found | ${SITE_OWNER_FULL_NAME}`;
   }, [pathname]);
+}
+
+export type ArticleSeo = {
+  /** Site path, e.g. "/basis/011-who-remembers-the-data". */
+  path: string;
+  /** Full document title. */
+  title: string;
+  /** The article's own title, for the schema headline. */
+  headline: string;
+  description: string;
+  /** ISO date. */
+  datePublished: string;
+  /** Series the article belongs to, e.g. "BASIS". */
+  series: { name: string; path: string };
+};
+
+/**
+ * Gives one article page its own title, description and Article JSON-LD with
+ * AJ as the author, instead of the section-wide meta from SiteSeoHead. Same
+ * ordering trick as useNoIndex: this effect runs after SiteSeoHead's on each
+ * navigation, so it overrides it. Changes nothing on the page itself.
+ */
+export function useArticleSeo(article: ArticleSeo | null) {
+  const path = article?.path;
+  const title = article?.title;
+  const headline = article?.headline;
+  const description = article?.description;
+  const datePublished = article?.datePublished;
+  const seriesName = article?.series.name;
+  const seriesPath = article?.series.path;
+
+  useEffect(() => {
+    if (!path || !title || !headline || !description || !datePublished) return;
+    const base = SITE_OWNER_DOMAIN.replace(/\/$/, "");
+    const url = `${base}${path}`;
+
+    document.title = title;
+    upsertMeta("description", description);
+    upsertMeta("application-name", title);
+    upsertMeta("og:title", title, "property");
+    upsertMeta("og:description", description, "property");
+    upsertMeta("og:type", "article", "property");
+    upsertMeta("twitter:title", title);
+    upsertMeta("twitter:description", description);
+
+    let el = document.getElementById(ARTICLE_JSON_LD_ID) as HTMLScriptElement | null;
+    if (!el) {
+      el = document.createElement("script");
+      el.id = ARTICLE_JSON_LD_ID;
+      el.type = "application/ld+json";
+      document.head.appendChild(el);
+    }
+    el.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "@id": `${url}#article`,
+      headline,
+      description,
+      url,
+      mainEntityOfPage: url,
+      datePublished,
+      inLanguage: "en-US",
+      image: SITE_OG_IMAGE,
+      author: {
+        "@type": "Person",
+        "@id": `${SITE_OWNER_DOMAIN}#person`,
+        name: SITE_OWNER_FULL_NAME,
+        alternateName: [SITE_OWNER_SHORT_NAME, SITE_OWNER_DISPLAY_NAME],
+        url: SITE_OWNER_DOMAIN,
+      },
+      publisher: { "@id": `${SITE_OWNER_DOMAIN}#person` },
+      isPartOf: seriesName && seriesPath
+        ? { "@type": "Periodical", name: seriesName, url: `${base}${seriesPath}` }
+        : undefined,
+    });
+
+    return () => {
+      document.getElementById(ARTICLE_JSON_LD_ID)?.remove();
+    };
+  }, [path, title, headline, description, datePublished, seriesName, seriesPath]);
 }

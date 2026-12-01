@@ -9,7 +9,8 @@ export const SITE_OWNER_GITHUB = "https://github.com/ajaiupadhyaya";
 export const SITE_OWNER_LINKEDIN = "https://www.linkedin.com/in/ajai-u/";
 export const SITE_OWNER_SUBSTACK = "https://ajaiupadhyaya.substack.com/";
 
-export const SITE_BRAND = "esnupi";
-export const SITE_TITLE = `${SITE_BRAND} — ${SITE_OWNER_FULL_NAME}`;
-export const SITE_DESCRIPTION = `Portfolio site for ${SITE_OWNER_FULL_NAME}`;
+/** The name AJ goes by on the site and on LinkedIn; Google needs it tied to the full name. */
+export const SITE_OWNER_SHORT_NAME = "AJ Upadhyaya";
+/** Both forms in one string, for titles: matches searches for either name. */
+export const SITE_OWNER_DISPLAY_NAME = "Ajai (AJ) Upadhyaya";
 

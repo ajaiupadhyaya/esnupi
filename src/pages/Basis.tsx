@@ -2,7 +2,8 @@ import { useCallback, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useRouteTransition } from "@/components/layout/RouteTransition";
 import { BASIS_ISSUES, formatIssueDate, formatIssueNumber, type BasisIssue } from "@/lib/basisIssues";
-import { SITE_OWNER_SUBSTACK } from "@/lib/siteIdentity";
+import { useArticleSeo } from "@/components/seo/SiteSeoHead";
+import { SITE_OWNER_DISPLAY_NAME, SITE_OWNER_FULL_NAME, SITE_OWNER_SUBSTACK } from "@/lib/siteIdentity";
 import NotFound from "@/pages/NotFound";
 import "./basis.css";
 
@@ -134,6 +135,20 @@ export default function Basis() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slug]);
+
+  useArticleSeo(
+    issue
+      ? {
+          path: `/basis/${issue.slug}`,
+          title: `${formatIssueNumber(issue.number)}: ${issue.title} | BASIS by ${SITE_OWNER_DISPLAY_NAME}`,
+          headline: issue.title,
+          description:
+            issue.dek ?? `BASIS ${formatIssueNumber(issue.number)}, a research note by ${SITE_OWNER_FULL_NAME}.`,
+          datePublished: issue.date,
+          series: { name: "BASIS", path: "/basis" },
+        }
+      : null,
+  );
 
   if (slug && !issue) return <NotFound />;
 
