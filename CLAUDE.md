@@ -43,16 +43,6 @@ Supabase schema lives in `supabase/*.sql` and must be applied manually in the SQ
 - Every animation has a `prefers-reduced-motion` fallback; keep it that way.
 - First-visit loading animation: `GaltonIntro` ("Fig. 0") is a full-screen overlay, portalled into `<body>`, in the panel blue. White hairlines string down the screen, then beads fall and stack into a real seeded `Binomial(n, ½)` sample (`n` up to 36 on wide screens, smaller on phones), so a bell curve builds itself. Then the beads shrink and the overlay fades to reveal the page, which it never changes. It plays once per session (`sessionStorage` key `ajh:galton-intro`). Reduced motion means it never mounts, and any wheel, key, pointer or touch input skips to the fade. Its `onDone` redraws the signature so the strokes aren't spent under the overlay. The overlay keeps catching clicks while it fades, so the click that skips it can't land on a link.
 
-### Résumé sheet (`/resume`)
-
-The home page's two "Resume PDF" links (blue panel nav, and under WRITING in the side column) open `/resume`. A white letter-size sheet grows out of the clicked link onto a blue field, and on close it shrinks back into that link.
-
-- **Swapping the résumé:** `uv run --with pymupdf --with pillow scripts/render-resume.py <pdf>`. It must be a single US Letter page. The script writes the download/print target `public/reports/ajai-upadhyaya-resume.pdf` (under `/reports/`, so it's outside the SPA rewrite) and the two page images `src/assets/resume/resume-{1275,2550}.webp` that the sheet displays.
-- **Over the home page it's an overlay, not a page.** The links navigate with `state: { backgroundLocation, origin }` (`ResumeNavState` in `src/lib/resume.ts`), and `App.tsx` renders `<Routes location={backgroundLocation}>` so `Home` stays mounted with its scroll intact. The links deliberately bypass `RouteTransition.goto`, which would play the CRT collapse.
-- **`ResumeOverlayHost` owns the sheet while it's over the home page**, so the exit animation plays however the sheet was closed: ✕ and Esc call `navigate(-1)`, and the browser's Back button does the same thing.
-- Landed on directly (a pasted link), `/resume` renders `src/pages/Resume.tsx` as a standalone page. ✕ then goes to `/` with `ResumeExitState`, and the host shrinks the sheet toward the panel link. It also sets the Galton intro's session key first, so the intro can't play over the closing sheet.
-- The motion is in `useSheetMotion.ts` (GSAP FLIP). Without a laid-out origin link (the side column is hidden at 900px and below) the sheet rises and fades instead. `prefers-reduced-motion` makes opening and closing instant.
-
 ### BASIS (`/basis`)
 
 The research notes. `src/pages/Basis.tsx` + `basis.css` (classes prefixed `bas-`), same plain rules as the home page. Each issue is an MDX file in `src/content/basis/` exporting `meta` (`number`, `title`, `date`, optional `dek`); `src/lib/basisIssues.ts` globs them (files starting with `_` are ignored, so `_template.mdx` never ships) and the issue renders at `/basis/<filename>`. MDX runs with `remark-gfm` so issues can use Markdown tables. `/basis` is bare like `/` and `/film`.
