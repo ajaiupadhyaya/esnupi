@@ -1,5 +1,5 @@
 {
-  "total_usd": 5.9914,
+  "total_usd": 6.1562,
   "runs": [
     {
       "run_id": "2026-11-07-1644",
@@ -94,6 +94,21 @@
         "scout": 0.0909
       },
       "calls": 1
+    },
+    {
+      "run_id": "2026-12-01-0444",
+      "finished": "2026-12-01T04:55:38+00:00",
+      "status": "ready",
+      "slug": "repo-price-not-quantity",
+      "pr": null,
+      "usd": 1.422,
+      "by_stage": {
+        "scout": 0.1032,
+        "research": 0.4126,
+        "write": 0.5517,
+        "referee": 0.3546
+      },
+      "calls": 19
     }
   ]
 }
