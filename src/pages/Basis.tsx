@@ -1,7 +1,8 @@
 import { useCallback, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useRouteTransition } from "@/components/layout/RouteTransition";
-import { BASIS_ISSUES, formatIssueDate, formatIssueNumber, type BasisIssue } from "@/lib/basisIssues";
+import { BASIS_ISSUES, basisArticleSeo, formatIssueDate, formatIssueNumber, type BasisIssue } from "@/lib/basisIssues";
+import { useArticleSeo } from "@/components/seo/SiteSeoHead";
 import { SITE_OWNER_SUBSTACK } from "@/lib/siteIdentity";
 import NotFound from "@/pages/NotFound";
 import "./basis.css";
@@ -134,6 +135,8 @@ export default function Basis() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slug]);
+
+  useArticleSeo(issue ? basisArticleSeo(issue) : null);
 
   if (slug && !issue) return <NotFound />;
 

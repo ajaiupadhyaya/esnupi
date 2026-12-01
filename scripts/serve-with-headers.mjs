@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Serves `dist/` the way Vercel will: same SPA rewrite, same response headers
- * from `vercel.json`. `vite preview` does neither, which means a broken CSP
+ * Serves `dist/` the way Vercel will: prerendered route files first, then the
+ * same SPA rewrite, same response headers from `vercel.json`. `vite preview` does neither, which means a broken CSP
  * would only ever show up in production — this is how you catch it locally.
  *
  *   npm run build && npm run preview:headers    # then open http://localhost:4174
@@ -74,6 +74,11 @@ createServer((req, res) => {
     res.writeHead(403);
     res.end("forbidden");
     return;
+  }
+  // Like Vercel, a directory with an index.html (a prerendered route, e.g.
+  // dist/basis/index.html for /basis and /basis/) is served before any rewrite.
+  if (existsSync(filePath) && statSync(filePath).isDirectory() && existsSync(join(filePath, "index.html"))) {
+    filePath = join(filePath, "index.html");
   }
   const isFile = existsSync(filePath) && statSync(filePath).isFile();
 

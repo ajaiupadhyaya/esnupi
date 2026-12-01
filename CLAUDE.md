@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 npm install        # install
 npm run dev        # Vite dev server
-npm run build      # tsc -b && vite build  (TypeScript project-references build, then Vite bundle)
+npm run build      # tsc -b && vite build && node scripts/prerender.mjs  (type-check, Vite bundle, per-route HTML)
 npm run preview    # serve dist/
 ```
 
@@ -93,6 +93,7 @@ The live wallpaper is `hydra-synth` (`HydraBackground.tsx`) with random or autho
 
 - **Fonts.** The home page uses system fonts only. Every other route uses the Google families in `src/lib/siteFonts.ts`, which `SiteLayout` injects as a non-blocking `<link>` when the route isn't `/`; if fonts.googleapis.com is blocked, the link removes itself and the fallback stacks stay. Don't add a Google Fonts `<link>` to `index.html` (it blocks the first paint of every page) or an `@import` to any CSS (see Routing).
 - **SEO.** One real `h1` per page. `index.html` has a crawler and no-JS fallback (an `h1` plus site links) *inside* `#root`, which React replaces on mount. `/desktop` and the `/basis` index have visually hidden `h1`s. Don't add hidden keyword lists, off-screen copy or a `keywords` meta tag: Google treats hidden keyword text as spam and ignores the meta tag. Titles, meta and JSON-LD come from `SiteSeoHead` and `index.html`.
+- **Prerender.** `npm run build` ends with `scripts/prerender.mjs`, which SSR-builds `src/entry-prerender.tsx` and writes `dist/<route>/index.html` for every `SITE_INDEXABLE_ROUTES` path and every BASIS issue (not `/desktop`). Each file has that route's title, meta, canonical and JSON-LD, taken from `resolveSeoMeta`, `buildStructuredDataGraph` and `basisArticleSeo`/`buildArticleJsonLd`, the same functions the client runs, plus the page's rendered markup, stripped to plain HTML, between the `<!--prerender:start/end-->` markers inside `#root`. The client still mounts with `createRoot`, not `hydrateRoot`, so it replaces that copy on its first render. The copy is visually hidden, so what visitors see before JS runs is exactly what they saw before (nothing can flash, and the Galton intro and GSAP still start the same way). It's the index.html fallback extended to the real page content, not keyword text. `dist/index.html` is the prerendered home page. The untouched shell is `dist/spa.html`, which the `vercel.json` rewrite serves for every path with no file of its own. A new indexable route needs an entry in `SITE_INDEXABLE_ROUTES` (and `public/sitemap.xml`). Code that runs during render must not touch `window`/`document` unguarded, or the prerender fails the build.
 
 ### MDX, photography, audio
 

@@ -25,6 +25,8 @@ export type ResumeSheetProps = {
 const TITLE = "Résumé — Ajai Upadhyaya";
 
 function measure(): SheetRect {
+  // The build-time prerender (no window) only needs the markup; any size will do.
+  if (typeof window === "undefined") return fitSheet(1280, 800);
   return fitSheet(window.innerWidth, window.innerHeight);
 }
 

@@ -1,4 +1,6 @@
 import type { ComponentType } from "react";
+import type { ArticleSeo } from "@/lib/articleSeo";
+import { SITE_OWNER_DISPLAY_NAME, SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
 
 /**
  * BASIS, the research notes. Each issue is one MDX file in
@@ -43,4 +45,20 @@ export function formatIssueDate(iso: string) {
   return Number.isNaN(d.getTime())
     ? iso
     : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+}
+
+/**
+ * The per-issue title, description and Article schema data for a BASIS issue.
+ * Used by the issue page at runtime (`useArticleSeo`) and by the build-time
+ * prerender (`src/entry-prerender.tsx`), so the two can't drift apart.
+ */
+export function basisArticleSeo(issue: BasisMeta & { slug: string }): ArticleSeo {
+  return {
+    path: `/basis/${issue.slug}`,
+    title: `${formatIssueNumber(issue.number)}: ${issue.title} | BASIS by ${SITE_OWNER_DISPLAY_NAME}`,
+    headline: issue.title,
+    description: issue.dek ?? `BASIS ${formatIssueNumber(issue.number)}, a research note by ${SITE_OWNER_FULL_NAME}.`,
+    datePublished: issue.date,
+    series: { name: "BASIS", path: "/basis" },
+  };
 }

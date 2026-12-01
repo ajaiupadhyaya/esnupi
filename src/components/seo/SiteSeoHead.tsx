@@ -2,9 +2,12 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { resolveSeoMeta, SITE_OG_IMAGE } from "@/lib/seoMeta";
 import { buildStructuredDataGraph } from "@/lib/structuredData";
+import { buildArticleJsonLd, type ArticleSeo } from "@/lib/articleSeo";
 import { SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
 
-const JSON_LD_ID = "site-json-ld";
+/* The prerendered HTML ships both scripts with these ids, so the client updates them in place. */
+export const JSON_LD_ID = "site-json-ld";
+export const ARTICLE_JSON_LD_ID = "article-json-ld";
 const INDEX_ROBOTS = "index, follow, max-image-preview:large";
 const NOINDEX_ROBOTS = "noindex, follow";
 
@@ -100,4 +103,45 @@ export function useNoIndex() {
     document.querySelector('meta[property="og:url"]')?.remove();
     document.title = `Not found | ${SITE_OWNER_FULL_NAME}`;
   }, [pathname]);
+}
+
+/**
+ * Gives one article page its own title, description and Article JSON-LD with
+ * AJ as the author, instead of the section-wide meta from SiteSeoHead. Same
+ * ordering trick as useNoIndex: this effect runs after SiteSeoHead's on each
+ * navigation, so it overrides it. Changes nothing on the page itself.
+ *
+ * The prerendered HTML for each article already carries these values (see
+ * `src/entry-prerender.tsx`), so on first load this rewrites them in place.
+ */
+export function useArticleSeo(article: ArticleSeo | null) {
+  // Keyed on the serialized article so a fresh object each render doesn't re-run the effect.
+  const key = article ? JSON.stringify(article) : null;
+
+  useEffect(() => {
+    if (!key) return;
+    const a = JSON.parse(key) as ArticleSeo;
+
+    document.title = a.title;
+    upsertMeta("description", a.description);
+    upsertMeta("application-name", a.title);
+    upsertMeta("og:title", a.title, "property");
+    upsertMeta("og:description", a.description, "property");
+    upsertMeta("og:type", "article", "property");
+    upsertMeta("twitter:title", a.title);
+    upsertMeta("twitter:description", a.description);
+
+    let el = document.getElementById(ARTICLE_JSON_LD_ID) as HTMLScriptElement | null;
+    if (!el) {
+      el = document.createElement("script");
+      el.id = ARTICLE_JSON_LD_ID;
+      el.type = "application/ld+json";
+      document.head.appendChild(el);
+    }
+    el.textContent = JSON.stringify(buildArticleJsonLd(a));
+
+    return () => {
+      document.getElementById(ARTICLE_JSON_LD_ID)?.remove();
+    };
+  }, [key]);
 }

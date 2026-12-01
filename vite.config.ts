@@ -7,7 +7,7 @@ import { defineConfig } from "vite";
 import type { PluginOption } from "vite";
 import { visualizer } from "rollup-plugin-visualizer";
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   envPrefix: ["VITE_", "NEXT_PUBLIC_"],
   // hydra-synth (via regl/streaming deps) references Node's `global`, which browsers don't define
   define: {
@@ -15,7 +15,9 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      output: {
+      // The prerender's SSR build (scripts/prerender.mjs) leaves node_modules external,
+      // and Rollup refuses a manual chunk whose entry is external.
+      output: isSsrBuild ? {} : {
         manualChunks: {
           // List the path the app imports: `react-dom/client` (not `react-dom`) is where the renderer lives.
           "vendor-react": ["react", "react-dom", "react-dom/client", "react-router-dom"],
@@ -73,4 +75,4 @@ export default defineConfig({
   optimizeDeps: {
     include: ["hydra-synth", "p5"],
   },
-});
+}));
