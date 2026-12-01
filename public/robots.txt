@@ -1,6 +1,32 @@
 User-agent: *
 Allow: /
 
+# AI training crawlers: opted out. The Vercel firewall also denies the ones
+# that identify themselves by user agent. Google-Extended and
+# Applebot-Extended are robots.txt-only tokens; they don't affect Google or
+# Apple search. AI search and answer bots (OAI-SearchBot, ChatGPT-User,
+# PerplexityBot, Claude-SearchBot, Claude-User) stay allowed above.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: FacebookBot
+User-agent: Amazonbot
+User-agent: cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: Diffbot
+User-agent: omgili
+User-agent: Timpibot
+User-agent: ImagesiftBot
+User-agent: AI2Bot
+User-agent: PanguBot
+User-agent: Webzio-Extended
+Disallow: /
+
 Sitemap: https://www.ajaiupadhyaya.com/sitemap.xml
 
 # Optional machine-readable site summary for AI crawlers
