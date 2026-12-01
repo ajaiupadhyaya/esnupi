@@ -34,7 +34,9 @@ try {
  await mkdir(join(root, 'scripts')); await mkdir(join(root, 'dist'));
  await writeFile(join(root, 'scripts/serve-with-headers.mjs'), await readFile('scripts/serve-with-headers.mjs'));
  await writeFile(join(root, 'vercel.json'), await readFile('vercel.json'));
- await writeFile(join(root, 'dist/index.html'), '<!doctype html><title>test</title>');
+ await writeFile(join(root, 'dist/index.html'), '<!doctype html><title>home</title>');
+ await writeFile(join(root, 'dist/spa.html'), '<!doctype html><title>test</title>');
+ await mkdir(join(root, 'dist/basis')); await writeFile(join(root, 'dist/basis/index.html'), '<!doctype html><title>basis</title>');
  await writeFile(join(root, 'secret.txt'), 'do not serve');
  await symlink(join(root, 'secret.txt'), join(root, 'dist/leak.txt'));
  const port = 45000 + Math.floor(Math.random() * 10000);
@@ -49,6 +51,10 @@ try {
  assert.equal(response.status, 200);
  assert.ok(response.headers.get('content-security-policy'));
  assert.ok((await response.text()).includes('<title>test</title>'));
+ // Prerendered routes win over the SPA rewrite, with or without the trailing slash.
+ for (const path of ['/basis', '/basis/']) assert.ok((await (await fetch(`${base}${path}`)).text()).includes('<title>basis</title>'));
+ assert.ok((await (await fetch(`${base}/`)).text()).includes('<title>home</title>'));
+ assert.ok((await (await fetch(`${base}/basis/no-such-issue`)).text()).includes('<title>test</title>'));
 } finally {
  if (server && server.exitCode === null) { server.kill(); await once(server, 'exit'); }
  await rm(root, {recursive:true, force:true});

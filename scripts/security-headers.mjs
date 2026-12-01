@@ -3,7 +3,9 @@
  * Single source of truth for `vercel.json`'s response headers.
  *
  * The Content-Security-Policy has to carry a sha256 hash for every inline
- * <script> in `index.html` (there is one: the JSON-LD block). Vercel reads
+ * <script> in `index.html` (there is one: the JSON-LD block). The prerendered
+ * route files carry their own JSON-LD, which CSP never checks: browsers don't
+ * execute `application/ld+json` blocks, so script-src doesn't apply to them. Vercel reads
  * `vercel.json` from the repo, *not* from the build output, so the hash cannot
  * be injected at build time — it has to be committed. That makes it easy for
  * the header and the HTML to drift apart silently, so:
@@ -170,8 +172,8 @@ function buildConfig(html) {
         ],
       },
       {
-        // index.html for every SPA route: never cache the shell, always carry
-        // the full security header set.
+        // Every HTML page (prerendered routes and the spa.html shell): never
+        // cache it, always carry the full security header set.
         source: APP_SHELL_ROUTE,
         headers: [
           { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
@@ -179,10 +181,13 @@ function buildConfig(html) {
         ],
       },
     ],
+    // Filesystem first: a prerendered route (dist/basis/index.html, …; see
+    // scripts/prerender.mjs) is served as is. Every other path gets the plain
+    // client shell, which renders the route (or the noindex not-found page).
     rewrites: [
       {
         source: `/((?!assets/|api/|reports/|${ROOT_FILES}).*)`,
-        destination: "/index.html",
+        destination: "/spa.html",
       },
     ],
   };

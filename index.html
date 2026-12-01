@@ -110,8 +110,9 @@
   </head>
   <body>
     <!-- Fallback for crawlers and no-JS visitors. React replaces #root's children on mount,
-         so visitors with JS never get a second h1 or a duplicate nav. -->
-    <div id="root">
+         so visitors with JS never get a second h1 or a duplicate nav. scripts/prerender.mjs
+         swaps what sits between the prerender markers for each route's rendered page. -->
+    <div id="root"><!--prerender:start-->
       <div class="seo-visually-hidden">
         <h1>Ajai Upadhyaya</h1>
         <p>Research, software and film photography.</p>
@@ -134,7 +135,7 @@
           </ul>
         </nav>
       </div>
-    </div>
+    <!--prerender:end--></div>
     <script type="module" src="/src/main.tsx"></script>
     <style>
       .seo-visually-hidden {
