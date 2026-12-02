@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 534 236" width="534" height="236" role="img">
+<rect width="534" height="236" fill="#fff"/>
+<text x="24" y="28" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000">TEXT</text>
+<text x="24" y="58" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#000">The unbelievably fast cat</text>
+<text x="24" y="94" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000">TOKENS</text>
+<rect x="24.0" y="104" width="59.6" height="40" fill="none" stroke="#000" stroke-width="1"/>
+<text x="53.8" y="130" text-anchor="middle" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#000">The</text>
+<line x1="53.8" y1="148" x2="53.8" y2="166" stroke="#160bff" stroke-width="1"/>
+<text x="53.8" y="188" text-anchor="middle" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="15" fill="#160bff">791</text>
+<rect x="93.6" y="104" width="59.6" height="40" fill="none" stroke="#000" stroke-width="1"/>
+<text x="123.4" y="130" text-anchor="middle" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#000">·un</text>
+<line x1="123.4" y1="148" x2="123.4" y2="166" stroke="#160bff" stroke-width="1"/>
+<text x="123.4" y="188" text-anchor="middle" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="15" fill="#160bff">653</text>
+<rect x="163.2" y="104" width="93.2" height="40" fill="none" stroke="#000" stroke-width="1"/>
+<text x="209.8" y="130" text-anchor="middle" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#000">believ</text>
+<line x1="209.8" y1="148" x2="209.8" y2="166" stroke="#160bff" stroke-width="1"/>
+<text x="209.8" y="188" text-anchor="middle" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="15" fill="#160bff">31847</text>
+<rect x="266.4" y="104" width="70.8" height="40" fill="none" stroke="#000" stroke-width="1"/>
+<text x="301.8" y="130" text-anchor="middle" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#000">ably</text>
+<line x1="301.8" y1="148" x2="301.8" y2="166" stroke="#160bff" stroke-width="1"/>
+<text x="301.8" y="188" text-anchor="middle" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="15" fill="#160bff">2915</text>
+<rect x="347.2" y="104" width="82.0" height="40" fill="none" stroke="#000" stroke-width="1"/>
+<text x="388.2" y="130" text-anchor="middle" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#000">·fast</text>
+<line x1="388.2" y1="148" x2="388.2" y2="166" stroke="#160bff" stroke-width="1"/>
+<text x="388.2" y="188" text-anchor="middle" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="15" fill="#160bff">5043</text>
+<rect x="439.2" y="104" width="70.8" height="40" fill="none" stroke="#000" stroke-width="1"/>
+<text x="474.6" y="130" text-anchor="middle" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="20" fill="#000">·cat</text>
+<line x1="474.6" y1="148" x2="474.6" y2="166" stroke="#160bff" stroke-width="1"/>
+<text x="474.6" y="188" text-anchor="middle" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="15" fill="#160bff">8415</text>
+<text x="24" y="172" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000">IDS</text>
+<text x="24" y="224" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676">· marks a space. The split and the IDs are illustrative; every tokenizer cuts differently.</text>
+</svg>
