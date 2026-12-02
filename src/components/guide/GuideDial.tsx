@@ -37,9 +37,10 @@ export function GuideDial({
           </label>
         ))}
       </div>
-      {level <= 2 ? (
-        <p className="bas-cap gd-dial__hint">Turn it up for the mechanics, the maths and the papers.</p>
-      ) : null}
+      {/* Always laid out, hidden at 3–4, so the stuck dial keeps one height and a level change can't cover the text. */}
+      <p className="bas-cap gd-dial__hint" aria-hidden={level > 2 ? true : undefined} data-off={level > 2 ? "" : undefined}>
+        Turn it up for the mechanics, the maths and the papers.
+      </p>
     </div>
   );
 }

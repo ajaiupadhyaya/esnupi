@@ -37,6 +37,25 @@ assert.equal(level.levelVisible({ from: 2, upTo: 3 }, 1), false);
 assert.equal(level.levelVisible({ from: 2, upTo: 3 }, 3), true);
 assert.equal(level.levelVisible({ from: 2, upTo: 3 }, 4), false);
 
+// Keeping the reader's place: which block to pin when the level changes.
+// Blocks are in document order; range null means shared (outside any <Level>).
+{
+  const blocks = [
+    { top: -500, range: null },      // shared heading, scrolled past
+    { top: 339, range: { from: 3 } }, // the paragraph being read, exists at 3 and 4
+    { top: 900, range: null },       // next shared heading, below the fold
+  ];
+  assert.equal(level.pickAnchor(blocks, 60, 768, 4), 1, "pins the in-view block that survives the change");
+  assert.equal(level.pickAnchor(blocks, 60, 768, 2), 2, "a block that disappears is skipped; falls back to the next shared block");
+  assert.equal(
+    level.pickAnchor([{ top: 100, range: { only: 3 } }, { top: 300, range: null }], 60, 768, 4),
+    1,
+    "skips an in-view block hidden at the next level",
+  );
+  assert.equal(level.pickAnchor([{ top: 10, range: null }, { top: 40, range: { only: 2 } }], 60, 768, 4), -1, "nothing at or below the dial");
+  assert.equal(level.pickAnchor([], 60, 768, 4), -1);
+}
+
 // Catalogue: order and related links.
 const e = (slug, part, order) => ({ slug, part, order });
 const input = [e("b", 2, 1), e("a", 1, 2), e("c", 1, 1), e("d", 1, 2)];

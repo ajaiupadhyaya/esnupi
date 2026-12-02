@@ -99,6 +99,10 @@
   color: #555;
 }
 
+.gd-dial__hint[data-off] {
+  visibility: hidden;
+}
+
 /* ── Entry body ────────────────────────────────────────────────────────── */
 /* The dial carries the rule above the body. */
 .gd-prose.bas-prose {

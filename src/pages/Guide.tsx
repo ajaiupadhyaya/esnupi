@@ -3,12 +3,12 @@ import { useParams } from "react-router-dom";
 import { BasisMasthead } from "@/components/basis/BasisMasthead";
 import { useInternalLink, type InternalLink } from "@/components/basis/useInternalLink";
 import { GuideDial } from "@/components/guide/GuideDial";
-import { GuideLevelContext, Level, WhatsNew } from "@/components/guide/GuideLevelContext";
+import { GuideLevelContext, Level, readLevelRange, WhatsNew } from "@/components/guide/GuideLevelContext";
 import { useGuideLevel } from "@/components/guide/useGuideLevel";
 import { useArticleSeo } from "@/components/seo/SiteSeoHead";
 import { formatIssueDate } from "@/lib/basisFormat";
 import { GUIDE_PARTS, resolveRelated } from "@/lib/guideCatalog";
-import type { GuideLevel } from "@/lib/guideLevel";
+import { pickAnchor, type GuideLevel, type LevelRange } from "@/lib/guideLevel";
 import { GUIDE_TOPICS, guideArticleSeo, guideTopicPath, type GuideTopic } from "@/lib/guideTopics";
 import NotFound from "@/pages/NotFound";
 import "katex/dist/katex.min.css";
@@ -76,24 +76,28 @@ function GuideEntry({ topic, go }: { topic: GuideTopic; go: InternalLink }) {
   const proseRef = useRef<HTMLDivElement>(null);
   const anchorRef = useRef<Anchor | null>(null);
 
-  /* Keep the reader's place: remember the first shared block (not inside a
-     <Level>) whose top is in view below the dial, then put it back at the same
-     height after the blocks around it change. Instant, so reduced motion needs
-     no fallback. */
+  /* Keep the reader's place: pick the first block in view that still exists
+     at the new level (see pickAnchor), then put it back at the same height
+     after the blocks around it change. Instant, so reduced motion needs no
+     fallback. <Level> wrappers are display: contents, so their children are
+     measured instead. */
   const changeLevel = (next: GuideLevel) => {
     if (next === level) return;
     const prose = proseRef.current;
     const floor = dialRef.current?.getBoundingClientRect().bottom ?? 0;
     anchorRef.current = null;
     if (prose) {
-      for (const el of Array.from(prose.children)) {
-        if (el.classList.contains("gd-level")) continue;
-        const box = el.getBoundingClientRect();
-        if (box.top >= floor) {
-          anchorRef.current = { el, top: box.top };
-          break;
+      const blocks: { el: Element; top: number; range: LevelRange | null }[] = [];
+      for (const child of Array.from(prose.children)) {
+        if (child instanceof HTMLElement && child.classList.contains("gd-level")) {
+          const range = readLevelRange(child);
+          for (const el of Array.from(child.children)) blocks.push({ el, top: el.getBoundingClientRect().top, range });
+        } else {
+          blocks.push({ el: child, top: child.getBoundingClientRect().top, range: null });
         }
       }
+      const i = pickAnchor(blocks, floor, window.innerHeight, next);
+      if (i >= 0) anchorRef.current = { el: blocks[i].el, top: blocks[i].top };
     }
     setLevel(next);
   };

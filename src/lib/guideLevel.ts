@@ -32,3 +32,20 @@ export function levelVisible(range: LevelRange, level: GuideLevel): boolean {
   if (range.upTo !== undefined && level > range.upTo) return false;
   return true;
 }
+
+/** A block of an entry as laid out now: its top edge, and its `<Level>` range (null if shared). */
+export type AnchorCandidate = { top: number; range: LevelRange | null };
+
+/**
+ * Which block to hold in place when the reader changes level, or -1 for none.
+ * First choice: the first block whose top is in view (between the dial's
+ * bottom edge `floor` and the viewport bottom) and that still exists at
+ * `next`. Otherwise the first shared block at or below the dial.
+ */
+export function pickAnchor(blocks: AnchorCandidate[], floor: number, viewportBottom: number, next: GuideLevel): number {
+  const inView = blocks.findIndex(
+    (b) => b.top >= floor && b.top < viewportBottom && (b.range === null || levelVisible(b.range, next)),
+  );
+  if (inView >= 0) return inView;
+  return blocks.findIndex((b) => b.range === null && b.top >= floor);
+}
