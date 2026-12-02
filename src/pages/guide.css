@@ -1,0 +1,158 @@
+/* ──────────────────────────────────────────────────────────────────────────
+ * BASIS Field Guide (/basis/guide). Builds on basis.css: same type, same
+ * hairlines, same blue. Classes are prefixed `gd-`. No cards, pills, shadows
+ * or slider thumbs: the dial is a row of labelled stops on a rule.
+ * ────────────────────────────────────────────────────────────────────────── */
+
+/* ── Index ─────────────────────────────────────────────────────────────── */
+.gd-intro {
+  margin-bottom: 48px;
+}
+
+.gd-intro__lede {
+  margin: 10px 0 12px;
+  color: var(--bas-blue);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.gd-intro p:last-child {
+  margin-bottom: 0;
+}
+
+.gd-part {
+  margin-top: 40px;
+}
+
+.gd-root .gd-part__title {
+  margin-bottom: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+/* ── The dial ──────────────────────────────────────────────────────────── */
+.gd-dial {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 0;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+  background: #fff;
+}
+
+.gd-dial__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+}
+
+.gd-root .gd-dial__label {
+  margin-right: 4px;
+  text-transform: uppercase;
+}
+
+.gd-dial__stop {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* The radio stays in the accessibility tree and takes focus; the label is what you see. */
+.gd-dial__stop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.gd-dial__num {
+  font-family: var(--bas-mono);
+  font-size: 12px;
+}
+
+.gd-dial__stop:hover {
+  color: var(--bas-blue);
+}
+
+.gd-dial__stop[data-on] {
+  border-bottom-color: var(--bas-blue);
+  color: var(--bas-blue);
+  font-weight: 700;
+}
+
+.gd-dial__stop:has(input:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.gd-root .gd-dial__hint {
+  margin-top: 6px;
+  color: #555;
+}
+
+/* ── Entry body ────────────────────────────────────────────────────────── */
+/* The dial carries the rule above the body. */
+.gd-prose.bas-prose {
+  border-top: 0;
+  padding-top: 12px;
+}
+
+/* <Level> blocks are invisible wrappers; their children flow as if unwrapped. */
+.gd-level {
+  display: contents;
+}
+
+.gd-new {
+  margin-top: 36px;
+  padding-top: 2px;
+  border-top: 1px solid #000;
+}
+
+.gd-new h2 {
+  color: var(--bas-blue);
+}
+
+.gd-prose img {
+  display: block;
+  margin: 22px 0;
+}
+
+/* KaTeX display maths scrolls inside the column instead of widening the page. */
+.gd-prose .katex-display {
+  margin: 18px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.gd-related {
+  margin: 40px 0 0;
+}
+
+.gd-related .bas-cap {
+  margin-right: 8px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .gd-dial__group {
+    gap: 4px 14px;
+  }
+
+  /* Phones: the stop numbers, plus the label of the current stop. */
+  .gd-dial__stop:not([data-on]) .gd-dial__text {
+    display: none;
+  }
+
+  .gd-root .gd-dial__label {
+    width: 100%;
+  }
+}
