@@ -56,4 +56,15 @@ assert.deepEqual(cat.GUIDE_PARTS.map((p) => p.title), [
   "Opening it up and breaking it",
 ]);
 
+// MDX: guide files get $$ maths through KaTeX, and a single $ stays text.
+// Same plugins and options as the guide instance in vite.config.ts.
+const { compile } = await import("@mdx-js/mdx");
+const { default: remarkGfm } = await import("remark-gfm");
+const { default: remarkMath } = await import("remark-math");
+const { default: rehypeKatex } = await import("rehype-katex");
+const guideOptions = { remarkPlugins: [remarkGfm, [remarkMath, { singleDollarTextMath: false }]], rehypePlugins: [rehypeKatex] };
+const compiled = String(await compile("It costs $5 and $10.\n\n$$\nx^2\n$$\n", guideOptions));
+assert.ok(compiled.includes("It costs $5 and $10."), "single $ stays text");
+assert.ok(compiled.includes("katex") && !compiled.includes("$$"), "$$ block renders through KaTeX");
+
 console.log("guide: all checks passed");

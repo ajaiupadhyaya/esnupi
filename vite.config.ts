@@ -2,10 +2,15 @@ import path from "node:path";
 import react from "@vitejs/plugin-react";
 import mdx from "@mdx-js/rollup";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import { imagetools } from "vite-imagetools";
 import { defineConfig } from "vite";
 import type { PluginOption } from "vite";
 import { visualizer } from "rollup-plugin-visualizer";
+
+/** BASIS Field Guide entries: the only MDX that gets maths. */
+const GUIDE_MDX = /\/src\/content\/guide\/[^/]+\.mdx$/;
 
 export default defineConfig(({ isSsrBuild }) => ({
   envPrefix: ["VITE_", "NEXT_PUBLIC_"],
@@ -34,7 +39,17 @@ export default defineConfig(({ isSsrBuild }) => ({
   },
   plugins: [
     // GFM adds tables, strikethrough and autolinks (BASIS issues use tables).
-    mdx({ remarkPlugins: [remarkGfm] }),
+    mdx({ remarkPlugins: [remarkGfm], exclude: GUIDE_MDX }),
+    // Field Guide entries also get maths. Scoped to the guide because issues 001 and
+    // 002 are full of literal "$" that a global remark-math would turn into equations;
+    // singleDollarTextMath: false keeps a stray "$5" in guide prose as text, so guide
+    // maths is always $$…$$. KaTeX renders at build time, so the browser only gets its
+    // CSS and fonts (imported by src/pages/Guide.tsx), and no vendor chunk is needed.
+    mdx({
+      include: GUIDE_MDX,
+      remarkPlugins: [remarkGfm, [remarkMath, { singleDollarTextMath: false }]],
+      rehypePlugins: [rehypeKatex],
+    }),
     // MDX must be handled only by @mdx-js/rollup — do not pass .mdx/.md through react-babel.
     react({ include: /\.(jsx|js|tsx|ts)$/ }),
     imagetools({
