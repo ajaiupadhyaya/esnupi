@@ -16,6 +16,7 @@ function body(html, path) {
 }
 
 const sitemap = read("public/sitemap.xml");
+const assets = readdirSync(new URL("../dist/assets/", import.meta.url));
 
 // The index.
 assert.ok(exists("dist/basis/guide/index.html"), "dist/basis/guide/index.html missing");
@@ -44,6 +45,10 @@ for (const slug of slugs) {
   assert.equal(checked.length, 1, `${path}: exactly one checked dial stop`);
   assert.ok(/\svalue="2"/.test(checked[0]), `${path}: dial prerenders at level 2`);
   assert.ok(sitemap.includes(`<loc>${SITE}${path}</loc>`), `${path}: missing from public/sitemap.xml`);
+  // The body is prerendered, not a loading fallback.
+  assert.ok(/<h2[^>]*>Sources<\/h2>/.test(copy), `${path}: prerendered copy is missing the entry body`);
+  // Each entry's body is its own chunk, so the index and other entries don't download it.
+  assert.ok(assets.some((f) => f.startsWith(`${slug}-`) && f.endsWith(".js")), `${path}: body is not in its own chunk`);
 }
 
 // The home page stays light: only the three allowed vendor chunks, and no KaTeX.

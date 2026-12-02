@@ -14,6 +14,9 @@
   - Every "new" or 2025–2026 claim names a month and year and traces to ## Sources.
     Unconfirmed claims say so in the text.
   - British spelling. The BASIS voice: plain, specific, numbers over adjectives.
+  - `meta` must stay a plain object literal closed by `};` on its own line: the index
+    reads it on its own (the `?guide-meta` query in vite.config.ts) so each body can
+    load lazily.
   - After adding an entry: add its <url> to public/sitemap.xml, then
     npm run build && npm run test:guide:dist.
 */}

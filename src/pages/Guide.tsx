@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { BasisMasthead } from "@/components/basis/BasisMasthead";
 import { useInternalLink, type InternalLink } from "@/components/basis/useInternalLink";
@@ -129,7 +129,10 @@ function GuideEntry({ topic, go }: { topic: GuideTopic; go: InternalLink }) {
       <GuideDial ref={dialRef} level={level} onChange={changeLevel} />
       <div className="bas-prose gd-prose" ref={proseRef}>
         <GuideLevelContext.Provider value={level}>
-          <Body components={MDX_COMPONENTS} />
+          {/* Each body is its own chunk; the prerender waits for it, so crawlers get the text. */}
+          <Suspense fallback={null}>
+            <Body components={MDX_COMPONENTS} />
+          </Suspense>
         </GuideLevelContext.Provider>
       </div>
       {related.length > 0 ? (
