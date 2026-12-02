@@ -1,0 +1,176 @@
+export const meta = {
+  title: "Parsing",
+  part: 1,
+  order: 3,
+  dek: "Getting messy documents into a model, and exact structures back out.",
+  updated: "2026-12-01",
+  related: ["tokenization", "attention"],
+};
+
+Language models read and write plain text. But much of the world's information sits in PDFs, scans, tables and web pages, and the software that uses a model's answers needs them in exact formats. Parsing is the work at both ends: turning documents into text a model can use, and turning a model's output back into data a program can trust.
+
+![Two directions of parsing. Top: a scanned page with two columns and a table is read into clean text and a Markdown table. Bottom: a sentence asking to book a table for two at 7pm on Friday is filled into a JSON object with fields for people, time and day.](/basis/guide/parsing/fig-1-both-directions.svg)
+
+## Documents in
+
+<Level only={1}>
+
+To a computer, a scanned page is just a picture: millions of coloured dots with no words in them. Even a digital PDF often stores letters by position, not in reading order, so two columns can come out as one jumbled line. Getting a document into a model means working out what the words are, which order to read them in, and where the tables, headings and footnotes are. The newest tools do this by having an AI look at the page the way a person would.
+
+</Level>
+
+<Level only={2}>
+
+The first step is **OCR**, optical character recognition: turning an image of text into the text itself. That alone isn't enough. A page has a **layout**, columns, headers, captions and tables, and a **reading order** that a person sees at a glance but a program has to infer. Traditional tools ran a chain of separate steps: find the text blocks, read each one, rebuild the tables, then stitch it all together. Since 2025 many of the strongest tools use **vision-language models**, models that read images and text together, to look at the whole page and write out clean text in one go, often as Markdown so headings and tables survive.
+
+</Level>
+
+<Level from={3}>
+
+Document parsing has moved from pipelines to end-to-end vision-language models. A pipeline system such as IBM's Docling chains layout analysis (trained on DocLayNet) with a table-structure model (TableFormer) and OCR, and runs on ordinary hardware. End-to-end systems feed the page image to a vision-language model and decode Markdown or HTML directly.
+
+Two 2025 results set the terms:
+
+- **Cost.** Ai2's olmOCR fine-tuned a 7B vision-language model on 260,000 pages from over 100,000 PDFs and reported converting "a million PDF pages for only 176 USD", against over 6,240 USD per million pages through GPT-4o. olmOCR 2 (Oct 2025) trained with reinforcement learning whose rewards were binary unit tests on the output, and rose from 68.2 to 82.4 on the olmOCR-Bench benchmark.
+- **Compression.** DeepSeek-OCR (Oct 2025) treated a page image as a compact encoding of its text. When the text took up to ten times as many tokens as the image, decoding precision was about 97%. At twenty times it fell to about 60%.
+
+</Level>
+
+<Level only={4}>
+
+DeepSeek-OCR's framing is worth stating precisely. If a page's text tokenizes to $$N_{\text{text}}$$ tokens and the vision encoder emits $$N_{\text{vis}}$$ visual tokens, the compression ratio is
+
+$$
+r = \frac{N_{\text{text}}}{N_{\text{vis}}},
+$$
+
+and the paper reports decoding precision as a function of $$r$$: about 97% for $$r < 10$$ and about 60% at $$r \approx 20$$. On OmniDocBench it beat GOT-OCR2.0 (256 tokens per page) with 100 vision tokens, and MinerU2.0 (over 6,000 tokens per page) with fewer than 800. The point for long-context models is that a rendered page can be a cheaper representation of old context than its text tokens, if some loss is acceptable.
+
+Evaluating parsers is hard. Benchmarks score text accuracy, table structure, formula recognition and **reading order**, the latter often as a normalised edit distance between predicted and reference block sequences. Scores on OmniDocBench and olmOCR-Bench are usually reported by each system's own authors with their own pipeline settings. Mistral, for one, calls its OmniDocBench figure "directional" because of scoring limitations. Treat cross-vendor rankings as rough.
+
+olmOCR 2's training method generalises: when the output can be checked by a program (does this table have the right cells? does this equation render to the same image?), those checks can serve as verifiable rewards for reinforcement learning, the same recipe as reasoning training.
+
+</Level>
+
+## Structure out
+
+<Level only={1}>
+
+Asking a model for an answer is like asking a person to fill in a form by talking. They might say "two people, Friday, around seven", which a human understands but a computer can't file. Software needs the exact boxes filled in the exact way, every time. Modern systems add a guard that watches the model write and only lets through letters and symbols that keep the form valid, so the result always fits.
+
+</Level>
+
+<Level only={2}>
+
+Programs usually want data in a format like **JSON**, a standard way of writing labelled fields such as `{"people": 2}`. There are three ways to get it:
+
+- **Ask nicely.** Put "reply in JSON" in the prompt. Usually works, sometimes doesn't.
+- **JSON mode.** The model is tuned to produce JSON, but not necessarily the fields you need.
+- **Structured outputs.** You supply a **schema**, an exact description of the fields and their types, and the system enforces it while the model writes. This is called **constrained decoding**: at every step, any next piece of text that would break the schema is blocked.
+
+Constrained decoding guarantees the *shape* of the answer, not that it is *right*. A perfectly formatted answer can still contain the wrong number.
+
+</Level>
+
+<Level from={3}>
+
+A model generates one token at a time from a probability distribution over its vocabulary. **Constrained decoding** masks that distribution at each step so that only tokens consistent with a format can be chosen. Willard and Louf (2023, the basis of the Outlines library) cast this as walking a finite-state machine compiled from a regular expression or grammar, with an index precomputed over the vocabulary so the mask is cheap at each step. XGrammar (Nov 2024) handles full context-free grammars, such as JSON with nesting. It splits the vocabulary into tokens that can be checked ahead of time and the few that depend on runtime state, reporting "up to 100x speedup over existing solutions".
+
+Vendors now build this in:
+
+- **OpenAI** (Aug 2024) compiles a JSON Schema to a grammar and masks tokens against it. On its own complex-schema evaluation, gpt-4o-2024-08-06 scored 100% with Structured Outputs, 93% without constrained decoding, and gpt-4-0613 scored less than 40%.
+- **Anthropic** launched structured outputs in public beta for Claude in November 2025 and made them generally available on 4 February 2026. The docs describe "constrained sampling with compiled grammar artifacts", with compiled grammars cached for 24 hours. Recursive schemas, numeric range limits and string-length limits are not supported.
+
+Two caveats hold everywhere. Only a subset of JSON Schema is enforceable, and the first request with a new schema pays a compile delay. More importantly, validity is not correctness.
+
+</Level>
+
+![One step of constrained decoding. The schema asks for an integer for "people", and the output so far is an opening brace and "people" with a colon. Of five candidate next tokens, the quoted word "two", the bare word "two" and "null" are blocked; the integers 2 and 4 are allowed, and their probabilities are rescaled from 31% and 8% to 79% and 21%.](/basis/guide/parsing/fig-2-constrained.svg)
+
+<Level only={4}>
+
+Formally, let $$p(v \mid x_{<t})$$ be the model's next-token distribution and $$A(s_t)$$ the set of tokens allowed in grammar state $$s_t$$. Per-step constrained decoding samples from
+
+$$
+\tilde p(v \mid x_{<t}) = \frac{p(v \mid x_{<t})\,\mathbb{1}[v \in A(s_t)]}{\sum_{u \in A(s_t)} p(u \mid x_{<t})}.
+$$
+
+This is not the same as sampling from the model's distribution conditioned on the whole output being valid. The per-step renormalisation is greedy with respect to the constraint, and can push probability into prefixes the model considered unlikely, then trap it there.
+
+The engineering problem is that tokens don't align with grammar symbols. A single token may close a string, add a comma and open the next key, so computing $$A(s_t)$$ means checking each vocabulary entry against the automaton (or pushdown automaton, for nested grammars) from the current state. Engines precompute per-state token sets where they can, and cache the context-dependent remainder. XGrammar-2 (Jan 2026) adds grammar switching on tags for agent protocols, an Earley-based adaptive mask cache and JIT compilation, reporting "over 6x faster compilation" than prior engines.
+
+Does constraining hurt reasoning? The record is mixed, and recent work separates the causes:
+
+- **The original claim.** "Let Me Speak Freely?" (Aug 2024) reported that format restrictions significantly degrade reasoning. The Outlines team's response re-ran the tasks with matched prompts and found no loss with Llama-3-8B (GSM8K 0.78 structured against 0.77 unstructured).
+- **"The Format Tax"** (Apr 2026), on 6 open-weight and 4 API models, found that most of the degradation comes from the format-requesting instructions rather than from the decoder's mask. Letting the model answer freely and reformat afterwards, or reason first in extended thinking, recovers most of it. Recent closed models show little or no tax.
+- **"The Constraint Tax"** (May 2026), on models under 3B parameters, found that hard answer-only schemas raised schema validity from 61.5% to 100% but cut answer accuracy from 19.7% to 11.0%. Its advice: "reason free, constrain late".
+
+Open problems: grammar-aligned sampling that matches the true conditional distribution at acceptable cost; schemas with semantic constraints (value ranges, cross-field rules) that grammars can't express; and parsing documents whose meaning lives in layout, such as forms, charts and diagrams, rather than in text.
+
+</Level>
+
+## Where it goes wrong
+
+<Level only={1}>
+
+Most failures in AI document tools happen before the AI even starts thinking: a table read in the wrong order, a column of numbers merged into the paragraph beside it. And a neatly formatted answer can still be wrong. The format being right says nothing about whether the facts inside it are.
+
+</Level>
+
+<Level from={2}>
+
+- **Garbage in.** If a table's rows are scrambled during parsing, the model will answer confidently from scrambled data, and nothing downstream will notice.
+- **Valid but wrong.** A schema guarantees fields and types, not values. A model can return a well-formed date that is the wrong date.
+- **Format pressure.** Forcing a strict format too early can crowd out the model's reasoning. Letting it think first and format last is safer.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **January 2026.** DeepSeek and Baidu released new document-reading models that read scanned pages more accurately, including in the right order.
+- **February 2026.** Anthropic made its feature that guarantees Claude's answers fit an exact format available to all developers.
+
+</Level>
+
+<Level only={2}>
+
+- **January–March 2026.** A wave of small, open document-reading models arrived: DeepSeek-OCR 2, Baidu's PaddleOCR-VL-1.5 and Zhipu's GLM-OCR, the last two under a billion parameters each, all reporting top scores on standard document benchmarks.
+- **February 2026.** Anthropic's structured outputs, which force Claude's answers to match a schema, became generally available.
+- **April–May 2026.** Two studies found that much of the accuracy lost when models are forced into strict formats comes from how the request is phrased, and can be recovered by letting the model reason before it formats.
+
+</Level>
+
+<Level from={3}>
+
+- **January 2026: DeepSeek-OCR 2.** A new encoder reorders visual tokens by meaning rather than raster order. It reports 91.09% overall on OmniDocBench v1.5 against 87.36% for DeepSeek-OCR, and reading-order edit distance down from 0.085 to 0.057, with 256–1,120 visual tokens per page.
+- **January 2026: PaddleOCR-VL-1.5** (Baidu), a 0.9B model reporting 94.5% on OmniDocBench v1.5, plus a new benchmark of real-world capture problems (skew, warping, screen photos).
+- **January 2026: XGrammar-2**, structured generation for agent workloads: grammar switching on tags, cross-grammar caching, "over 6x faster compilation".
+- **4 February 2026: Anthropic structured outputs generally available** on the Claude Developer Platform and Amazon Bedrock, with support for more complex schemas.
+- **March 2026: GLM-OCR** (Zhipu, Tsinghua), 0.9B parameters, layout analysis then parallel region recognition, reporting 94.6 on OmniDocBench v1.5. Multi-token prediction averages 5.2 tokens per step, for about 50% higher throughput.
+- **April 2026: "The Format Tax"**, which traces most format-induced reasoning loss to the instructions rather than to decoding.
+- **May 2026: "The Constraint Tax"**: in sub-3B models, hard schemas gave 100% validity but cut accuracy from 19.7% to 11.0%.
+- **June 2026: Mistral OCR 4**, reporting 85.20 on olmOCR-Bench, bounding boxes, block classification and per-word confidence scores, at $4 per 1,000 pages through the API.
+
+These benchmark scores are each vendor's own, under different pipelines. They show the level, not a ranking.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Willard and Louf, [Efficient Guided Generation for Large Language Models](https://arxiv.org/abs/2307.09702), 2023 (primary)
+- Dong et al., [XGrammar](https://arxiv.org/abs/2411.15100), November 2024 (primary), and [XGrammar-2](https://arxiv.org/abs/2601.04426), January 2026 (primary)
+- OpenAI, [Introducing Structured Outputs in the API](https://openai.com/index/introducing-structured-outputs-in-the-api/), August 2024 (primary)
+- Anthropic, [Structured outputs on the Claude Developer Platform](https://claude.com/blog/structured-outputs-on-the-claude-developer-platform), November 2025, updated February 2026, and [structured outputs docs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) (primary)
+- Tam et al., [Let Me Speak Freely?](https://arxiv.org/abs/2408.02442), August 2024 (primary), and .txt, [Say What You Mean](https://blog.dottxt.ai/say-what-you-mean.html) (primary)
+- Lee, D'Antoni, Berg-Kirkpatrick, [The Format Tax](https://arxiv.org/abs/2604.03616), April 2026 (primary)
+- Ray, [The Constraint Tax](https://arxiv.org/abs/2605.26128), May 2026 (primary)
+- IBM, [Docling Technical Report](https://arxiv.org/abs/2408.09869), 2024 (primary)
+- Ai2, [olmOCR](https://arxiv.org/abs/2502.18443), February 2025, and [olmOCR 2](https://arxiv.org/abs/2510.19817), October 2025 (primary)
+- DeepSeek, [DeepSeek-OCR: Contexts Optical Compression](https://arxiv.org/abs/2510.18234), October 2025, and [DeepSeek-OCR 2](https://arxiv.org/abs/2601.20552), January 2026 (primary)
+- Baidu, [PaddleOCR-VL-1.5](https://arxiv.org/abs/2601.21957), January 2026 (primary)
+- Zhipu, [GLM-OCR](https://arxiv.org/abs/2603.10910), March 2026 (primary)
+- Mistral, [Mistral OCR 4](https://mistral.ai/news/ocr-4), June 2026 (primary)
