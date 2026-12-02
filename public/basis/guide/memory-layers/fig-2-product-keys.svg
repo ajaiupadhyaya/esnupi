@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 380" width="520" height="380" role="img">
+<rect width="520" height="380" fill="#fff"/>
+<text x="24" y="24" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">TWO CODEBOOKS OF 8 SUB-KEYS = 64 KEYS</text>
+<text x="254.0" y="56" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="middle" font-weight="400">codebook C′ (second half of the query)</text>
+<text x="24" y="168.0" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">codebook C</text>
+<text x="24" y="184.0" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">(first half)</text>
+<rect x="150" y="70" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="176" y="70" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="202" y="70" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="228" y="70" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="254" y="70" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="280" y="70" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="306" y="70" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="332" y="70" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="150" y="96" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="176" y="96" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="202" y="96" width="26" height="26" fill="#160bff" fill-opacity="0.25" stroke="#160bff" stroke-width="2"/>
+<rect x="228" y="96" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="254" y="96" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="280" y="96" width="26" height="26" fill="#160bff" fill-opacity="0.25" stroke="#160bff" stroke-width="2"/>
+<rect x="306" y="96" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="332" y="96" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="150" y="122" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="176" y="122" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="202" y="122" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="228" y="122" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="254" y="122" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="280" y="122" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="306" y="122" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="332" y="122" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="150" y="148" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="176" y="148" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="202" y="148" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="228" y="148" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="254" y="148" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="280" y="148" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="306" y="148" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="332" y="148" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="150" y="174" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="176" y="174" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="202" y="174" width="26" height="26" fill="#160bff" fill-opacity="0.25" stroke="#160bff" stroke-width="2"/>
+<rect x="228" y="174" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="254" y="174" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="280" y="174" width="26" height="26" fill="#160bff" fill-opacity="0.25" stroke="#160bff" stroke-width="2"/>
+<rect x="306" y="174" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="332" y="174" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="150" y="200" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="176" y="200" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="202" y="200" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="228" y="200" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="254" y="200" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="280" y="200" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="306" y="200" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="332" y="200" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="150" y="226" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="176" y="226" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="202" y="226" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="228" y="226" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="254" y="226" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="280" y="226" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="306" y="226" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="332" y="226" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="150" y="252" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="176" y="252" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="202" y="252" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="228" y="252" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="254" y="252" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="280" y="252" width="26" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<rect x="306" y="252" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<rect x="332" y="252" width="26" height="26" fill="none" fill-opacity="0" stroke="#c8c8c8" stroke-width="1"/>
+<text x="140" y="88" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="400">c1</text>
+<text x="140" y="114" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#160bff" text-anchor="end" font-weight="400">c2</text>
+<text x="140" y="140" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="400">c3</text>
+<text x="140" y="166" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="400">c4</text>
+<text x="140" y="192" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#160bff" text-anchor="end" font-weight="400">c5</text>
+<text x="140" y="218" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="400">c6</text>
+<text x="140" y="244" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="400">c7</text>
+<text x="140" y="270" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="end" font-weight="400">c8</text>
+<text x="163.0" y="294" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">c′1</text>
+<text x="189.0" y="294" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">c′2</text>
+<text x="215.0" y="294" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#160bff" text-anchor="middle" font-weight="400">c′3</text>
+<text x="241.0" y="294" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">c′4</text>
+<text x="267.0" y="294" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">c′5</text>
+<text x="293.0" y="294" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#160bff" text-anchor="middle" font-weight="400">c′6</text>
+<text x="319.0" y="294" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">c′7</text>
+<text x="345.0" y="294" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">c′8</text>
+<text x="24" y="322" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">1. Find the best 2 sub-keys in each codebook: 16 comparisons, not 64.</text>
+<text x="24" y="342" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">2. Only their 2 × 2 combinations can be the best full keys.</text>
+<text x="24" y="362" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">3. Score those 4, keep the top ones, read their stored values.</text>
+<text x="24" y="388" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">With 1,000 sub-keys per codebook the grid has a million keys.</text>
+</svg>

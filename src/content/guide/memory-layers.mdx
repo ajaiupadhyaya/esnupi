@@ -1,0 +1,183 @@
+export const meta = {
+  title: "Memory layers",
+  part: 2,
+  order: 3,
+  dek: "Giant lookup tables inside a model: knowledge that is looked up rather than computed.",
+  updated: "2026-12-01",
+  related: ["attention", "tokenization", "pretraining"],
+};
+
+Most of what a language model knows is stored in its weights and used by doing arithmetic on every word. A memory layer is a different kind of part: a very large table of stored vectors that the model looks things up in. Only a handful of rows are read for each word, so a model can hold far more without doing much more work.
+
+<Level only={1}>
+
+Think about how you handle the phrase "New York". You don't work out what it means from scratch each time; you just recognise it. A memory layer gives a model that kind of shortcut. Alongside its usual thinking, it gets a huge notebook of entries, and for each word it flips straight to the right page instead of reasoning everything out again.
+
+</Level>
+
+<Level only={2}>
+
+A model's size is counted in **parameters**, the numbers it learns during training. Normally, making a model bigger also makes every word slower to process, because more parameters means more arithmetic. A **memory layer** breaks that link. It is a table with millions of rows, each row a stored list of numbers, and for each word the model reads only the few rows that match. The table can be enormous while the work per word barely changes.
+
+</Level>
+
+<Level from={3}>
+
+A transformer spends most of its parameters in feed-forward layers that every token passes through, so parameters and compute per token grow together. Mixture of experts loosens that by routing each token to a few of many feed-forward blocks. Memory layers go further: a trainable key-value store from which each token reads a few rows by lookup, adding parameters at almost no compute. They are a second axis of sparsity, and since 2026 they have appeared in released models alongside mixture of experts.
+
+</Level>
+
+![A diagram of an n-gram memory lookup: the last two tokens, "New" and "York", are hashed into a row number; that row is read from a memory table of millions of stored vectors; a gate decides how much of it fits the context; and the gated vector is added to the model's working state.](/basis/guide/memory-layers/fig-1-lookup.svg)
+
+## Two ways to know something
+
+<Level only={1}>
+
+There are two ways to get an answer: work it out, or look it up. Working things out is flexible but slow. Looking things up is fast but only helps if the answer was written down. Ordinary models do almost everything by working it out. A memory layer lets them look up the common, fixed things, such as names, phrases and facts, and save their effort for the rest.
+
+</Level>
+
+<Level from={2}>
+
+Inside a model there are, roughly, two kinds of job. One is reasoning over the context: following an argument, doing arithmetic, tracking who said what. The other is recall: knowing that "Barack" is usually followed by "Obama", or what "New York" refers to. Recall is mostly a fixed mapping from a short pattern to a stored fact. Using the full machinery of the model for it is wasteful. A memory layer gives recall its own cheap path, so the rest of the model can spend its capacity on reasoning.
+
+</Level>
+
+<Level from={3}>
+
+DeepSeek's Engram paper (Jan 2026) frames it as a resource question. With a fixed budget of parameters that are not active on every token, how much should go to mixture-of-experts capacity (computation) and how much to lookup memory (storage)? Their experiments found "a consistent U-shaped relationship between validation loss and the allocation ratio", with the optimum stable at around 75–80% to experts and the rest to memory. A pure mixture-of-experts model, with nothing in memory, was measurably worse.
+
+</Level>
+
+## How a lookup works
+
+<Level only={1}>
+
+The trick is finding the right page quickly when the notebook has millions of pages. One method splits the search into two short lists, like finding a seat by row and then by seat number, so the model never has to check every page. Another skips searching altogether: it takes the last couple of words, turns them into a page number with a fixed recipe, and reads that page directly.
+
+</Level>
+
+<Level only={2}>
+
+There are two main designs.
+
+- **Product keys.** Each row has a key, and the model picks the rows whose keys best match what it is looking for. Checking millions of keys would be slow, so the keys are built from two small lists, and every key is one item from each. The model searches each short list separately and only combines the winners, like finding a seat by row first and then by number.
+- **N-gram tables.** An **n-gram** is a run of n consecutive tokens, so "New York" is a 2-gram. The model takes the last two or three tokens, runs them through a **hash function**, a fixed recipe that turns any input into a row number, and reads that row. There is no search at all. A learned **gate** then decides how much of the retrieved vector to use, because the same two words can mean different things in different contexts.
+
+</Level>
+
+<Level from={3}>
+
+**Product-key memory** (Lample et al., 2019) makes nearest-neighbour search over a huge key set cheap. The key set is the Cartesian product of two codebooks: with codebooks $$C$$ and $$C'$$, the number of keys is $$|C| \times |C'|$$. The query is split in half, each half finds its top-$$k$$ sub-keys in its own codebook, and the best full keys are guaranteed to be among the $$k^2$$ combinations. The paper added "up to a billion parameters with a negligible computational overhead", and found that a model with 12 layers plus memory outperformed a 24-layer baseline while being twice as fast at inference. Meta's "Memory Layers at Scale" (Dec 2024) took the idea to 128B memory parameters trained on a trillion tokens. Models with the improved memory layer beat dense models with more than twice the computation, and mixture-of-experts models matched for both compute and parameters, with gains "especially pronounced for factual tasks".
+
+**N-gram memory** replaces search with hashing. DeepSeek's Engram (Jan 2026):
+
+- normalises token IDs first, mapping variants that differ only by case or Unicode form to one ID, a 23% reduction in effective vocabulary for a 128k tokenizer;
+- forms the suffix n-grams ending at each position;
+- hashes each with several independent hash functions into separate tables (multi-head hashing, which dilutes collisions);
+- concatenates what it retrieves;
+- gates the result against the current hidden state, passes it through a small convolution, and adds it to the residual stream.
+
+At 27B parameters, against a baseline matched for both parameters and compute, Engram reported MMLU +3.4, BBH +5.0, HumanEval +3.0 and MATH +2.4. Multi-query needle-in-a-haystack retrieval rose from 84.2 to 97.0.
+
+</Level>
+
+<Level from={3}>
+
+![Product keys: two codebooks of eight sub-keys each form a grid of 64 full keys. The best two sub-keys in each codebook are highlighted, and only their four combinations, shaded in blue, need to be scored.](/basis/guide/memory-layers/fig-2-product-keys.svg)
+
+</Level>
+
+<Level only={4}>
+
+In Engram's notation, with $$x'_t = P(x_t)$$ the canonical ID of token $$t$$, the suffix n-gram of order $$n$$ is
+
+$$
+g_{t,n} = (x'_{t-n+1}, \ldots, x'_t),
+$$
+
+and head $$k$$ of order $$n$$ reads row $$\varphi_{n,k}(g_{t,n})$$ of table $$E_{n,k}$$, whose size $$M_{n,k}$$ is prime. The hash is "a lightweight multiplicative-XOR hash". The retrieved memory is the concatenation $$e_t = \Vert_{n,k}\, e_{t,n,k}$$. With the hidden state $$h_t$$ as the query and $$k_t = W_K e_t$$, $$v_t = W_V e_t$$,
+
+$$
+\alpha_t = \sigma\!\left(\frac{\mathrm{RMSNorm}(h_t)^\top \mathrm{RMSNorm}(k_t)}{\sqrt{d}}\right), \qquad \tilde v_t = \alpha_t\, v_t,
+$$
+
+followed by $$Y = \mathrm{SiLU}(\mathrm{Conv1D}(\mathrm{RMSNorm}(\tilde V))) + \tilde V$$ and a residual add. The gate is a single scalar per position: if the retrieved n-gram memory disagrees with the context (a hash collision, or a phrase used in an unusual sense), $$\alpha_t$$ can switch it off.
+
+The allocation result is easiest to state with $$\rho$$, the fraction of the inactive-parameter budget given to expert capacity ($$\rho = 1$$ is pure mixture of experts). At about $$6 \times 10^{20}$$ FLOPs, validation loss went from 1.7248 at $$\rho = 100\%$$ to 1.7109 near $$\rho \approx 80\%$$. Engram-27B uses $$\rho = 74.3\%$$: routed experts drop from 72 to 55, and the freed parameters become a 5.7B memory.
+
+Two systems properties explain the interest:
+
+- **The addresses are known in advance.** The rows to read depend only on the input tokens, not on hidden states, so they can be prefetched before the layer runs. The paper reports that offloading "a 100B-parameter table to host memory incurs negligible overhead (&lt;3%)". On an H800, a 4B dense model ran at 9,031.62 tokens/s alone and 8,858.28 with a 100B CPU-resident table.
+- **The cost doesn't grow with size.** A lookup reads a fixed number of rows however large the table, so memory scales without compute. In the paper's infinite-memory sweep, the gains followed "a strict power law" up to about 13B added memory parameters.
+
+DeepSeek-V4.1-Flash shows the deployed scale. Its config lists Engram at layers 1 and 14, n-grams up to length 4, 8 heads, head dimension 256, and two tables of about 384 million rows each: $$768\text{M} \times 256 \approx 196.6\text{B}$$ parameters, matching the card's 196B.
+
+Open problems:
+
+- **What is stored.** Tables with billions of hashed rows are hard to inspect or edit, and how much a model relies on them is hard to measure.
+- **Latent keys.** Token n-grams are a crude key. 2026 follow-ups key the memory on learned discrete codes from hidden states instead (Lngram, May 2026) or extend token-indexed tables (X-GRAM, Apr 2026), at small scale so far.
+- **Serving.** Host-memory offload works for one model on one node. Sharing hundred-billion-row tables across many replicas, and keeping prefetch ahead of fast decoding, is less settled.
+
+</Level>
+
+## Why it matters
+
+<Level only={1}>
+
+Memory layers change what it costs to make a model know more. The notebook can live in ordinary, cheaper computer memory rather than on the expensive chips that do the thinking, and a bigger notebook barely slows the model down. That's why several AI labs started putting them into their models in 2026.
+
+</Level>
+
+<Level from={2}>
+
+- **Knowledge gets cheaper.** Adding rows adds stored knowledge with almost no extra work per word.
+- **Cheaper hardware.** Because the model knows which rows it will need before it needs them, the table can sit in ordinary computer memory instead of the scarce, expensive memory on AI chips.
+- **Better at facts.** Published results show the biggest gains on factual questions, and in Engram's case also on finding details in very long inputs.
+
+</Level>
+
+<Level from={3}>
+
+The shift in 2026 is from papers to released models. DeepSeek, Tencent and Qwen each published open models whose model cards list n-gram memory parameters next to their mixture-of-experts parameters:
+
+| Model (release) | Total | Active per token | Memory | Source |
+| --- | --- | --- | --- | --- |
+| Qwen3.8-Flash-Next (Aug 2026) | 125B + 51B n-gram + 4B MTP | 6B | 51B | Model card |
+| DeepSeek-V4.1-Flash (Sep 2026) | 552B backbone + 196B Engram | 8B prefill, 16B decode | 196B | Model card, config |
+| Tencent Hy4-flash (Nov 2026) | 220B incl. 64B Engram | 12B | 64B | Model card |
+
+The memory share is large: more than a quarter of Hy4-flash's total parameters, and more than a quarter of V4.1-Flash's once its backbone and memory are added together.
+
+</Level>
+
+<WhatsNew>
+
+<Level upTo={2}>
+
+- **January 2026.** DeepSeek published Engram, a memory layer that looks up short runs of words in huge tables, and showed it beat a model of the same size and cost without one.
+- **August–November 2026.** Qwen, DeepSeek and Tencent released open models with tens to hundreds of billions of parameters in memory tables.
+
+</Level>
+
+<Level from={3}>
+
+- **January 2026: Engram.** DeepSeek's "Conditional Memory via Scalable Lookup" introduces hashed n-gram memory with context gating, the U-shaped compute/memory allocation law (optimum around 75–80% to experts), and host-memory offload of a 100B table at under 3% overhead. Code is on GitHub.
+- **August 2026: Qwen3.8-Flash-Next.** 125B parameters with 6B active, plus a 51B n-gram embedding at layer 2 (bigrams and trigrams, 20 million rows, 8 hashes per order). The card calls it a "preview of the architecture that will underpin Qwen4".
+- **10 September 2026: DeepSeek-V4.1-Flash.** The first DeepSeek release whose model card lists Engram: 196B parameters of conditional memory, "sparsely accessed via token-based lookup", on a 552B backbone. The April V4 releases did not have it.
+- **November 2026: Tencent Hy4-flash.** 220B total including 64B of Engram parameters, 12B active: bigram and trigram tables with 8 hash heads each, at four layers. The flagship Hy4 (Oct 2026) does not use it.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Lample et al., [Large Memory Layers with Product Keys](https://arxiv.org/abs/1907.05242), NeurIPS 2019 (primary)
+- Roy et al., [N-Grammer: Augmenting Transformers with latent n-grams](https://arxiv.org/abs/2207.06366), 2022 (primary)
+- Berges et al., Meta, [Memory Layers at Scale](https://arxiv.org/abs/2412.09764), December 2024 (primary)
+- Cheng et al., DeepSeek-AI, [Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models](https://arxiv.org/abs/2601.07372), January 2026, revised July 2026 (primary), and [code](https://github.com/deepseek-ai/Engram) (primary)
+- DeepSeek, [DeepSeek-V4.1-Flash model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) and [release note](https://api-docs.deepseek.com/news/news260910), September 2026 (primary)
+- Qwen, [Qwen3.8-Flash-Next model card](https://huggingface.co/Qwen/Qwen3.8-Flash-Next), August 2026 (primary)
+- Tencent, [Hy4-flash model card](https://huggingface.co/tencent/Hy4-flash), November 2026 (primary)
+- [X-GRAM](https://arxiv.org/abs/2604.21724), April 2026, and [Lngram](https://arxiv.org/abs/2605.24869), May 2026 (primary)
