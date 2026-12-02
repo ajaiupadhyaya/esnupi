@@ -1,0 +1,59 @@
+// BASIS Field Guide: pure logic and MDX pipeline checks. Run with `npm run test:guide`.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import ts from "typescript";
+
+/** Load a TS module with no runtime imports, the same way security-regressions.mjs does. */
+async function loadTs(path) {
+  const source = await readFile(new URL(`../${path}`, import.meta.url), "utf8");
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+  return import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);
+}
+
+const level = await loadTs("src/lib/guideLevel.ts");
+const cat = await loadTs("src/lib/guideCatalog.ts");
+
+// Reading level: parsing a stored or URL value.
+assert.equal(level.parseGuideLevel(3), 3);
+assert.equal(level.parseGuideLevel("4"), 4);
+for (const bad of [0, 5, 2.5, "2.5", "", " ", "abc", "7", "1e0", null, undefined, {}, NaN]) {
+  assert.equal(level.parseGuideLevel(bad), null, `rejects ${JSON.stringify(bad)}`);
+}
+assert.equal(level.DEFAULT_GUIDE_LEVEL, 2);
+assert.equal(level.GUIDE_LEVEL_STORAGE_KEY, "basis:guide-level");
+assert.deepEqual(level.GUIDE_LEVELS.map((l) => l.label), ["No background", "Some familiarity", "Technical", "Practitioner"]);
+assert.deepEqual(level.GUIDE_LEVELS.map((l) => l.level), [1, 2, 3, 4]);
+
+// Reading level: which <Level> blocks show.
+assert.equal(level.levelVisible({}, 1), true);
+assert.equal(level.levelVisible({ only: 3 }, 3), true);
+assert.equal(level.levelVisible({ only: 3 }, 4), false);
+assert.equal(level.levelVisible({ only: 3, from: 1 }, 2), false); // only wins
+assert.equal(level.levelVisible({ from: 3 }, 2), false);
+assert.equal(level.levelVisible({ from: 3 }, 4), true);
+assert.equal(level.levelVisible({ upTo: 2 }, 3), false);
+assert.equal(level.levelVisible({ upTo: 2 }, 2), true);
+assert.equal(level.levelVisible({ from: 2, upTo: 3 }, 1), false);
+assert.equal(level.levelVisible({ from: 2, upTo: 3 }, 3), true);
+assert.equal(level.levelVisible({ from: 2, upTo: 3 }, 4), false);
+
+// Catalogue: order and related links.
+const e = (slug, part, order) => ({ slug, part, order });
+const input = [e("b", 2, 1), e("a", 1, 2), e("c", 1, 1), e("d", 1, 2)];
+assert.deepEqual(cat.sortGuideEntries(input).map((x) => x.slug), ["c", "a", "d", "b"]);
+assert.deepEqual(input.map((x) => x.slug), ["b", "a", "c", "d"], "sort does not mutate");
+assert.deepEqual(
+  cat.resolveRelated("tokenization", ["attention", "tokenization", "nope", "attention", "embeddings"], new Set(["tokenization", "attention", "embeddings"])),
+  ["attention", "embeddings"],
+);
+assert.deepEqual(cat.resolveRelated("x", undefined, new Set()), []);
+assert.deepEqual(cat.GUIDE_PARTS.map((p) => p.numeral), ["I", "II", "III", "IV", "V"]);
+assert.deepEqual(cat.GUIDE_PARTS.map((p) => p.title), [
+  "How text becomes numbers",
+  "Inside the model",
+  "Making a model",
+  "Running a model",
+  "Opening it up and breaking it",
+]);
+
+console.log("guide: all checks passed");
