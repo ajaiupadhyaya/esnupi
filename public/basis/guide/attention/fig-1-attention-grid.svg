@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 454 480" width="454" height="480" role="img">
+<rect width="454" height="480" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">EACH ROW: HOW MUCH ONE WORD LOOKS AT EACH EARLIER WORD</text>
+<text x="134.0" y="88" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400" transform="rotate(-45 134.0 88)">The</text>
+<text x="174.0" y="88" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400" transform="rotate(-45 174.0 88)">cat</text>
+<text x="214.0" y="88" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400" transform="rotate(-45 214.0 88)">sat</text>
+<text x="254.0" y="88" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400" transform="rotate(-45 254.0 88)">down</text>
+<text x="294.0" y="88" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400" transform="rotate(-45 294.0 88)">because</text>
+<text x="334.0" y="88" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400" transform="rotate(-45 334.0 88)">it</text>
+<text x="374.0" y="88" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400" transform="rotate(-45 374.0 88)">was</text>
+<text x="414.0" y="88" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400" transform="rotate(-45 414.0 88)">tired</text>
+<text x="100" y="121" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="end" font-weight="400">The</text>
+<rect x="110" y="96" width="40" height="40" fill="#000" fill-opacity="0.51" stroke="#fff"/>
+<rect x="150" y="96" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="190" y="96" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="230" y="96" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="270" y="96" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="310" y="96" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="350" y="96" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="390" y="96" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<text x="100" y="161" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="end" font-weight="400">cat</text>
+<rect x="110" y="136" width="40" height="40" fill="#000" fill-opacity="0.51" stroke="#fff"/>
+<rect x="150" y="136" width="40" height="40" fill="#000" fill-opacity="0.51" stroke="#fff"/>
+<rect x="190" y="136" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="230" y="136" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="270" y="136" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="310" y="136" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="350" y="136" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="390" y="136" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<text x="100" y="201" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="end" font-weight="400">sat</text>
+<rect x="110" y="176" width="40" height="40" fill="#000" fill-opacity="0.29" stroke="#fff"/>
+<rect x="150" y="176" width="40" height="40" fill="#000" fill-opacity="0.29" stroke="#fff"/>
+<rect x="190" y="176" width="40" height="40" fill="#000" fill-opacity="0.51" stroke="#fff"/>
+<rect x="230" y="176" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="270" y="176" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="310" y="176" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="350" y="176" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="390" y="176" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<text x="100" y="241" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="end" font-weight="400">down</text>
+<rect x="110" y="216" width="40" height="40" fill="#000" fill-opacity="0.22" stroke="#fff"/>
+<rect x="150" y="216" width="40" height="40" fill="#000" fill-opacity="0.22" stroke="#fff"/>
+<rect x="190" y="216" width="40" height="40" fill="#000" fill-opacity="0.22" stroke="#fff"/>
+<rect x="230" y="216" width="40" height="40" fill="#000" fill-opacity="0.51" stroke="#fff"/>
+<rect x="270" y="216" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="310" y="216" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="350" y="216" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="390" y="216" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<text x="100" y="281" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="end" font-weight="400">because</text>
+<rect x="110" y="256" width="40" height="40" fill="#000" fill-opacity="0.19" stroke="#fff"/>
+<rect x="150" y="256" width="40" height="40" fill="#000" fill-opacity="0.19" stroke="#fff"/>
+<rect x="190" y="256" width="40" height="40" fill="#000" fill-opacity="0.19" stroke="#fff"/>
+<rect x="230" y="256" width="40" height="40" fill="#000" fill-opacity="0.19" stroke="#fff"/>
+<rect x="270" y="256" width="40" height="40" fill="#000" fill-opacity="0.51" stroke="#fff"/>
+<rect x="310" y="256" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="350" y="256" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="390" y="256" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<text x="100" y="321" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="end" font-weight="700">it</text>
+<rect x="110" y="296" width="40" height="40" fill="#160bff" fill-opacity="0.11" stroke="#fff"/>
+<rect x="150" y="296" width="40" height="40" fill="#160bff" fill-opacity="0.61" stroke="#fff"/>
+<rect x="190" y="296" width="40" height="40" fill="#160bff" fill-opacity="0.12" stroke="#fff"/>
+<rect x="230" y="296" width="40" height="40" fill="#160bff" fill-opacity="0.11" stroke="#fff"/>
+<rect x="270" y="296" width="40" height="40" fill="#160bff" fill-opacity="0.15" stroke="#fff"/>
+<rect x="310" y="296" width="40" height="40" fill="#160bff" fill-opacity="0.23" stroke="#fff"/>
+<rect x="350" y="296" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<rect x="390" y="296" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<text x="100" y="361" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="end" font-weight="400">was</text>
+<rect x="110" y="336" width="40" height="40" fill="#000" fill-opacity="0.15" stroke="#fff"/>
+<rect x="150" y="336" width="40" height="40" fill="#000" fill-opacity="0.15" stroke="#fff"/>
+<rect x="190" y="336" width="40" height="40" fill="#000" fill-opacity="0.15" stroke="#fff"/>
+<rect x="230" y="336" width="40" height="40" fill="#000" fill-opacity="0.15" stroke="#fff"/>
+<rect x="270" y="336" width="40" height="40" fill="#000" fill-opacity="0.15" stroke="#fff"/>
+<rect x="310" y="336" width="40" height="40" fill="#000" fill-opacity="0.15" stroke="#fff"/>
+<rect x="350" y="336" width="40" height="40" fill="#000" fill-opacity="0.51" stroke="#fff"/>
+<rect x="390" y="336" width="40" height="40" fill="#fff" stroke="#e5e5e5"/>
+<text x="100" y="401" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="end" font-weight="400">tired</text>
+<rect x="110" y="376" width="40" height="40" fill="#000" fill-opacity="0.14" stroke="#fff"/>
+<rect x="150" y="376" width="40" height="40" fill="#000" fill-opacity="0.14" stroke="#fff"/>
+<rect x="190" y="376" width="40" height="40" fill="#000" fill-opacity="0.14" stroke="#fff"/>
+<rect x="230" y="376" width="40" height="40" fill="#000" fill-opacity="0.14" stroke="#fff"/>
+<rect x="270" y="376" width="40" height="40" fill="#000" fill-opacity="0.14" stroke="#fff"/>
+<rect x="310" y="376" width="40" height="40" fill="#000" fill-opacity="0.14" stroke="#fff"/>
+<rect x="350" y="376" width="40" height="40" fill="#000" fill-opacity="0.14" stroke="#fff"/>
+<rect x="390" y="376" width="40" height="40" fill="#000" fill-opacity="0.51" stroke="#fff"/>
+<rect x="110" y="296" width="240" height="40" fill="none" stroke="#160bff" stroke-width="2"/>
+<text x="24" y="442" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Blank cells are the future: a word can only look back.</text>
+<text x="24" y="462" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#160bff" text-anchor="start" font-weight="400">The word “it” puts most of its attention on “cat”. Weights illustrative.</text>
+</svg>
