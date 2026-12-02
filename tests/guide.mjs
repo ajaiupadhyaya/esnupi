@@ -86,4 +86,33 @@ const compiled = String(await compile("It costs $5 and $10.\n\n$$\nx^2\n$$\n", g
 assert.ok(compiled.includes("It costs $5 and $10."), "single $ stays text");
 assert.ok(compiled.includes("katex") && !compiled.includes("$$"), "$$ block renders through KaTeX");
 
+// Content rules every published entry must keep.
+{
+  const { readdirSync } = await import("node:fs");
+  const dir = new URL("../src/content/guide/", import.meta.url);
+  const MONTH = /\b(January|February|March|April|May|June|July|August|September|October|November|December) (19|20)\d\d\b/;
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".mdx") && !f.startsWith("_"))) {
+    const src = await readFile(new URL(file, dir), "utf8");
+    const news = src.match(/<WhatsNew>([\s\S]*?)<\/WhatsNew>/);
+    assert.ok(news, `${file}: has a <WhatsNew> section`);
+    const items = news[1].split("\n").filter((l) => /^\s*- /.test(l));
+    assert.ok(items.length >= 2, `${file}: What's new has at least two items`);
+    for (const item of items) assert.match(item, MONTH, `${file}: every What's new item names a month and year: ${item.slice(0, 60)}`);
+    assert.match(src, /^## Sources$/m, `${file}: ends with a Sources section`);
+  }
+}
+
+// Figures stay legible on a 375px phone: no wider than 560 units, so text scales to at least ~60%.
+{
+  const { readdirSync } = await import("node:fs");
+  const root = new URL("../public/basis/guide/", import.meta.url);
+  for (const topic of readdirSync(root)) {
+    for (const file of readdirSync(new URL(`${topic}/`, root)).filter((f) => f.endsWith(".svg"))) {
+      const svg = await readFile(new URL(`${topic}/${file}`, root), "utf8");
+      const width = Number(svg.match(/viewBox="0 0 ([\d.]+) /)?.[1]);
+      assert.ok(width > 0 && width <= 560, `${topic}/${file}: viewBox width ${width} is too wide for phones`);
+    }
+  }
+}
+
 console.log("guide: all checks passed");
