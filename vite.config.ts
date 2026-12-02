@@ -25,6 +25,19 @@ function guideMeta(): PluginOption {
   return {
     name: "guide-meta",
     enforce: "pre",
+    // Dev only: an added or deleted entry changes the topic list, which Vite's
+    // glob handling doesn't refresh for this virtual query. Drop the cached
+    // topic module and reload the page.
+    configureServer(server) {
+      const refresh = (file: string) => {
+        if (!GUIDE_MDX.test(file.split(path.sep).join("/"))) return;
+        const topics = server.moduleGraph.getModulesByFile(path.resolve(__dirname, "src/lib/guideTopics.ts"));
+        topics?.forEach((mod) => server.moduleGraph.invalidateModule(mod));
+        server.ws.send({ type: "full-reload" });
+      };
+      server.watcher.on("add", refresh);
+      server.watcher.on("unlink", refresh);
+    },
     async resolveId(source, importer) {
       if (!source.endsWith(SUFFIX)) return null;
       const resolved = await this.resolve(source.slice(0, -SUFFIX.length), importer, { skipSelf: true });
