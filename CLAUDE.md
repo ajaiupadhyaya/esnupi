@@ -47,6 +47,16 @@ Supabase schema lives in `supabase/*.sql` and must be applied manually in the SQ
 
 The research notes. `src/pages/Basis.tsx` + `basis.css` (classes prefixed `bas-`), same plain rules as the home page. Each issue is an MDX file in `src/content/basis/` exporting `meta` (`number`, `title`, `date`, optional `dek`); `src/lib/basisIssues.ts` globs them (files starting with `_` are ignored, so `_template.mdx` never ships) and the issue renders at `/basis/<filename>`. MDX runs with `remark-gfm` so issues can use Markdown tables. `/basis` is bare like `/` and `/film`.
 
+### BASIS Field Guide (`/basis/guide`)
+
+A knowledge base on AI and language models where every entry reads at four levels (No background · Some familiarity · Technical · Practitioner; default 2, saved in localStorage `basis:guide-level`, overridable per view with `?level=n`). Design: `docs/superpowers/specs/2026-12-01-basis-field-guide-design.md`.
+
+- One MDX file per entry in `src/content/guide/<slug>.mdx` exporting `meta` (`title`, `part` 1–5, `order`, `dek`, `updated`, optional `related` slugs). `src/lib/guideTopics.ts` globs them; `_template.mdx` is the authoring model and states the writing rules. Pages: `src/pages/Guide.tsx` + `guide.css` (prefix `gd-`, on top of `basis.css`), its own lazy chunk. Never import `basisIssues` into it.
+- `<Level only|from|upTo={n}>` and `<WhatsNew>` are available in guide MDX without imports. `Level` renders or doesn't (never CSS-hidden), so the prerender holds exactly level 2. It is block-only: own lines, blank lines inside.
+- Maths (`remark-math` + `rehype-katex`) runs only on guide files, via a second `mdx()` instance in `vite.config.ts`: issues 001–002 are full of literal `$`. Guide maths is `$$…$$` only. KaTeX renders at build time; `katex` is pinned to the version `rehype-katex` renders with, because the CSS must match the markup.
+- A new entry needs its `<url>` in `public/sitemap.xml`. Then `npm run build && npm run test:guide:dist` (checks prerender, JSON-LD, sitemap, no maths in the default-level copy, and the home page's preloads). `npm run test:guide` covers the level and catalogue logic and the maths scoping.
+- No issue may be named `guide.mdx` (`basisIssues.ts` skips it): `/basis/guide` is this route.
+
 ### Publications (`/publications`)
 
 Reports on every Work and Experiment; there is no second list of Experiments, so a new one goes in `PROJECTS`, and an entry without a PDF reads "In preparation". `src/pages/Publications.tsx` + `publications.css` (classes prefixed `pub-`), same plain rules as the home page and BASIS, bare like them. **Works and Experiments never link straight to GitHub**: the home index links each one to `publicationHref(id)` (`/publications#<id>`), and each project's first `links` entry is a "Read the report" link to the same place, which the System Profiler renders. Arriving at `/publications#<id>` opens that entry and scrolls it to the top.

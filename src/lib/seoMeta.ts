@@ -23,6 +23,7 @@ export const SITE_INDEXABLE_ROUTES = [
   { path: "/", label: `${SITE_OWNER_FULL_NAME} home` },
   { path: "/publications", label: `${SITE_OWNER_FULL_NAME} publications and project reports` },
   { path: "/basis", label: `BASIS, research notes by ${SITE_OWNER_FULL_NAME}` },
+  { path: "/basis/guide", label: `BASIS Field Guide, AI and language models explained by ${SITE_OWNER_FULL_NAME}` },
   { path: "/gallery", label: `${SITE_OWNER_FULL_NAME} photography gallery` },
   { path: "/film", label: `${SITE_OWNER_FULL_NAME} film photography` },
   { path: "/photolab", label: `${SITE_OWNER_FULL_NAME} film developing lab` },
@@ -43,6 +44,17 @@ function canonicalUrl(path: string) {
 
 export function resolveSeoMeta(pathname: string): SeoMeta & { canonicalUrl: string } {
   const normalized = pathname.replace(/\/+$/, "") || "/";
+
+  // Before the general /basis branch. Entries then get their own title from useArticleSeo.
+  if (normalized === "/basis/guide" || normalized.startsWith("/basis/guide/")) {
+    return {
+      title: `BASIS Field Guide — AI explained at four levels | ${SITE_OWNER_DISPLAY_NAME}`,
+      description: `A field guide to AI and language models by ${SITE_OWNER_FULL_NAME}. Every entry reads at four levels, from no background to practitioner.`,
+      canonicalPath: normalized,
+      ogType: "website",
+      canonicalUrl: canonicalUrl(normalized),
+    };
+  }
 
   if (normalized === "/basis" || normalized.startsWith("/basis/")) {
     return {

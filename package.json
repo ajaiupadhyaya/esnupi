@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "preview:headers": "node scripts/serve-with-headers.mjs",
     "test:security": "node tests/security-regressions.mjs",
-    "test:guide": "node tests/guide.mjs"
+    "test:guide": "node tests/guide.mjs",
+    "test:guide:dist": "node tests/guide-dist.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.103.3",
