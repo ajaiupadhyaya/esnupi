@@ -19,6 +19,10 @@ export type ArticleSeo = {
   description: string;
   /** ISO date. */
   datePublished: string;
+  /** ISO date of the last substantive update, when it differs from or adds to datePublished. */
+  dateModified?: string;
+  /** Schema.org type; "Article" unless set. */
+  schemaType?: "Article" | "TechArticle";
   /** Series the article belongs to, e.g. "BASIS". */
   series: { name: string; path: string };
 };
@@ -29,13 +33,14 @@ export function buildArticleJsonLd(article: ArticleSeo) {
   const url = `${base}${article.path}`;
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": article.schemaType ?? "Article",
     "@id": `${url}#article`,
     headline: article.headline,
     description: article.description,
     url,
     mainEntityOfPage: url,
     datePublished: article.datePublished,
+    ...(article.dateModified ? { dateModified: article.dateModified } : {}),
     inLanguage: "en-US",
     image: SITE_OG_IMAGE,
     author: {
