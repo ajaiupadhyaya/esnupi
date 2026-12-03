@@ -151,6 +151,12 @@ export default function Home() {
                 BASIS
               </a>
             </li>
+            <li>
+              <a href="/resume" onClick={go("/resume")}>
+                <span className="ajh-dot" aria-hidden />
+                Résumé, win it
+              </a>
+            </li>
           </ul>
         </nav>
       </aside>
