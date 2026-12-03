@@ -64,6 +64,16 @@ export function resolveSeoMeta(pathname: string): SeoMeta & { canonicalUrl: stri
     };
   }
 
+  if (normalized === "/resume") {
+    return {
+      title: `${SITE_OWNER_DISPLAY_NAME} — Résumé`,
+      description: `The résumé of ${SITE_OWNER_FULL_NAME}, behind a small tile-merging game: make a 512 and the PDF downloads.`,
+      canonicalPath: "/resume",
+      ogType: "website",
+      canonicalUrl: canonicalUrl("/resume"),
+    };
+  }
+
   if (normalized === "/gallery") {
     return {
       title: `${SITE_OWNER_FULL_NAME} — Photography Gallery`,

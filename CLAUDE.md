@@ -55,6 +55,10 @@ Reports on every Work and Experiment; there is no second list of Experiments, so
 - Desktop browsers get the PDF inline in an `<iframe>`; touch devices, and browsers reporting `navigator.pdfViewerEnabled === false`, get a cover that opens the PDF on its own, because Android Chrome can't render PDFs in frames.
 - `/reports/*` has its own header rule in `scripts/security-headers.mjs` (same-origin framing only, revalidating cache) and is excluded from the SPA rewrite, so a missing PDF is a 404 instead of the site rendering inside the frame. Run `npm run headers` after touching that script.
 
+### Résumé game (`/resume`)
+
+The résumé sits behind a small tile-merging game: make a `WIN_VALUE` (512) tile and the PDF (`public/reports/ajai-upadhyaya-resume.pdf`) can be downloaded. Rules are pure functions in `src/lib/mergeGame.ts`; the page is `src/pages/Resume.tsx` + `resume.css` (prefix `rsm-`), same plain rules as the home page, bare, its own lazy chunk. The home panel links it as "Résumé, win it". A win is remembered in localStorage (`ajh:resume-unlocked`), so returning visitors get the links straight away; best score is `ajh:merge-best`. It's a playful gate, not access control: the PDF is a static file. Keep it out of the sitemap and `llms.txt`.
+
 ### The desktop (`/desktop`)
 
 `src/components/desktop/MacintoshDesktop.tsx` (~1.2k lines) is the main interactive surface — a simulated Mac OS 8 desktop with draggable windows, icons, dock, menu bar, ambient audio, and overlays. Most "pages" on this site are panels rendered inside windows, not routes. When asked to add a feature, default to adding a panel/window unless the user explicitly wants a top-level route.
