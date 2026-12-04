@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 370" width="540" height="370" role="img">
+<rect width="540" height="370" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">THE PARTS OF ONE LAYER, AND WHAT SURROUNDS THE STACK</text>
+<rect x="150" y="40" width="240" height="40" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="270" y="58.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="middle" font-weight="700">Tokenizer + embedding</text>
+<text x="270" y="74.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#000" text-anchor="middle" font-weight="400">text → tokens → vectors</text>
+<line x1="270" y1="80" x2="270" y2="94" stroke="#000" stroke-width="1"/><path d="M266,93 L270,100 L274,93" fill="none" stroke="#000" stroke-width="1"/>
+<rect x="110" y="100" width="320" height="170" fill="none" fill-opacity="0" stroke="#767676" stroke-width="1"/>
+<text x="120" y="116" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">× N layers (43 in V4-Flash, 93 in K3)</text>
+<rect x="150" y="126" width="240" height="48" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="2"/>
+<text x="270" y="148.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="700">Attention</text>
+<text x="270" y="164.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#160bff" text-anchor="middle" font-weight="400">mixes in other tokens</text>
+<line x1="270" y1="174" x2="270" y2="186" stroke="#000" stroke-width="1"/><path d="M266,185 L270,192 L274,185" fill="none" stroke="#000" stroke-width="1"/>
+<rect x="150" y="192" width="240" height="48" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="2"/>
+<text x="270" y="214.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="700">Experts (MoE)</text>
+<text x="270" y="230.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#160bff" text-anchor="middle" font-weight="400">a few of hundreds run</text>
+<text x="440" y="150" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="400">cheap or</text>
+<text x="440" y="164" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="400">full layers</text>
+<text x="440" y="212" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="400">router picks</text>
+<text x="440" y="226" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="400">6 or 16</text>
+<text x="24" y="150" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="400">residual</text>
+<text x="24" y="164" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="400">stream</text>
+<text x="24" y="178" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="400">(redesigned</text>
+<text x="24" y="192" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="start" font-weight="400">in 2026)</text>
+<line x1="96" y1="110" x2="96" y2="262" stroke="#767676" stroke-width="3"/>
+<line x1="270" y1="270" x2="270" y2="284" stroke="#000" stroke-width="1"/><path d="M266,283 L270,290 L274,283" fill="none" stroke="#000" stroke-width="1"/>
+<rect x="150" y="290" width="240" height="40" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="270" y="308.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="middle" font-weight="700">Output head</text>
+<text x="270" y="324.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#000" text-anchor="middle" font-weight="400">scores every possible next token</text>
+<text x="24" y="356" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Around it: an optimiser (Muon), low-precision formats (FP4/FP8), and post-training.</text>
+</svg>

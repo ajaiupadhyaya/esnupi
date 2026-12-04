@@ -1,0 +1,270 @@
+export const meta = {
+  title: "Anatomy of a 2026 model",
+  part: 2,
+  order: 8,
+  dek: "Two open frontier models, DeepSeek-V4-Flash and Kimi K3, taken apart piece by piece.",
+  updated: "2026-12-04",
+  related: ["attention", "mixture-of-experts", "long-context", "post-training"],
+};
+
+The other entries in this part explain the pieces of a language model one at a time. This one puts them together. It takes two open models released in 2026, DeepSeek's **V4-Flash** (April) and Moonshot AI's **Kimi K3** (July), and walks through each one from input to output, using the companies' published configuration files and technical reports. Open models are the only frontier models whose designs can be read in full; the leading closed models from Anthropic, OpenAI and Google don't publish theirs. The two make different choices at almost every step, and they agree on more than you might expect.
+
+<Level only={1}>
+
+A language model is a long assembly line. Text is cut into pieces and turned into numbers at one end. The numbers pass through dozens of stations, each of which does two jobs: it lets every word look at the other words, and it sends each word to a few specialists, chosen from hundreds, who adjust it. At the far end, the model guesses the next word. The two models here follow that plan but differ in scale: Kimi K3 is about ten times bigger, though for any one word it only uses a small fraction of itself.
+
+</Level>
+
+<Level only={2}>
+
+Both models are **transformers**: stacks of identical-looking layers, each with an **attention** step, where every token gathers information from the others, and a step that processes each token on its own. In both, that second step is a **mixture of experts**: hundreds of small sub-networks, of which a router picks a few per token. So the **total** size, which sets how much the model can store, is far larger than the **active** size, which sets the cost per token.
+
+| | DeepSeek-V4-Flash | Kimi K3 |
+|---|---|---|
+| Released | April 2026 | July 2026 |
+| Total size | 284 billion parameters | 2.8 trillion |
+| Used per token | 13 billion | 104 billion |
+| Layers | 43 | 93 |
+| Context window | about 1 million tokens | about 1 million tokens |
+| Vocabulary | about 128,000 tokens | about 160,000 tokens |
+
+</Level>
+
+<Level from={3}>
+
+| | DeepSeek-V4-Flash | Kimi K3 |
+|---|---|---|
+| Released | Apr 2026 | Jul 2026 |
+| Parameters, total / active | 284B / 13B | 2.78T / 104.2B |
+| Layers, hidden size | 43, 4,096 | 93, 7,168 |
+| Vocabulary | 129,280 ("128K") | 163,840 ("160K") |
+| Attention | 2 sliding-window, 21 CSA, 20 HCA | 69 KDA, 24 gated MLA |
+| Experts | 256 routed + 1 shared, 6 active | 896 routed + 2 shared, 16 active |
+| Residual stream | mHC, 4 streams | Block Attention Residuals |
+| Position | partial RoPE (64 dims), YaRN ×16 | NoPE on MLA layers |
+| Multi-token prediction | depth 1 | 1 layer (report); 0 in config |
+| Context | 1,048,576 | 1,048,576 |
+| Pretraining tokens | 32T | not stated |
+| Optimiser | Muon (+ AdamW for some) | Per-Head Muon |
+| Weights | FP4 experts, FP8 elsewhere | MXFP4 experts, MXFP8 activations |
+
+Values are from each model's config.json and technical report. Where they disagree (Kimi K3's multi-token prediction), both are given.
+
+</Level>
+
+![The parts of one layer and what surrounds the stack. A tokenizer and embedding turn text into vectors. Then N layers (43 in V4-Flash, 93 in K3), each with attention, which mixes in other tokens using cheap or full layers, and experts, where a router picks 6 or 16 of hundreds. A residual stream, redesigned in 2026, runs through the stack. An output head scores every possible next token. Around it: an optimiser, low-precision formats and post-training.](/basis/guide/anatomy-of-a-2026-model/fig-1-layer.svg)
+
+## Tokens in
+
+<Level only={1}>
+
+Before anything else, text is cut into pieces called tokens, each a word or part of a word, using a fixed list. DeepSeek's list has about 128,000 entries and Kimi's about 160,000. A bigger list means common words and phrases fit in fewer pieces, which makes the model a little faster, at the cost of a bigger table to store.
+
+</Level>
+
+<Level from={2}>
+
+Both models use a fixed vocabulary learned before training (see Tokenization). DeepSeek kept the tokenizer from its previous generation, adding a few special tokens and keeping the size at about 128,000. Kimi K3 uses about 160,000. Each token is then looked up in an **embedding** table, a list of numbers per token: 4,096 numbers in V4-Flash and 7,168 in K3. That width, the **hidden size**, stays the same all the way through the model.
+
+</Level>
+
+<Level from={3}>
+
+DeepSeek's report: "on top of the DeepSeek-V3 tokenizer, we introduce a few special tokens… still remain the vocabulary size to be 128K" (129,280 in the config, padded). Neither model ties input and output embeddings. Kimi K3 ships a tiktoken-format vocabulary of 163,840 entries. K3 is also multimodal: images enter through MoonViT-V2, a 401M-parameter vision encoder trained jointly with the text model from the start.
+
+</Level>
+
+## Attention: mostly cheap, partly global
+
+<Level only={1}>
+
+At each station, words look at other words to work out what they mean in context. Looking at every earlier word, across a million words, is very expensive. Both models save money the same basic way: most stations only look cheaply, at a summary or a nearby stretch, while a few stations look at everything. DeepSeek compresses older words into summaries. Kimi uses a cheap running memory for most stations and full attention for one station in four.
+
+</Level>
+
+<Level from={2}>
+
+Full attention compares every token with every earlier token, so its cost grows fast with length, and it needs a large memory of past tokens (the **KV cache**). Both models make most layers cheap and keep a minority that can see the whole input, but they do it differently:
+
+- **DeepSeek-V4-Flash** compresses the past. Its first two layers look only at the nearest 128 tokens. The rest alternate between layers that compress every 4 tokens into one entry and then read only the most relevant 512 entries, and layers that compress every 128 tokens into one and read all of them.
+- **Kimi K3** uses **linear attention** in three layers out of four: a fixed-size running memory updated token by token, whose cost doesn't grow with length. Every fourth layer, and the last one, is full attention.
+
+At a million tokens, DeepSeek says V4-Flash needs about 10% of the computation per token and 7% of the memory of its previous model.
+
+</Level>
+
+<Level from={3}>
+
+![Which kind of attention each layer uses. DeepSeek-V4-Flash, 43 layers: two sliding-window layers, then compressed sparse (4:1) and heavily compressed layers alternating, 21 and 20. Kimi K3, 93 layers: three linear-attention KDA layers then one gated MLA full-attention layer, repeated, with a final MLA layer: 69 and 24.](/basis/guide/anatomy-of-a-2026-model/fig-2-layers.svg)
+
+- **V4-Flash.** "For the first two layers, we use pure sliding window attention. For the subsequent layers, CSA and HCA are used in an interleaved manner." CSA compresses every $$m = 4$$ tokens' KV into one entry, then a "lightning indexer" (64 heads of dimension 128) selects the top 512. HCA compresses $$m' = 128$$ tokens per entry and attends densely. Both use shared key-value multi-query attention (64 query heads, 1 KV head of dimension 512, each compressed entry serving as both key and value), an extra 128-token sliding-window branch, attention sinks, and RMSNorm on queries and the KV head. At 1M tokens, "only 10% of the single-token FLOPs and 7% of the KV cache size compared with DeepSeek-V3.2."
+- **Kimi K3.** "Each block contains 3 KDA layers followed by 1 Gated MLA layer… An additional Gated MLA layer is placed at the end of the backbone, ensuring that the final layer always performs global attention." Kimi Delta Attention is a delta-rule recurrence with a channel-wise forget gate (96 heads of dimension 128); new in K3 is a lower-bounded log-decay so chunked computation runs on tensor cores. The MLA layers add a full-rank, input-dependent output gate.
+
+</Level>
+
+## Experts: many, small, few at a time
+
+<Level only={1}>
+
+After the words look at each other, each word visits a few specialists. DeepSeek's model has 256 specialists per station and sends each word to 6, plus one generalist everyone visits. Kimi's has 896 and sends each word to 16, plus two generalists. Having many specialists lets the model know a lot; using only a few per word keeps it fast.
+
+</Level>
+
+<Level from={2}>
+
+Both follow the design DeepSeek popularised: many small **routed experts** chosen per token, plus **shared experts** every token passes through. V4-Flash has 256 routed experts and 1 shared, choosing 6. K3 has 896 routed and 2 shared, choosing 16, so only about one routed expert in 56 runs for any token. To keep the experts evenly busy, both rely mainly on a small bias per expert that makes over-used experts less likely to be picked, rather than an extra training penalty (DeepSeek adds a slight one).
+
+</Level>
+
+<Level from={3}>
+
+- **V4-Flash.** "MoE layers in all Transformer blocks, but use the Hash routing strategy for the first 3 MoE layers." Hash routing "determines the target experts of each token according to a predefined hash function with regard to the input token ID", replacing the dense early blocks of earlier DeepSeek models. Expert width is 2,048. Router scores changed "from Sigmoid(·) into Sqrt(Softplus(·))", with auxiliary-loss-free balancing "augmented by a slight sequence-wise balance loss". The SwiGLU linear branch is clamped to [−10, 10] for stability.
+- **K3: Stable LatentMoE.** Shared experts run at full width; routed experts run in a compressed latent space (3,584 wide, expert hidden size 3,072), with a down-projection before and RMSNorm plus an up-projection after: "896 routed experts with 16 active experts per token, corresponding to a sparsity of 56." Stability comes from SiTU-GLU, which soft-caps both branches with $$\beta \tanh(x/\beta)$$ ($$\beta = 4$$ and 25), and Quantile Balancing, a bias set from router-score quantiles. The first layer is dense.
+
+</Level>
+
+## The residual stream, redesigned
+
+<Level only={1}>
+
+Every station passes its work along a main conveyor belt, adding its adjustments to what's already there. For years that belt was a simple running total. Both models changed it in 2026. DeepSeek widened the belt into four lanes that mix in a controlled way. Kimi lets each station look back and choose which earlier stations' work it wants, instead of taking the running total.
+
+</Level>
+
+<Level from={2}>
+
+In a standard transformer, each layer adds its output to a running sum called the **residual stream**, and the next layer reads that sum. It is simple and trains reliably, but every earlier layer's contribution is weighted equally and the sum keeps growing with depth. Both models replace it, which is the most distinctive architectural change of 2026:
+
+- **DeepSeek's mHC** keeps four parallel streams and mixes them at each layer with a matrix constrained so that mixing can never amplify the signal, which keeps training stable.
+- **Kimi's Attention Residuals** let each layer attend over the outputs of earlier layers, choosing what to read, as attention does over tokens. To save memory, layers are grouped into blocks of 12.
+
+</Level>
+
+<Level from={3}>
+
+- **mHC** (DeepSeek, Dec 2025) fixes Hyper-Connections, which "compromis[e] the identity mapping property", by constraining the residual mixing matrix "to the manifold of doubly stochastic matrices (the Birkhoff polytope)". The spectral norm is then bounded by 1, "so the residual transformation is non-expansive". V4-Flash uses $$n_{hc} = 4$$ streams, projecting with 20 Sinkhorn–Knopp iterations, with input-dependent plus static mixing parameters. V4 was its first frontier use.
+- **Attention Residuals** (Kimi, Mar 2026): standard PreNorm residuals "accumulate all layer outputs with fixed unit weights", causing "uncontrolled hidden-state growth with depth". AttnRes uses a learned per-layer pseudo-query over RMS-normalised earlier outputs. Block AttnRes sums outputs within blocks and attends over block summaries, cutting memory from $$O(Ld)$$ to $$O(Nd)$$. K3 partitions "its layers into 8 blocks with 12-layer size, giving a partial final block and 9 total blocks when counting the embedding layer."
+
+</Level>
+
+<Level only={4}>
+
+A doubly stochastic $$B_l$$ (non-negative, rows and columns summing to 1) is a convex combination of permutation matrices (Birkhoff–von Neumann), so $$\|B_l\|_2 \le 1$$ and products of them stay bounded: depth can't blow up the residual signal, and the identity is in the set. Sinkhorn–Knopp produces such a matrix by alternately normalising rows and columns of a positive matrix. AttnRes instead computes $$h_l = \sum_{j<l} \alpha_{lj}\, v_j$$ with $$\alpha_{l\cdot} = \mathrm{softmax}_j(q_l^\top \mathrm{RMSNorm}(k_j))$$, a convex combination over earlier outputs, which also bounds growth while letting each layer choose its inputs. Both are ways of replacing the fixed all-ones weighting of $$h_l = h_0 + \sum_{j<l} f_j$$.
+
+</Level>
+
+## Position, length and prediction
+
+<Level only={1}>
+
+The model has to know word order. DeepSeek marks positions with a mathematical rotation on part of each word's numbers, a standard trick stretched to cover a million words. Kimi skips position markers in its full-attention stations entirely and lets its running-memory stations keep track of order. Both models can read about a million tokens, and both also practise predicting a word or so beyond the next one, which helps generate text faster.
+
+</Level>
+
+<Level from={2}>
+
+DeepSeek uses rotary position encoding on part of each attention head and stretches it with YaRN (see Long context). Kimi uses no position encoding in its full-attention layers: its linear-attention layers process tokens in order, so they carry position implicitly, and Kimi reports that the model extends to a million tokens without any adjustment. Both trained on short sequences first and lengthened them in stages. Both also include **multi-token prediction**, an extra output that guesses further ahead and can be used to speed up generation.
+
+</Level>
+
+<Level from={3}>
+
+- **V4-Flash.** "Partial Rotary Positional Embedding… we apply RoPE to its last 64 dimensions", plus RoPE "with position −i" on attention outputs; YaRN factor 16 over a 65,536 base. Sequence length grew 4K → 16K → 64K → 1M, with dense attention for the first 1T tokens and sparse attention from 64K. Multi-token prediction depth 1, as in V3, with loss weight 0.3 falling to 0.1.
+- **K3.** NoPE on all MLA layers; position "implicitly through the recurrent gating and decay mechanism of KDA… extrapolates directly to 1M-token contexts without any positional-encoding modification". Training went "from 8K to 64K tokens during pre-training, and from 256K to 1M tokens during the cooldown phase." The report lists one MTP layer, later fine-tuned into an EAGLE-3-style draft model; the released config says 0.
+
+</Level>
+
+## Training and post-training
+
+<Level only={1}>
+
+DeepSeek trained its model on about 32 trillion tokens of text; Kimi hasn't said how much it used. Both used a newer training method called Muon, and both store the specialists in a very compact number format, using 4 bits per number instead of the usual 16, so the model needs less memory to run. After the main training, both trained separate specialist versions for different kinds of work, then taught one final model to imitate all of the specialists at once.
+
+</Level>
+
+<Level from={2}>
+
+- **Data.** V4-Flash trained on 32 trillion tokens. Kimi didn't state K3's total.
+- **Optimiser.** Both use **Muon**, which adjusts whole weight matrices in a balanced way rather than each number separately, instead of the long-standard AdamW for most of the network.
+- **Precision.** Both store expert weights in 4-bit floating point, learned during post-training so the model adapts to the coarser numbers, and keep sensitive parts in higher precision.
+- **Post-training.** Both trained specialist models with reinforcement learning, per domain and per reasoning-effort level, then merged them into one through **on-policy distillation**: the final model generates answers and is trained to match what the specialists would have said (see Distillation).
+
+</Level>
+
+<Level from={3}>
+
+- **V4-Flash optimiser.** Muon for most modules, with AdamW for "the embedding, the prediction head", mHC static biases and gates, and all RMSNorm weights. Muon uses a hybrid Newton–Schulz iteration (10 steps, two coefficient sets) and no QK-Clip. Learning rate 2.7e-4 cosine-decayed to 2.7e-5; batch size ramped to 75.5M tokens.
+- **K3 optimiser.** "Per-Head Muon" orthogonalises each head's block of the Q, K and V momenta separately, with Kimi K2's weight clipping; a cosine schedule beat WSD.
+- **Precision.** V4: "MoE expert parameters use FP4 precision; most other parameters use FP8", with MXFP4 quantization-aware training of experts and the indexer's QK path in post-training. K3: "MXFP4 weights / MXFP8 activations", QAT "from the SFT stage onward", with attention, latent projections, shared experts and routers left in higher precision, and "rollout and training share the same quantization scheme".
+- **Post-training.** V4: "The mixed RL stage was entirely replaced by On-Policy Distillation": specialists per domain (SFT then GRPO), with separate specialists for three reasoning modes, then "multi-teacher On-Policy Distillation" with reverse KL over the full vocabulary. K3: SFT, then "nine expert models" (three domains by three effort levels), then Multi-Teacher On-Policy Distillation (MOPD).
+
+</Level>
+
+## What they share
+
+<Level only={1}>
+
+Two companies, working separately, ended up with remarkably similar recipes: many specialists used a few at a time, mostly cheap attention with some full attention, a redesigned conveyor belt, the same training method, compact number formats, and specialists merged at the end. When rivals converge like this, it's a good sign those choices really work.
+
+</Level>
+
+<Level from={2}>
+
+Neither report claims a trend, but side by side the overlap is striking: fine-grained experts with shared experts and bias-based balancing; a hybrid of cheap and full attention; a redesigned residual stream; Muon; bounded activations for stability; 4-bit experts learned in post-training; specialist RL merged by on-policy distillation; and a million-token context. The differences are in how each idea is implemented, and in scale: K3 is about ten times larger in total parameters and eight times larger in active ones.
+
+Both have successors. DeepSeek-V4.1-Flash (September 2026) adds Engram, a large lookup-table memory (see Memory layers), and Kimi K3.1 Pro (November 2026) swaps K3's full-attention layers for sparse ones.
+
+</Level>
+
+<Level from={3}>
+
+The Kimi report frames K3's scale against the field: "many recent models remain within or slightly above the 1T-class parameter regime." K3 is a direct descendant of Kimi K2 (1.04T total, 32.6B active, 61 layers, 384 experts, 8 active): more than twice the experts, twice the active count and half again the depth. V4-Flash is the small sibling of V4-Pro (1.6T total, 49B active).
+
+Successors, from their model cards: DeepSeek-V4.1-Flash's config has Engram layers (ids 1 and 14, n-grams up to 4, a 16M-entry table), 40 layers, hidden size 5,120, 384 routed experts and 3 MTP layers. Kimi K3.1 Pro converts the 24 gated MLA layers to gated DeepSeek Sparse Attention (see Attention).
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **April 2026.** DeepSeek released V4, open models that can read a million tokens cheaply.
+- **July 2026.** Moonshot released Kimi K3, an open model with nearly 3 trillion parameters.
+- **September and November 2026.** Both companies released updated versions with new memory and attention designs.
+
+</Level>
+
+<Level only={2}>
+
+- **January 2026.** DeepSeek published Engram, a lookup-table memory for language models, two weeks after its mHC paper on residual connections.
+- **March 2026.** Moonshot published Attention Residuals, its redesign of how layers pass information along.
+- **April 2026.** DeepSeek-V4-Flash and V4-Pro: compressed attention, mHC, 1M context, open weights.
+- **July 2026.** Kimi K3: 2.8 trillion parameters, linear-attention hybrid, Attention Residuals.
+- **September 2026.** DeepSeek-V4.1-Flash added Engram memory.
+- **November 2026.** Kimi K3.1 Pro replaced K3's full-attention layers with sparse attention.
+
+</Level>
+
+<Level from={3}>
+
+- **31 December 2025 / 12 January 2026: DeepSeek papers.** mHC (arXiv 2512.24880) and Engram, "Conditional Memory via Scalable Lookup" (arXiv 2601.07372).
+- **16 March 2026: Attention Residuals** (Kimi Team, arXiv 2603.15031), validated on Kimi Linear 48B/3B over 1.4T tokens.
+- **24 April 2026: DeepSeek-V4.** Flash (284B/13B) and Pro (1.6T/49B); CSA/HCA hybrid attention, mHC, Muon, FP4 experts, 32T tokens for Flash.
+- **July 2026: Kimi K3.** 2.78T/104.2B; 69 KDA + 24 gated MLA, NoPE, Block AttnRes, Stable LatentMoE, Per-Head Muon, MXFP4 QAT, nine RL experts merged by MOPD.
+- **10 September 2026: DeepSeek-V4.1-Flash.** Engram layers, Compressed Sparse Attention 2, three MTP layers.
+- **October 2026: Multi-Stream Attention Residuals** (Qin et al.), an independent comparison reporting iso-loss compute speedups of 1.30× for mHC, 1.35× for AttnRes and 1.58× for its own variant at 18B–28B MoE scale.
+- **November 2026: Kimi K3.1 Pro.** Gated MLA layers converted to gated DeepSeek Sparse Attention.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- DeepSeek, [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348), April 2026; [DeepSeek-V4-Flash config](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/config.json) and [model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash); [DeepSeek-V4-Pro model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro); [DeepSeek-V4.1-Flash model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash), September 2026 (primary)
+- Moonshot AI, [Kimi K3: Open Frontier Intelligence](https://arxiv.org/abs/2607.24653), July 2026; [Kimi K3 config](https://huggingface.co/moonshotai/Kimi-K3/blob/main/config.json) and [model card](https://huggingface.co/moonshotai/Kimi-K3); [Kimi K3.1 Pro model card](https://huggingface.co/moonshotai/Kimi-K3.1-Pro), November 2026 (primary)
+- Xie et al. (DeepSeek), [mHC: Manifold-Constrained Hyper-Connections](https://arxiv.org/abs/2512.24880), December 2025 (primary)
+- Cheng et al. (DeepSeek), [Conditional Memory via Scalable Lookup](https://arxiv.org/abs/2601.07372), January 2026 (primary)
+- Kimi Team, [Attention Residuals](https://arxiv.org/abs/2603.15031), March 2026 (primary)
+- Qin et al., [Multi-Stream Attention Residuals](https://arxiv.org/abs/2610.13630), October 2026 (primary)
+- Sebastian Raschka, [Kimi K3 architecture notes](https://sebastianraschka.com/blog/2026/kimi-k3-architecture-notes.html), 2026 (secondary, used only to cross-check layer counts)
