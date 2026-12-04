@@ -92,7 +92,7 @@ Representative 2026 configurations, from the labs' own cards and configs:
 | Tencent Hy4 (2026) | 770B | 49B | 256 | 8 | 1 |
 | Inkling 2 Small (Nov 2026) | 594B | 17B | 384 | 8 | 0 |
 
-Kimi K3 describes its 896-expert, 16-active design as "a sparsity of 56". Aleph Alpha's Kolibri report tested sparsity directly at 3.4B active parameters: going from 128 to 256 routed experts (42.1B to 82.3B total) "improves loss and aggregate eval accuracy", while 384 experts (122.6B) improved it "only slightly further".
+Kimi K3 describes its 896-expert, 16-active design as "a sparsity of 56". Aleph Alpha's Bienenelfe report (released as Kolibri) tested sparsity directly at 3.4B active parameters: going from 128 to 256 routed experts (42.1B to 82.3B total) "improves loss and aggregate eval accuracy", while 384 experts (122.6B) improved it "only slightly further".
 
 </Level>
 
@@ -111,7 +111,7 @@ Two 2026 variations:
 - **LatentMoE** (NVIDIA; named in the Nemotron 3 white paper, Dec 2025; paper Jan 2026) projects tokens into a smaller latent dimension for expert routing and computation. Nemotron 3 Super (Mar 2026) uses it with 512 experts and 22 active, at 120B total and 12B active.
 - **Hash routing** in DeepSeek-V4 replaces the dense early layers with MoE layers routed "according to a predefined hash function with regard to the input token ID", with no learned router at all.
 
-Open problems: whether experts specialise in interpretable ways or just partition load; how sparse is too sparse (Kolibri's diminishing returns above 256 experts); and how MoE capacity should be traded against lookup memory (see Memory layers), where Engram found an optimum around 75–80% to experts.
+Open problems: whether experts specialise in interpretable ways or just partition load; how sparse is too sparse (Bienenelfe's diminishing returns above 256 experts); and how MoE capacity should be traded against lookup memory (see Memory layers), where Engram found an optimum around 75–80% to experts.
 
 </Level>
 
@@ -128,7 +128,7 @@ Open problems: whether experts specialise in interpretable ways or just partitio
 
 - **March 2026.** NVIDIA shipped Nemotron 3 Super, the first model in its family to compress each word's representation before routing it to experts.
 - **April–July 2026.** DeepSeek-V4-Pro (1.6 trillion parameters, 49 billion active) and Kimi K3 (2.8 trillion, 104 billion active) pushed the scale of open models.
-- **September–October 2026.** Aleph Alpha published an exact method for keeping hundreds of experts evenly used, and its Kolibri report found that adding more experts beyond a point gives little extra benefit.
+- **September–October 2026.** Aleph Alpha published an exact method for keeping hundreds of experts evenly used, and its Kolibri report (the model is now called Bienenelfe) found that adding more experts beyond a point gives little extra benefit.
 
 </Level>
 
@@ -140,7 +140,7 @@ Open problems: whether experts specialise in interpretable ways or just partitio
 - **April 2026: DeepSeek-V4.** Pro has 1.6T parameters and 49B active over 384 experts, top-6. It uses $$\sqrt{\mathrm{Softplus}}$$ scores, hash-routed early layers and no node-limit on routing.
 - **July 2026: Kimi K3.** 896 experts, 16 active and 2 shared, with quantile-based load balancing for "nearly $$10^3$$ experts".
 - **September 2026: Exact Quantile Balancing** (Aleph Alpha), exact global-batch quantiles for load balancing.
-- **October 2026: Mistral Large 4.** About 1T parameters and 49B active (52B with embeddings), 128 experts, top-4. Also the **Kolibri sparsity study**: going from 128 to 256 experts helps; 384 adds little.
+- **October 2026: Mistral Large 4.** About 1T parameters and 49B active (52B with embeddings), 128 experts, top-4. Also the **Kolibri (now Bienenelfe) sparsity study**: going from 128 to 256 experts helps; 384 adds little.
 - **November 2026: Inkling 2 Small** (Thinking Machines). 594B parameters, 17B active, 8 of 384 experts, and no shared expert.
 
 </Level>
@@ -156,7 +156,7 @@ Open problems: whether experts specialise in interpretable ways or just partitio
 - Moonshot AI, [Kimi K3](https://arxiv.org/abs/2607.24653), July 2026, and [model card](https://huggingface.co/moonshotai/Kimi-K3) (primary)
 - NVIDIA, [Nemotron 3 white paper](https://arxiv.org/abs/2512.20856), December 2025; [LatentMoE](https://arxiv.org/abs/2601.18089), January 2026; [Nemotron 3 Super](https://arxiv.org/abs/2604.12374), April 2026 (primary)
 - Qwen, [Qwen3.5-397B-A17B](https://huggingface.co/Qwen/Qwen3.5-397B-A17B), February 2026, and [Qwen3.8-2.4T-A95B](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B), August 2026 (primary)
-- Aleph Alpha, [Exact Quantile Balancing and Load-Error Injection for Mixture-of-Experts](https://arxiv.org/abs/2609.28053), September 2026, and [Kolibri technical report](https://arxiv.org/abs/2610.31945), October 2026 (primary)
+- Aleph Alpha, [Exact Quantile Balancing and Load-Error Injection for Mixture-of-Experts](https://arxiv.org/abs/2609.28053), September 2026, and [Bienenelfe (formerly Kolibri) technical report](https://arxiv.org/abs/2610.31945), October 2026 (primary)
 - Mistral AI, [Mistral Large 4 model card](https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B), September 2026 (primary)
 - Tencent, [Hy4 model card](https://huggingface.co/tencent/Hy4), October 2026 (primary)
 - MiniMax, [MiniMax-M3 model card](https://huggingface.co/MiniMaxAI/MiniMax-M3), June 2026 (primary)

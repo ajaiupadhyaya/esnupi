@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 296" width="540" height="296" role="img">
+<rect width="540" height="296" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">WHAT FILLS A LONG CONTEXT WINDOW IN AN AGENT SESSION</text>
+<rect x="24" y="44" width="92" height="64" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="70.0" y="70" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="middle" font-weight="700">Instructions</text>
+<text x="70.0" y="90" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#000" text-anchor="middle" font-weight="400">+ tools</text>
+<rect x="122" y="44" width="178" height="64" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="211.0" y="70" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="middle" font-weight="700">Earlier work</text>
+<text x="211.0" y="90" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#000" text-anchor="middle" font-weight="400">files, results</text>
+<rect x="306" y="44" width="70" height="64" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="2"/>
+<text x="341.0" y="70" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#160bff" text-anchor="middle" font-weight="700">New</text>
+<text x="341.0" y="90" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#160bff" text-anchor="middle" font-weight="400">turn</text>
+<rect x="382" y="44" width="134" height="64" fill="none" fill-opacity="0" stroke="#767676" stroke-width="1"/>
+<text x="449.0" y="80" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">room left</text>
+<line x1="24" y1="122" x2="300" y2="122" stroke="#160bff" stroke-width="2"/>
+<text x="24" y="140" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#160bff" text-anchor="start" font-weight="400">Cached prefix: already processed, reread at about a tenth of the price</text>
+<text x="24" y="176" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="700">When the window fills, the session is compacted:</text>
+<rect x="24" y="190" width="92" height="44" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="70" y="216" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#000" text-anchor="middle" font-weight="400">Instructions</text>
+<rect x="122" y="190" width="110" height="44" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="2"/>
+<text x="177" y="210" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#160bff" text-anchor="middle" font-weight="400">Summary of</text>
+<text x="177" y="225" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#160bff" text-anchor="middle" font-weight="400">earlier work</text>
+<rect x="238" y="190" width="278" height="44" fill="none" fill-opacity="0" stroke="#767676" stroke-width="1"/>
+<text x="377" y="216" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">room again</text>
+<text x="24" y="262" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">A summary is shorter, but it loses detail: one 2026 study found</text>
+<text x="24" y="280" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">summarisation dropped most of the facts it was given.</text>
+</svg>

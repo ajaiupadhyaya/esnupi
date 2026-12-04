@@ -1,0 +1,181 @@
+export const meta = {
+  title: "Long context",
+  part: 2,
+  order: 4,
+  dek: "How models came to read a million tokens at once, and why reading is not the same as remembering.",
+  updated: "2026-12-04",
+  related: ["attention", "rag", "agents-and-tools", "continual-learning"],
+};
+
+A model's **context window** is how much text it can take in at once: the instructions, the conversation, any documents, and its own earlier output. In 2023 most models handled a few thousand words. By 2026 a million **tokens**, roughly 750,000 words, was standard for frontier models. But a model that accepts a million tokens doesn't necessarily use them well, and every token costs time and money. This entry covers how windows grew, how well models actually use them, and how agents manage a context that keeps filling up. The attention designs that make long inputs affordable are covered in Attention.
+
+<Level only={1}>
+
+Think of the context window as a desk. Everything the model is working with has to fit on the desk: your question, the documents you gave it, and the conversation so far. Desks have become enormous; a model can now have several long books open at once. But a bigger desk doesn't mean the model reads every page carefully. Things in the middle of a huge pile get overlooked, and a model working for hours eventually fills the desk and has to clear it, keeping only a summary of what came before.
+
+</Level>
+
+<Level only={2}>
+
+A model reads text as **tokens**, chunks of a word or so. The context window is the maximum number of tokens it can consider at once. Bigger windows let a model read whole codebases, long contracts or hours of an agent's work without breaking them up.
+
+Two problems remain. First, quality: tests show models get less reliable as inputs grow, especially when the answer isn't a word-for-word match for the question. This decline has been named **context rot**. Second, cost: processing a long input takes compute and memory. Providers reduce the cost with **caching**, reusing work on text that hasn't changed, and agents reduce the length with **compaction**, replacing old history with a summary.
+
+</Level>
+
+<Level from={3}>
+
+Context length is limited by three things: positional encodings that fail beyond the lengths seen in training, the quadratic cost of attention in prefill and the linear growth of the KV cache in decoding, and the scarcity of long training documents. The first was largely solved by rescaling rotary position embeddings and later by designs that avoid them. The second by sparse, compressed and linear-attention hybrids (see Attention). What remains is effective use: retrieval and reasoning over long inputs degrade well before the advertised limit, and benchmarks that hide the answer verbatim overstate ability.
+
+</Level>
+
+![What fills a long context window in an agent session: instructions and tools, earlier work such as files and results, the new turn, and the room left. The cached prefix has already been processed and is reread at about a tenth of the price. When the window fills, the session is compacted: instructions, a summary of earlier work, and room again. A summary is shorter but loses detail.](/basis/guide/long-context/fig-1-window.svg)
+
+## How windows got long
+
+<Level only={1}>
+
+Models learn to keep track of word order during training, and at first they couldn't cope with texts longer than any they had practised on. Researchers found a neat fix in 2023: squeeze the longer text's positions into the range the model already knew, then give it a little extra practice. Combined with cheaper ways of paying attention, that took windows from a few thousand words to millions.
+
+</Level>
+
+<Level from={2}>
+
+A model needs to know the order of its tokens. Most models encode position by rotating parts of each token's representation by an angle that depends on its position. Shown positions beyond its training range, a model sees angles it never learned and breaks down. In 2023 researchers found that squeezing positions back into the familiar range, then fine-tuning briefly, extended windows cheaply. Refinements of the trick are still used: Qwen's 2026 open models, for example, handle about 262,000 tokens natively and stretch to about a million this way.
+
+Google's Gemini 1.5 (February 2024) made a million tokens public, reporting that it found a hidden sentence 99% of the time in that much text. By 2026 Anthropic, OpenAI, Google, DeepSeek and Moonshot all offered windows of about a million tokens.
+
+</Level>
+
+<Level from={3}>
+
+- **Position Interpolation** (Chen et al., Jun 2023) "linearly down-scales the input position indices to match the original context window size, rather than extrapolating", extending LLaMA models "to up to 32768 with minimal fine-tuning (within 1000 steps)". The interpolation error bound "is at least ~600× smaller than that of extrapolation".
+- **YaRN** (Peng et al., Aug 2023) scales RoPE frequencies non-uniformly, "requiring 10x less tokens and 2.5x less training steps than previous methods". It is still the standard extension: Qwen3.6-35B-A3B (Apr 2026) is "262,144 natively and extensible up to 1,010,000 tokens" with YaRN.
+- **Gemini 1.5** (Feb 2024) offered 1M tokens in preview and reported "near-perfect retrieval (>99%) up to at least 10M tokens" in research.
+- **Without positional rescaling.** Kimi K3 (Jul 2026) uses no positional encoding in its global layers and reports 1M context with no RoPE rescaling (see Attention).
+
+</Level>
+
+## Accepting is not using
+
+<Level only={1}>
+
+The first tests of long context hid one odd sentence in a huge document and asked the model to find it. Models aced this. Harder tests, where the hidden fact is phrased differently from the question or many facts must be combined, told another story: performance dropped sharply as the text grew. Newer models are much better at this, but the gap between how much a model can hold and how much it reliably uses is still real.
+
+</Level>
+
+<Level from={2}>
+
+The classic test, **needle in a haystack**, hides a sentence in long filler text and asks for it back. It is easy because the question and the needle share words. Harder tests changed the picture:
+
+- In 2024, only half of 17 models claiming at least 32,000 tokens performed well at that length on a broader test suite.
+- In 2025, when the hidden fact didn't share words with the question, 11 of 13 models fell below half their short-input score at 32,000 tokens.
+- Experts given 15 minutes scored 53.7% on a set of questions over very long documents; the best model answering directly scored 50.1%.
+
+2026 models narrowed the gap. On OpenAI's version of a test that hides eight similar requests in a long conversation, GPT-5.5 scored 74% between half a million and a million tokens, against 37% for GPT-5.4. But the scores at short lengths are still higher than at long ones.
+
+</Level>
+
+<Level from={3}>
+
+- **RULER** (Hsieh et al., 2024): "While these models all claim context sizes of 32K tokens or greater, only half of them can maintain satisfactory performance at the length of 32K", across 17 models and 13 tasks; vanilla needle-in-a-haystack is "indicative of only a superficial form of long-context understanding."
+- **NoLiMa** (2025) removes literal overlap between question and needle: "At 32K, for instance, 11 models drop below 50% of their strong short-length baselines." GPT-4o fell from 99.3% to 69.7%.
+- **LongBench v2** (Dec 2024): 503 questions over contexts of 8k to 2M words; human experts 53.7% in 15 minutes; best direct-answering model 50.1%, o1-preview 57.7%.
+- **Context rot** (Chroma, Jul 2025): across 18 models with task difficulty held fixed, "performance grows increasingly unreliable as input length grows". Anthropic's own docs now use the term: "As token count grows, accuracy and recall degrade, a phenomenon known as context rot."
+- **Window versus capacity** (NeurIPS 2026 workshop poster): re-analysing RULER and NoLiMa, "advertised context length has only moderate descriptive rank association" with retained capability (ρ = 0.437 on RULER, across 33 models).
+
+</Level>
+
+<Level from={3}>
+
+![OpenAI MRCR v2, finding eight hidden items in a long conversation: at 4K–8K tokens GPT-5.4 scores 97.3% and GPT-5.5 98.1%; at 512K–1M tokens GPT-5.4 scores 36.6% and GPT-5.5 74.0%. Source: OpenAI, April 2026.](/basis/guide/long-context/fig-2-mrcr.svg)
+
+MRCR numbers are not comparable across labs. Google reports "pointwise" scores, DeepSeek a different aggregate, and OpenAI its own variant: the same Gemini 3.1 Pro scores 26.3% at 1M on Google's model card and 76.3 in DeepSeek's table. Compare models only within one lab's table.
+
+</Level>
+
+<Level only={4}>
+
+Effective context can be framed as a retention curve $$c(L)$$: task accuracy at input length $$L$$, normalised by accuracy at a short length. The advertised window is the domain of $$c$$, not its shape. Literal-match retrieval keeps $$c$$ near 1 because attention can key on shared tokens; associative or multi-hop tasks need the model to compose information across positions, and attention's softmax spreads probability mass more thinly as $$L$$ grows, so distractors that are semantically close to the target take a growing share. Training on long, naturally structured documents and RL on long-horizon tasks shift $$c$$ upwards, which is what the 2026 MRCR jumps reflect.
+
+Cost scales differently in the two phases. Prefill is $$O(L^2)$$ for full attention (less for hybrids), and decoding reads the whole cache per token. A cache hit skips prefill for the shared prefix entirely, which is why agent workloads, where each turn appends a little to a long, stable prefix, are dominated by cache reads.
+
+</Level>
+
+## Managing a context that fills up
+
+<Level only={1}>
+
+AI agents that work for hours generate far more text than fits even in a huge window. So they clear their desk from time to time, replacing the old pile with a summary and carrying on. Summaries save space but lose details. Providers also store the parts of the desk that don't change, so the model doesn't have to reread them from scratch each time, which makes long sessions much cheaper.
+
+</Level>
+
+<Level from={2}>
+
+- **Caching.** When a request starts with the same text as an earlier one, the provider can reuse the earlier processing. Anthropic introduced this in August 2024, cutting cost by up to 90% and latency by up to 85% for long prompts. In agent work most input is a cache hit, so the price of reading cached tokens dominates the bill.
+- **Compaction.** Near the limit, the conversation is summarised and a fresh window starts with the summary. It keeps the agent going but loses detail: one 2026 study found summarisation destroyed 60% of the facts it was given.
+- **Context engineering.** Choosing what goes into the window at all: retrieving only relevant files, keeping tool outputs short, and having agents write notes to files they can reread later.
+
+Models also have to learn how to behave near the limit. Anthropic described early models wrapping up work too soon as they neared what they believed was their limit, which it called "context anxiety", and later models largely losing the habit.
+
+</Level>
+
+<Level from={3}>
+
+- **Prompt caching** (Anthropic, Aug 2024): "reducing costs by up to 90% and latency by up to 85% for long prompts"; chatting with a 100,000-token book went from 11.5 s to 2.4 s. Cache writes cost 25% more than base input, cache reads 10%.
+- **Compaction**, as Anthropic defines it, is "taking a conversation nearing the context window limit, summarizing its contents, and reinitiating a new context window with the summary." It shipped as an API beta with Claude Opus 4.6 (Feb 2026). "Facts as First Class Objects" (Mar 2026) measured "compaction loss (summarization destroys 60% of facts)" and "goal drift (cascading compaction erodes 54% of project constraints…)".
+- **Context anxiety** (Anthropic, Mar 2026): models "begin wrapping up work prematurely as they approach what they believe is their context limit." "Opus 4.5 largely removed that behavior on its own", so context resets could be dropped from the harness.
+- **Usage is shifting to long contexts.** Anthropic (Sep 2026): "Context per request has grown 2.6x", "the input to output token ratio moved from 189:1 to 324:1", and "cache reads make up the majority of agentic and coding work costs". With Opus 5.5 it "dropped the price of reading a cached token 60%".
+- **Full context versus compaction.** Kimi K3's BrowseComp setup compacts at 300K tokens; with the full 1M window and no context management it reports 90.4.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **February 2026.** Anthropic gave its top model a million-token window, and showed it finding hidden details in that much text far better than its predecessor.
+- **April 2026.** OpenAI's GPT-5.5 doubled its predecessor's score at finding information in very long conversations. DeepSeek released open models that read a million tokens using a tenth of the memory of its earlier model.
+- **September 2026.** Anthropic reported that people's requests to Claude have grown 2.6 times longer, and cut the price of re-reading stored text.
+
+</Level>
+
+<Level only={2}>
+
+- **February 2026.** Claude Opus 4.6 got a 1M-token window in beta and scored 76% on a hard eight-item retrieval test at that length, against 18.5% for Sonnet 4.5.
+- **March 2026.** Anthropic made the 1M window generally available at standard pricing, and described "context anxiety" and how newer models lost it.
+- **April 2026.** GPT-5.5 scored 74% at 512K–1M tokens on OpenAI's retrieval test, up from 36.6%. DeepSeek-V4-Pro offered 1M tokens with 10% of its predecessor's KV cache.
+- **July 2026.** Google's Gemini 3.6 Flash doubled its predecessor's score at 1M tokens. Kimi K3 launched with a 1M window.
+- **September 2026.** Anthropic reported context per request up 2.6 times and cut cached-read prices by 60% with Opus 5.5.
+
+</Level>
+
+<Level from={3}>
+
+- **5 February 2026: Claude Opus 4.6.** 1M context in beta, a first for Opus; 76% on the 8-needle 1M variant of MRCR v2 against 18.5% for Sonnet 4.5. Context compaction in beta.
+- **13 March 2026: 1M context generally available.** "Standard pricing applies across the full window… There's no multiplier." Anthropic reported 78.3% on MRCR v2 for Opus 4.6 in this post.
+- **24 March 2026: Anthropic, "Harness design for long-running apps"**, on context anxiety and compaction versus resets.
+- **23 April 2026: GPT-5.5.** 1M context in the API; OpenAI MRCR v2 8-needle at 512K–1M 74.0% against 36.6% for GPT-5.4; Graphwalks BFS at 1M 45.4% against 9.4%.
+- **24 April 2026: DeepSeek-V4.** 1M context; V4-Pro needs 27% of V3.2's single-token FLOPs and 10% of its KV cache at that length.
+- **July 2026: Gemini 3.6 Flash and Kimi K3.** Gemini 3.6 Flash scores 54.0% at 1M pointwise on Google's MRCR v2, against 26.6% for 3.5 Flash. Kimi K3 ships a 1M window.
+- **24 September 2026: Anthropic, Opus 5.5 and context.** Context per request up 2.6×; input-to-output ratio 189:1 → 324:1; cached-read price down 60%.
+- **November 2026: GPT-6.2 Astra.** 1,050,000-token window, with input and cache rates doubling above 272K input tokens.
+- **December 2026: NeurIPS workshop, "Context Windows Are Not Context Capacity".** ρ = 0.437 on RULER between advertised length and retained capability.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Chen et al., [Extending Context Window of Large Language Models via Positional Interpolation](https://arxiv.org/abs/2306.15595), 2023 (primary)
+- Peng et al., [YaRN: Efficient Context Window Extension of Large Language Models](https://arxiv.org/abs/2309.00071), 2023 (primary)
+- Google, [Our next-generation model: Gemini 1.5](https://blog.google/technology/ai/google-gemini-next-generation-model-february-2024/), February 2024, and [Gemini 1.5 technical report](https://arxiv.org/abs/2403.05530) (primary)
+- Hsieh et al., [RULER](https://arxiv.org/abs/2404.06654), 2024; [NoLiMa](https://arxiv.org/abs/2502.05167), 2025; [LongBench v2](https://arxiv.org/abs/2412.15204), 2024 (primary)
+- Chroma, [Context Rot](https://research.trychroma.com/context-rot), July 2025 (primary)
+- Anthropic, [Prompt caching](https://www.anthropic.com/news/prompt-caching), August 2024; [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), September 2025; [Claude Opus 4.6](https://www.anthropic.com/news/claude-opus-4-6), February 2026; [1M context generally available](https://claude.com/blog/1m-context-ga), March 2026; [Harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps), March 2026; [Claude Opus 5.5 is built with that in mind](https://claude.com/blog/claude-opus-5-5-built-for-coding-sessions-that-use-more-context), September 2026; [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows), accessed December 2026 (primary)
+- OpenAI, [Introducing GPT-5.5](https://openai.com/index/introducing-gpt-5-5/), April 2026; [Introducing GPT-6.2 Astra and Sol](https://openai.com/index/introducing-gpt-6-2-astra-sol), November 2026; [GPT-6.2 Astra model page](https://developers.openai.com/api/docs/models/gpt-6.2-astra), accessed December 2026 (primary)
+- Google DeepMind, [Gemini 3.1 Pro model card](https://deepmind.google/models/model-cards/gemini-3-1-pro/), February 2026; [Gemini 3.6 Flash model card](https://deepmind.google/models/model-cards/gemini-3-6-flash/), July 2026 (primary)
+- DeepSeek, [DeepSeek-V4-Pro model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro), April 2026; Moonshot AI, [Kimi K3 repository](https://github.com/MoonshotAI/Kimi-K3) and [technical report](https://arxiv.org/abs/2607.24653), July 2026; Qwen, [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B), April 2026 (primary)
+- [Facts as First Class Objects](https://arxiv.org/abs/2603.17781), March 2026 (primary)
+- Harish and Ghimiray, [Context Windows Are Not Context Capacity](https://neurips.cc/virtual/2026/173749), NeurIPS 2026 long-context workshop (primary)

@@ -1,0 +1,194 @@
+export const meta = {
+  title: "Continual learning",
+  part: 3,
+  order: 7,
+  dek: "Why models stop learning when training ends, and the attempts to let them learn on the job.",
+  updated: "2026-12-04",
+  related: ["fine-tuning", "memory-layers", "rag", "long-context"],
+};
+
+A language model learns during training, and then it stops. Everything it knows afterwards either was in its training data or is in front of it in the current conversation. **Continual learning** is the goal of letting a model keep learning from experience after it is deployed, the way a new employee gets better at a job, without forgetting what it already knew. Many researchers see its absence as the biggest gap between today's models and a capable colleague. This entry explains why it is hard, what the shipped "memory" features actually do, and what research in 2026 has tried.
+
+<Level only={1}>
+
+Imagine a brilliant new hire who forgets everything at the end of each day. Every morning you explain the project again. That is roughly how AI assistants work: they learned a vast amount before release, but they don't learn from working with you. The "memory" features in chat apps help by writing notes the assistant reads back next time, which is useful but not the same as getting better at the job. Truly learning on the job is hard because when you teach a model something new, it tends to overwrite what it knew before.
+
+</Level>
+
+<Level only={2}>
+
+A model's knowledge lives in its **weights**, the billions of numbers set during training. After release the weights are frozen. A model can still use information you give it in the conversation, called its **context**, but that disappears when the conversation ends.
+
+Changing the weights after release runs into **catastrophic forgetting**: training a network on something new tends to damage what it learned before, because the same weights store everything. So deployed products take a safer route. Their memory features save notes or past conversations as text, and feed the relevant pieces back into the context later. The model itself doesn't change. Research on real continual learning tries to update the weights safely, or builds models with a separate part that is designed to keep learning.
+
+</Level>
+
+<Level from={3}>
+
+French (1999) summarised the problem: "catastrophic forgetting does occur under certain circumstances in distributed connectionist networks", and "the very features that give these networks their remarkable abilities to generalize… are found to be the root cause". The field distinguishes three places new knowledge can live: the context window (in-context learning, transient), external memory read back into context (persistent, outside the weights), and the parameters themselves. Anthropic's definition of agent memory makes the split explicit: it is knowledge "saved as context it can read later" and "excludes… changes to their weights…, in-context learning…, and compaction." Continual learning proper is the third case, and it remains a research problem.
+
+</Level>
+
+![Three places a model can keep something new. In the context: the conversation so far, lost when the conversation ends or is compacted. In memory files: notes it reads back later, kept between sessions; what shipped products use. In the weights: the model itself changes; permanent, but risks forgetting old skills. Continual learning in the strict sense means the third.](/basis/guide/continual-learning/fig-1-three-places.svg)
+
+## Why learning on the job is hard
+
+<Level only={1}>
+
+When a model learns, the same set of internal settings has to hold everything it knows. Teach it a new fact, and the adjustments can scramble something unrelated. People have a trick for this: much of what we learn during the day seems to be sorted and stored while we sleep. Models have nothing like that yet, though researchers are trying to build it.
+
+</Level>
+
+<Level from={2}>
+
+Three problems stack up:
+
+- **Forgetting.** Training on new material shifts weights that older skills depend on.
+- **Selection.** Not everything a model sees is worth learning. A model that updated on every conversation would also learn mistakes, manipulation and private details.
+- **Safety and cost.** A model that changes in the field can drift away from the behaviour that was tested before release, and training a separate copy for every user is expensive.
+
+Prominent voices have called this the central missing piece. In October 2025 the AI researcher Andrej Karpathy said current models "don't have continual learning. You can't just tell them something and they'll remember it", and estimated it would take "about a decade" to work through the remaining issues.
+
+</Level>
+
+<Level from={3}>
+
+- **Regularisation.** Elastic weight consolidation (Kirkpatrick et al., DeepMind, PNAS 2017) "remembers old tasks by selectively slowing down learning on the weights important for those tasks", tested on sequential Atari games.
+- **Targeted editing.** ROME (Meng et al., 2022) found factual associations "correspond to localized, directly-editable computations" in middle-layer feed-forward modules. MEMIT scaled this to thousands of edits: on 10,000 zsRE edits to GPT-J it scored 50.7 against 42.1 for fine-tuning, though edits are facts, not skills.
+- **Learning at test time.** Test-time training (Sun et al., 2019) updates parameters on each test input through a self-supervised task. TTT layers (2024) "make the hidden state a machine learning model itself", and Titans (Google, 2024) adds a neural long-term memory that learns while reading, scaling "to larger than 2M context window size".
+- **The case for urgency.** Dwarkesh Patel (Jun 2025): "The lack of continual learning is a huge huge problem", forecasting 2032 for on-the-job learning as easy as a human's. Karpathy (Oct 2025) on sleep-like consolidation: "We don't have an equivalent of that in large language models."
+
+</Level>
+
+<Level only={4}>
+
+Sequential fine-tuning minimises $$\mathcal{L}_B(\theta)$$ starting from $$\theta_A^\ast$$, and nothing in that objective protects $$\mathcal{L}_A$$. EWC adds a quadratic penalty from a Laplace approximation of the posterior after task $$A$$:
+
+$$
+\mathcal{L}(\theta) = \mathcal{L}_B(\theta) + \sum_i \frac{\lambda}{2} F_i \,(\theta_i - \theta^\ast_{A,i})^2,
+$$
+
+where $$F_i$$ is the diagonal Fisher information, a measure of how much task $$A$$'s likelihood depends on parameter $$i$$. Replay approximates the joint objective by mixing old data into new updates, and on-policy self-distillation regularises towards the model's own prior outputs, which tends to cause less drift than fitting external targets. All three trade plasticity for stability, and none scales cleanly to a model updated continuously on millions of users' interactions.
+
+</Level>
+
+## What shipped "memory" actually is
+
+<Level only={1}>
+
+Claude, ChatGPT and Gemini all have memory features in 2026. They save notes about you, like your job or your preferences, and look up past conversations when they're relevant. You can see and delete what's saved. None of them changes the AI model itself: the model reads your notes each time, a bit like checking a notebook before a meeting.
+
+</Level>
+
+<Level from={2}>
+
+All three major assistants remember things across conversations, and all do it with stored text rather than weight changes:
+
+- **Claude.** In August 2026 Anthropic made memory on by default for its Free, Pro, Max and Ultra plans, with what Claude remembers kept as a list of files under Topics in its settings, and shared across chat and Claude Cowork.
+- **ChatGPT.** Draws on saved memories, past chats, custom instructions, files and connected apps. OpenAI notes memory "does not retain every detail from every conversation".
+- **Gemini.** Google renamed its "past chats" feature "memory" in March 2026 and added import of memories and chat history from other apps.
+
+This is closer to retrieval than to learning. It is still useful: Anthropic reported in November 2026 that letting agents review and consolidate their notes between sessions, which it calls "dreaming", raised performance substantially on a long-running task.
+
+</Level>
+
+<Level from={3}>
+
+- **Claude** (Aug 25 2026): "Claude now adds topics to memory as you chat, instead of summarizing conversations after they end." "Everything Claude remembers is in a list of files under Topics in Memory settings." "Memory is on by default on Free, Pro, Max, and Ultra plans." Past-chat search uses retrieval and appears as tool calls.
+- **Dreaming.** Launched in research preview for Claude Managed Agents in May 2026, letting Claude "review past sessions to curate an agent's memory". In "The components of agent memory" (Nov 2026), "as we scaled dreaming from two sessions to 128, performance on the 25 questions grew from 13% to 48% of graded criteria."
+- **ChatGPT.** The help article lists "past chats, saved memories, custom instructions, saved files… content from connected apps, such as Gmail" as sources. Separately, chats "may" be used to improve future models when the user allows it: offline training on pooled data, not per-user live updates.
+- **Gemini.** Past-chat personalisation from August 2025; renamed "memory" on 26 March 2026.
+
+</Level>
+
+## Research in 2026
+
+<Level only={1}>
+
+In 2026 researchers tried giving models something like sleep: a quiet period after work where the model practises what it learned that day and stores it properly, so it keeps new knowledge without losing old skills. Others built services that let a model learn from its own mistakes while in use. But a new test found that simply showing a model its past experience still beat most of the clever memory systems.
+
+</Level>
+
+<Level from={2}>
+
+- **Sleep.** Google researchers proposed alternating active use with an offline "sleep" phase in which the model rehearses new knowledge on practice examples it writes itself and updates its weights. Google says it kept knowledge from up to 10 million tokens of reading.
+- **Learning in service.** A June 2026 paper, CLaaS, updated a small model's weights during use to resist new prompt-injection attacks. It ended up far better than simply showing the model examples, with less forgetting.
+- **A sobering benchmark.** CL-Bench (June 2026) tested whether AI systems improve with experience. Simply putting past experience in the context beat dedicated memory systems, and the best system scored only 22%.
+
+</Level>
+
+<Level from={3}>
+
+![Prompt-injection defence rate for Qwen3-8B after learning across five sequential sets of attack scenarios: weight updates by self-distillation 75.2%; weight updates by PPO 49.0%; the starting model with no learning 27.2%; examples in context 24.1%. Source: CLaaS, June 2026.](/basis/guide/continual-learning/fig-2-claas.svg)
+
+- **"Language Models Need Sleep"** (Behrouz, Hashemi, Javanmard, Mirrokni; arXiv Jun 2026, on OpenReview since September 2025). Two stages: memory consolidation, and "dreaming", where "the model uses RL to generate a curriculum of synthetic data to rehearse new knowledge". On Qwen3-8B it scored 79.2 on AIME-24 against 76.6 for on-policy self-distillation. Google's October 2026 blog says the model "unlocks pre-allocated Mixture-of-Experts (MoE) memory blocks and updates its numerical weights", retaining long-context knowledge "up to 10M tokens". It builds on Nested Learning and the HOPE architecture (Nov 2025).
+- **CLaaS** (Jun 2026). Qwen3-8B on two H100s, 100 prompt-injection scenarios in five sequential splits. Self-distillation reached a final defence rate of 75.2% against 24.1% for in-context learning, with forgetting of 4.2 against 8.9 points: "over 3x the final performance of ICL and 1/2 the forgetting".
+- **CL-Bench** (Berkeley, Snorkel, UW–Madison; Jun 2026): "naive ICL outperforms systems dedicated to memory management." Top system: in-context learning with Claude Sonnet 4.6 at 22.3% normalised reward. Routed Continual Learning (Oct 2026) improved on a single global history by 15–30% of the maximum attainable reward while cutting estimated API cost by 65–72%.
+
+</Level>
+
+<Level only={4}>
+
+Open problems:
+
+- **Whose learning?** A shared model that learns from all users mixes their data and preferences; per-user weights multiply serving cost. Low-rank adapters per user or per task are the obvious middle ground, and their interference properties at scale are not well characterised.
+- **Evaluation.** Continual learning needs benchmarks with time in them, measuring forward transfer and forgetting across a stream, not a static test set. CL-Bench is an early attempt, and its headline result is that context still wins.
+- **Safety of drift.** Every weight update after release is untested behaviour. A deployable method needs guarantees, or at least monitoring, on what it is allowed to change.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **March 2026.** Google renamed Gemini's "past chats" feature "memory".
+- **June 2026.** Researchers published ways for models to keep learning after release, and a test showing how far there still is to go.
+- **August 2026.** Claude's memory became on by default, with everything it remembers visible as a list you can edit.
+- **October 2026.** Google described a "sleep" phase that lets a model store new knowledge in its own internal settings.
+- **November 2026.** Anthropic showed AI agents getting much better at a long task by tidying up their notes between sessions.
+
+</Level>
+
+<Level only={2}>
+
+- **March 2026.** Gemini's past-chat feature was renamed "memory", with import from other apps.
+- **May 2026.** Anthropic previewed "dreaming" for its managed agents: reviewing past sessions and cleaning up saved memory.
+- **June 2026.** The "Sleep" paper, CLaaS and CL-Bench were published. CL-Bench found plain context beat dedicated memory systems.
+- **August 2026.** Claude memory went on by default for Free, Pro, Max and Ultra plans, stored as visible files and shared with Cowork. DeepMind listed continual learning among the core challenges for its new research in the game EVE Online.
+- **October 2026.** Google's blog presented the sleep framework, which updates the model's weights offline.
+- **November 2026.** Anthropic's agent memory post reported dreaming raising a long task's score from 13% to 48% of graded criteria.
+
+</Level>
+
+<Level from={3}>
+
+- **26 March 2026: Gemini "memory".** Past chats renamed; memory and chat-history import added.
+- **19 May 2026: dreaming preview** for Claude Managed Agents.
+- **2–4 June 2026: three papers.** "Language Models Need Sleep" (arXiv 2606.03979), CLaaS (2606.05559) and CL-Bench (2606.05661).
+- **21 August 2026: DeepMind, "From Atari to EVE Online".** Lists "Continual learning: Acquiring new skills without forgetting what came before, in a constantly changing world" among its core challenges.
+- **25 August 2026: Claude memory everywhere.** On by default for Free, Pro, Max and Ultra; topics added during the chat; shared with Cowork.
+- **27 October 2026: Google Research, "The sleep framework".** Offline weight updates into pre-allocated MoE memory blocks.
+- **28 October 2026: Routed Continual Learning.** Routing between experience histories on CL-Bench and τ³-Bench.
+- **6 November 2026: Anthropic, "The components of agent memory".** Memory defined to exclude weight changes; dreaming from 2 to 128 sessions took performance from 13% to 48% of graded criteria.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- R. M. French, [Catastrophic forgetting in connectionist networks](https://doi.org/10.1016/S1364-6613(99)01294-2), Trends in Cognitive Sciences, 1999 (primary)
+- Kirkpatrick et al., [Overcoming catastrophic forgetting in neural networks](https://arxiv.org/abs/1612.00796), PNAS 2017 (primary)
+- Sun et al., [Test-Time Training with Self-Supervision](https://arxiv.org/abs/1909.13231), 2019; [Learning to (Learn at Test Time)](https://arxiv.org/abs/2407.04620), 2024 (primary)
+- Meng et al., [Locating and Editing Factual Associations in GPT](https://arxiv.org/abs/2202.05262), 2022; [Mass-Editing Memory in a Transformer](https://arxiv.org/abs/2210.07229), 2022 (primary)
+- Behrouz, Zhong, Mirrokni, [Titans: Learning to Memorize at Test Time](https://arxiv.org/abs/2501.00663), 2024 (primary)
+- Dwarkesh Patel, [Why I don't think AGI is right around the corner](https://www.dwarkesh.com/p/timelines-june-2025), June 2025; [interview with Andrej Karpathy](https://www.dwarkesh.com/p/andrej-karpathy), October 2025 (primary)
+- Google Research, [Introducing Nested Learning](https://research.google/blog/introducing-nested-learning-a-new-ml-paradigm-for-continual-learning/), November 2025; [The sleep framework](https://research.google/blog/the-sleep-framework-a-new-way-for-llms-to-retain-knowledge-in-continual-learning/), October 2026 (primary)
+- Behrouz et al., [Language Models Need Sleep](https://arxiv.org/abs/2606.03979), June 2026 (primary)
+- Fallah et al., [CLaaS: Continual learning as a service](https://arxiv.org/abs/2606.05559), June 2026 (primary)
+- [Continual Learning Bench](https://arxiv.org/abs/2606.05661), June 2026; [Routed Continual Learning](https://arxiv.org/abs/2610.38796), October 2026 (primary)
+- Google DeepMind, [From Atari to EVE Online](https://deepmind.google/blog/from-atari-to-eve-online-building-on-15-years-of-ai-research-in-games/), August 2026 (primary)
+- Anthropic, [Bringing memory to Claude](https://claude.com/blog/memory), September 2025; [New in Claude Managed Agents](https://claude.com/blog/new-in-claude-managed-agents), May 2026; [Claude's memory works everywhere, and you decide what's in it](https://claude.com/blog/claudes-memory-works-everywhere-and-you-decide-whats-in-it), August 2026; [The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory), November 2026 (primary)
+- Anthropic, [Use Claude's chat search and memory](https://support.claude.com/en/articles/11817273), accessed December 2026 (primary)
+- Google, [temporary chats and past-chat personalisation](https://blog.google/products/gemini/temporary-chats-privacy-controls/), August 2025; [switching to the Gemini app](https://blog.google/innovation-and-ai/products/gemini-app/switch-to-gemini-app/), March 2026 (primary)
+- OpenAI, [Memory in ChatGPT](https://help.openai.com/en/articles/8590148), accessed December 2026 (primary)

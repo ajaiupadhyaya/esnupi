@@ -1,0 +1,180 @@
+export const meta = {
+  title: "Diffusion language models",
+  part: 2,
+  order: 7,
+  dek: "Writing a whole passage at once and refining it, instead of one word after another.",
+  updated: "2026-12-03",
+  related: ["inference-and-quantization", "attention", "embeddings"],
+};
+
+Almost every language model writes left to right, one token at a time, each word depending on the ones before. Diffusion language models work differently. They start with a passage of blanks and fill it in over a series of steps, many positions at once, revising as they go. It is the same family of ideas behind image generators, adapted to text. The appeal is speed. The question, still being settled in 2026, is whether diffusion can match the quality of conventional models.
+
+<Level only={1}>
+
+A normal AI model writes like someone typing: one word, then the next, never going back. A diffusion model writes more like someone filling in a crossword. It starts with every square blank, pencils in the words it's surest of, then uses those to work out the rest, filling in several at a time. Because it isn't stuck going one word at a time, it can finish much faster.
+
+</Level>
+
+<Level only={2}>
+
+Conventional models are **autoregressive**: they predict the next **token** (a word or piece of a word), add it to the text, and repeat. Writing 1,000 tokens means 1,000 steps in a row. A **diffusion** model instead begins with a sequence of placeholder "mask" tokens and runs a fixed number of refinement steps. Each step, it predicts the whole passage, keeps the predictions it is most confident about, and masks the rest again. Since many tokens are settled per step, it can need far fewer steps, and it sees the whole passage at once, so it can use later context to fix earlier words.
+
+</Level>
+
+<Level from={3}>
+
+Discrete diffusion defines a forward process that corrupts text, most successfully by replacing tokens with a mask token, and trains a model to reverse it. Generation starts from an all-mask sequence and iteratively unmasks. Two consequences follow:
+
+- **Parallelism.** The number of network evaluations is decoupled from sequence length, which is the source of the speed advantage.
+- **Full attention.** The model attends both ways across the whole sequence, so it lacks the cheap key-value caching of left-to-right decoding unless generation is structured in blocks.
+
+Most 2025–2026 systems are **block diffusion** hybrids: autoregressive across blocks, diffusion within each.
+
+</Level>
+
+![Two ways to write "The cat sat on the mat". Autoregressive: one word appears per step, left to right, taking six steps. Diffusion: the sentence starts fully masked; step 1 fills "cat" and "mat", step 2 adds "sat" and "the", and step 3 completes it, with the whole sentence visible throughout.](/basis/guide/diffusion-language-models/fig-1-ar-vs-diffusion.svg)
+
+## From images to text
+
+<Level only={1}>
+
+Diffusion first became famous for making pictures: start with static and gradually clean it into an image. Words are trickier than pixels, because you can't have half a word. Researchers solved this by treating "blank" as the noise. Their models learn to fill in blanked-out words, and by 2025 they could write about as well as normal models of similar size.
+
+</Level>
+
+<Level only={2}>
+
+Image diffusion adds random noise to pictures and trains a model to remove it. Text is made of discrete symbols, so text diffusion needs a different kind of "noise". The approach that worked best is **masking**: hide a random fraction of the tokens and train the model to fill them back in, with the fraction ranging from a few to all of them. This turned out to be a close cousin of how BERT-style models were trained. Scaled up in 2024–2025, masked diffusion models reached quality close to autoregressive models of the same size, with some unusual strengths.
+
+</Level>
+
+<Level from={3}>
+
+- **D3PM** (Austin et al., 2021) introduced "Discrete Denoising Diffusion Probabilistic Models", including an absorbing-state process that "allows us to draw a connection between diffusion models and autoregressive and mask-based generative models".
+- **SEDD** (Lou, Meng and Ermon), an ICML 2024 best paper, beat earlier text diffusion by "reducing perplexity by 25-75%" and was "competitive with autoregressive models, in particular outperforming GPT-2".
+- **MDLM** (NeurIPS 2024) showed that "simple masked discrete diffusion is more performant than previously thought", with an objective that "is a mixture of classical masked language modeling losses".
+- **LLaDA** (Feb 2025) scaled masked diffusion to 8B parameters, "competitive with strong LLMs like LLaMA3 8B in in-context learning". It "addresses the reversal curse, surpassing GPT-4o in a reversal poem completion task", which reflects its bidirectional view of text.
+- **Block diffusion** (ICLR 2025) models "interpolate between discrete denoising diffusion and autoregressive models", regaining KV caching and flexible-length output.
+
+</Level>
+
+<Level only={4}>
+
+In masked diffusion, the forward process masks each token independently with probability $$t \in [0, 1]$$. The model $$p_\theta$$ predicts the original tokens from a partly masked sequence $$x_t$$, and training minimises a weighted masked-token cross-entropy that upper-bounds the negative log-likelihood:
+
+$$
+\mathcal{L}(\theta) = \mathbb{E}_{t \sim U(0,1)}\; \mathbb{E}_{x_t}\left[\frac{1}{t} \sum_{i:\, x_t^i = [\mathrm{M}]} -\log p_\theta\!\left(x_0^i \mid x_t\right)\right].
+$$
+
+The $$1/t$$ weight makes this a mixture over masking rates, which is why MDLM describes it as a mixture of masked-language-modelling losses. Sampling runs $$T$$ steps from $$t = 1$$ to $$0$$. At each step the model predicts all masked positions, and a schedule decides how many to commit, often the most confident ("low-confidence remasking").
+
+Because each step predicts positions independently given $$x_t$$, committing many tokens at once ignores dependencies among them. That is the source of quality loss at very few steps, and the reason confidence-based schedules and block structure matter. Likelihoods are bounds, not exact values, which complicates comparison with autoregressive models (see below).
+
+</Level>
+
+## Speed and quality
+
+<Level only={1}>
+
+The big selling point is speed: diffusion models can write well over a thousand words a second, several times faster than similar normal models. The trade-off is quality. Google says plainly that its experimental diffusion model writes less well than its standard one, and researchers are still working out how much extra training diffusion needs to catch up.
+
+</Level>
+
+<Level from={2}>
+
+Commercial diffusion models from Inception Labs and Google's experimental Gemini Diffusion run at over 1,000 tokens per second, several times faster than speed-focused conventional models. Quality is the open question. Google's diffusion models trail its standard models on reasoning and knowledge tests, and Google says so. Research also suggests diffusion models need more training computation to reach the same quality, though 2026 work shrank that estimated gap considerably. They may also learn more from limited data and use less energy per token.
+
+</Level>
+
+<Level from={3}>
+
+- **Speed.** Inception's Mercury Coder Mini and Small reached "1109 tokens/sec and 737 tokens/sec" on H100s, according to independent measurement by Artificial Analysis, and "up to 10x" faster than speed-optimised frontier models. Gemini Diffusion (announced May 2025) lists "1479 tokens / sec" average sampling speed.
+- **Quality gap.** Against Gemini 2.0 Flash-Lite, Gemini Diffusion scores higher on LiveCodeBench (30.9 against 28.5) but lower on GPQA Diamond (40.4 against 56.5) and Global MMLU Lite (69.1 against 79.0). Google's DiffusionGemma (Jun 2026) states that its "overall output quality is lower than standard Gemma 4".
+- **Compute gap.** A widely cited 2024 study estimated masked diffusion needs about 16 times the training compute to match an autoregressive model's likelihood. An October 2026 study of about 1,700 models cut that to 12.8× with exact likelihoods, and to 3.0–7.8× with block diffusion (block sizes 4 to 32).
+- **Energy.** An October 2026 measurement found diffusion models at 2.5–2.7 J/token for 200–600-token outputs, "approximately 2× more efficient" than autoregressive models with KV cache.
+
+</Level>
+
+<Level from={3}>
+
+![A bar chart from an October 2026 study of how much more training compute a diffusion model needs to match an autoregressive one: 16× in a 2024 estimate, 12.8× with exact likelihood, and with block diffusion 7.8× at block size 32, 4.6× at block size 8 and 3.0× at block size 4.](/basis/guide/diffusion-language-models/fig-2-compute-gap.svg)
+
+</Level>
+
+<Level only={4}>
+
+Speed claims need care. Tokens-per-second for a single request reflects parallel decoding. Serving throughput depends on batching, where autoregressive models are highly optimised. An August 2026 characterisation of LLaDA-8B on an H200 found "only 24% of single-request wall-clock time is GPU computation", with batching improving throughput "16.0x at batch size 16". The engineering stack for diffusion serving is years behind.
+
+Open problems:
+
+- **Reasoning quality.** The gap shows up most on knowledge and multi-step reasoning, the tasks that dominate frontier evaluation.
+- **Variable length and editing.** Block structure fixes length issues. Token-to-token editing (LLaDA2.1) lets models revise committed tokens, but with less mature theory.
+- **Fair comparison.** Matched data, compute and likelihood estimators are needed before "comparable" means the same across papers, which is the point of the 2026 compute-gap revision.
+
+</Level>
+
+## Diffusion inside other systems
+
+<Level only={1}>
+
+Even where diffusion models don't replace normal ones, their ideas are being borrowed. One 2026 method uses a small diffusion model to guess the next several words for a big conventional model, which then checks them, making the big model several times faster with no change to its answers.
+
+</Level>
+
+<Level from={2}>
+
+Diffusion's ability to propose many tokens at once makes it useful as a component. In 2026 a small block-diffusion model was used as the "draft" in speculative decoding, guessing several tokens ahead for a conventional model to verify, with large speedups and identical outputs (see Inference and quantization). Masked diffusion was also used to reconstruct text from embeddings (see Embeddings).
+
+</Level>
+
+<Level from={3}>
+
+- **DFlash** (Feb 2026, ICML 2026) "employs a lightweight block diffusion model for parallel drafting", reporting "over 6x lossless acceleration" and "up to 2.5x higher speedup" than EAGLE-3.
+- **Embedding inversion** (Feb 2026) frames the task "as conditional masked diffusion", "requiring only 8 forward passes with no access to the target encoder at inference time".
+- **Conversion from autoregressive models.** LLaDA2.0 (Dec 2025) and LLaDA2.1 (Feb 2026) are mixture-of-experts diffusion models (16B and 100B) converted from autoregressive checkpoints. Dream 7B (2025) also used "AR-based LLM initialization".
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **June 2026.** Google released an experimental open diffusion model, DiffusionGemma, that writes up to four times faster, while saying its quality is lower than its normal model.
+- **October 2026.** Inception Labs released Mercury 3, claiming it beats some small conventional models while running several times faster.
+
+</Level>
+
+<Level only={2}>
+
+- **February 2026.** Ant Group's LLaDA2.1 reached hundreds of tokens per second on coding tasks, and the DFlash method used diffusion to speed up conventional models.
+- **June 2026.** Google released DiffusionGemma, an open 26-billion-parameter diffusion model, up to four times faster than standard Gemma but lower in quality.
+- **October 2026.** A large study found diffusion's training-cost penalty much smaller than thought, and Inception released Mercury 3.
+
+</Level>
+
+<Level from={3}>
+
+- **February 2026: LLaDA2.1** (Ant / inclusionAI). Mini (16B) and Flash (100B) add token-to-token editing, reaching "892 TPS on HumanEval+". Also **DFlash**, block-diffusion drafting at over 6× lossless speedup.
+- **10 June 2026: DiffusionGemma** (Google). An open 26B mixture-of-experts model with 3.8B active, Apache 2.0, generating 256 tokens per forward pass, with "1000+ tokens per second on a single NVIDIA H100" and quality "lower than standard Gemma 4".
+- **August 2026: serving characterisation.** GPU compute is only 24% of single-request time on LLaDA-8B.
+- **October 2026: NVIDIA Nemotron-Labs-Sigma**, a continuous diffusion model with "roughly 8x acceleration on math and 4x on coding… with negligible accuracy loss".
+- **October 2026: the compute gap revisited.** It falls from 16× to 12.8× with exact likelihood and to 3.0–7.8× with block diffusion. A separate study measures about 2× energy efficiency at longer outputs.
+- **19 October 2026: Inception Mercury 3**, at "1,068 tokens per second" and a 1M-token context, with the vendor's claim that it "outperforms GPT-6 Luna and Claude Haiku 5.5". Earlier 2026 versions, Mercury 2 and 2.5, preceded it.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Austin et al., [Structured Denoising Diffusion Models in Discrete State-Spaces](https://arxiv.org/abs/2107.03006), 2021 (primary)
+- Lou, Meng, Ermon, [Discrete Diffusion Modeling by Estimating the Ratios of the Data Distribution](https://arxiv.org/abs/2310.16834), ICML 2024 (primary)
+- Sahoo et al., [Simple and Effective Masked Diffusion Language Models](https://arxiv.org/abs/2406.07524), NeurIPS 2024 (primary)
+- Nie et al., [Scaling up Masked Diffusion Models on Text](https://arxiv.org/abs/2410.18514), 2024, and [Large Language Diffusion Models](https://arxiv.org/abs/2502.09992) (LLaDA), 2025 (primary)
+- Arriola et al., [Block Diffusion](https://arxiv.org/abs/2503.09573), ICLR 2025 (primary)
+- Inception Labs, [Mercury](https://arxiv.org/abs/2506.17298), 2025, and [Introducing Mercury 3](https://www.inceptionlabs.ai/blog/introducing-mercury-3), October 2026 (primary)
+- Google, [Gemini Diffusion](https://deepmind.google/models/gemini-diffusion/), May 2025, and [DiffusionGemma](https://blog.google/innovation-and-ai/technology/developers-tools/diffusion-gemma-faster-text-generation/), June 2026 (primary)
+- [Dream 7B technical report](https://arxiv.org/abs/2508.15487), 2025 (primary)
+- inclusionAI, [LLaDA2.0](https://arxiv.org/abs/2512.15745), December 2025, and [LLaDA2.1](https://arxiv.org/abs/2602.08676), February 2026 (primary)
+- [DFlash](https://arxiv.org/abs/2602.06036), February 2026; Xiao, [Embedding Inversion via Conditional Masked Diffusion Language Models](https://arxiv.org/abs/2602.11047), February 2026 (primary)
+- [Serving characterisation of diffusion LLMs](https://arxiv.org/abs/2608.23807), August 2026; NVIDIA, [Nemotron-Labs-Sigma](https://arxiv.org/abs/2610.02665), October 2026; [Revisiting the 16x compute gap](https://arxiv.org/abs/2610.17590), October 2026; [energy comparison of diffusion and autoregressive LMs](https://arxiv.org/abs/2610.19855), October 2026 (primary)
