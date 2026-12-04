@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 470" width="540" height="470" role="img">
+<rect width="540" height="470" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">LEFT TO RIGHT (AUTOREGRESSIVE): ONE WORD PER STEP</text>
+<text x="24" y="53" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">step 1</text>
+<rect x="90" y="34" width="64" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="2"/>
+<text x="122" y="52" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="middle" font-weight="700">The</text>
+<rect x="162" y="34" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<rect x="234" y="34" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<rect x="306" y="34" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<rect x="378" y="34" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<rect x="450" y="34" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<text x="24" y="89" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">step 2</text>
+<rect x="90" y="70" width="64" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="122" y="88" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="middle" font-weight="400">The</text>
+<rect x="162" y="70" width="64" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="2"/>
+<text x="194" y="88" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="middle" font-weight="700">cat</text>
+<rect x="234" y="70" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<rect x="306" y="70" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<rect x="378" y="70" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<rect x="450" y="70" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<text x="24" y="125" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">step 3</text>
+<rect x="90" y="106" width="64" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="122" y="124" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="middle" font-weight="400">The</text>
+<rect x="162" y="106" width="64" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="194" y="124" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="middle" font-weight="400">cat</text>
+<rect x="234" y="106" width="64" height="26" fill="none" fill-opacity="0" stroke="#000" stroke-width="2"/>
+<text x="266" y="124" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="middle" font-weight="700">sat</text>
+<rect x="306" y="106" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<rect x="378" y="106" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<rect x="450" y="106" width="64" height="26" fill="none" fill-opacity="0" stroke="#ddd" stroke-width="1"/>
+<text x="90" y="156" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">… 6 steps for 6 words</text>
+<line x1="24" y1="176" x2="516" y2="176" stroke="#000" stroke-width="1"/>
+<text x="24" y="200" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#160bff" text-anchor="start" font-weight="400">DIFFUSION: START FULLY MASKED, FILL IN SEVERAL PER STEP</text>
+<text x="24" y="231" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">start</text>
+<rect x="90" y="212" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="122" y="230" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<rect x="162" y="212" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="194" y="230" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<rect x="234" y="212" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="266" y="230" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<rect x="306" y="212" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="338" y="230" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<rect x="378" y="212" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="410" y="230" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<rect x="450" y="212" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="482" y="230" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<text x="24" y="267" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">step 1</text>
+<rect x="90" y="248" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="122" y="266" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<rect x="162" y="248" width="64" height="26" fill="#160bff" fill-opacity="0.12" stroke="#160bff" stroke-width="2"/>
+<text x="194" y="266" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="700">cat</text>
+<rect x="234" y="248" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="266" y="266" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<rect x="306" y="248" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="338" y="266" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<rect x="378" y="248" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="410" y="266" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<rect x="450" y="248" width="64" height="26" fill="#160bff" fill-opacity="0.12" stroke="#160bff" stroke-width="2"/>
+<text x="482" y="266" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="700">mat</text>
+<text x="24" y="303" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">step 2</text>
+<rect x="90" y="284" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="122" y="302" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<rect x="162" y="284" width="64" height="26" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="1"/>
+<text x="194" y="302" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="400">cat</text>
+<rect x="234" y="284" width="64" height="26" fill="#160bff" fill-opacity="0.12" stroke="#160bff" stroke-width="2"/>
+<text x="266" y="302" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="700">sat</text>
+<rect x="306" y="284" width="64" height="26" fill="none" fill-opacity="0" stroke="#bbb" stroke-width="1"/>
+<text x="338" y="302" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#bbb" text-anchor="middle" font-weight="400">▒▒</text>
+<rect x="378" y="284" width="64" height="26" fill="#160bff" fill-opacity="0.12" stroke="#160bff" stroke-width="2"/>
+<text x="410" y="302" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="700">the</text>
+<rect x="450" y="284" width="64" height="26" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="1"/>
+<text x="482" y="302" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="400">mat</text>
+<text x="24" y="339" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">step 3</text>
+<rect x="90" y="320" width="64" height="26" fill="#160bff" fill-opacity="0.12" stroke="#160bff" stroke-width="2"/>
+<text x="122" y="338" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="700">The</text>
+<rect x="162" y="320" width="64" height="26" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="1"/>
+<text x="194" y="338" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="400">cat</text>
+<rect x="234" y="320" width="64" height="26" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="1"/>
+<text x="266" y="338" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="400">sat</text>
+<rect x="306" y="320" width="64" height="26" fill="#160bff" fill-opacity="0.12" stroke="#160bff" stroke-width="2"/>
+<text x="338" y="338" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="700">on</text>
+<rect x="378" y="320" width="64" height="26" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="1"/>
+<text x="410" y="338" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="400">the</text>
+<rect x="450" y="320" width="64" height="26" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="1"/>
+<text x="482" y="338" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="middle" font-weight="400">mat</text>
+<text x="90" y="370" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#160bff" text-anchor="start" font-weight="400">3 steps for 6 words, and the whole sentence is visible at every step</text>
+<text x="24" y="410" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Each diffusion step costs more than one autoregressive step, but</text>
+<text x="24" y="428" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">filling many positions at once can finish the answer sooner.</text>
+<text x="24" y="456" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Schematic; real systems fill tokens in blocks, often 32–256 at a time.</text>
+</svg>
