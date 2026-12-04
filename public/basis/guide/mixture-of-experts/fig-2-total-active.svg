@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 406" width="540" height="406" role="img">
+<rect width="540" height="406" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">TOTAL PARAMETERS (GREY) AND ACTIVE PER TOKEN (BLUE), BILLIONS</text>
+<text x="24" y="57" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Kimi K3</text>
+<rect x="180" y="44" width="250.0" height="18" fill="#d4d4d4"/>
+<rect x="180" y="44" width="9.3" height="18" fill="#160bff"/>
+<text x="436.0" y="58" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">104 of 2,800</text>
+<text x="24" y="91" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Qwen3.8 2.4T-A95B</text>
+<rect x="180" y="78" width="214.3" height="18" fill="#d4d4d4"/>
+<rect x="180" y="78" width="8.5" height="18" fill="#160bff"/>
+<text x="400.2857142857143" y="92" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">95 of 2,400</text>
+<text x="24" y="125" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">DeepSeek-V4-Pro</text>
+<rect x="180" y="112" width="142.9" height="18" fill="#d4d4d4"/>
+<rect x="180" y="112" width="4.4" height="18" fill="#160bff"/>
+<text x="328.8571428571429" y="126" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">49 of 1,600</text>
+<text x="24" y="159" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Mistral Large 4</text>
+<rect x="180" y="146" width="89.3" height="18" fill="#d4d4d4"/>
+<rect x="180" y="146" width="4.4" height="18" fill="#160bff"/>
+<text x="275.2857142857143" y="160" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">49 of 1,000</text>
+<text x="24" y="193" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Tencent Hy4</text>
+<rect x="180" y="180" width="68.8" height="18" fill="#d4d4d4"/>
+<rect x="180" y="180" width="4.4" height="18" fill="#160bff"/>
+<text x="254.75" y="194" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">49 of 770</text>
+<text x="24" y="227" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">DeepSeek-V3 (2024)</text>
+<rect x="180" y="214" width="59.9" height="18" fill="#d4d4d4"/>
+<rect x="180" y="214" width="3.3" height="18" fill="#160bff"/>
+<text x="245.91071428571428" y="228" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">37 of 671</text>
+<text x="24" y="261" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Inkling 2 Small</text>
+<rect x="180" y="248" width="53.0" height="18" fill="#d4d4d4"/>
+<rect x="180" y="248" width="2.0" height="18" fill="#160bff"/>
+<text x="239.03571428571428" y="262" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">17 of 594</text>
+<text x="24" y="295" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">MiniMax-M3</text>
+<rect x="180" y="282" width="38.2" height="18" fill="#d4d4d4"/>
+<rect x="180" y="282" width="2.1" height="18" fill="#160bff"/>
+<text x="224.21428571428572" y="296" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">23 of 428</text>
+<text x="24" y="329" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Qwen3.5-397B</text>
+<rect x="180" y="316" width="35.4" height="18" fill="#d4d4d4"/>
+<rect x="180" y="316" width="2.0" height="18" fill="#160bff"/>
+<text x="221.44642857142856" y="330" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">17 of 397</text>
+<text x="24" y="380" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">From each model&#x27;s card or report. Kimi K3 is 2.78T (rounded); Mistral&#x27;s</text>
+<text x="24" y="396" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">49B excludes embeddings (52B including them).</text>
+</svg>

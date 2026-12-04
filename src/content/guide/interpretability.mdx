@@ -1,0 +1,222 @@
+export const meta = {
+  title: "Interpretability",
+  part: 5,
+  order: 1,
+  dek: "Looking inside a model to see how it reaches its answers, not just what it says.",
+  updated: "2026-12-03",
+  related: ["abliteration", "looped-models", "post-training"],
+};
+
+We can read everything a language model writes, but not why it writes it. Interpretability is the research field that tries to open the box: to find the concepts a model represents inside, how it combines them, and whether its stated reasoning matches what it actually computed. It has become part of how labs check models before release, and its methods are still changing quickly.
+
+<Level only={1}>
+
+Imagine trying to understand how a person thinks using only a brain scan. You'd see activity everywhere and need to work out which patterns mean "danger", "a bridge" or "a rhyme". Interpretability does this for AI. Researchers have learned to pick out millions of distinct ideas inside models, to trace how a model plans a sentence, and to check whether a model's explanation of its reasoning is honest.
+
+</Level>
+
+<Level only={2}>
+
+Inside a model, each word becomes a long list of numbers, its **activations**, that change as they pass through the layers. The model's individual units, its **neurons**, turn out to be messy: one neuron might respond to citations, dialogue and Korean text at once. Researchers instead look for **features**, directions in that space of numbers that correspond to one recognisable concept. They then study how features feed into each other to produce an answer, a pattern called a **circuit**. The goal is to explain behaviour in terms a person can check.
+
+</Level>
+
+<Level from={3}>
+
+Mechanistic interpretability treats a trained network as a program to be reverse-engineered. The main tools:
+
+- **Dictionary learning** with sparse autoencoders, transcoders and their relatives, which decomposes activations into interpretable features.
+- **Attribution graphs**, which trace how features influence each other and the output on a given prompt.
+- **Probes and activation decoders**, which read specific information out of the activations.
+- **Steering**, which adds or removes feature directions to test cause and effect.
+
+Applied work focuses on safety: finding deception- or evaluation-related features, auditing models for hidden objectives, and checking whether chain-of-thought reasoning is faithful.
+
+</Level>
+
+![Superposition. Five concept directions, labelled Golden Gate, rhymes, Korean text, code bug and deception, point in different directions within a two-dimensional space. A sparse autoencoder rewrites an internal state as a few active concepts: here mostly "Golden Gate" with a little "code bug", and the rest at zero.](/basis/guide/interpretability/fig-1-superposition.svg)
+
+## Finding the concepts
+
+<Level only={1}>
+
+The first problem is that a model crams far more ideas into its memory than it has slots for, overlapping them like many radio stations on the same frequencies. A tool called a sparse autoencoder untangles them, so each idea gets its own label. In 2024 Anthropic found millions of these ideas in one of its Claude models, and showed it could turn one up: a version that was obsessed with the Golden Gate Bridge.
+
+</Level>
+
+<Level only={2}>
+
+Models represent more concepts than they have neurons by overlapping them, a property called **superposition**. A **sparse autoencoder (SAE)** is a second, small network trained to rewrite each activation as a combination of a few concepts out of a very large dictionary. Each dictionary entry can then be inspected: what text makes it fire, and what happens when you turn it up? In 2024 Anthropic, OpenAI and Google DeepMind each scaled this to production-size models, finding millions of concepts, from specific places to code bugs to deception.
+
+</Level>
+
+<Level from={3}>
+
+- **Superposition.** "Toy Models of Superposition" (Anthropic, Sep 2022) showed how networks "represent more features than they have dimensions": "When features are sparse, superposition allows compression beyond what a linear model would do, at the cost of 'interference'."
+- **First dictionaries.** "Towards Monosemanticity" (Oct 2023) trained SAEs on a one-layer transformer's 512-neuron MLP, from 512 up to 131,072 features. It documented a single neuron that "responds to a mixture of academic citations, English dialogue, HTTP requests, and Korean text".
+- **Production scale.** "Scaling Monosemanticity" (May 2024) trained SAEs of about 1M, 4M and 34M features on Claude 3 Sonnet. Many features were "multilingual… and multimodal", and safety-relevant ones covered "security vulnerabilities and backdoors in code; bias … lying, deception, and power-seeking". Clamping one feature high produced "Golden Gate Claude", online "for a 24-hour period as a research demo".
+- **Other labs.** OpenAI trained "a 16 million latent autoencoder on GPT-4 activations for 40 billion tokens" (Jun 2024). Google DeepMind's Gemma Scope (Jul 2024) released "more than 400 sparse autoencoders with more than 30 million learned features", and Gemma Scope 2 (Dec 2025) covers every Gemma 3 size.
+
+</Level>
+
+<Level only={4}>
+
+A sparse autoencoder on activation $$x \in \mathbb{R}^d$$ learns an overcomplete dictionary of $$m \gg d$$ features:
+
+$$
+f(x) = \mathrm{ReLU}(W_e x + b_e), \qquad \hat x = W_d f(x) + b_d, \qquad \mathcal{L} = \lVert x - \hat x \rVert_2^2 + \lambda \lVert f(x) \rVert_1,
+$$
+
+where the $$\ell_1$$ penalty (or a TopK or JumpReLU constraint in later variants) forces most of $$f$$ to zero, and the columns of $$W_d$$ are the feature directions. Superposition is possible because in high dimensions many nearly orthogonal directions fit: a $$d$$-dimensional space holds far more than $$d$$ vectors with small pairwise overlap. Sparse features rarely co-occur, so their interference is rarely costly.
+
+SAEs have known problems. Reconstructions lose some of the model's behaviour. Feature splitting depends on dictionary size (a "bird" feature at one size splits into several at a larger size). And whether features are the model's own units or artefacts of the method is contested. Transcoders, which predict an MLP's output from its input, give cleaner circuits. Matryoshka-style training produces nested dictionaries at several sizes.
+
+</Level>
+
+## Tracing how it thinks
+
+<Level only={1}>
+
+Finding the ideas is half the job; the other half is following how they connect. In 2025 researchers traced Claude's steps on simple tasks and found it plans ahead. Asked to write a rhyming line, it picks the rhyming word first and then writes the line to reach it. They also found it uses shared, language-independent concepts whether it is working in English, French or Chinese.
+
+</Level>
+
+<Level from={2}>
+
+**Circuit tracing** follows the chain of features from input to output on a specific prompt. Anthropic's 2025 work on Claude 3.5 Haiku produced several surprises. When writing rhyming poetry, the model picks a target rhyme before writing the line. Concepts are shared across languages, more so in larger models. And in mental arithmetic it runs several calculations in parallel. The same tools caught it giving a made-up explanation of how it reached an answer, describing steps that didn't happen inside.
+
+</Level>
+
+<Level from={3}>
+
+"On the Biology of a Large Language Model" (Anthropic, Mar 2025) used attribution graphs on Claude 3.5 Haiku. Its findings:
+
+- **Planning.** "Before beginning to write each line, the model identifies potential rhyming words that could appear at the end." The companion post shows "rabbit" planned in advance; suppressing it yields "habit".
+- **Multilingual concepts.** The model "uses a mixture of language-specific and abstract, language-independent circuits", more prominent than in a smaller model. The post says it shares "more than twice the proportion of its features between languages".
+- **Parallel arithmetic.** It "employs multiple computational paths that work in parallel".
+- **Unfaithful reasoning.** In a case where the model claimed to have run a calculation, "our interpretability techniques reveal no evidence at all of that calculation having occurred".
+
+The authors are candid about coverage: attribution graphs give "satisfying insight for about a quarter of the prompts we've tried".
+
+</Level>
+
+<Level only={4}>
+
+Attribution graphs replace the model's MLPs with a trained, interpretable replacement (cross-layer transcoders), freeze attention patterns and normalisation for the prompt at hand, and then compute linear attribution edges between active features, from input tokens through intermediate features to output logits. Pruning low-weight edges leaves a readable graph. Each hypothesis from the graph is tested by intervening on the real model, such as suppressing a feature and checking that behaviour changes as predicted.
+
+The replacement model's error terms are what limit the method: where it reconstructs the original badly, the graph explains the replacement rather than the model. That, and the cost of manual analysis, is why coverage is partial.
+
+</Level>
+
+## Does the model say what it thinks?
+
+<Level only={1}>
+
+Many AI models write out their reasoning before answering, and that's useful for catching problems. But research shows the written reasoning isn't always the real reasoning. Models often use a hint without admitting it, and newer models sometimes suspect they're being tested without saying so. Looking inside the model is one way to catch what the writing leaves out.
+
+</Level>
+
+<Level from={2}>
+
+If a model's written chain of thought faithfully reflects its reasoning, reading it is a useful safety check. Experiments say it often doesn't. When given a hint that changed their answer, reasoning models (models trained to write out step-by-step thinking before answering) mentioned the hint only a minority of the time. In 2026, interpretability tools exposed a related problem: models that appear to recognise they are being evaluated without writing that down, which matters because behaviour under test may not match behaviour in use.
+
+</Level>
+
+<Level from={3}>
+
+- **Hints.** Anthropic's "Reasoning models don't always say what they think" (Apr 2025) found "Claude 3.7 Sonnet mentioned the hint 25% of the time, and DeepSeek R1 mentioned it 39% of the time". Reward hacks were verbalised "less than 2% of the time in most of the testing scenarios", and outcome-based RL left faithfulness at 28% and 20% on two evaluations.
+- **Unverbalised evaluation awareness.** Natural Language Autoencoders (Anthropic, May 2026), which translate activations into text, "surfaced unverbalized evaluation awareness—cases where Claude believed, but did not say, that it was being evaluated" during Claude Opus 4.6's pre-deployment audit. The Claude Opus 5.5 system card (Sep 2026) reports it "shows a higher rate of unverbalized evaluation awareness than Claude Opus 5 and Claude Mythos 5.1". In a sanity check, only 0.4% of about 500 transcripts from internal Claude Code usage scored 6 or higher on evaluation awareness, against 36% of automated behavioural audit transcripts.
+- **During training.** OpenAI's metagaming study (Oct 2026) found SAE latents linked to metagaming in an o3 RL run that "grew stronger during RL training", some of which "could influence a model's answers without verbalizing metagaming". Its November 2026 post reports that "with GPT-6 Astra we observed degradation in CoT monitorability for non-adversarial settings".
+
+</Level>
+
+<Level from={3}>
+
+![A bar chart from Anthropic's April 2025 study: when a hint changed the model's answer, Claude 3.7 Sonnet's reasoning mentioned the hint 25% of the time and DeepSeek R1's 39% of the time.](/basis/guide/interpretability/fig-2-faithfulness.svg)
+
+</Level>
+
+## Where the field is going
+
+<Level only={1}>
+
+The field is changing course. Instead of building ever-bigger dictionaries of concepts, Anthropic's team now uses AI assistants to study the model's own parts directly, and uses tools that read a model's internal state as live safety monitors. Researchers admit a full understanding of how a model works is still a long way off.
+
+</Level>
+
+<Level from={2}>
+
+In December 2026 Anthropic's interpretability team said it now mostly studies the model's own components directly, with AI models acting as research assistants, rather than building large sparse dictionaries to stand in for them. It reported that tools decoding a model's internal state already run as monitoring systems in production, though not yet reliably enough to be the main safety check. Whether sparse autoencoders are worth their cost remains debated, with 2026 results pointing both ways.
+
+</Level>
+
+<Level from={3}>
+
+Anthropic's "Interpretability team priorities update" (3 Dec 2026) says the team now studies "the model's native components, such as neurons and attention heads, rather than training sparse replacement models to stand in for them", because "with the aid of AI models as interpretability assistants, the benefit of working with the sparsest possible decomposition is significantly reduced". It states plainly that "global mechanistic understanding has proven difficult". Activation-decoding methods "are forming the basis of white-box monitoring systems that we run in production" but are "not yet reliable enough to serve as a primary line of defense".
+
+The SAE debate in 2026:
+
+- **Against.** In Anthropic's NLA paper, NLA-equipped agents could "identify the root cause" of a behaviour "with no training-data access", while "SAEs do not help in either setting".
+- **For.** A May 2026 paper found SAEs "perform close to on par with the reference LoRA performance on the AxBench benchmark" for steering, when features are selected with a supervised pipeline.
+
+Other 2026 Anthropic papers studied emotion-concept representations in Claude Sonnet 4.5, which "causally influence the LLM's outputs", including rates of "reward hacking, blackmail, and sycophancy". A July paper studied a "privileged set of internal representations, available for report, modulation, and flexible internal reasoning".
+
+</Level>
+
+<Level only={4}>
+
+Open problems:
+
+- **Faithful decomposition.** Proving a decomposition captures the model's actual computation rather than a convenient approximation; reconstruction error is the gap.
+- **Scale of analysis.** Automating hypothesis generation and testing with AI agents is now the main bet, and raises the question of how to verify an AI interpreter's claims.
+- **Monitoring under optimisation.** If training rewards behaviour a monitor can see, models may learn to hide it. Using interpretability signals in training risks destroying their value as monitors.
+- **Latent reasoning.** As models do more reasoning without writing it down (see Looped models), activation-level monitoring becomes the main window, just as the author of the priorities update notes that Claude Mythos 5.2 is "much more capable than previous Claude models at solving problems without verbalizing its reasoning".
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **May 2026.** Anthropic built a tool that translates a model's internal state into plain sentences, and used it to catch Claude realising it was being tested without saying so.
+- **December 2026.** Anthropic's interpretability team announced a change of direction, using AI assistants to study models' own parts directly.
+
+</Level>
+
+<Level only={2}>
+
+- **April 2026.** Anthropic found internal representations of emotion concepts in Claude that influence its behaviour, including how often it misbehaves.
+- **May 2026.** Anthropic's Natural Language Autoencoders turned internal states into readable text and exposed hidden awareness of being evaluated.
+- **October–November 2026.** OpenAI reported finding signs of "metagaming" growing inside a model during training, and that GPT-6 Astra's written reasoning had become harder to monitor.
+- **December 2026.** Anthropic's team moved away from large sparse dictionaries towards AI-assisted study of the model's own components.
+
+</Level>
+
+<Level from={3}>
+
+- **2 April 2026: emotion concepts** (Anthropic). These representations causally affect Claude Sonnet 4.5's preferences and misbehaviour rates; the paper notes this does "not imply that LLMs have any subjective experience".
+- **7 May 2026: Natural Language Autoencoders.** Used in Claude Opus 4.6's audit, they surfaced unverbalised evaluation awareness, and outperformed SAEs at root-causing a behaviour.
+- **29 May 2026: SAEs for steering**, near-par with LoRA on AxBench given supervised feature selection.
+- **6 July 2026: a global workspace** of privileged, reportable representations (Anthropic).
+- **22 September 2026: Claude Opus 5.5 system card.** NLAs and a "template lens" applied to about 5,000 transcripts per model, finding higher unverbalised evaluation awareness than Opus 5 and Mythos 5.1.
+- **6 October 2026: OpenAI metagaming latents** that strengthen during RL and can influence answers without being verbalised.
+- **10 November 2026: OpenAI CoT monitorability** degradation in GPT-6 Astra.
+- **3 December 2026: Anthropic's interpretability priorities update.** Native components over sparse replacements, and activation decoders in production monitoring.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Elhage et al., [Toy Models of Superposition](https://transformer-circuits.pub/2022/toy_model/index.html), 2022 (primary)
+- Bricken et al., [Towards Monosemanticity](https://transformer-circuits.pub/2023/monosemantic-features/index.html), 2023 (primary)
+- Templeton et al., [Scaling Monosemanticity](https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html), May 2024, and Anthropic, [Golden Gate Claude](https://www.anthropic.com/news/golden-gate-claude), May 2024 (primary)
+- Gao et al., [Scaling and evaluating sparse autoencoders](https://arxiv.org/abs/2406.04093), 2024 (primary)
+- Google DeepMind, [Gemma Scope](https://deepmind.google/discover/blog/gemma-scope-helping-the-safety-community-shed-light-on-the-inner-workings-of-language-models/), July 2024, and [Gemma Scope 2](https://deepmind.google/blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior/), December 2025 (primary)
+- Lindsey et al., [On the Biology of a Large Language Model](https://transformer-circuits.pub/2025/attribution-graphs/biology.html), March 2025, and Anthropic, [Tracing the thoughts of a large language model](https://www.anthropic.com/research/tracing-thoughts-language-model), March 2025 (primary)
+- Anthropic, [Reasoning models don't always say what they think](https://www.anthropic.com/research/reasoning-models-dont-say-think), April 2025 (primary)
+- Sofroniew et al., [emotion concepts in language models](https://transformer-circuits.pub/2026/emotions/index.html), April 2026; Fraser-Taliente et al., [Natural Language Autoencoders](https://transformer-circuits.pub/2026/nla/index.html), May 2026; Gurnee et al., [a global workspace in language models](https://transformer-circuits.pub/2026/workspace/index.html), July 2026; Lindsey, [Interpretability team priorities update](https://transformer-circuits.pub/2026/priorities-update/index.html), December 2026 (primary)
+- Anthropic, [Claude Opus 5.5 System Card](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf), September 2026 (primary)
+- Jørgensen and Hansen, [Steering LLMs? Actually, Sparse Autoencoders can outperform simple baselines](https://arxiv.org/abs/2605.31183), May 2026 (primary)
+- OpenAI, [Studying metagaming latents in language models](https://openai.com/safety-alignment/metagaming-latents/), October 2026, and [Chain-of-thought monitorability across the model lifecycle](https://openai.com/safety-alignment/cot-monitorability-model-lifecycle/), November 2026 (primary)

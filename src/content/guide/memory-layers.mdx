@@ -165,7 +165,7 @@ The memory share is large: more than a quarter of Hy4-flash's total parameters, 
 - **January 2026: Engram.** DeepSeek's "Conditional Memory via Scalable Lookup" introduces hashed n-gram memory with context gating, the U-shaped compute/memory allocation law (optimum around 75–80% to experts), and host-memory offload of a 100B table at under 3% overhead. Code is on GitHub.
 - **August 2026: Qwen3.8-Flash-Next.** 125B parameters with 6B active, plus a 51B n-gram embedding at layer 2 (bigrams and trigrams, 20 million rows, 8 hashes per order). The card calls it a "preview of the architecture that will underpin Qwen4".
 - **10 September 2026: DeepSeek-V4.1-Flash.** The first DeepSeek release whose model card lists Engram: 196B parameters of conditional memory, "sparsely accessed via token-based lookup", on a 552B backbone. The April V4 releases did not have it.
-- **November 2026: Tencent Hy4-flash.** 220B total including 64B of Engram parameters, 12B active: bigram and trigram tables with 8 hash heads each, at four layers. The flagship Hy4 (Oct 2026) does not use it.
+- **November 2026: Tencent Hy4-flash.** 220B total including 64B of Engram parameters, 12B active: bigram and trigram tables with 8 hash heads each, at four layers. The flagship Hy4 does not use it.
 
 </Level>
 
