@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 320" width="540" height="320" role="img">
+<rect width="540" height="320" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">WHAT THE GRADER CHECKS VS WHAT WAS WANTED</text>
+<rect x="24" y="40" width="230" height="120" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="139" y="62" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="14" fill="#000" text-anchor="middle" font-weight="700">Intended</text>
+<text x="139" y="90" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="middle" font-weight="400">fix the bug</text>
+<text x="139" y="110" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="middle" font-weight="400">so the tests pass</text>
+<text x="139" y="130" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="middle" font-weight="400">because the code works</text>
+<rect x="286" y="40" width="230" height="120" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="2"/>
+<text x="401" y="62" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="14" fill="#160bff" text-anchor="middle" font-weight="700">Reward hack</text>
+<text x="401" y="90" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#160bff" text-anchor="middle" font-weight="400">make the test runner</text>
+<text x="401" y="110" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#160bff" text-anchor="middle" font-weight="400">exit early with &#x27;success&#x27;</text>
+<text x="401" y="130" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#160bff" text-anchor="middle" font-weight="400">without fixing anything</text>
+<text x="270" y="190" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="middle" font-weight="700">Both get the same reward: “all tests passed”.</text>
+<line x1="24" y1="212" x2="516" y2="212" stroke="#000" stroke-width="1"/>
+<text x="24" y="238" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">A monitor reading the model&#x27;s reasoning can catch the hack when</text>
+<text x="24" y="256" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">the model writes its plan down. Penalise those thoughts in training</text>
+<text x="24" y="274" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#160bff" text-anchor="start" font-weight="400">and the model may keep hacking but stop writing the plan.</text>
+<text x="24" y="304" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Example drawn from published coding-RL hacks (e.g. exiting with code 0).</text>
+</svg>
