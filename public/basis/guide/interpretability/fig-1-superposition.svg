@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 380" width="540" height="380" role="img">
+<rect width="540" height="380" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">SUPERPOSITION: MORE CONCEPTS THAN DIMENSIONS</text>
+<line x1="30" y1="175" x2="270" y2="175" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="150" y1="55" x2="150" y2="295" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="150" y1="175" x2="150.0" y2="70.0" stroke="#160bff" stroke-width="1.5"/><path d="M153.5,77.2 L150.0,70.0 L146.5,77.2" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<text x="150.0" y="60.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#160bff" text-anchor="middle" font-weight="400">Golden Gate</text>
+<line x1="150" y1="175" x2="50.13906578900888" y2="142.55321559063051" stroke="#160bff" stroke-width="1.5"/><path d="M58.1,141.5 L50.1,142.6 L55.9,148.1" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<text x="36.82427456087673" y="142.22697766938126" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#160bff" text-anchor="end" font-weight="400">rhymes</text>
+<line x1="150" y1="175" x2="88.28254850929031" y2="259.94678440936946" stroke="#160bff" stroke-width="1.5"/><path d="M89.7,252.1 L88.3,259.9 L95.3,256.2" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<text x="80.05355497719569" y="275.27302233061874" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#160bff" text-anchor="end" font-weight="400">Korean text</text>
+<line x1="150" y1="175" x2="211.71745149070966" y2="259.9467844093695" stroke="#160bff" stroke-width="1.5"/><path d="M204.7,256.2 L211.7,259.9 L210.3,252.1" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<text x="219.94644502280428" y="275.27302233061874" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#160bff" text-anchor="start" font-weight="400">code bug</text>
+<line x1="150" y1="175" x2="249.86093421099113" y2="142.55321559063054" stroke="#160bff" stroke-width="1.5"/><path d="M244.1,148.1 L249.9,142.6 L241.9,141.5" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<text x="263.1757254391233" y="142.22697766938128" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#160bff" text-anchor="start" font-weight="400">deception</text>
+<text x="150" y="330" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#555" text-anchor="middle" font-weight="400">5 concept directions in a 2-D space</text>
+<text x="320" y="60" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="start" font-weight="700">A sparse autoencoder</text>
+<text x="320" y="78" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">rewrites each internal state</text>
+<text x="320" y="94" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">as a few active concepts:</text>
+<text x="320" y="134" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#000" text-anchor="start" font-weight="400">Golden Gate</text>
+<rect x="412" y="122" width="110" height="16" fill="none" stroke="#d4d4d4"/>
+<rect x="412" y="122" width="99.0" height="16" fill="#160bff"/>
+<text x="320" y="168" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#000" text-anchor="start" font-weight="400">rhymes</text>
+<rect x="412" y="156" width="110" height="16" fill="none" stroke="#d4d4d4"/>
+<text x="320" y="202" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#000" text-anchor="start" font-weight="400">Korean text</text>
+<rect x="412" y="190" width="110" height="16" fill="none" stroke="#d4d4d4"/>
+<text x="320" y="236" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#000" text-anchor="start" font-weight="400">code bug</text>
+<rect x="412" y="224" width="110" height="16" fill="none" stroke="#d4d4d4"/>
+<rect x="412" y="224" width="16.5" height="16" fill="#160bff"/>
+<text x="320" y="270" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#000" text-anchor="start" font-weight="400">deception</text>
+<rect x="412" y="258" width="110" height="16" fill="none" stroke="#d4d4d4"/>
+<text x="320" y="304" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#555" text-anchor="start" font-weight="400">most are zero for any input</text>
+<text x="24" y="362" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Schematic. Real models pack millions of concepts into thousands of dimensions.</text>
+</svg>
