@@ -34,18 +34,18 @@ export const BASIS_ISSUES: BasisIssue[] = Object.entries(modules)
       return [];
     }
     const slug = path.split("/").pop()!.replace(/\.mdx$/, "");
+    // /basis/guide is the Field Guide's route, so no issue may take that slug.
+    if (slug === "guide") {
+      console.warn(`[basis] ${path}: the slug "guide" is reserved for the Field Guide; skipped.`);
+      return [];
+    }
     return [{ ...mod.meta, slug, Body: mod.default }];
   })
   .sort((a, b) => b.number - a.number);
 
 export const formatIssueNumber = (n: number) => `No. ${String(n).padStart(3, "0")}`;
 
-export function formatIssueDate(iso: string) {
-  const d = new Date(`${iso}T12:00:00`);
-  return Number.isNaN(d.getTime())
-    ? iso
-    : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-}
+export { formatIssueDate } from "@/lib/basisFormat";
 
 /**
  * The per-issue title, description and Article schema data for a BASIS issue.

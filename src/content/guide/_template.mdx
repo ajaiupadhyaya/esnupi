@@ -1,0 +1,81 @@
+{/*
+  BASIS Field Guide: authoring template. Files starting with "_" never ship.
+  Copy to src/content/guide/<slug>.mdx; the filename is the URL slug.
+
+  Rules:
+  - Text outside <Level> shows at every level. <Level only={n}>, <Level from={n}>,
+    <Level upTo={n}> (from + upTo can combine) show only at those levels.
+  - <Level> is block-only: on its own lines, with a blank line after the opening tag
+    and before the closing one. Never inside a sentence.
+  - Levels 1–2: no equations, no code, every term defined on first use.
+    Level 3: mechanisms, real numbers, named models and papers.
+    Level 4: equations, pseudo-code, open problems, specific results.
+  - Maths is $$…$$ only, inside <Level from={3}> or higher. A single $ stays text.
+  - Every "new" or 2025–2026 claim names a month and year and traces to ## Sources.
+    Unconfirmed claims say so in the text.
+  - British spelling. The BASIS voice: plain, specific, numbers over adjectives.
+  - `meta` must stay a plain object literal closed by `};` on its own line: the index
+    reads it on its own (the `?guide-meta` query in vite.config.ts) so each body can
+    load lazily.
+  - After adding an entry: add its <url> to public/sitemap.xml, then
+    npm run build && npm run test:guide:dist.
+*/}
+
+export const meta = {
+  title: "Entry title",
+  part: 1,
+  order: 99,
+  dek: "One sentence on what this entry explains.",
+  updated: "2026-12-01",
+  related: ["attention"],
+};
+
+Shared opening paragraph: every reader sees this.
+
+<Level upTo={1}>
+
+The everyday-analogy version. No jargon.
+
+</Level>
+
+<Level only={2}>
+
+The explainer. Terms are introduced and defined on first use.
+
+</Level>
+
+<Level from={3}>
+
+## How it works
+
+Mechanisms, real numbers and named models.
+
+</Level>
+
+<Level only={4}>
+
+The formal version:
+
+$$
+p(x) = \prod_{t=1}^{T} p(x_t \mid x_{<t})
+$$
+
+</Level>
+
+![A one-line description of what the figure shows.](/basis/guide/entry-slug/fig-1.svg)
+
+<WhatsNew>
+
+- **Month 2026.** What happened, in one sentence.
+
+<Level from={3}>
+
+- **Month 2026.** The named model, paper and number.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- [Primary source title](https://example.com) (primary)

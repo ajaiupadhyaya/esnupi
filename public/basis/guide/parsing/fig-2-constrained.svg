@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 330" width="540" height="330" role="img">
+<rect width="540" height="330" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">SCHEMA: {&quot;people&quot;: integer}</text>
+<text x="24" y="50" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">WRITTEN SO FAR</text>
+<rect x="24" y="58" width="492" height="34" fill="none" stroke="#000" stroke-width="1"/>
+<text x="36" y="80" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="15" fill="#000" text-anchor="start" font-weight="400">{&quot;people&quot;:</text>
+<text x="24" y="120" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">NEXT-TOKEN CANDIDATES</text>
+<text x="330" y="120" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="end" font-weight="400">MODEL</text>
+<text x="420" y="120" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="middle" font-weight="400">ALLOWED?</text>
+<text x="516" y="120" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="end" font-weight="400">AFTER</text>
+<line x1="24" y1="130" x2="516" y2="130" stroke="#d4d4d4" stroke-width="1"/>
+<text x="36" y="150" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="14" fill="#999" text-anchor="start" font-weight="400"> &quot;two&quot;</text>
+<rect x="254.0" y="138" width="76.0" height="14" fill="#c8c8c8"/>
+<text x="420" y="150" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#999" text-anchor="middle" font-weight="400">blocked</text>
+<text x="516" y="150" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="13" fill="#999" text-anchor="end" font-weight="400">0%</text>
+<line x1="24" y1="160" x2="516" y2="160" stroke="#d4d4d4" stroke-width="1"/>
+<text x="36" y="180" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="14" fill="#160bff" text-anchor="start" font-weight="400"> 2</text>
+<rect x="268.0" y="168" width="62.0" height="14" fill="#000"/>
+<text x="420" y="180" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#160bff" text-anchor="middle" font-weight="400">yes</text>
+<text x="516" y="180" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="13" fill="#160bff" text-anchor="end" font-weight="400">79%</text>
+<line x1="24" y1="190" x2="516" y2="190" stroke="#d4d4d4" stroke-width="1"/>
+<text x="36" y="210" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="14" fill="#999" text-anchor="start" font-weight="400"> two</text>
+<rect x="296.0" y="198" width="34.0" height="14" fill="#c8c8c8"/>
+<text x="420" y="210" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#999" text-anchor="middle" font-weight="400">blocked</text>
+<text x="516" y="210" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="13" fill="#999" text-anchor="end" font-weight="400">0%</text>
+<line x1="24" y1="220" x2="516" y2="220" stroke="#d4d4d4" stroke-width="1"/>
+<text x="36" y="240" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="14" fill="#160bff" text-anchor="start" font-weight="400"> 4</text>
+<rect x="314.0" y="228" width="16.0" height="14" fill="#000"/>
+<text x="420" y="240" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#160bff" text-anchor="middle" font-weight="400">yes</text>
+<text x="516" y="240" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="13" fill="#160bff" text-anchor="end" font-weight="400">21%</text>
+<line x1="24" y1="250" x2="516" y2="250" stroke="#d4d4d4" stroke-width="1"/>
+<text x="36" y="270" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="14" fill="#999" text-anchor="start" font-weight="400"> null</text>
+<rect x="318.0" y="258" width="12.0" height="14" fill="#c8c8c8"/>
+<text x="420" y="270" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#999" text-anchor="middle" font-weight="400">blocked</text>
+<text x="516" y="270" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="13" fill="#999" text-anchor="end" font-weight="400">0%</text>
+<line x1="24" y1="280" x2="516" y2="280" stroke="#d4d4d4" stroke-width="1"/>
+<text x="24" y="306" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Tokens that would break the schema get probability zero;</text>
+<text x="24" y="324" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">the rest are rescaled to add up to 100%. Probabilities illustrative.</text>
+</svg>

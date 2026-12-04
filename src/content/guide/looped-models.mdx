@@ -1,0 +1,161 @@
+export const meta = {
+  title: "Looped models",
+  part: 2,
+  order: 6,
+  dek: "Models that run the same layers more than once, thinking longer without growing bigger.",
+  updated: "2026-12-01",
+  related: ["attention", "post-training", "pretraining"],
+};
+
+A standard language model passes each token through a fixed stack of layers once. A looped model sends it through some of those layers several times. It gets deeper computation without storing more parameters, and in some designs it can choose to think harder on harder inputs. In 2026 looping moved from research into released models, and raised a new question about whether we can still see how models reason.
+
+<Level only={1}>
+
+Picture a factory line where every product passes each station once. A looped factory sends products round the middle stations again, two or three times, so they get more work without building more stations. A looped AI model does the same with its layers: the same parts of the model are reused, so it can do more thinking per word without becoming larger.
+
+</Level>
+
+<Level only={2}>
+
+A model's **layers** are its processing stages, and each has its own stored **parameters**. Normally, more stages means more parameters, more memory and more cost to store and serve. A looped model reuses a block of layers several times for every token, so the token gets the benefit of a deeper model while the stored model stays small. Some looped models can also vary the number of passes: more loops for a hard problem, fewer for an easy one.
+
+</Level>
+
+<Level from={3}>
+
+Looping decouples depth from parameter count. A typical design has a short *prelude* that embeds the input, a *recurrent block* applied $$r$$ times, and a *coda* that produces the output. Compute per token scales with the number of layer applications, memory with the number of stored layers. The idea dates back to the Universal Transformer (2018), "a parallel-in-time self-attentive recurrent sequence model" with a dynamic per-position halting mechanism. The theory explaining why it might help came later.
+
+</Level>
+
+![Two layer stacks compared. An ordinary model stores eight layers and applies each once. A looped model stores four layers and runs the middle two three times, so it also applies eight layers per token with half the stored layers.](/basis/guide/looped-models/fig-1-loop.svg)
+
+## Why depth without parameters helps
+
+<Level only={1}>
+
+Some problems need many steps in a row, like long arithmetic or a chain of deductions, but not much stored knowledge. Running the same steps over and over gives the model room for those long chains without making it any bigger. Research models built this way have matched ordinary models several times their size.
+
+</Level>
+
+<Level only={2}>
+
+Knowing a lot and reasoning in many steps are different abilities. Knowledge needs storage, meaning more parameters. Multi-step reasoning needs **depth**, meaning more processing stages in a row. Looping adds depth cheaply. Research has found that a small model looped a few times can match a much larger ordinary one on reasoning tasks, and that extra loops at inference time can improve answers without retraining.
+
+</Level>
+
+<Level from={3}>
+
+Saunshi et al. (ICLR 2025) argue that "many reasoning problems require a large depth but not necessarily many parameters". On synthetic tasks, "a k-layer transformer looped L times nearly matches the performance of a kL-layer non-looped model". They also show looped models "can simulate T steps of CoT with T loops", reasoning in latent space rather than in written tokens.
+
+Two scaled results followed:
+
+- **Huginn** (Geiping et al., Feb 2025): a recurrent-depth model with 3.5B parameters trained on 800B tokens. Iterating its recurrent block at test time improved reasoning "up to a computation load equivalent to 50 billion parameters". On GSM8K with chain of thought it scored 0 with one iteration and 34.8 with 32.
+- **Ouro** (ByteDance Seed and others, Oct 2025): looped language models trained on 7.7T tokens. The 1.4B and 2.6B versions "match the results of up to 12B SOTA LLMs across a wide range of benchmarks". The authors attribute the gain "not from increased knowledge capacity, but from superior knowledge manipulation capabilities".
+
+</Level>
+
+<Level only={4}>
+
+In Huginn's formulation, a prelude $$P$$ embeds the input, $$e = P(x)$$. A recurrent block $$R$$ updates a latent state with the input re-injected at every step, and a coda $$C$$ decodes:
+
+$$
+s_0 \sim \mathcal{N}(0, \sigma^2 I), \qquad s_i = R(e, s_{i-1}) \;\; (i = 1, \ldots, r), \qquad p = C(s_r).
+$$
+
+The released Huginn-0125 has 2 prelude layers, a 4-layer recurrent block and 2 coda layers, with mean recurrence 32. That gives an expected effective depth of 132 layers from 8 stored. Training samples $$r$$ per step, so the model learns to use whatever depth it is given at test time.
+
+The cost model is simple. With $$N_{\text{stored}}$$ stored parameters and loop counts per block, the FLOPs per token track the parameters *applied*, not the parameters stored. Thinking Machines report this as "weight activations per token": Inkling 2 Mini has 3.4B active parameters but 5.4B weight activations per token once looping is counted.
+
+Looping is not free. Repeated application of the same map can drift or blow up. STARS (ICML 2026) finds that looped models' performance "often peaks at a certain iteration depth and then collapses with further recurrence", and stabilises it by regularising the spectral radius of the recurrence's Jacobian. Whether looping beats simply training a deeper model at matched compute depends on where the loop sits: Thinking Machines found looping the middle layers gave a 1.51–1.91× compute-equivalent gain, against 1.24–1.36× for looping the last layers.
+
+</Level>
+
+## The monitoring question
+
+<Level only={1}>
+
+Today, many AI models "think out loud" in writing before answering, and safety researchers read those notes to catch problems. A looped model can do more of its thinking silently, inside the loops, without writing it down. If models move their reasoning out of sight, that window gets smaller. Whether looping really does this is now being studied, and the early answers differ.
+
+</Level>
+
+<Level only={2}>
+
+Reasoning models usually write a **chain of thought**, visible step-by-step notes, before answering. Safety teams rely on reading it, because a model planning something bad tends to say so there. That property is called **monitorability**. Looping lets a model do more reasoning internally, in a single pass, with no written notes. If that makes written reasoning less necessary, it could make models harder to oversee. 2026 brought the first evidence on both sides.
+
+</Level>
+
+<Level from={3}>
+
+The concern is that better no-chain-of-thought reasoning reduces the pressure on models to reason legibly in text. In September 2026 it became concrete:
+
+- **OpenAI's GPT-6 Astra system card** (3 Sep 2026) states that "GPT-6 Astra's monitorability has decreased relative to GPT-5.6 Sol". It gives no architecture details, and adds that OpenAI is "quite confident that changes in CoT controllability are not differentially due to any architectural changes".
+- **The rumour.** The Information reported the same week that Astra uses a form of recurrent depth. OpenAI has not confirmed this. Its chief scientist, Jakub Pachocki, wrote that the depth of the computation graph of its frontier models, Astra included, "is within a factor of two of GPT-4".
+- **Neel Nanda's measurements** (10 Sep 2026): Astra has "8.6x better odds of doing a reasoning task without CoT than the next best model", and does 7.2 serial arithmetic steps in a forward pass against 4.1. He attributes this to looping, but says it "is unproven".
+
+Evidence from open looped models is more reassuring so far:
+
+- **A University of Illinois study** (Oct 2026) of Ouro and Huginn found "no evidence that LoopLMs are systematically less monitorable than non-looped language models matched on size or depth". Deeper loops reduced monitorability only in some tasks under stress tests.
+- **Thinking Machines** report that in Inkling 2 Mini "we do not see a meaningful reduction in the monitorability" at this scale.
+
+</Level>
+
+<Level only={4}>
+
+The quantity at stake is how much serial computation a model can do per token without emitting text. With $$n_\ell$$ layer applications per token, the serial depth available in one forward pass scales roughly with $$n_\ell$$, and looping multiplies it without adding parameters. Two consequences follow:
+
+- **Capability without trace.** Tasks that would otherwise need written intermediate steps (multi-step arithmetic, multi-hop lookup) fit inside one pass. Nanda's serial-arithmetic measure (7.2 steps against 4.1) is a direct probe of this.
+- **Pressure on legibility.** If chain of thought is less necessary for success, training gives less incentive to keep it faithful and complete. Thinking Machines' variable-loop research model found its chain of thought "grew shorter with more loops but stayed legible throughout", and its no-chain-of-thought time horizon rose from 16 seconds with one pass to 37 seconds with three.
+
+Open problems:
+
+- **Probing inside loops.** Interpretability tools built for fixed stacks need adapting to recurrent state, where the same weights compute different steps on each pass.
+- **Adaptive depth.** Letting the model choose its loop count saves compute but makes cost and behaviour input-dependent, which complicates both serving and evaluation.
+- **Monitorable by design.** Proposals in late 2026 (for example, "Monitorable-by-design architectures for a post-Astra world", Nov 2026) try to keep the efficiency of latent reasoning while exposing it to oversight. None is tested at scale.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **September 2026.** OpenAI said its new GPT-6 Astra model is harder to monitor than its previous one. A news report said it uses looping, which OpenAI has not confirmed.
+- **November 2026.** Thinking Machines released Inkling 2 Mini, a looped model, and reported that its reasoning stayed readable.
+
+</Level>
+
+<Level only={2}>
+
+- **July–October 2026.** Small looped models shipped from Nanbeige (Nanbeige4.2-3B) and NVIDIA (Nemotron-Labs Dory), each reusing layers to get more out of a few billion parameters.
+- **September 2026.** OpenAI's GPT-6 Astra system card reported lower monitorability than the previous model. The Information reported that Astra is looped; OpenAI has not confirmed its architecture.
+- **November 2026.** Thinking Machines released Inkling 2 Mini, a looped model, with a study finding no meaningful loss of monitorability at its scale.
+
+</Level>
+
+<Level from={3}>
+
+- **July 2026: Nanbeige4.2-3B**, "pretrained from scratch on 28T tokens with a Looped Transformer that reuses the layer stack". Its config lists 22 layers and 2 loops.
+- **3 September 2026: GPT-6 Astra system card.** Monitorability decreased relative to GPT-5.6 Sol, and no architecture is disclosed. A looped architecture was reported by The Information and is not confirmed by OpenAI.
+- **10 September 2026: Nanda**, "Astra can do a concerning amount with no chain of thought": 8.6× better odds on reasoning without chain of thought, and 7.2 against 4.1 serial arithmetic steps per forward pass.
+- **October 2026: "On the Chain-of-Thought Monitorability of Looped Language Models"** (UIUC). No systematic loss of monitorability in looped models matched on size or depth.
+- **October 2026: NVIDIA Nemotron-Labs Dory 1.0 4B.** 8 input layers, 20 shared recurrent layers and 8 output layers, run with 1–4 loops (2 by default), trained on 6T tokens.
+- **20 November 2026: Inkling 2 Mini** (Thinking Machines). It runs "the middle layers of the model three times for every token": 26.4B total and 3.4B active parameters, and 48 layer applications from 24 stored layers. It is over 50% more compute-efficient than a non-looped scaling law predicts, and showed no meaningful reduction in monitorability at this scale.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Dehghani et al., [Universal Transformers](https://arxiv.org/abs/1807.03819), ICLR 2019 (primary)
+- Geiping et al., [Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach](https://arxiv.org/abs/2502.05171), February 2025, and the [Huginn-0125 config](https://huggingface.co/tomg-group-umd/huginn-0125) (primary)
+- Saunshi et al., [Reasoning with Latent Thoughts: On the Power of Looped Transformers](https://arxiv.org/abs/2502.17416), ICLR 2025 (primary)
+- Zhu et al., [Scaling Latent Reasoning via Looped Language Models](https://arxiv.org/abs/2510.25741) (Ouro), October 2025 (primary)
+- Yang et al., [STARS](https://arxiv.org/abs/2605.26733), ICML 2026 (primary)
+- Nanbeige Lab, [Nanbeige4.2-3B](https://arxiv.org/abs/2607.22083), July 2026 (primary)
+- NVIDIA, [Nemotron-Labs Dory 1.0 4B model card](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16), October 2026 (primary)
+- OpenAI, [GPT-6 Astra system card](https://deploymentsafety.openai.com/gpt-6-astra), September 2026 (primary); Jakub Pachocki, [post on X](https://x.com/merettm/status/2095023204993490967), 2 September 2026 (primary)
+- The Information, [The secret technique behind OpenAI's Astra model sparks security concerns](https://www.theinformation.com/articles/secret-technique-behind-openais-astra-model-sparks-security-concerns), September 2026 (news, paywalled), and Sebastian Raschka, [GPT-6 Astra, looped transformers and…](https://magazine.sebastianraschka.com/p/gpt-6-astra-looped-transformers-and), September 2026 (commentary)
+- Neel Nanda, [Astra can do a concerning amount with no chain of thought](https://www.lesswrong.com/posts/eRmzz8J8Qkzqvzrgg/), September 2026 (primary, author's own post)
+- Wang, Balappanawar, Zhang, [On the Chain-of-Thought Monitorability of Looped Language Models](https://arxiv.org/abs/2610.02741), October 2026 (primary)
+- Thinking Machines Lab, [Inkling 2 Mini](https://thinkingmachines.ai/news/inkling-2-mini/), November 2026 (primary)
+- Watts and Sokol, [Monitorable-by-design architectures for a post-Astra world](https://arxiv.org/abs/2611.31610), November 2026 (primary)

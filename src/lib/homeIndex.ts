@@ -354,6 +354,15 @@ const WRITING: IndexEntry[] = [
     href: "/basis",
   },
   {
+    id: "basis-field-guide",
+    kind: "writing",
+    title: "BASIS Field Guide",
+    blurb: "AI and language models explained at four levels, from no background to practitioner",
+    year: "2026",
+    status: "ongoing",
+    href: "/basis/guide",
+  },
+  {
     id: "basis-007-delegating-to-the-machine",
     kind: "writing",
     title: "Delegating to the Machine: what the pre-registered tests found",

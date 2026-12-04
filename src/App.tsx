@@ -12,6 +12,7 @@ import { Route, Routes } from "react-router-dom";
    home page. Safe only because no CSS in its chunk @imports a remote stylesheet; see siteFonts.ts. */
 const MacintoshDesktop = lazy(() => import("@/components/desktop/MacintoshDesktop").then((m) => ({ default: m.MacintoshDesktop })));
 const Basis = lazy(() => import("@/pages/Basis"));
+const Guide = lazy(() => import("@/pages/Guide"));
 const FeltMoon = lazy(() => import("@/pages/FeltMoon"));
 const Film = lazy(() => import("@/pages/Film"));
 const Gallery = lazy(() => import("@/pages/Gallery"));
@@ -100,6 +101,19 @@ export default function App() {
                   element={(
                     <Suspense fallback={<RouteFallback />}>
                       <Basis />
+                    </Suspense>
+                  )}
+                />
+              ))}
+              {/* The BASIS Field Guide: its own chunk, so the issues' eager glob stays out of it.
+                  The static /basis/guide outranks /basis/:slug. */}
+              {["/basis/guide", "/basis/guide/:topic"].map((path) => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={(
+                    <Suspense fallback={<RouteFallback />}>
+                      <Guide />
                     </Suspense>
                   )}
                 />

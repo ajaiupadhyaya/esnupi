@@ -1,0 +1,272 @@
+export const meta = {
+  title: "Tokenization",
+  part: 1,
+  order: 1,
+  dek: "How text is cut into the pieces a model actually reads.",
+  updated: "2026-12-01",
+  related: ["embeddings", "attention", "memory-layers"],
+};
+
+A language model never sees letters. Before it reads a word, the text is cut into pieces called tokens, and each token is swapped for a number. Tokenization is that cutting step, and a surprising amount of what models are good and bad at starts here.
+
+<Level only={1}>
+
+Think of a phrasebook for a language you don't speak. Common phrases ("good morning", "thank you") get one entry each. Rare words have no entry, so you spell them out in parts. A tokenizer is a phrasebook like that, built for a computer. Common chunks of text get one entry; rare ones are built from smaller pieces.
+
+</Level>
+
+<Level only={2}>
+
+A **token** is usually a common word, a piece of a word, or a punctuation mark. "Cat" is likely one token; "unbelievably" might be three. The full list of pieces a model knows is its **vocabulary**, and every piece on that list has a number, its **token ID**. The model reads and writes those numbers, never the letters behind them.
+
+</Level>
+
+<Level from={3}>
+
+A tokenizer is a deterministic function from a string to a sequence of integer IDs, plus its inverse. It is trained once, before the model, on a sample of the training text, and then frozen. The model's first layer looks up a learned vector for each ID (see Embeddings) and its last layer outputs a probability for every ID in the vocabulary. Everything in between works on those vectors, so the tokenizer fixes the units in which the model reads, writes, is billed and runs out of room.
+
+</Level>
+
+![A sentence, "The unbelievably fast cat", cut into six tokens ("The", "un", "believ", "ably", "fast", "cat"), each shown in a box with a number underneath.](/basis/guide/tokenization/fig-1-tokens.svg)
+
+## Why not letters, or whole words?
+
+<Level only={1}>
+
+Reading letter by letter works, but it is slow: a model would need many more steps to get through the same page. Giving every whole word its own entry fails the other way. There are too many words, new ones appear every day, and names and typos would have nowhere to go. Pieces of words sit in between, so the phrasebook stays a manageable size and still covers any text.
+
+</Level>
+
+<Level from={2}>
+
+There are two obvious choices, and both are bad.
+
+- **Letters (or bytes, the raw units computers store text in).** The vocabulary is tiny and nothing is ever unknown. But sequences get long, a model does work for every token it reads, and the cost of attention, the step where each token looks back at the ones before it, grows with the square of the length.
+- **Whole words.** Sequences are short, but the vocabulary explodes. Every name, typo, number and new coinage needs its own entry, and any word missing from the list becomes an "unknown" marker the model can't read.
+
+**Subword tokenization** splits the difference. Frequent words stay whole; rare words are built from frequent pieces. "Unbelievably" can be read as "un" + "believ" + "ably", pieces the model has seen thousands of times.
+
+</Level>
+
+<Level from={3}>
+
+The trade-off is between sequence length and vocabulary size. A larger vocabulary means fewer tokens per document, so more text fits in the context window and each answer takes fewer steps to generate. It also means a larger input embedding table and a larger output layer, and more rare tokens that are seen too seldom in training to learn well.
+
+</Level>
+
+## How the cuts are learned
+
+<Level only={1}>
+
+Nobody writes the phrasebook by hand. A program reads a huge pile of text and keeps noticing which letters most often sit next to each other. It glues the most common pair into a new piece, then does it again, thousands of times. "t" and "h" become "th", "th" and "e" become "the", and so on, until the phrasebook is full.
+
+</Level>
+
+<Level only={2}>
+
+The most common recipe is called **byte pair encoding**, or BPE. Start with single characters. Count every pair of neighbours across a large sample of text. Join the most frequent pair into a new token, and repeat. Each round adds one entry to the vocabulary. After tens of thousands of rounds, common words are single tokens and rarer words are a few pieces each. To tokenize new text later, the tokenizer replays the same joins in the same order.
+
+</Level>
+
+<Level from={3}>
+
+Most current models use **byte pair encoding** (BPE), brought into neural machine translation by Sennrich, Haddow and Birch in 2015 as "a segmentation based on the byte pair encoding compression algorithm". Training starts from a base alphabet and repeatedly merges the most frequent adjacent pair in the training corpus, recording each merge. Encoding new text replays the merges in the order they were learned.
+
+Three details matter in practice:
+
+- **Byte-level base alphabet.** Many modern tokenizers start from the 256 possible byte values of UTF-8 rather than from characters, so any string can be encoded and nothing is ever out of vocabulary. Qwen3's tokenizer, for example, "implements byte-level byte-pair encoding" with 151,669 entries.
+- **Byte fallback.** SentencePiece-style tokenizers can instead keep a character vocabulary and, with `byte_fallback`, break any unseen character into byte tokens `<0x00>`–`<0xFF>` instead of an unknown marker.
+- **Pre-tokenization.** Before merges apply, text is split on rules (spaces, punctuation, digit runs), so merges never cross those boundaries. These rules are hand-written and quietly decide a lot, such as whether "2026" is one token or several.
+
+The main alternative is the **unigram language model** tokenizer (Kudo, 2018), which starts with a large candidate vocabulary and prunes it, keeping the pieces that best explain the corpus under a simple probabilistic model. It can also sample different segmentations of the same text during training, a regularisation trick.
+
+</Level>
+
+<Level from={2}>
+
+![Byte pair encoding on a four-word corpus (low, lower, lowest, slower). Starting from single letters, four merges are learned in order: l and o become "lo" (seen four times), lo and w become "low" (four times), low and e become "lowe" (three times), and lowe and r become "lower" (twice).](/basis/guide/tokenization/fig-2-bpe.svg)
+
+</Level>
+
+<Level only={4}>
+
+Formally, let the corpus be a multiset of pre-tokenized words, each a sequence over the current vocabulary $$V_k$$. One training step picks
+
+$$
+(a^\ast, b^\ast) = \arg\max_{(a,\,b) \in V_k \times V_k} \; \sum_{w} c(w)\, n_w(a, b)
+$$
+
+where $$c(w)$$ is the frequency of word $$w$$ and $$n_w(a, b)$$ counts adjacent occurrences of the pair in its current segmentation. Then $$V_{k+1} = V_k \cup \{ab\}$$ and every occurrence of the pair is rewritten. Training stops at a target vocabulary size.
+
+```text
+train_bpe(words, base_alphabet, target_size):
+    vocab  = base_alphabet                 # 256 byte values for byte-level BPE
+    merges = []
+    split every word into base symbols
+    while |vocab| < target_size:
+        counts = count adjacent pairs over all words, weighted by word frequency
+        (a, b) = pair with the highest count     # ties: a fixed rule, e.g. first seen
+        merges.append((a, b))
+        vocab.add(a + b)
+        replace every adjacent (a, b) with a + b in every word
+    return vocab, merges
+
+encode(text, merges):
+    split text with the pre-tokenizer rules
+    for each piece: apply merges in learned order (by rank) until none apply
+    map each resulting symbol to its ID
+```
+
+BPE is greedy: each merge is the locally best compression step, not a globally optimal segmentation, and the encoding of a string depends on merge order rather than on any likelihood. Unigram tokenizers instead choose the segmentation that maximises
+
+$$
+\log P(\mathbf{x}) = \sum_{i} \log p(x_i)
+$$
+
+over all segmentations $$\mathbf{x}$$ of the string, found with the Viterbi algorithm, with piece probabilities fitted by EM.
+
+</Level>
+
+## Why it matters
+
+<Level only={1}>
+
+Tokens are the unit everything is counted in. AI services charge by the token, and a model's memory for a conversation is measured in tokens. The same message can cost several times more tokens in some languages than in English, because the phrasebook was built mostly from English text. And because the model sees pieces rather than letters, simple-sounding tasks like counting the letters in a word can trip it up.
+
+</Level>
+
+<Level only={2}>
+
+- **Cost and limits.** Prices for AI services, usage limits and a model's **context window** (how much text it can take in at once) are all counted in tokens, not words.
+- **Languages are not equal.** A tokenizer trained mostly on English text cuts other languages into more, smaller pieces. One study found that the same text can take up to 15 times as many tokens in some languages as in others, which means higher cost and less room for the same content.
+- **Spelling and counting.** The model sees "believ" as one unit, not six letters, so questions about letters inside words ask it about something it never directly observed.
+- **Numbers.** Numbers are cut into chunks that don't line up with place value, so "2026" might be one token or several, depending on the tokenizer.
+
+</Level>
+
+<Level from={3}>
+
+Pricing, rate limits and context windows are all in tokens, so a tokenizer that compresses text well is directly cheaper and fits more. Vocabulary sizes have grown for this reason:
+
+| Model (source date) | Vocabulary | Source |
+| --- | --- | --- |
+| Llama 3 (Apr 2024) | 128K | Meta launch post |
+| Gemma 3 (Mar 2025) | 262K | Gemma 3 technical report |
+| Qwen3 (May 2025) | 151,669 | Qwen3 technical report |
+| DeepSeek-V4-Flash (2026) | 129,280 | `vocab_size` in the released config |
+| Kimi K3 (2026) | 163,840 | `vocab_size` in the released config |
+
+The config values are embedding-table sizes, which can include padding and reserved slots beyond the tokens actually used.
+
+- **Multilingual fairness.** Petrov et al. (NeurIPS 2023) measured tokenized lengths of the same text across languages and found "differences up to 15 times in some cases". Character- and byte-level models were not immune: "over 4 times the difference" for some language pairs.
+- **Glitch tokens.** Some tokens are "present in the tokenizer vocabulary but … nearly or entirely absent during model training", because the tokenizer and the model were trained on different data. Their embeddings are barely trained, and prompts containing them can produce erratic output. Land and Bartolo (EMNLP 2024) found such tokens across a diverse set of models and gave automatic ways to detect them; "SolidGoldMagikarp" is the best-known example.
+- **Character-level blindness.** Spelling, rhyming, counting letters and character-level edits ask about structure that tokenization hides. Byte-level models (see below) are built to see it directly.
+- **Normalisation.** Without it, "Apple" and "apple" are unrelated IDs. DeepSeek's Engram work (Jan 2026) maps IDs that differ only by case or Unicode form (NFKC normalisation, lowercasing) to one ID before using token n-grams, cutting the effective vocabulary of a 128k tokenizer by 23%.
+
+</Level>
+
+<Level only={4}>
+
+The embedding cost is easy to state. With vocabulary size $$V$$ and model width $$d$$, the input embedding has $$Vd$$ parameters, and an untied output projection has another $$Vd$$:
+
+$$
+P_{\text{vocab}} = 2Vd \quad\text{(untied)}, \qquad Vd \quad\text{(tied)}.
+$$
+
+At $$V = 128{,}000$$ and $$d = 4{,}096$$ each matrix holds about 524 million parameters, a large share of a model with eight billion. Aleph Alpha report that removing the embedding and output layers from Llama 3.1 8B in favour of small byte-level modules takes non-backbone weights "from 13% in Llama 3.1 8B to less than 3%". The output softmax over $$V$$ entries is also computed at every generated token.
+
+Against that, a better tokenizer shortens sequences. If a tokenizer turns $$B$$ bytes of text into $$T$$ tokens, its compression is $$B/T$$ bytes per token. Every forward pass is per token, and attention's cost grows with $$T^2$$, so compression gains compound. Two consequences for evaluation: per-token loss is not comparable across tokenizers, so cross-tokenizer comparisons should use bits per byte, and a tokenizer change is effectively a new model, because the embedding and output layers no longer line up with the new IDs.
+
+</Level>
+
+## Models without a tokenizer
+
+<Level only={1}>
+
+Some researchers are trying to get rid of the phrasebook altogether and let models read text letter by letter. The catch has always been speed. The newest designs use a small, quick reader to group letters into chunks before the main model sees them, and in 2026 two research groups reported results close to ordinary models in their tests.
+
+</Level>
+
+<Level only={2}>
+
+Researchers have long wanted to drop the tokenizer and let models read raw text directly. The hard part is cost: raw text means many more steps. Recent designs read bytes with a small, fast part of the model, group them into chunks, and hand only the chunks to the large part. In 2026, two research groups reported results competitive with tokenized models in their tests, though the papers compare at different scales and budgets, so it is too early to call it a tie.
+
+</Level>
+
+<Level from={3}>
+
+The alternative is to drop the fixed vocabulary and model bytes directly, without paying the sequence-length cost on every layer. The pattern that has emerged is hierarchical: a small local encoder reads bytes, groups them into variable-length chunks, a large global transformer works on one vector per chunk, and a small decoder turns its output back into bytes. Designs differ in how chunk boundaries are chosen.
+
+- **Entropy patches.** Meta's Byte Latent Transformer (Dec 2024) uses a small byte-level language model and starts a new patch where the next byte is hard to predict. It reported matching "tokenization-based LLM performance at scale", in a FLOP-controlled study up to 8B parameters and 4T training bytes, with up to 50% fewer inference FLOPs.
+- **Learned boundaries.** Amazon's ByteFlow (Mar 2026, ICLR 2026) learns where to cut from the encoder's own representations and keeps a fixed number of chunks per sequence. At 600M parameters and 50B training tokens it reports an average zero-shot accuracy of 50.89 against 49.15 for a BPE baseline.
+- **Word boundaries.** Aleph Alpha's HAT models (Mar 2026) cut at words using the Unicode word-segmentation rules (UAX #29) plus extras such as splitting camel case. Their headline is conversion rather than training from scratch (see What's new).
+
+</Level>
+
+<Level only={4}>
+
+BLT's boundary rule uses the entropy of a small byte model,
+
+$$
+H(x_t) = -\sum_{v \in \mathcal{B}} p(x_t = v \mid x_{<t}) \log p(x_t = v \mid x_{<t}),
+$$
+
+starting a patch where $$H(x_t) > \theta_g$$ (a global threshold) or where $$H(x_t) - H(x_{t-1}) > \theta_r$$ (an approximately monotonic variant). Boundaries are computed during data loading, so patching costs little at training time.
+
+ByteFlow instead scores positions by the marginal coding rate of the encoder's hidden states,
+
+$$
+R_\varepsilon(h) = \tfrac{1}{2} \log\det\!\left(I + \tfrac{d_{\text{local}}}{\varepsilon^{2}}\, h h^{\top}\right), \qquad \Delta R_t = R_\varepsilon(h_{1:t}) - R_\varepsilon(h_{1:t-1}),
+$$
+
+and keeps the top $$K$$ positions as boundaries, which fixes the global sequence length at $$K$$.
+
+Open problems:
+
+- **Throughput.** Hierarchical byte models add encoder and decoder work at every step, and the software for serving them is far less mature than for standard tokenized transformers.
+- **Where the boundaries should go.** Entropy, learned scores and word rules all work at some scale. It is not settled which gives the best compute trade-off at frontier scale, or whether boundaries should adapt per language and domain.
+- **Comparisons.** Results are reported against tokenized baselines at fixed compute or data budgets, often at small scale. Bits per byte, matched data and matched FLOPs are needed before "parity" means the same thing across papers.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **March 2026.** Two research groups showed models that read raw text without a phrasebook and held their own against ordinary models in their tests. One of them converted an existing model rather than starting from scratch.
+
+</Level>
+
+<Level only={2}>
+
+- **March 2026.** Aleph Alpha took an existing open model, Llama 3.1, replaced its tokenizer with small modules that read and write raw bytes, then retrained it. They report results competitive with tokenized models, including when trained on a third of Llama 3.1's data budget.
+- **March 2026.** Amazon researchers published ByteFlow, a model that reads raw bytes and learns its own chunk boundaries, and report it beat a tokenized model of the same size on an average of standard test sets, at small scale.
+
+</Level>
+
+<Level from={3}>
+
+- **March 2026: replacing a trained model's tokenizer.** Aleph Alpha's "A Family of LLMs Liberated from Static Vocabularies" converts Llama 3.1 8B and 70B into tokenizer-free models, a method they call HATification. The pretrained transformer blocks are kept with the embedding matrix and output head removed; new byte-level encoder and decoder modules are trained around them. They report the 8B conversion cuts total parameters by more than 10%. Across the family, which also includes a 7B model trained from scratch on nearly 4T words, they report results "competitive with tokenized equivalents", including when trained on a third of Llama 3.1's pre-training data budget. The models were not optimised for code or maths.
+- **March 2026: learned chunking.** ByteFlow (Amazon, ICLR 2026) chooses chunk boundaries by coding rate rather than by rules, and reports beating a LLaMA-style BPE baseline at 600M parameters (average zero-shot accuracy 50.89 against 49.15).
+- **January 2026: normalising tokens for memory.** DeepSeek's Engram paper maps token IDs that differ only by case or Unicode form to one canonical ID before hashing token n-grams into its memory tables, a 23% reduction in effective vocabulary for a 128k tokenizer. It is a sign that even tokenized models are adding a layer of their own above the raw vocabulary (see Memory layers).
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Sennrich, Haddow, Birch, [Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909), 2015 (primary)
+- Kudo, [Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates](https://arxiv.org/abs/1804.10959), 2018 (primary)
+- Kudo and Richardson, [SentencePiece](https://arxiv.org/abs/1808.06226), 2018, and the [byte-fallback guide](https://github.com/google/sentencepiece/blob/master/doc/auto_character_coverage.md) (primary)
+- Petrov, La Malfa, Torr, Bibi, [Language Model Tokenizers Introduce Unfairness Between Languages](https://arxiv.org/abs/2305.15425), NeurIPS 2023 (primary)
+- Land and Bartolo, [Fishing for Magikarp: Automatically Detecting Under-trained Tokens in Large Language Models](https://arxiv.org/abs/2405.05417), EMNLP 2024 (primary)
+- Meta, [Introducing Meta Llama 3](https://ai.meta.com/blog/meta-llama-3/), April 2024 (primary)
+- Gemma Team, [Gemma 3 Technical Report](https://arxiv.org/abs/2503.19786), March 2025 (primary)
+- Qwen Team, [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388), May 2025 (primary)
+- DeepSeek, [DeepSeek-V4-Flash config](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/config.json) (primary)
+- Moonshot AI, [Kimi K3 config](https://huggingface.co/moonshotai/Kimi-K3/blob/main/config.json) (primary)
+- Meta FAIR, [Byte Latent Transformer: Patches Scale Better Than Tokens](https://arxiv.org/abs/2412.09871), December 2024 (primary)
+- Deng et al., [ByteFlow: Language Modeling through Adaptive Byte Compression without a Tokenizer](https://arxiv.org/abs/2603.03583), Amazon, March 2026 (primary)
+- Aleph Alpha Research, [A Family of LLMs Liberated from Static Vocabularies](https://arxiv.org/abs/2603.15953), March 2026 (primary)
+- DeepSeek-AI, [Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models](https://arxiv.org/abs/2601.07372), January 2026 (primary)

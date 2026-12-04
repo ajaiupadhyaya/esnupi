@@ -1,0 +1,177 @@
+export const meta = {
+  title: "Abliteration",
+  part: 5,
+  order: 2,
+  dek: "What the discovery of a 'refusal direction' inside chat models revealed about how fragile safety training is.",
+  updated: "2026-12-01",
+  related: ["post-training", "attention", "distillation"],
+};
+
+In 2024 researchers found that, in many chat models, the behaviour of refusing a harmful request is controlled by a single direction inside the model's internal state. Remove that direction and the model stops refusing. Add it and the model refuses harmless requests. Open-model communities call this kind of edit "abliteration". This entry explains the finding, what it says about how safety training works, and the research on defending against it. It doesn't cover how to do it.
+
+<Level only={1}>
+
+Imagine finding that a carefully trained guard dog's whole habit of barking at strangers came down to one nerve that could simply be cut. That's roughly what researchers found inside chatbots in 2024. The training that teaches a model to say no to dangerous requests seems to wire up one simple internal "switch". For models whose inner workings are public, anyone can find that switch and turn it off. That made safety researchers rethink how robust this kind of training really is.
+
+</Level>
+
+<Level only={2}>
+
+As a model reads a request, it builds up an internal state: thousands of numbers per word, called **activations**. Researchers compared the average activations for requests the model refuses with those for requests it answers, and found that the difference points in one consistent **direction**. Erasing that direction from the activations stopped the model refusing. Adding it made the model refuse innocent requests. The same change can be built permanently into the model's weights, so for **open-weight models**, whose parameters anyone can download, the refusal behaviour can be removed without any retraining.
+
+</Level>
+
+<Level from={3}>
+
+Arditi et al. (NeurIPS 2024) showed that refusal "is mediated by a one-dimensional subspace, across 13 popular open-source chat models up to 72B parameters in size", spanning the Qwen, Yi, Gemma, Llama-2 and Llama-3 families. They found the direction as the difference between "the model's mean activations when run on harmful and harmless instructions". Erasing it from the residual stream suppressed refusal, and adding it to harmless inputs induced refusal. Because the model's weight matrices can be edited so that they never write along that direction, the same effect can be made permanent, which the paper describes as "a simple white-box jailbreak via an interpretable rank-one weight edit that effectively disables refusal with minimal impact on other capabilities". The authors' conclusion: "our findings underscore the brittleness of current safety fine-tuning methods".
+
+</Level>
+
+![A schematic of a model's internal state squashed to two dimensions. Dots for requests the model answers form one cluster; circles for requests it refuses form another. An arrow from the first cluster's average to the second's is labelled "the refusal direction".](/basis/guide/abliteration/fig-1-refusal-direction.svg)
+
+## Why one direction matters
+
+<Level only={1}>
+
+If refusing were spread across the whole model, removing it would be like taking a single ingredient out of a baked cake. Instead it looks more like a sticker on the box. That suggests safety training mostly adds a thin layer on top of a model's abilities rather than changing what the model can do underneath, and a thin layer can be peeled off.
+
+</Level>
+
+<Level only={2}>
+
+The result is evidence for a broader idea: models represent many concepts as directions in their internal space, and training often shifts behaviour by adjusting a few such directions rather than reorganising the whole model. For safety, that cuts both ways. It makes refusal easy to study and monitor, but also easy to strip out of any model whose weights are public. OpenAI's model card for its own open-weight models says plainly that determined users can undo their safety training.
+
+</Level>
+
+<Level from={3}>
+
+The finding fits the linear-representation picture behind representation engineering (Zou et al., 2023), in which high-level concepts correspond to directions in activation space that can be read and steered. It has two direct consequences:
+
+- **Brittleness of refusal training.** If supervised and preference fine-tuning mainly install a low-dimensional "refuse" feature on top of unchanged capabilities, removing that feature restores the underlying behaviour. Lab statements acknowledge the general problem: OpenAI's gpt-oss model card (Aug 2025) notes that "determined attackers could fine-tune them to bypass safety refusals", "without the possibility for OpenAI to implement additional mitigations or to revoke access".
+- **Capability side effects.** Arditi et al. report that edited models "maintain their coherence", with MMLU, ARC and GSM8K close to baseline, but "accuracy on TruthfulQA consistently drops". A December 2025 comparison of four removal methods across sixteen 7B–14B models found GSM8K changes "ranging from +1.51 pp to -18.81 pp". "Mathematical reasoning showed highest sensitivity". MMLU shifts were under a point on the models it benchmarked.
+
+</Level>
+
+<Level only={4}>
+
+Formally, let $$\mu$$ and $$\nu$$ be the mean residual-stream activations at a chosen layer and position over refused and answered instructions. The candidate direction is
+
+$$
+r = \mu - \nu, \qquad \hat r = r / \lVert r \rVert.
+$$
+
+Directional ablation removes the component of each activation along $$\hat r$$,
+
+$$
+x' = x - \hat r \hat r^\top x = (I - \hat r \hat r^\top)\, x,
+$$
+
+and activation addition does $$x' = x + \alpha r$$. Because $$(I - \hat r \hat r^\top)$$ is a fixed linear map, composing it with every matrix that writes into the residual stream gives an equivalent rank-one weight edit. That is why the intervention is "free" at inference time, and why it needs access to the weights.
+
+The single-direction picture is a first-order approximation. The difference of means is the optimal linear separator only under strong assumptions (shared covariance, Gaussian clusters). The 2025–2026 work below shows that refusal-related structure is better described by several directions or a cone, whose members are not interchangeable under intervention.
+
+</Level>
+
+## More than one direction
+
+<Level only={1}>
+
+Later research found the picture is a bit more complicated: there isn't just one switch but a small family of them. They are related, and different ones control how the model refuses, for example a short "no" versus a long explanation, more than whether it refuses at all.
+
+</Level>
+
+<Level from={2}>
+
+Follow-up studies in 2025 and 2026 found that refusal involves several related directions, not exactly one. Some correspond to different kinds of request. Others correspond to different refusal styles, such as a curt decline versus an explanation. Removing several directions at once is more effective than removing one, which matters for defences: protecting a single direction is not enough.
+
+</Level>
+
+<Level from={3}>
+
+- **Concept cones** (Wollschläger et al., ICML 2025) found "multiple independent directions and even multi-dimensional concept cones that mediate refusal", and showed "orthogonality alone does not imply independence under intervention".
+- **Multi-directional suppression** (Piras et al., AAAI 2026) proved that self-organising maps generalise the difference-in-means method, and that ablating several directions "outperforms not only the single-direction baseline but also specialized jailbreak algorithms".
+- **"There Is More to Refusal… than a Single Direction"** (Feb 2026, EMNLP 2026) found that "refusal behaviors correspond to geometrically distinct directions", yet steering along any of them "produces nearly identical refusal–over-refusal trade-offs". The directions "primarily affect not whether the model refuses, but how it refuses". Sparse autoencoders reveal "a reusable core of shared refusal latents supplemented by style- and domain-specific latents".
+- **Category-specific directions** (Mar 2026): training with refusal tokens "induces separable, category-aligned directions in the residual stream".
+
+</Level>
+
+## Defences
+
+<Level only={1}>
+
+Researchers are now trying to make refusals harder to remove. One idea is to teach models to refuse in long, varied, explained ways rather than with a stock phrase, so there is no single switch to find. Another booby-traps the switch, so that removing it leaves a model that gives useless or wrong answers. None of these is solved yet.
+
+</Level>
+
+<Level from={2}>
+
+Several defences have been proposed.
+
+- **Varied refusals.** Training models to give longer, explained refusals instead of a short stock phrase spreads the refusal signal out, so no single direction captures it.
+- **Tamper resistance.** Training the model so that its safeguards survive later fine-tuning.
+- **Booby traps.** Making the model's internal signals misleading to anyone searching for the refusal direction, or making a stripped model answer harmful questions wrongly.
+
+A 2026 test found that tamper-resistance methods built against fine-tuning did much less against this kind of edit. None of these defences is settled.
+
+</Level>
+
+<Level from={3}>
+
+- **Extended refusals** (May 2025): standard refusals are "brief and stylistically uniform". Fine-tuning on responses with a topic overview, an explicit refusal and a short ethical rationale distributes "the refusal signal across multiple token positions". Under the attack, refusal rates "drop by at most 10%, compared to 70-80% drops in baseline models", at a cost of "0.5-1.3%" in MMLU.
+- **Why the direction forms** (Aug 2026): a case study traces the refusal direction to gradients from refusal-completion losses, and finds that diverse refusal openings raise its rank and make refusals "harder to remove with a vector ablation attack".
+- **Tamper-resistant training** (TAR, ICLR 2025) targets fine-tuning attacks. A May 2026 evaluation found that abliteration and prefilling raise attack success against safeguarded open-weight models "from below 10% to a range of 16%-96%". Against TAR it reached up to 62%.
+- **Poisoned signals** (Bait-and-Recover, AACL 2026) raised the minimum refusal rate against white-box edit searches "from 16.25% to 71.75%" within a tight behaviour-preservation budget.
+- **Decoys** ("Fool's Gold", Aug 2026) let refusal be stripped but make most answers in the attacked state falsified decoys: 0.51 to 0.90 of responses across the models that passed its efficacy gate. Its scope is chemistry and biology.
+- **Trend** (Nov 2026): across five pairs of older and newer releases, "refusal removal did not become uniformly harder". Whether a newer model resisted "depended on the release pair, method and budget, not on generation alone".
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **February 2026.** Researchers showed that refusing involves a family of related internal signals, which mostly control how a model says no rather than whether it does.
+- **November 2026.** A study comparing older and newer open models found refusals have not become uniformly harder to remove.
+
+</Level>
+
+<Level only={2}>
+
+- **February–March 2026.** Studies showed refusal involves several directions, linked to the kind of request and the style of refusal.
+- **May 2026.** An independent test found that leading tamper-resistance defences for open models do much less against this kind of edit, and against pre-filled answers.
+- **August–November 2026.** New defences appeared, from varied refusal training to decoy answers, and a study found newer open models not uniformly harder to strip.
+
+</Level>
+
+<Level from={3}>
+
+- **February 2026: refusal directions differ in how, not whether.** Distinct directions with a shared core of refusal latents (EMNLP 2026).
+- **March 2026: category-aligned refusal directions** from refusal-token fine-tuning.
+- **May 2026: fine-tuning defences broken by simpler attacks.** Abliteration and prefilling lift attack success against safeguarded open-weight models from below 10% to 16–96%, including up to 62% against TAR.
+- **July 2026: domain-specific removal at scale.** A study of 24 open models identifies three susceptibility tiers, and shows domain-specific removal on a 1T-parameter Kimi K2.
+- **August 2026: refusal geometry reflects refusal training.** Repetitive refusal openings concentrate the signal; diverse ones resist ablation.
+- **August–November 2026: new defences.** Decoy hardening ("Fool's Gold"), Bait-and-Recover (AACL 2026), and INSEP, which makes the refusal direction inseparable from other behaviour and ranked first among six published defences under five attacks across eight models.
+- **November 2026: "Is Abliteration Getting Harder? Not Uniformly".** Newer releases retained between −1 and +37 percentage points more refusal under direction-based removal, depending on the pair.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Arditi et al., [Refusal in Language Models Is Mediated by a Single Direction](https://arxiv.org/abs/2406.11717), NeurIPS 2024 (primary)
+- Zou et al., [Representation Engineering: A Top-Down Approach to AI Transparency](https://arxiv.org/abs/2310.01405), 2023 (primary)
+- Wollschläger et al., [The Geometry of Refusal in Large Language Models](https://arxiv.org/abs/2502.17420), ICML 2025 (primary)
+- Piras et al., [SOM Directions are Better than One](https://arxiv.org/abs/2511.08379), AAAI 2026 (primary)
+- Joad et al., [There Is More to Refusal in Large Language Models than a Single Direction](https://arxiv.org/abs/2602.02132), EMNLP 2026 (primary)
+- Alagharu et al., [From Refusal Tokens to Refusal Control](https://arxiv.org/abs/2603.13359), March 2026 (primary)
+- Young, [Comparative Analysis of LLM Abliteration Methods: A Cross-Architecture Evaluation](https://arxiv.org/abs/2512.13655), December 2025, and [Is Abliteration Getting Harder? Not Uniformly](https://arxiv.org/abs/2611.17846), November 2026 (primary)
+- Abu Shairah et al., [An Embarrassingly Simple Defense Against LLM Abliteration Attacks](https://arxiv.org/abs/2505.19056), 2025 (primary)
+- Tamirisa et al., [Tamper-Resistant Safeguards for Open-Weight LLMs](https://arxiv.org/abs/2408.00761), ICLR 2025 (primary)
+- Kuo, Smith, Yadav, [Open-Weight LLM Fine-Tuning Defenses are Susceptible to Simple Attacks](https://arxiv.org/abs/2605.26526), May 2026 (primary)
+- Hadetskyi, Pasquini, Sorokin, [Not All Refusals Are Equal](https://arxiv.org/abs/2607.02714), July 2026 (primary)
+- Labunets, [Refusal geometry reflects refusal training](https://arxiv.org/abs/2608.25390), August 2026 (primary)
+- Gao et al., [Bait-and-Recover](https://aclanthology.org/2026.aacl-long.74/), AACL-IJCNLP 2026 (primary)
+- Russinovich, [Fool's Gold: Defensive Deception Against Safety-Removal Attacks on Open-Weight Models](https://arxiv.org/abs/2608.17202), August 2026 (primary)
+- Brugere et al., [INSEP](https://arxiv.org/abs/2611.28314), November 2026 (primary)
+- OpenAI, [gpt-oss model card](https://openai.com/index/gpt-oss-model-card/), August 2025 (primary)

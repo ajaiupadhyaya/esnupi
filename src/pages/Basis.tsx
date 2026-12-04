@@ -1,49 +1,14 @@
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { useRouteTransition } from "@/components/layout/RouteTransition";
+import { BasisMasthead } from "@/components/basis/BasisMasthead";
+import { useInternalLink, type InternalLink } from "@/components/basis/useInternalLink";
 import { BASIS_ISSUES, basisArticleSeo, formatIssueDate, formatIssueNumber, type BasisIssue } from "@/lib/basisIssues";
 import { useArticleSeo } from "@/components/seo/SiteSeoHead";
 import { SITE_OWNER_SUBSTACK } from "@/lib/siteIdentity";
 import NotFound from "@/pages/NotFound";
 import "./basis.css";
 
-/** A plain click goes through the site's route transition; modified clicks stay native. */
-function useInternalLink() {
-  const routeTransition = useRouteTransition();
-  return useCallback(
-    (path: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      routeTransition.goto(path);
-    },
-    [routeTransition],
-  );
-}
-
-function Masthead({ go }: { go: ReturnType<typeof useInternalLink> }) {
-  return (
-    <header className="bas-head">
-      <nav className="bas-bar" aria-label="BASIS">
-        <a href="/" onClick={go("/")}>
-          ← ajaiupadhyaya.com
-        </a>
-        <a href="/basis" onClick={go("/basis")}>
-          All issues
-        </a>
-      </nav>
-      <a className="bas-mark" href="/basis" onClick={go("/basis")}>
-        BASIS
-      </a>
-      <p className="bas-cap">
-        Research notes by AJ.
-        <br />
-        Models, experiments, and what the numbers said.
-      </p>
-    </header>
-  );
-}
-
-function IssueList({ go }: { go: ReturnType<typeof useInternalLink> }) {
+function IssueList({ go }: { go: InternalLink }) {
   if (BASIS_ISSUES.length === 0) {
     return (
       <section className="bas-empty" aria-label="Issues">
@@ -83,7 +48,7 @@ function IssueList({ go }: { go: ReturnType<typeof useInternalLink> }) {
   );
 }
 
-function IssueView({ issue, go }: { issue: BasisIssue; go: ReturnType<typeof useInternalLink> }) {
+function IssueView({ issue, go }: { issue: BasisIssue; go: InternalLink }) {
   const i = BASIS_ISSUES.indexOf(issue);
   const newer = BASIS_ISSUES[i - 1];
   const older = BASIS_ISSUES[i + 1];
@@ -142,7 +107,16 @@ export default function Basis() {
 
   return (
     <div className="bas-root">
-      <Masthead go={go} />
+      <BasisMasthead
+        go={go}
+        caption={
+          <>
+            Research notes by AJ.
+            <br />
+            Models, experiments, and what the numbers said.
+          </>
+        }
+      />
       <main className="bas-main">
         {issue ? (
           <IssueView issue={issue} go={go} />
@@ -150,6 +124,13 @@ export default function Basis() {
           <>
             {/* The visible "BASIS" mark is a link; the index's page heading is for screen readers. */}
             <h1 className="seo-visually-hidden">BASIS — research notes by AJ</h1>
+            <p className="bas-guide-note">
+              Also in BASIS:{" "}
+              <a href="/basis/guide" onClick={go("/basis/guide")}>
+                the Field Guide
+              </a>
+              , AI and language models explained at four levels.
+            </p>
             <IssueList go={go} />
           </>
         )}

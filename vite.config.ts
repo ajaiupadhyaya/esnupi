@@ -1,11 +1,59 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import react from "@vitejs/plugin-react";
 import mdx from "@mdx-js/rollup";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import { imagetools } from "vite-imagetools";
 import { defineConfig } from "vite";
 import type { PluginOption } from "vite";
 import { visualizer } from "rollup-plugin-visualizer";
+
+/** BASIS Field Guide entries: the only MDX that gets maths. */
+const GUIDE_MDX = /\/src\/content\/guide\/[^/]+\.mdx$/;
+
+/**
+ * `entry.mdx?guide-meta` resolves to just that entry's `export const meta = {…}`,
+ * so the guide index can list every entry while each entry's compiled body
+ * stays in its own lazy chunk (a plain `import { meta }` would pull the whole
+ * body into the index chunk). The meta must be a plain object literal that
+ * ends with `};` on its own line, as in `_template.mdx`.
+ */
+function guideMeta(): PluginOption {
+  const SUFFIX = "?guide-meta";
+  return {
+    name: "guide-meta",
+    enforce: "pre",
+    // Dev only: an added or deleted entry changes the topic list, which Vite's
+    // glob handling doesn't refresh for this virtual query. Drop the cached
+    // topic module and reload the page.
+    configureServer(server) {
+      const refresh = (file: string) => {
+        if (!GUIDE_MDX.test(file.split(path.sep).join("/"))) return;
+        const topics = server.moduleGraph.getModulesByFile(path.resolve(__dirname, "src/lib/guideTopics.ts"));
+        topics?.forEach((mod) => server.moduleGraph.invalidateModule(mod));
+        server.ws.send({ type: "full-reload" });
+      };
+      server.watcher.on("add", refresh);
+      server.watcher.on("unlink", refresh);
+    },
+    async resolveId(source, importer) {
+      if (!source.endsWith(SUFFIX)) return null;
+      const resolved = await this.resolve(source.slice(0, -SUFFIX.length), importer, { skipSelf: true });
+      return resolved ? `\0${resolved.id}${SUFFIX}` : null;
+    },
+    load(id) {
+      if (!id.startsWith("\0") || !id.endsWith(SUFFIX)) return null;
+      const file = id.slice(1, -SUFFIX.length);
+      this.addWatchFile(file);
+      const source = readFileSync(file, "utf8");
+      const block = source.match(/^export const meta = \{[\s\S]*?^\};$/m);
+      if (!block) this.error(`${file}: no \`export const meta = {…};\` block (see src/content/guide/_template.mdx)`);
+      return block[0];
+    },
+  };
+}
 
 export default defineConfig(({ isSsrBuild }) => ({
   envPrefix: ["VITE_", "NEXT_PUBLIC_"],
@@ -34,7 +82,18 @@ export default defineConfig(({ isSsrBuild }) => ({
   },
   plugins: [
     // GFM adds tables, strikethrough and autolinks (BASIS issues use tables).
-    mdx({ remarkPlugins: [remarkGfm] }),
+    guideMeta(),
+    mdx({ remarkPlugins: [remarkGfm], exclude: GUIDE_MDX }),
+    // Field Guide entries also get maths. Scoped to the guide because issues 001 and
+    // 002 are full of literal "$" that a global remark-math would turn into equations;
+    // singleDollarTextMath: false keeps a stray "$5" in guide prose as text, so guide
+    // maths is always $$…$$. KaTeX renders at build time, so the browser only gets its
+    // CSS and fonts (imported by src/pages/Guide.tsx), and no vendor chunk is needed.
+    mdx({
+      include: GUIDE_MDX,
+      remarkPlugins: [remarkGfm, [remarkMath, { singleDollarTextMath: false }]],
+      rehypePlugins: [rehypeKatex],
+    }),
     // MDX must be handled only by @mdx-js/rollup — do not pass .mdx/.md through react-babel.
     react({ include: /\.(jsx|js|tsx|ts)$/ }),
     imagetools({

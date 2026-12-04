@@ -1,0 +1,186 @@
+export const meta = {
+  title: "Attention",
+  part: 2,
+  order: 1,
+  dek: "How each word in a model decides which other words matter to it.",
+  updated: "2026-12-01",
+  related: ["tokenization", "memory-layers", "looped-models"],
+};
+
+Attention is the step that lets a language model connect words to each other. For every token it reads, the model decides which earlier tokens are relevant and pulls in information from them. It is the core of the transformer, the design behind nearly every large language model, and many of the 2026 changes in model design are about making it cheaper on long inputs.
+
+<Level only={1}>
+
+Read this sentence: "The cat sat down because it was tired." To understand "it", you glance back and find "cat". Attention is a model doing that glance, for every word, all the time. Each word looks back over the words before it, decides which ones matter, and borrows their meaning.
+
+</Level>
+
+<Level only={2}>
+
+Each token is turned into three lists of numbers. Its **query** says what it is looking for. Its **key** says what it offers to others. Its **value** is the information it hands over if chosen. To process a token, the model compares its query against the keys of every earlier token, turns those scores into weights that add up to one, and takes a weighted blend of their values. A model runs many of these in parallel, called **heads**, so one head can track grammar while another tracks who is being talked about.
+
+</Level>
+
+<Level from={3}>
+
+Scaled dot-product attention (Vaswani et al., 2017) computes
+
+$$
+\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V,
+$$
+
+where each row of $$Q$$, $$K$$ and $$V$$ is a token's query, key and value. The scaling exists because, as the paper puts it, "for large values of d_k, the dot products grow large in magnitude, pushing the softmax function into regions where it has extremely small gradients". Multi-head attention runs $$h$$ of these in parallel on lower-dimensional projections and concatenates the results. In a decoder, a causal mask stops each token attending to later ones.
+
+</Level>
+
+![A grid for the sentence "The cat sat down because it was tired". Each row shows how much one word attends to each earlier word; cells to the right of the diagonal are blank because a word can only look back. The row for "it" is highlighted and puts most of its weight on "cat".](/basis/guide/attention/fig-1-attention-grid.svg)
+
+## Why it gets expensive
+
+<Level only={1}>
+
+Every word looks at every earlier word, so the work grows fast. Double the length of a document and the looking-back roughly quadruples. The model also keeps notes on every word it has read so it doesn't redo work, and for a book-length input those notes take up a huge amount of memory. That memory, more than raw speed, is what limits how much text a model can handle at once.
+
+</Level>
+
+<Level only={2}>
+
+Two costs grow with the length of the input.
+
+- **Compute.** Each token compares itself with every earlier one, so the total work grows with the square of the length.
+- **Memory.** When generating text, the model stores the keys and values of every token so far, so it doesn't recompute them for each new word. This store is the **KV cache**. It grows with every token, and for long inputs it can be larger than the model itself. Reading it from memory on every step is often what limits speed.
+
+The main fixes share keys and values between heads, or compress them, so there is less to store.
+
+</Level>
+
+<Level from={3}>
+
+Attention costs $$O(L^2)$$ compute in sequence length $$L$$ during prefill. During decoding, each new token reads the whole KV cache. Shazeer (2019) put the problem plainly: incremental inference "is often slow, due to the memory-bandwidth cost of repeatedly loading the large 'keys' and 'values' tensors". The fixes, in historical order:
+
+- **Multi-query attention** (2019) shares one set of keys and values across all heads, with "only minor quality degradation".
+- **Grouped-query attention** (2023) shares each set among a group of heads. Existing checkpoints can be converted "using 5% of original pre-training compute", reaching quality close to full multi-head attention at speed close to multi-query.
+- **Multi-head latent attention** (DeepSeek-V2, 2024) caches a small latent vector per token and expands it into keys and values when needed. DeepSeek-V2, which introduced it, "reduces the KV cache by 93.3%" against DeepSeek 67B and raised maximum generation throughput 5.76 times.
+- **FlashAttention** (2022) attacks the compute side without approximation, by "making attention algorithms IO-aware": it tiles the computation so intermediate scores stay in fast on-chip memory. It gave a 3× training speedup on GPT-2 at 1K context.
+
+</Level>
+
+<Level from={3}>
+
+![Four attention designs with eight query heads each. Multi-head stores eight sets of keys and values; grouped-query stores two, each shared by four heads; multi-query stores one shared by all; latent attention stores one small compressed vector that is expanded when used.](/basis/guide/attention/fig-2-kv-sharing.svg)
+
+</Level>
+
+<Level only={4}>
+
+The KV cache per token, for a model with $$n_\ell$$ layers, $$n_{kv}$$ key-value heads of dimension $$d_h$$, stored at $$b$$ bytes per number, is
+
+$$
+\text{bytes per token} = 2 \cdot n_\ell \cdot n_{kv} \cdot d_h \cdot b,
+$$
+
+with the 2 for keys and values. A conventional grouped-query model with 32 layers, 8 KV heads of dimension 128, in 16-bit precision, needs $$2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072$$ bytes, or 128 KiB, per token: about 131 GB at a million tokens. For comparison, DeepSeek reports 890 bytes per token for DeepSeek-V4.1-Flash (Sep 2026). The 2026 designs below get there by compressing across tokens, sharing across layers and quantising the cache to 4 bits.
+
+The variance argument for $$\sqrt{d_k}$$: if the components of $$q$$ and $$k$$ are independent with mean 0 and variance 1, then $$q \cdot k = \sum_i q_i k_i$$ has mean 0 and variance $$d_k$$. Dividing by $$\sqrt{d_k}$$ restores unit variance, so the softmax doesn't saturate as heads get wider.
+
+</Level>
+
+## Reading long inputs selectively
+
+<Level only={1}>
+
+When you look something up in a long report, you don't reread every page. You skim, find the few relevant passages, and read those closely. The newest models do the same: a quick, cheap pass picks out which earlier parts matter, and the careful looking-back happens only there. Others keep a running summary instead of every note. Together these tricks are why models in 2026 can take in roughly three-quarters of a million words at once.
+
+</Level>
+
+<Level only={2}>
+
+Three ideas let 2026 models handle inputs of a million tokens.
+
+- **Sparse attention.** A small, cheap scorer rates every earlier token, and the full attention runs only on the top few thousand.
+- **Compressed attention.** Groups of neighbouring tokens are merged into one entry, so there is less to store and search.
+- **Linear attention.** Some layers keep a fixed-size running summary instead of a growing cache. Several leading 2026 models mix one ordinary attention layer with every three of these cheaper ones.
+
+**Position** matters too. A model needs some sense of word order, usually added by rotating each query and key by an amount that depends on position. Some 2026 models drop this from their attention layers entirely and let other layers carry order.
+
+</Level>
+
+<Level from={3}>
+
+- **Sparse attention.** DeepSeek Sparse Attention (V3.2-Exp, Sep 2025) adds a "lightning indexer" with a few heads, cheap enough to run in FP8, that scores each earlier token for each query. Full attention then runs on the top-$$k$$ (2,048 in training). Core attention cost falls from $$O(L^2)$$ to $$O(Lk)$$. The indexer itself stays quadratic but much lighter.
+- **Compressed sparse attention.** DeepSeek-V4 (Apr 2026) combines Compressed Sparse Attention, which merges every 4 tokens' KV entries into one and then applies sparse selection, with Heavily Compressed Attention, which merges every 128 tokens and attends densely, plus a 128-token sliding window. At a million tokens, V4-Pro needs "only 27% of single-token inference FLOPs and 10% of KV cache" compared with DeepSeek-V3.2. V4-Flash needs 10% of the FLOPs and 7% of the cache.
+- **Linear-attention hybrids.** Qwen3.5 (Feb 2026) interleaves three Gated DeltaNet layers with one gated softmax attention layer. Kimi K3 (Jul 2026) uses three Kimi Delta Attention layers per gated MLA layer (69 and 24 layers), a 3:1 ratio.
+- **Block-sparse attention.** MiniMax's Sparse Attention (Jun 2026) scores key-value blocks for each grouped-query head group. On a 109B model it reports per-token attention compute cut 28.4 times at 1M context against grouped-query attention.
+
+On positions: rotary embeddings (RoPE, 2021) encode position by rotating queries and keys. Kazemnejad et al. (2023) found that, in their small decoder-only experiments, no positional encoding (NoPE) generalised to longer inputs better than explicit schemes. Kimi K3 applies NoPE to all its MLA layers and relies on the gating and decay of its linear layers for order, and reports that it "extrapolates directly to 1M-token contexts" with no RoPE rescaling.
+
+</Level>
+
+<Level only={4}>
+
+DSA's indexer score between query token $$t$$ and earlier token $$s$$ is
+
+$$
+I_{t,s} = \sum_{j=1}^{H^I} w^I_{t,j} \,\mathrm{ReLU}\!\left(q^I_{t,j} \cdot k^I_s\right),
+$$
+
+with few indexer heads $$H^I$$ and per-head weights $$w^I_{t,j}$$. The main attention then gathers only the KV entries with the top-$$k$$ scores. The ReLU and small head count make the $$O(L^2)$$ indexer pass cheap relative to the $$O(Lk)$$ attention it gates.
+
+CSA composes compression with selection: the KV cache of every $$m$$ tokens is compressed into one entry ($$m = 4$$ in V4), and each query attends to only $$k$$ compressed entries (512 for Flash, 1,024 for Pro). HCA compresses $$m' = 128$$ tokens per entry and attends densely. With $$L$$ tokens, CSA stores about $$L/m$$ entries and reads $$k$$ of them per query, while HCA stores and reads about $$L/m'$$.
+
+Linear attention replaces the softmax over all past keys with a recurrent state $$S_t$$ of fixed size, updated per token. In delta-rule variants it is roughly $$S_t = S_{t-1}(I - \beta_t k_t k_t^\top) + \beta_t v_t k_t^\top$$ with learned gates and decay. Memory is constant in $$L$$, at the cost of a lossy summary. That is why production models keep a fraction of full-attention (or sparse-attention) layers for exact retrieval.
+
+Open problems:
+
+- **Retrieval at depth.** Compression and top-$$k$$ selection can drop the one token that matters. Needle-in-a-haystack tests are far easier than real multi-hop retrieval over long inputs.
+- **Evaluation at a million tokens.** Few benchmarks test genuine reasoning over very long inputs, so efficiency claims run ahead of quality evidence.
+- **Hardware fit.** Sparse gathers and recurrent scans need custom kernels. Gains measured on one GPU generation don't always carry over.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **April 2026.** DeepSeek released models that can read about three-quarters of a million words at once while keeping about a tenth of the notes its previous model needed.
+- **November 2026.** Moonshot released Kimi K3.1 Pro, which skims long inputs and reads closely only the parts that matter.
+
+</Level>
+
+<Level only={2}>
+
+- **April 2026.** DeepSeek-V4 combined compressed and sparse attention to handle million-token inputs with about a tenth of its predecessor's KV cache. Google's Gemma 4 cut its cache with sharing tricks.
+- **July–November 2026.** Hybrids took over: Kimi K3 mixes three linear-attention layers with each full one, and Kimi K3.1 Pro swaps those full layers for sparse ones.
+- **September 2026.** DeepSeek-V4.1-Flash cut its cache to about a quarter of V4-Flash's.
+
+</Level>
+
+<Level from={3}>
+
+- **April 2026: Gemma 4.** The two edge models share the KV cache across layers (20 of 35 layers in E2B, 18 of 42 in E4B). The larger models reuse keys as values in global layers. Together with partial RoPE, the global KV cache is "up to 37.5%" smaller.
+- **24 April 2026: DeepSeek-V4.** CSA plus HCA hybrid attention. At 1M tokens, V4-Pro needs 27% of V3.2's single-token FLOPs and 10% of its KV cache; V4-Flash needs 10% and 7%.
+- **June 2026: MiniMax Sparse Attention**, blockwise top-$$k$$ on grouped-query attention. On a 109B model, a 28.4× cut in per-token attention compute at 1M context, and 14.2× prefill and 7.6× decoding wall-clock speedups on H800.
+- **July 2026: Kimi K3.** 2.8T parameters (104B active), 69 KDA plus 24 gated MLA layers, NoPE on every MLA layer, 1M context without positional rescaling.
+- **10 September 2026: DeepSeek-V4.1-Flash.** "Compressed Sparse Attention 2" lets each layer compute, re-index or reuse KV entries and sparse-attention indices from earlier layers, with FP4 KV caching: 890 bytes per token, about a quarter of V4-Flash.
+- **October–November 2026: Kimi K3.1 Pro**, announced in late October with weights in November. It replaces K3's gated MLA layers with gated DeepSeek Sparse Attention (69 KDA plus 24 gated DSA, top-$$k$$ 2,048).
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Vaswani et al., [Attention Is All You Need](https://arxiv.org/abs/1706.03762), 2017 (primary)
+- Shazeer, [Fast Transformer Decoding: One Write-Head is All You Need](https://arxiv.org/abs/1911.02150), 2019 (primary)
+- Ainslie et al., [GQA](https://arxiv.org/abs/2305.13245), 2023 (primary)
+- DeepSeek-AI, [DeepSeek-V2](https://arxiv.org/abs/2405.04434), 2024 (primary)
+- Dao et al., [FlashAttention](https://arxiv.org/abs/2205.14135), 2022 (primary)
+- Su et al., [RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864), 2021 (primary)
+- Kazemnejad et al., [The Impact of Positional Encoding on Length Generalization in Transformers](https://arxiv.org/abs/2305.19466), 2023 (primary)
+- DeepSeek, [DeepSeek-V3.2-Exp release](https://api-docs.deepseek.com/news/news250929), September 2025, and [DeepSeek-V3.2](https://arxiv.org/abs/2512.02556), December 2025 (primary)
+- Google, [Gemma 4 Technical Report](https://arxiv.org/abs/2607.02770), 2026 (primary)
+- DeepSeek, [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348), April 2026, and [V4-Pro model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro) (primary)
+- DeepSeek, [DeepSeek-V4.1-Flash model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash), September 2026 (primary)
+- MiniMax, [MiniMax Sparse Attention](https://arxiv.org/abs/2606.13392), June 2026 (primary)
+- Qwen, [Qwen3.5 model card](https://huggingface.co/Qwen/Qwen3.5-397B-A17B), February 2026 (primary)
+- Moonshot AI, [Kimi K3: Open Frontier Intelligence](https://arxiv.org/abs/2607.24653), July 2026, and [Kimi K3.1 Pro model card](https://huggingface.co/moonshotai/Kimi-K3.1-Pro) (primary)

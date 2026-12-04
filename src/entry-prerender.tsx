@@ -13,6 +13,7 @@ import { StaticRouter } from "react-router-dom";
 import App from "@/App";
 import { buildArticleJsonLd } from "@/lib/articleSeo";
 import { BASIS_ISSUES, basisArticleSeo } from "@/lib/basisIssues";
+import { GUIDE_TOPICS, guideArticleSeo, guideTopicPath } from "@/lib/guideTopics";
 import { resolveSeoMeta, SITE_INDEXABLE_ROUTES } from "@/lib/seoMeta";
 import { buildStructuredDataGraph } from "@/lib/structuredData";
 
@@ -26,7 +27,7 @@ export type PrerenderedPage = {
   ogType: string;
   /** The site graph SiteSeoHead writes into #site-json-ld. */
   jsonLd: unknown;
-  /** The Article useArticleSeo writes into #article-json-ld (BASIS issues only). */
+  /** The Article useArticleSeo writes into #article-json-ld (BASIS issues and Field Guide entries). */
   articleJsonLd?: unknown;
   /** The route's rendered markup, as React would put it inside #root. */
   body: string;
@@ -34,7 +35,11 @@ export type PrerenderedPage = {
 
 /** Every route that gets its own HTML file. `/desktop` is deliberately absent. */
 export function prerenderPaths(): string[] {
-  return [...SITE_INDEXABLE_ROUTES.map((r) => r.path), ...BASIS_ISSUES.map((i) => `/basis/${i.slug}`)];
+  return [
+    ...SITE_INDEXABLE_ROUTES.map((r) => r.path),
+    ...BASIS_ISSUES.map((i) => `/basis/${i.slug}`),
+    ...GUIDE_TOPICS.map((t) => guideTopicPath(t.slug)),
+  ];
 }
 
 async function renderBody(path: string): Promise<string> {
@@ -54,7 +59,8 @@ async function renderBody(path: string): Promise<string> {
 export async function prerenderPage(path: string): Promise<PrerenderedPage> {
   const meta = resolveSeoMeta(path);
   const issue = BASIS_ISSUES.find((i) => `/basis/${i.slug}` === path);
-  const article = issue ? basisArticleSeo(issue) : null;
+  const topic = GUIDE_TOPICS.find((t) => guideTopicPath(t.slug) === path);
+  const article = issue ? basisArticleSeo(issue) : topic ? guideArticleSeo(topic) : null;
 
   return {
     path,
