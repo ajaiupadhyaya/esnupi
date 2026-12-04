@@ -1,0 +1,191 @@
+export const meta = {
+  title: "Watermarking",
+  part: 5,
+  order: 6,
+  dek: "Hidden signals that mark text as AI-written, now required by law in the EU, and how easily they wash out.",
+  updated: "2026-12-01",
+  related: ["tokenization", "abliteration", "distillation"],
+};
+
+A text watermark is a hidden pattern built into an AI model's word choices as it writes. It is invisible to a reader and doesn't change the meaning, but anyone with the right key can test a passage for it and say whether it probably came from that model. Since 2 August 2026 the EU requires AI-generated content to be marked in a machine-readable way, and the major labs now watermark text. The open question is how much a watermark proves once someone edits the text.
+
+<Level only={1}>
+
+Picture a writer who, whenever two words would do equally well, secretly picks according to a code only they know. A reader can't tell anything is going on. But someone with the codebook can look at a long passage and see that the choices follow the code far too often to be chance. That's a text watermark. The catch: if someone rewrites the passage in their own words, the code disappears with the original word choices.
+
+</Level>
+
+<Level only={2}>
+
+A language model writes by choosing each next word from a list of likely candidates. Watermarking quietly tilts those choices. At each step, a **secret key** combined with the preceding words decides which candidates get a slight boost. The text still reads naturally, because only near-equivalent choices are affected. A **detector** with the key re-runs the calculation over a passage and counts how often the boosted words appear. Ordinary human text hits them about as often as chance predicts; watermarked text hits them much more often. Longer passages give more confident results, and heavy rewording erases the signal.
+
+</Level>
+
+<Level from={3}>
+
+Text watermarks work at sampling time. A pseudorandom function of a secret key and the recent context biases or selects the next token, so the bias is invisible without the key and detection is a statistical test over the token sequence. Two families matter:
+
+- **Logit biasing** (Kirchenbauer et al., 2023): split the vocabulary into a "green" and a "red" list seeded by the previous token, and add a constant to green logits.
+- **Sampling-based schemes** (Aaronson's proposal, 2022; Google DeepMind's SynthID-Text, 2024): choose among candidate tokens using pseudorandom scores, so the output distribution is, in expectation, unchanged.
+
+Anthropic describes Claude's text watermark as "a version of the SynthID-Text approach".
+
+</Level>
+
+![How a green-list watermark works. While writing, a secret key and the previous word split candidate next words into a favoured half and the rest, and the model is nudged towards the favoured half. To detect, count how often a text's words land in the favoured half: human text does so about half the time by chance, watermarked text well over half.](/basis/guide/watermarking/fig-1-green-list.svg)
+
+## How the main schemes work
+
+<Level only={1}>
+
+The first published method simply nudged the model towards a secret half of the dictionary at each step. Google's version, used in its Gemini models, runs a kind of knockout tournament between candidate words, decided by the secret code. It was tested on about 20 million real conversations, and people rated the answers no differently from unwatermarked ones.
+
+</Level>
+
+<Level only={2}>
+
+The 2023 "green list" method boosts a secret, changing portion of the vocabulary at every step, and can detect a watermark in as few as 25 words. Google DeepMind's **SynthID-Text** (2024) instead holds a small knockout tournament among several candidate words, decided by secret scores, so the text's quality is unaffected on average. Google tested it on nearly 20 million Gemini responses and found no difference in user ratings. It has watermarked Gemini's output since 2024, and Google released it publicly the same year.
+
+</Level>
+
+<Level from={3}>
+
+Kirchenbauer et al. (2023) made "synthetic text detectable from short spans of tokens (as few as 25 tokens), while false-positives… are statistically improbable". At $$z > 4$$ the false-positive rate is $$3 \times 10^{-5}$$.
+
+Aaronson's 2022 proposal, prototyped at OpenAI, selected tokens "pseudorandomly, using a cryptographic pseudorandom function, whose key is known only to OpenAI". He estimated "a few hundred tokens seem to be enough to get a reasonable signal", and acknowledged that paraphrasing by another AI would defeat it.
+
+SynthID-Text (Dathathri et al., *Nature*, Oct 2024) "modifies only the sampling procedure" with "Tournament sampling". It samples $$2^m$$ candidates and pairs them off over $$m$$ rounds, keeping the higher scorer under pseudorandom functions $$g_1, \ldots, g_m$$ seeded by "the recent context and a watermarking key". In "a live experiment that assessed feedback from nearly 20 million Gemini responses", thumbs-up and thumbs-down rates differed by 0.01% and 0.02%, "statistically insignificant". The paper is candid that the scheme is vulnerable to "stealing, spoofing and scrubbing attacks" and "weakened by edits to the text, such as through LLM paraphrasing".
+
+</Level>
+
+<Level only={4}>
+
+For the green-list scheme with green fraction $$\gamma$$, a passage of $$T$$ scored tokens with $$|s|_G$$ green tokens gives
+
+$$
+z = \frac{|s|_G - \gamma T}{\sqrt{T \gamma (1 - \gamma)}},
+$$
+
+which is approximately standard normal for human text. Adding $$\delta$$ to green logits shifts the expected green count upward, more so where the model's distribution is high-entropy. Low-entropy text, such as code, fixed phrases and factual lists, carries little watermark. Anthropic notes that code "has generally less watermarking".
+
+Tournament sampling avoids a fixed logit bias. With $$2^m$$ candidates drawn from the model's distribution and knockout rounds decided by $$g_\ell(\text{token}, \text{context}, \text{key})$$, the winner is still a sample from (approximately) the model's distribution in expectation over keys. Detection scores the mean of the $$g$$ values over the text, or a Bayesian variant. A March 2026 paper presents a "layer inflation attack" on the mean score and finds the Bayesian score more robust.
+
+Two limits are theoretical, not just engineering:
+
+- **Impossibility.** Zhang et al. (2023) prove that "under well-specified and natural assumptions, strong watermarking is impossible to achieve", given an attacker with a quality oracle and a perturbation oracle. They remove three published schemes "with only minor quality degradation".
+- **Public detection versus robustness.** A public detector lets attackers search for edits that remove the mark. An October 2026 paper finds public detection "improves removal only at small edit budgets, since plain rephrasing already strips the watermark at a lower quality cost", and proposes split-key public detection.
+
+</Level>
+
+## The law and the labs, 2026
+
+<Level only={1}>
+
+From August 2026 the European Union requires AI companies to mark what their systems generate so it can be detected as AI-made. Anthropic now watermarks text from its newer Claude models everywhere in the world, not just in Europe. OpenAI watermarks ChatGPT text in the EU. Only approved groups, such as regulators, researchers and journalists, can use the detectors so far.
+
+</Level>
+
+<Level from={2}>
+
+The EU AI Act requires providers of systems that generate text, images, audio or video to mark their outputs in a machine-readable way so they can be detected as artificially generated. The rule applies from 2 August 2026. A July 2026 amendment gave systems already on the market until 2 December 2026. The European Commission published a voluntary Code of Practice in June 2026 setting out how to comply.
+
+- **Anthropic** signed the Code and watermarks text from supported Claude models across its products, worldwide, because it doesn't yet have a durable way to limit it by region. Detection is in private preview for regulators, researchers, journalists, fact-checkers and similar groups.
+- **OpenAI** watermarks eligible ChatGPT and Codex text in the EU, with watermarking off by default in its API.
+
+</Level>
+
+<Level from={3}>
+
+Article 50(2) of the AI Act: "Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated", with solutions "effective, interoperable, robust and reliable as far as this is technically feasible". Article 113 applies it "from 2 August 2026". The Digital Omnibus on AI (Regulation (EU) 2026/1744, July 2026) adds that systems placed on the market before that date must comply "by 2 December 2026". The Commission's Code of Practice (June 2026) is voluntary, and the Commission and AI Board "have confirmed that the code is an adequate voluntary tool to demonstrate compliance".
+
+**Anthropic**, from its own pages:
+
+- It "has signed the EU AI Act's Article 50(2) Code of Practice", along with around 190 signatories, in July 2026.
+- Claude models launched in the EU on or after 2 August 2026 support marking at launch: "Generated text will carry embedded watermarks, and generated files will include Content Credentials (C2PA) where supported."
+- Coverage is the Claude Platform API, Claude, Claude Code, Claude Cowork and Claude Tag, "and wherever Claude is offered, worldwide", including via AWS, Google Cloud and Microsoft Foundry. It is applied globally because "we don't yet have a durable way to scope it by region".
+- It "doesn't change the meaning, quality, or readability", "adds no tokens or hidden characters", and "carries no identifying information".
+- On robustness: "Light editing probably won't remove the watermark completely; a complete rewrite where every word is replaced will."
+- For some older supported models, outputs "may not reliably carry the text watermark when temperature, top_p, or top_k is set to a non-default value".
+- "Watermark detection is currently in private preview", for regulators, law enforcement, media, fact-checkers, independent researchers, educational organisations, EU civil society groups and select enterprises. A detected mark "is not fully conclusive".
+
+**OpenAI** (Oct 2026) calls its text watermark textGrain, which "adds an invisible statistical signal to the model's word choices". It applies to eligible ChatGPT and Codex output in the EU and "will remain off by default in the API". At a 1% false-positive rate it detects "about 80% of 200-token passages, compared with about 95% of 400-token passages". "Replacing 10% of words with synonyms reduced detection from about 92% to 66%. Replacing 25% of words reduced it to 17%."
+
+</Level>
+
+<Level from={3}>
+
+![A bar chart of OpenAI's reported detection rates for its textGrain watermark: about 92% of passages with no edits, about 66% when 10% of words are swapped for synonyms, and about 17% when 25% are swapped.](/basis/guide/watermarking/fig-2-edits.svg)
+
+</Level>
+
+## How much it proves
+
+<Level only={1}>
+
+A watermark can show that text probably came from a particular AI, but it can't prove text was human-written: no watermark might just mean someone reworded it, or used a different AI. Researchers are sceptical that watermarks will hold up against anyone who really wants to remove them.
+
+</Level>
+
+<Level from={2}>
+
+A watermark's evidence runs one way. Finding it is strong evidence the text came from that model. Not finding it proves little: the text may have been edited, paraphrased, translated, kept very short, or produced by a model that doesn't watermark. Anthropic's own guidance says a detected mark is "not fully conclusive". Independent studies in 2026 found that simple paraphrasing removes open-source watermark implementations almost every time, and that the evidence is hard to verify because the deployed detectors are closed. A *Nature* news report on Anthropic's rollout in August 2026 was headlined "Researchers remain sceptical".
+
+</Level>
+
+<Level from={3}>
+
+- **Paraphrase.** Krishna et al. (2023) showed an 11B paraphraser "evades several detectors, including watermarking". Their retrieval-based defence, which looks up candidate text in a store of a provider's own generations, detected "80% to 97% of paraphrased generations" at a 1% false-positive rate.
+- **Removal in 2026.** Tamim and Khan (Jul 2026) found 100% conditional removal for two green-list variants across 846 paraphrase runs, and 98.3% for an open SynthID implementation (not Google's deployed system).
+- **Effect and verifiability.** Nemecek, Chaudhary and Ayday (Sep 2026) tested open-source SynthID-Text on open-weight models. On prose the effect "does not exceed that of changing the sampling seed". On code it cost "three points of correctness on one model", with detection near chance. They argue that the governance gap is verification: outsiders can't audit closed detectors.
+- **Scepticism.** *Nature*'s news coverage of Anthropic's rollout (13 Aug 2026) was headlined "Researchers remain sceptical".
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **August 2026.** New EU rules came into force requiring AI-generated content to be marked, and Anthropic began watermarking text from new Claude models worldwide.
+- **October 2026.** OpenAI began watermarking ChatGPT text in the EU, and published figures showing how quickly the watermark fades when words are swapped.
+
+</Level>
+
+<Level only={2}>
+
+- **June–July 2026.** The European Commission published its Code of Practice for marking AI-generated content, and around 190 organisations signed it.
+- **2 August 2026.** The EU AI Act's marking obligation took effect. Anthropic watermarks text from supported Claude models globally and adds Content Credentials to files.
+- **October 2026.** OpenAI launched its textGrain watermark for ChatGPT and Codex in the EU, off by default in its API.
+- **2 December 2026.** The deadline for AI systems already on the market before August to comply.
+
+</Level>
+
+<Level from={3}>
+
+- **10 June 2026: Commission Code of Practice** on marking and labelling AI-generated content, with separate sections for providers (marking and detection) and deployers (labelling).
+- **July 2026: Digital Omnibus on AI** (Regulation (EU) 2026/1744). Systems on the market before 2 August 2026 must comply with Article 50(2) "by 2 December 2026".
+- **July 2026: Anthropic signs the Code**, among around 190 signatories.
+- **2 August 2026: Article 50 applies.** Claude models launched in the EU from that date watermark text, worldwide and across products. Files carry C2PA Content Credentials. Detection is in private preview.
+- **14 August 2026: Anthropic, "How Claude's text watermarking works"**: a SynthID-Text variant, no added tokens, no identifying information, survives light edits but not a full rewrite.
+- **July–October 2026: robustness studies.** Near-total paraphrase removal (Jul), negligible prose effect but a cost on code (Sep), and public detection adding little for attackers beyond plain rephrasing (Oct).
+- **5 October 2026: OpenAI textGrain.** EU-only for ChatGPT and Codex, opt-in in the API. Detects about 80% of 200-token and 95% of 400-token passages at 1% false positives, falling from 92% to 66% at 10% synonym replacement.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Kirchenbauer et al., [A Watermark for Large Language Models](https://arxiv.org/abs/2301.10226), 2023 (primary)
+- Scott Aaronson, [My AI Safety Lecture for UT Effective Altruism](https://scottaaronson.blog/?p=6823), November 2022 (primary)
+- Dathathri et al., [Scalable watermarking for identifying large language model outputs](https://www.nature.com/articles/s41586-024-08025-4), *Nature*, October 2024 (primary), and Google, [open-sourcing SynthID Text](https://developers.googleblog.com/en/evolving-the-responsible-generative-ai-toolkit-with-new-tools-for-every-llm/), October 2024 (primary)
+- Krishna et al., [Paraphrasing evades detectors of AI-generated text, but retrieval is an effective defense](https://arxiv.org/abs/2303.13408), 2023 (primary)
+- Zhang et al., [Watermarks in the Sand](https://arxiv.org/abs/2311.04378), 2023 (primary)
+- [Regulation (EU) 2024/1689](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689) (AI Act) and [Regulation (EU) 2026/1744](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202601744) (Digital Omnibus on AI) (primary)
+- European Commission, [Code of Practice on marking and labelling AI-generated content](https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content), June 2026 (primary)
+- Anthropic, [How Claude marks AI-generated content](https://support.claude.com/en/articles/16266773), [How Claude's text watermarking works](https://www.anthropic.com/news/claude-text-watermark), August 2026, and [text watermark docs](https://platform.claude.com/docs/en/build-with-claude/text-watermark) (primary)
+- OpenAI, [Our approach to EU text provenance rules](https://openai.com/index/eu-text-provenance/), October 2026 (primary)
+- Tamim and Khan, [AI Watermark Evidence Fails Forensic Readiness](https://arxiv.org/abs/2607.16010), July 2026 (primary)
+- Nemecek, Chaudhary, Ayday, [Watermarks Without Verification](https://arxiv.org/abs/2609.09604), September 2026 (primary)
+- Milis, Sander et al., [Could LLM Watermark Detection be Public?](https://arxiv.org/abs/2610.12106), October 2026 (primary)
+- Omidi et al., [layer inflation attack on SynthID-Text](https://arxiv.org/abs/2603.03410), March 2026 (primary)
+- Gibney, [Can Anthropic's invisible watermarks curb 'AI slop'? Researchers remain sceptical](https://www.nature.com/articles/d41586-026-02503-7), *Nature*, August 2026 (news)
