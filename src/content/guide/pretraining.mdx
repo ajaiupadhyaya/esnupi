@@ -1,0 +1,192 @@
+export const meta = {
+  title: "Pretraining",
+  part: 3,
+  order: 1,
+  dek: "How a model learns language by predicting the next word, trillions of times.",
+  updated: "2026-12-01",
+  related: ["post-training", "tokenization", "memory-layers"],
+};
+
+Pretraining is the first and most expensive stage of making a language model. The model reads an enormous amount of text and, for every position, tries to predict the next token. Each wrong guess nudges its parameters slightly. Repeated trillions of times, this one task teaches grammar, facts, reasoning patterns and much of what the finished model knows. Everything after it, the stage that turns it into an assistant, builds on what pretraining produced.
+
+<Level only={1}>
+
+Imagine learning a language by reading every book in a library, covering up each next word, guessing it, and checking. At first the guesses are random. After billions of tries, you'd have absorbed spelling, grammar, facts, even how arguments are built, because all of that helps you guess better. That is pretraining. It takes months on thousands of specialised computer chips, and it is where most of a model's knowledge comes from.
+
+</Level>
+
+<Level only={2}>
+
+The model starts with random **parameters**, the numbers it learns. It is shown text one chunk at a time and asked to predict each next **token**, a word or piece of a word. Its error is measured, and every parameter is adjusted a tiny amount to make the right answer more likely. This is **training**. The result is a **base model**: very knowledgeable, but not yet a helpful assistant. It continues whatever text it is given rather than answering questions. Turning it into an assistant is called post-training.
+
+</Level>
+
+<Level from={3}>
+
+The objective is next-token cross-entropy: for a sequence $$x_1, \ldots, x_T$$, minimise $$-\sum_t \log p_\theta(x_t \mid x_{<t})$$ over the training corpus. Training typically makes about one pass over most of the data, with an adaptive optimiser, a learning-rate schedule, and very large batches spread over thousands of accelerators. The outputs are a base model and a loss curve. The loss is the average negative log-likelihood per token on held-out text, and its exponential is perplexity.
+
+</Level>
+
+![A bar chart of pre-training tokens as each lab reports them: Llama 3, over 15 trillion (April 2024); DeepSeek-V3, 14.8 trillion (December 2024); Qwen3, 36 trillion (May 2025); DeepSeek-V4-Pro, 33 trillion (April 2026); Kolibri-1, 20 trillion of pre-training (October 2026).](/basis/guide/pretraining/fig-1-tokens.svg)
+
+## How big, and how much data
+
+<Level only={1}>
+
+Researchers found a surprisingly regular pattern: bigger models, trained on more text with more computing power, get steadily better, in a predictable way. That pattern lets labs plan an enormously expensive training run before they start. One lesson was that early models were too big for the amount of text they read, and that reading far more text pays off.
+
+</Level>
+
+<Level only={2}>
+
+**Scaling laws** are the empirical rule that a model's error falls smoothly and predictably as you add parameters, data and computing power. They let labs forecast the result of an expensive run from cheap small ones. A key 2022 study found that, for a fixed budget, model size and the amount of training text should grow together. Many earlier models were undertrained, too large for the data they saw. Today's open models train on tens of trillions of tokens, and many train smaller models for much longer than the compute-optimal amount, because a smaller model is cheaper to run afterwards.
+
+</Level>
+
+<Level from={3}>
+
+Kaplan et al. (2020) found that "the loss scales as a power-law with model size, dataset size, and the amount of compute used for training, with some trends spanning more than seven orders of magnitude". Training compute is approximately six floating-point operations per parameter per token: forward plus backward pass, written $$C \approx 6ND$$ for $$N$$ parameters and $$D$$ tokens. For mixture-of-experts models, $$N$$ is the active parameter count.
+
+Hoffmann et al. (2022, "Chinchilla") revised the allocation: "for compute-optimal training, the model size and the number of training tokens should be scaled equally: for every doubling of model size the number of training tokens should also be doubled". Their Chinchilla used the same compute budget as the much larger Gopher, but with 70B parameters and four times more data, 1.4T tokens. The paper's estimates imply about 20 tokens per parameter.
+
+In practice, models are now "over-trained" relative to that optimum, because inference cost depends on size, not training tokens:
+
+- Meta pretrained Llama 3 "on over 15T tokens".
+- DeepSeek-V3 (671B total, 37B active) used 14.8T tokens and "only 2.788M H800 GPU hours".
+- Qwen3 used "a total of 36 trillion tokens" in 119 languages and dialects.
+- DeepSeek-V4 (Apr 2026) trained Flash on 32T tokens and Pro on 33T.
+
+</Level>
+
+<Level only={4}>
+
+A worked estimate shows the orders of magnitude. For DeepSeek-V3, $$N \approx 37 \times 10^9$$ active parameters and $$D = 14.8 \times 10^{12}$$ tokens give
+
+$$
+C \approx 6ND = 6 \times 37 \times 10^{9} \times 14.8 \times 10^{12} \approx 3.3 \times 10^{24} \ \text{FLOPs}.
+$$
+
+This is a rough figure: attention FLOPs, multi-token prediction and the dense layers of a mixture-of-experts model shift it. Aleph Alpha's Kolibri-1 (Oct 2026) is one of the few 2026 models with fully disclosed compute: 6.4e23 FLOPs, and a pre-training stage on 768 B200 GPUs for 21 days (about 392,000 GPU-hours) over 20T tokens, 62.5% English, 23.9% German and 13.6% code.
+
+The Chinchilla fit models loss as
+
+$$
+L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}},
+$$
+
+with an irreducible term $$E$$ and power laws in parameters and data. Minimising $$L$$ subject to $$6ND = C$$ gives $$N^* \propto C^{a}$$ and $$D^* \propto C^{b}$$ with $$a \approx b \approx 0.5$$, which is "scale equally". The fitted constants depend on the data, tokenizer and architecture. They are not universal, which is why each lab re-fits its own.
+
+Scaling laws now have more axes than parameters and data. DeepSeek's Engram paper (Jan 2026) treats the split of sparse parameters between mixture-of-experts computation and lookup memory as a further variable, and finds "a U-shaped scaling law that optimizes the trade-off between neural computation (MoE) and static memory (Engram)" (see Memory layers).
+
+</Level>
+
+## The recipe in 2026
+
+<Level only={1}>
+
+The basic idea hasn't changed since the first large models, but the details have. Labs now use better methods for adjusting the model's numbers, schedules that let them keep training without restarting, and lower-precision arithmetic that makes the chips go further. They also rewrite and generate some of the training text, rather than only collecting it from the web.
+
+</Level>
+
+<Level only={2}>
+
+- **The optimiser** is the rule for how each parameter is nudged. For years almost everyone used one called AdamW. Several leading 2026 models use a newer one, Muon, which reaches the same quality with less computation.
+- **The learning rate** controls how big each nudge is. Traditionally it starts high and is lowered gradually over the whole run. Newer schedules keep it high and drop it only at the end, or never, so training can be extended without starting again.
+- **Data** is no longer only raw web text. Labs filter it heavily, rewrite some of it to be clearer, and add translated and generated text.
+- **Precision**: doing arithmetic with fewer digits (8-bit rather than 16-bit numbers) makes training faster and cheaper.
+
+</Level>
+
+<Level from={3}>
+
+- **Muon.** Moonshot reported in Feb 2025 that Muon, with weight decay and per-parameter update scaling added, "achieves ~2× computational efficiency compared to AdamW with compute optimal training". DeepSeek-V4 uses it for most weights (AdamW for embeddings, the output head and RMSNorm). Kimi K3 uses a per-head variant.
+- **Schedules.** Warmup–Stable–Decay (MiniCPM, 2024) holds the learning rate constant and decays only briefly at the end, which makes runs extensible. Hägele et al. (2024) showed a constant rate with cooldowns "scales predictably and reliably similar to cosine". In 2026 labs split:
+  - DeepSeek-V4 holds the rate constant for most of training, then decays it with a cosine at the end.
+  - Kimi K3's scaling study "consistently favors cosine decay over Warmup Stable Decay".
+  - Aleph Alpha's Kolibri-1 never decays: it holds the rate constant through pre-, mid- and long-context training and averages the last 20 checkpoints instead.
+- **Residual connections.** DeepSeek-V4 replaces plain residuals with Manifold-Constrained Hyper-Connections (mHC), at "only 6.7%" wall-time overhead. Kimi K3 uses Attention Residuals instead.
+- **Precision.** Kimi K3 trains with block-wise FP8 activations. Both K3 and DeepSeek-V4 (for its expert weights) add FP4 quantisation-aware training, but only from post-training onward. Neither pretrains in FP4.
+- **Data.** Kimi K3 rephrases knowledge and mathematics corpora. Kolibri-1 combines curated web data with synthetic rephrasings and translations.
+
+</Level>
+
+<Level from={3}>
+
+![Three learning-rate schedules over a training run. Cosine decays smoothly from high to low across the whole run. Warmup–stable–decay stays flat at the peak and drops sharply in the last stretch. A dashed constant schedule stays flat throughout, relying on averaged checkpoints instead of a decay.](/basis/guide/pretraining/fig-2-schedules.svg)
+
+</Level>
+
+<Level only={4}>
+
+Why constant-rate schedules are attractive: with cosine, the schedule depends on the planned total steps $$T$$. Stopping early or extending later leaves the model at a suboptimal point on the curve, and comparing scales needs a new run per budget. Warmup–stable–decay decouples the stable phase from $$T$$: one long run can be branched into cooldowns at several budgets, so a single run gives a whole scaling curve. Kolibri-1 goes further and replaces the cooldown with checkpoint averaging. Its report finds that "a constant learning rate with checkpoint merging improves post-trained performance over a learning-rate cooldown". Schedule-Free optimisation (Defazio et al., 2024) removes the schedule altogether, with "no additional hyper-parameters over standard optimizers with momentum".
+
+The disagreement is real. Kimi K3's study found cosine reaching a lower final loss than WSD at its scale, while Kolibri-1's held constant. Differences in batch size, optimiser (Muon against AdamW) and what is measured (base loss against post-trained quality) make the results hard to compare. This is unsettled, not a solved question with a lagging minority.
+
+</Level>
+
+## Is it still improving?
+
+<Level only={1}>
+
+For a couple of years, people asked whether training ever-bigger models had stopped paying off. In November 2026 OpenAI published numbers suggesting it hasn't: each new generation predicts text measurably better, and the improvements have come with real new abilities.
+
+</Level>
+
+<Level from={2}>
+
+The measure labs watch is how well a model predicts held-out text it has never seen, scored as **perplexity**, where lower is better. In November 2026 OpenAI published its own internal measurements across model generations and argued that further drops still bring new capabilities. It is a direct answer to the question of whether pretraining has hit diminishing returns.
+
+</Level>
+
+<Level from={3}>
+
+OpenAI's "Perplexity and Intelligence" (Jakub Pachocki, 22 Nov 2026) reported log-perplexity on its main internal evaluation set, drawn from held-out data "sourced from our internal codebase": GPT-3.5 at about 0.99, GPT-4 at about 0.91. It stated that "as we have reached losses below 0.8, we have seen the emergence of transformative capabilities in fields like cybersecurity and mathematics", that a model at about 0.76 "started producing groundbreaking results" on open mathematical problems, and that it expects "further transformative capabilities as we enter the ~0.68-0.7 log-perplexity window". The post proposes perplexity as a shared cross-lab measure of progress.
+
+Sebastian Raschka summarised the reading in a post titled "Pre-training is (still) not plateauing" the same day. That framing is his: the OpenAI post doesn't use the word "plateau". These are one lab's numbers on its own dataset, and they cannot be compared with other labs' figures.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **April 2026.** DeepSeek trained its V4 models on over 32 trillion tokens of text, with a newer, more efficient training method.
+- **November 2026.** OpenAI published measurements suggesting that training bigger, better models is still producing major new abilities.
+
+</Level>
+
+<Level only={2}>
+
+- **April 2026.** DeepSeek-V4 was trained on more than 32 trillion tokens using the Muon optimiser.
+- **July–October 2026.** Labs disagreed on learning-rate schedules: Moonshot's Kimi K3 found the traditional gradual decay works best, while Aleph Alpha's Kolibri-1 kept the rate constant and averaged checkpoints instead.
+- **November 2026.** OpenAI published internal perplexity measurements across its model generations, arguing that lower prediction error keeps bringing new capabilities.
+
+</Level>
+
+<Level from={3}>
+
+- **January 2026: Engram's U-shaped law**, splitting sparse parameters between mixture-of-experts computation and lookup memory.
+- **24 April 2026: DeepSeek-V4.** 32T tokens (Flash) and 33T (Pro), Muon, mHC at 6.7% overhead, a constant learning rate with a late cosine decay, and batch sizes up to 94.4M tokens.
+- **July 2026: Kimi K3.** 2.8T parameters, Per-Head Muon, Attention Residuals and a cosine schedule (its scaling study favoured cosine over WSD), with "approximately 2.5× improvement in overall scaling efficiency over Kimi K2". The report gives no pretraining token count.
+- **3 October 2026: Aleph Alpha Kolibri-1.** Warmup–Stable–Merge: a constant learning rate and averaged checkpoints, no decay. 20T pre-training tokens, 392,000 B200 GPU-hours, 6.4e23 FLOPs, fully disclosed.
+- **22 November 2026: OpenAI, "Perplexity and Intelligence".** Internal log-perplexity by generation (GPT-3.5 about 0.99, GPT-4 about 0.91, current models below 0.8) and the claim that capabilities keep emerging as it falls.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Kaplan et al., [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361), 2020 (primary)
+- Hoffmann et al., [Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556), 2022 (primary)
+- Hu et al., [MiniCPM](https://arxiv.org/abs/2404.06395), 2024; Hägele et al., [Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations](https://arxiv.org/abs/2405.18392), 2024; Defazio et al., [The Road Less Scheduled](https://arxiv.org/abs/2405.15682), 2024 (primary)
+- Meta, [Introducing Meta Llama 3](https://ai.meta.com/blog/meta-llama-3/), April 2024 (primary)
+- DeepSeek-AI, [DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437), December 2024 (primary)
+- Qwen Team, [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388), May 2025 (primary)
+- Moonshot AI, [Muon is Scalable for LLM Training](https://arxiv.org/abs/2502.16982), February 2025 (primary)
+- DeepSeek, [DeepSeek-V4](https://arxiv.org/abs/2606.19348), April 2026 (primary)
+- Moonshot AI, [Kimi K3 technical report](https://github.com/MoonshotAI/Kimi-K3), July 2026 (primary)
+- Aleph Alpha, [Kolibri-1 model card](https://huggingface.co/Aleph-Alpha/Kolibri-1) and [technical report](https://aleph-alpha.com/downloads/tech-report.pdf), October 2026 (primary)
+- DeepSeek-AI, [Conditional Memory via Scalable Lookup](https://arxiv.org/abs/2601.07372), January 2026 (primary)
+- OpenAI, [Perplexity and Intelligence](https://openai.com/index/perplexity-and-intelligence/), November 2026 (primary)
+- Sebastian Raschka, [Pre-training is (still) not plateauing](https://sebastianraschka.com/blog/2026/pretraining-is-still-not-plateauing.html), November 2026 (commentary)
