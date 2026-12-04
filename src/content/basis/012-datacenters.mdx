@@ -1,0 +1,280 @@
+export const meta = {
+  number: 12,
+  title: "What limits the datacenter build-out?",
+  date: "2026-12-04",
+  dek: "Five companies plan about $820B of capex for 2026. This issue follows the money, the power, the chips and the water, company by company, and builds a model of the next five years. On current plans money binds first and power is close behind. Water is a local problem, not a national one.",
+};
+
+Every argument about AI datacenters is really about which of four things runs out first: money, power, chips or water. This issue goes through each one with the latest public numbers, profiles the ten companies doing most of the building, and ends with a small model that adds capacity each year up to whichever limit is tightest. I wanted to know whether the honest answer is "the grid", as most coverage says. Not yet, though it is close.
+
+**[Open the interactive build-out model →](/basis/datacenters/model.html)**
+
+## Summary
+
+- **The spending is real and still rising.** Microsoft, Alphabet, Amazon, Meta and Oracle guide to about $820B of capex for 2026, against $240B in 2024. All but Microsoft have signalled more for 2027. NVIDIA's datacenter revenue was $107.6B in the quarter to October 2026, almost five times its level ten quarters earlier.
+- **A gigawatt costs $35–60B, and most of that is chips.** Servers and networking are about 70% of the cost of an AI site. The building, power and cooling are about 30%.
+- **Power is the most visible limit, but the forecasts are soft.** US utilities now plan for 166 GW of new peak load by 2030, up from 24 GW in the forecast three years earlier. Their own aggregator calls the datacenter share likely overstated by about 25 GW. Where power really binds today is local: PJM's capacity auctions have hit their price cap and fallen short of the reliability target twice.
+- **Onsite water is small nationally and large locally.** US datacenters consumed about 66 billion litres onsite in 2023, roughly 3% of what US golf courses apply. The water evaporated at the power plants feeding them is about twelve times larger. The fights are about single counties and peak days, not national totals.
+- **Custom chips are now a market of their own.** Google sells TPUs to other companies, Amazon has over $225B of Trainium commitments, and Meta's MTIA and Microsoft's Maia are in production. NVIDIA still supplies most of the fleet, and the real chip constraint is packaging and memory, which are sold out into 2027.
+- **The funding has changed shape.** In 2026 the hyperscalers added equity raises, century bonds and off-balance-sheet joint ventures to their operating cash. Free cash flow turned negative at Amazon, Alphabet, Meta and Oracle. Chipmakers are financing their own customers.
+- **In my model, money binds first.** On current guidance the world adds about 129 GW of AI capacity from 2026 to 2030 for $7.2T, and spending is the binding limit every year, though within 6% of power in 2026 and 2027. Raise the spending and power binds instead. Datacenters would use about 1,330 TWh of electricity in 2030, 40% above the IEA's base case, so either the plans slip or the IEA is low.
+
+## 1. The scale of the build-out
+
+![Five companies plan about $820B of capex for 2026, over three times their 2024 total](/basis/datacenters/capex.svg)
+
+Capex here means money spent on long-lived assets, mostly servers and buildings. The five companies do not define it the same way. Microsoft includes finance leases, Meta includes finance-lease principal, Amazon nets out incentives in its own headline, and Oracle reports fiscal years ending in May. The $820B total mixes calendar 2026 with Oracle's year to May 2027, so treat it as a scale, not a sum to the dollar.
+
+Three things in the guidance matter more than the total:
+
+1. **2027 is guided higher almost everywhere.** Alphabet expects capex to "increase significantly". Amazon will "spend meaningfully more". Meta will keep "investing aggressively". Oracle's year to May 2027 is about four times its year to May 2025.
+2. **Microsoft is the exception, and partly on paper.** Its calendar-2026 guidance fell from about $190B to about $170B. Some of that came from delayed deliveries by third-party providers. Some came from extending the useful life of its buildings from 15 to 25 years, which moves future datacenter leases off the capex line. Meanwhile its leases signed but not yet started reached $329.1B in June 2026.
+3. **The backlog is larger than the spending.** Contracted revenue not yet recognised stood at $677B for Microsoft, $664B for Oracle, $578B for AWS and $561B for Google Cloud in autumn 2026. A large share of it is two customers, OpenAI and Anthropic.
+
+![NVIDIA's datacenter revenue grew almost fivefold in ten quarters](/basis/datacenters/nvidia-datacenter.svg)
+
+The other side of that capex is NVIDIA's income statement. Datacenter revenue went from $22.6B a quarter in early 2024 to $107.6B in the quarter to October 2026, and NVIDIA guided to $130B of total revenue for the quarter to January 2027. The fastest-growing customers in the latest quarter were not the hyperscalers but neoclouds, sovereign buyers and enterprises (+195% year on year, against +71% for the hyperscalers).
+
+## 2. What a gigawatt costs
+
+![A gigawatt of AI capacity costs $35–60B, and the chips are most of it](/basis/datacenters/cost-of-a-gigawatt.svg)
+
+A gigawatt here means a gigawatt of IT load, the power the servers draw, before cooling and other overhead. Estimates of the all-in cost cluster between $35B and $50B, with NVIDIA's own $50–60B at the top. Epoch AI's breakdown of a GB200 build puts servers at $21.2B, networking at $4.9B, and the facility with its power and cooling at $11.4B.
+
+Two consequences follow. First, most of the money buys equipment that wears out in about five or six years, not a building that lasts twenty. The hyperscalers depreciate servers over five to six years, and critics argue three is closer to their economic life. Second, the cost per gigawatt rises with each chip generation, because more of the value sits in the rack. NVIDIA's racks have gone from about 125 kW for GB200 in 2025 to 136 kW provisioned for Vera Rubin in 2026, and NVIDIA has shown 600 kW Kyber racks for 2027.
+
+At $45B a gigawatt, the five companies' 2026 capex buys about 18 GW if all of it went into new AI capacity. It does not: some replaces old servers, and some is land and power bought years ahead. That gap between dollars and gigawatts is the first of the three limits in the model.
+
+## 3. Power
+
+### How much electricity
+
+| Source | Date | Scope | Latest | 2030 |
+| --- | --- | --- | --- | --- |
+| IEA | Apr 2026 | World, all datacenters | 485 TWh (2025) | about 950 TWh, roughly 3% of world demand |
+| LBNL | Jun 2026 | US | 192 TWh (2024), 4.7% of US demand | 649 TWh, 11.8% (range 521–843) |
+| EPRI | Feb 2026 | US | about 4–5% | 9%, 13% or 17% of US demand |
+| BloombergNEF | Jul 2026 | US capacity | about 47 GW (2025) | 118 GW; 194 GW by 2035 |
+
+The forecasts agree on direction and disagree on size by about a factor of two. They also measure different things. TWh is energy actually used. GW of IT capacity is what is installed. GW of interconnection is what utilities plan to connect, and LBNL assumes it is only about half used, which is why its 649 TWh maps to 148 GW of grid connections.
+
+![Each new forecast of US load is far above the last](/basis/datacenters/forecast-revisions.svg)
+
+The forecasts keep moving up. Utilities' five-year forecasts of US peak load growth, collected by Grid Strategies, went from 24 GW in the 2022 filings to 166 GW in 2025. BloombergNEF's 2035 forecast for US datacenters more than doubled in fifteen months. But the same Grid Strategies report says the datacenter part of the utility total is "likely overstated by roughly 25 GW"; market analysts see no more than about 65 GW of datacenter load growth by 2030.
+
+### Where it binds now
+
+The national totals are not where the constraint shows up. It shows up in specific markets:
+
+- **PJM**, the grid from Illinois to Virginia, runs an annual auction for future capacity. The auction for 2027/28 cleared at its cap of $333.44 per MW-day and was the first to fall short of the reliability target, by 6,623 MW. The 2028/29 auction cleared at its cap again and fell short by about 6.8 GW. PJM's market monitor attributes $29.4B, 46% of capacity charges across the last four auctions, to datacenter load.
+- **ERCOT**, the Texas grid, had about 474 GW of large-load requests in August 2026, about 90% of them datacenters, against roughly 8.9 GW of datacenter load actually connected at the end of 2025. The same month Governor Abbott ordered an audit of every datacenter in the queue, which effectively paused approvals.
+- **Equipment.** GE Vernova's gas turbine backlog and reservations reached 122 GW in October 2026. Siemens Energy says it is booked out to its 2028 fiscal year. Large power transformers average about 128 weeks to deliver, and generator step-up units more than 160.
+
+The industry's response is to bring its own power. xAI ran Colossus 2 in Memphis on about 1.3 GW of temporary gas turbines before it had utility power. Meta's Prometheus in Ohio is partly powered by onsite gas, and Entergy is building seven gas plants for Meta's Hyperion site in Louisiana. The nuclear deals are real but mostly later: Microsoft's restart of Three Mile Island Unit 1 (now Crane) is targeted for 2027, Amazon buys up to 1.92 GW from Susquehanna, and Meta contracted up to 6.6 GW of nuclear for delivery between 2030 and 2035.
+
+### Household bills
+
+Whether datacenters raise household electricity bills is contested. Studies of national averages find small effects. EPRI finds states that doubled their datacenter capacity saw slightly lower residential rates, a CEPR paper finds about 0.18 cents per kWh per additional datacenter, and the IEA sees "no clear or systematic association" in 2019–2024 prices. The clearest channel is PJM's capacity prices, which every customer in the region pays. The forward risk is the cost of new generation built for this load, which the historical record does not yet show.
+
+### Are projects being delayed?
+
+Here the sources disagree outright. Sightline Climate said in February 2026 that 30–50% of the roughly 16 GW of US capacity planned for 2026 faced delay or cancellation. SemiAnalysis disputes that, and says its own year-end forecast moved only about 1% in six months. JLL reports North American vacancy at 1% for a third year and a record 25 GW absorbed in the first half of 2026. My reading is that delays are real at the margin (Microsoft and Nebius both blamed late third-party capacity this autumn) but have not yet slowed the total.
+
+## 4. Water
+
+![Onsite datacenter water is about 3% of golf's and 0.06% of crop irrigation's](/basis/datacenters/water-in-context.svg)
+
+There are two water numbers, and coverage often mixes them up. **Onsite** water is what the cooling system evaporates. **Power-plant** water is what is evaporated at the power stations that supply the site. LBNL put US datacenters at about 66 billion litres (GL) onsite in 2023 and about 800 GL at their power plants. The second figure includes evaporation from hydro reservoirs; counting thermal plants only gives about 1.8 litres per kWh instead of 4.5.
+
+| Company | Latest year | Onsite water | Note |
+| --- | --- | --- | --- |
+| Google | 2025 | 10.5 billion gallons consumed at datacenters (about 40 GL) | Up 34% company-wide; 42.4 TWh of datacenter electricity |
+| Microsoft | Jul 2024–Jun 2025 | 8,170 million litres consumed (+22%) | 48% from water-stressed areas; new designs since August 2024 use no water for cooling |
+| Meta | 2025 | about 3 GL onsite | About 99 GL consumed generating its electricity, 33 times the onsite figure |
+| Amazon (AWS) | 2025 | Not published | Reports only an intensity, 0.12 L/kWh |
+
+Two things stand out. Meta's report shows how much larger the power-plant water is, and AWS does not publish volumes at all. The trade-off is also real: evaporative cooling saves electricity, and dry or closed-loop cooling saves water at the cost of more electricity, which in turn evaporates water at the power plant.
+
+**Per prompt.** Google reports 0.24 Wh and 0.26 mL of onsite water for a median Gemini text prompt, and OpenAI's Sam Altman gave 0.34 Wh for an average ChatGPT query. The widely shared estimates of 10–50 mL per prompt assumed about 4 Wh per request, more than ten times these disclosures, and one of their authors has since said the 2024 estimate was time-specific and should not be used. Google's number leaves out power-plant water. Adding it gives roughly 1 mL.
+
+**Where water binds.** Nationally, onsite datacenter water is under 0.1% of crop irrigation's. Locally it can be large:
+
+- In Newton County, Georgia, the water authority says Meta's site uses about 10% of the county's daily water, and the county is projected to be in deficit by 2030.
+- In Loudoun County, Virginia, datacenters are about 9% of potable water use on an average day.
+- Utilities size pipes for the peak day, not the annual average. A March 2026 paper estimates US utilities need 0.7–1.45 billion gallons a day of new peak capacity for datacenters by 2030, roughly New York City's average supply.
+- Outside the US: Microsoft's water concession in Colón, Querétaro, equals about 24% of the municipality's urban allocation; a Chilean court partly reversed Google's Santiago permit in 2024; and farmers in Aragón, Spain, where 27 datacenters are planned, report irrigation allocations cut by two-thirds.
+
+Water is the most common reason projects are fought, alongside bills and noise. Data Center Watch counted about $198B of US projects blocked or delayed in the first half of 2026. In November, voters in 10 states decided 41 local measures on datacenters, and the results went almost entirely against development. In August, Arizona's attorney general asked for a statewide pause on new approvals.
+
+## 5. Chips
+
+Every hyperscaler now designs its own accelerator, but none has stopped buying NVIDIA.
+
+| Company | Own accelerator, latest | Status | Still mostly NVIDIA? |
+| --- | --- | --- | --- |
+| Alphabet | TPU 8t and 8i (Apr 2026); Ironwood (2025) | Sold to outside customers since Q2 2026 | No: Gemini trains on TPUs. Least NVIDIA-dependent of the five |
+| Amazon | Trainium3 (Dec 2025); Trainium4 due 2H 2027 | Over $225B of revenue commitments; external sales from late 2027 | Yes, and adding 2M NVIDIA GPUs over two years |
+| Meta | MTIA 300 in production; 400, 450, 500 to late 2027 | "Hundreds of thousands" deployed, co-developed with Broadcom | Yes, plus the first gigawatt-scale AMD MI450 deployment |
+| Microsoft | Maia 200 (Jan 2026); Maia 300 in 2027 | Serves OpenAI models and Copilot | Yes: Fairwater runs on NVIDIA GB200 and GB300 |
+| Oracle | None | Sold its Ampere stake | Yes, plus AMD MI450 and Google TPU systems |
+
+The merchant suppliers are growing as fast as NVIDIA's customers are trying to replace it. Broadcom, which co-designs Google's TPUs, Meta's MTIA and OpenAI's first chip, reported $16.7B of AI revenue in its August quarter, up 221%, and targets about $115B for its 2027 fiscal year. AMD's datacenter revenue nearly doubled to $8.5B in the September quarter as its Helios racks went live at Anthropic, Meta, Microsoft, OpenAI and Oracle.
+
+The constraint is not chip design but what surrounds the chip. TSMC's advanced packaging (CoWoS) runs at about 130,000 wafers a month at the end of 2026 and is expected to double by the end of 2028. The three high-bandwidth memory makers have sold their 2027 output, and SK hynix calls itself "effectively sold out through 2029". NVIDIA is prepaying packaging and substrate suppliers to secure capacity. The IEA estimated in April 2026 that memory supply limits AI server additions to about 25 GW a year through 2027.
+
+## 6. Company by company
+
+Each profile has the same five parts. Figures are the latest public ones as of 4 December 2026. "Reported" means the companies have not confirmed it.
+
+### Microsoft
+
+- **Spending.** About $170B for calendar 2026 including finance leases; $115.9B of cash capex in the year to June 2026. $329.1B of leases signed but not started.
+- **Chips.** Maia 200 (TSMC 3nm, 216 GB of memory, 750 W) since January 2026; Maia 300 in 2027. Cobalt Arm CPUs. The flagship sites run NVIDIA.
+- **Sites.** Fairwater in Mount Pleasant, Wisconsin, fully operational since June 2026 (Epoch estimates about 369 MW of IT load, rising to about 2.3 GW by 2028), linked to Fairwater 2 near Atlanta (about 636 MW). Restart of Crane nuclear plant in 2027.
+- **Funding.** Operating cash flow and leases; no bond issue found in 2025–26. Free cash flow stayed positive. Heavy use of third-party capacity from Nebius, IREN, Nscale and Lambda.
+- **Watch.** Whether delayed third-party deliveries recover, and how much spending moves into operating leases under the new accounting.
+
+### Alphabet (Google)
+
+- **Spending.** $195–205B for 2026, against $91.4B in 2025, and "increase significantly" in 2027. Free cash flow was −$9.1B in the September quarter.
+- **Chips.** The most mature custom line: TPU v5, Trillium, Ironwood (9,216-chip pods) and, from April 2026, separate training and inference chips (TPU 8t and 8i). Since Q2 2026 Google books TPU system sales to other companies, including Anthropic and a Blackstone joint venture, and Oracle delivers TPU systems. A Meta deal is reported but unconfirmed.
+- **Sites.** A $40B Texas plan including the Armstrong County campus (about 1 GW projected for late 2027); large sites in Council Bluffs, Iowa, and Pryor, Oklahoma.
+- **Funding.** About $32B of bonds in February 2026, including a £1B 100-year bond, the first tech century bond since the dot-com era; yen and euro deals since. An equity plan of about $80B in June 2026, including $10B from Berkshire Hathaway.
+- **Watch.** Outside TPU sales, which turn Google into a chip supplier competing with NVIDIA. Morgan Stanley estimates 3.2 GW of TPU systems sold in 2027 (an analyst estimate).
+
+### Amazon (AWS)
+
+- **Spending.** About $220B of cash capex for 2026; $131.8B of gross purchases in 2025. Trailing free cash flow −$42.4B.
+- **Chips.** Trainium2 (over a million chips serving Anthropic), Trainium3 (3nm, shipping in volume since early 2026), Trainium4 due in the second half of 2027 with NVIDIA's NVLink interconnect. Over $225B of Trainium revenue commitments, including about 2 GW for OpenAI. Graviton CPUs.
+- **Sites.** Project Rainier in New Carlisle, Indiana, built for Anthropic (about 1.04 GW now and about 1.9 GW by 2028, per Epoch). Up to 1.92 GW of nuclear power from Susquehanna. Added 3.9 GW of power in 2025 and plans to double total capacity by the end of 2027.
+- **Funding.** A $54B bond in March 2026, one of the largest corporate bond deals on record, then $25B in July plus Canadian notes and a term loan: about $92B of debt in 2026.
+- **Watch.** Selling Trainium outside AWS from late 2027.
+
+### Meta
+
+- **Spending.** $135–145B for 2026, against $72.2B in 2025. Free cash flow −$2.1B in the September quarter; long-term debt $80.9B.
+- **Chips.** MTIA 300 in production and three more generations planned by late 2027, with Broadcom; bought the chip startup Rivos in 2025. Most training still runs on NVIDIA, with AMD's first gigawatt-scale MI450 deployment from the second half of 2026 and tens of millions of AWS Graviton cores.
+- **Sites.** Prometheus in New Albany, Ohio (about 676 MW, partly built in tents and partly on onsite gas). Hyperion in Richland Parish, Louisiana: 5 GW planned, 2 GW by 2030, powered by seven new Entergy gas plants. Up to 6.6 GW of nuclear contracted for 2030–35.
+- **Funding.** The most varied. A $27B joint venture with Blue Owl owns 80% of Hyperion, which keeps it off Meta's balance sheet, while Meta signs short leases and guarantees the residual value. Bonds of $30B (October 2025), $25B (April 2026), and $15B plus €9B (November 2026). An equity plan of up to $97.5B in October 2026 through a new non-voting share class, with NVIDIA, AMD and Broadcom pledging up to $5B.
+- **Watch.** How much of the build stays off the balance sheet, and whether the residual value guarantees are ever called.
+
+### Oracle
+
+- **Spending.** $90–95B for the year to May 2027 (no more than $70B in net cash, the rest prepaid by customers), against $21.2B two years earlier. Free cash flow −$5B in the August quarter.
+- **Chips.** None of its own. Mostly NVIDIA (GB200 and GB300 at Abilene, Vera Rubin at Shackelford), 50,000 AMD MI450s, and now Google TPU systems.
+- **Sites.** The Stargate sites for OpenAI: Abilene, Texas (618 MW delivered by September 2026) and about 8.1 GW across Texas, New Mexico, Wisconsin and Michigan. 10 GW of power secured through 2029.
+- **Funding.** A $25B bond with a record $129B of orders, a $5B mandatory convertible and a $20B at-the-market share sale in 2026, plus $11.4B of customer prepayments in one quarter. About $300B of its $664B backlog is reported to be OpenAI.
+- **Watch.** Results for the quarter to November are due around 8–11 December, after this issue. Oracle is the company most exposed to a single customer.
+
+### NVIDIA
+
+- **Revenue.** $107.6B of datacenter revenue in the quarter to October 2026, up 110%. Vera Rubin is shipping in what NVIDIA calls the fastest ramp in its history.
+- **Roadmap.** Kyber racks at 600 kW in 2027, 800-volt DC power for 1 MW racks, Feynman in 2028.
+- **As financier.** The $100B letter of intent with OpenAI from September 2025 was never finalised. It was replaced by a $30B equity stake and, in August 2026, a guarantee capped at $105B on OpenAI's lease of a 4.25 GW site in Pike County, Ohio. NVIDIA also agreed to buy up to $6.3B of CoreWeave's unsold capacity through 2032, invested $2B in CoreWeave, committed up to $10B to Anthropic and pledged to Meta's equity raise.
+- **Leadership.** On 12 November 2026 Jensen Huang resigned as CEO, effective immediately. CFO Colette Kress is interim CEO. The filing gives no reason and says NVIDIA expects operations, customer commitments and the product roadmap to continue without interruption.
+- **Watch.** Whether the financing commitments that Huang personally fronted hold under new leadership.
+
+### OpenAI
+
+- **Capacity.** About 1.9 GW operating at the end of 2025 (its CFO). In April 2026 it said it had passed 10 GW of secured capacity. A leaked memo reportedly targets 30 GW by 2030.
+- **Commitments.** Oracle (about $300B, reported), Microsoft ($250B of additional Azure), AWS ($38B plus 2 GW of Trainium), NVIDIA, AMD (6 GW, 1 GW from late 2026), Broadcom (10 GW announced, 1.3 GW firm for 2027), Cerebras (750 MW) and SB Energy's Ohio campus (from 2028). Its first custom chip, built with Broadcom, shipped in 2026.
+- **Money.** Publicly reset to about $600B of compute spending through 2030 in February 2026; a July deck reported by the FT shows $856B for 2026–2030 and −$278B of free cash flow. Revenue run rate about $50B in September 2026. Raised $122B at $852B in March; ruled out a 2026 IPO.
+- **Pullbacks.** The Abilene expansion was cancelled, the Norway site passed to Microsoft, the UK site paused, and OpenAI now prefers leasing to building its own sites.
+- **Watch.** The gap between commitments and revenue is the largest single risk to the partners above.
+
+### Anthropic
+
+*Disclosure: this issue was drafted with Claude, which Anthropic makes.*
+
+- **Capacity.** The most spread-out supply: Google TPUs (over 1 GW in 2026 plus about 3.5 GW from 2027, through Broadcom), AWS (over a million Trainium2 chips, up to 5 GW more, and over $100B committed over ten years), Azure ($30B, up to 1 GW of NVIDIA), its own sites with Fluidstack ($50B), AMD racks and SpaceX's Colossus 1.
+- **Commitments.** Its S-1 has been read as $518B (Reuters), $542–567B (Fortune) or $265.6B of fixed minimums (DCD). The definitions differ; the filing gives no total in gigawatts.
+- **Money.** Revenue run rate above $65B by July 2026, up from about $9B at the end of 2025. IPO priced on 18 November 2026 at $83 a share, valuing it at about $1.5T.
+- **An odd deal.** It rents Colossus 1 from SpaceX for about $1.25B a month, terminable on 90 days' notice.
+- **Watch.** Whether TPU capacity from 2027 arrives; Broadcom's filing makes it contingent on Anthropic's "ongoing commercial performance".
+
+### SpaceX (xAI)
+
+- **Capacity.** SpaceX bought xAI in February 2026. Nameplate compute of 1.7 GW at the end of September 2026, up from 0.6 GW a year earlier; target 2.5–3 GW by year-end, and the company says it is "highly confident" of adding 10 GW in 2027.
+- **Spending.** $16.4B of AI capex in the September quarter; $35–40B of total capex guided for the December quarter.
+- **Power and water.** The clearest case of building ahead of the grid. Colossus 2 ran on about 1.3 GW of temporary turbines in May 2026; Mississippi permitted 41 permanent turbines in March. Work on a wastewater recycling plant for cooling was paused in April 2026, with a commitment to restart by early 2027.
+- **Watch.** Whether 10 GW in a year is physically possible, given the turbine backlogs in section 3.
+
+### CoreWeave and the neoclouds
+
+- **CoreWeave.** Over 1.7 GW active and 4.6 GW contracted at the end of September 2026; $132.5B of backlog. Debt of about $47B, quarterly interest of $846M and a $709M quarterly loss. Some of its bonds yielded above 16% this autumn. NVIDIA backstops part of its capacity.
+- **Nebius.** Over 4 GW contracted, but Microsoft's New Jersey capacity slipped to mid-2027 when the site's temporary generation was retired early. Capex of about $27B in 2026 and $40–45B in 2027.
+- **Bitcoin miners.** IREN ($9.7B with Microsoft), Cipher ($5.5B with AWS) and TeraWulf (Fluidstack, backstopped by Google) now sell powered sites to AI tenants.
+- **Watch.** Neoclouds carry the most debt for the least diversified revenue. They are where a slowdown would show first.
+
+## 7. The money
+
+The build-out used to be funded from operating cash. In 2026 that stopped being enough. In one year:
+
+- **Bonds.** Amazon $54B in one deal, Alphabet a 100-year bond, Meta $25B and then $15B plus €9B, Oracle $25B.
+- **Equity.** Alphabet about $80B, Meta up to $97.5B, Oracle a $20B share sale and a $5B mandatory convertible.
+- **Off the balance sheet.** Meta's Hyperion joint venture; Microsoft's $329B of uncommenced leases; OpenAI's shift to leasing.
+- **Circular financing.** NVIDIA, AMD and Broadcom invest in or guarantee their customers, who then buy their chips.
+
+Free cash flow went negative at Amazon, Alphabet, Meta and Oracle. The question is whether revenue catches up. Sequoia's David Cahn, who asked in 2024 how AI would earn $600B a year, now puts the figure at about $3T. Against that, the run rates of Anthropic, OpenAI and Microsoft's AI business add up to about $150B a year, with overlap. Revenue is growing faster than capex, but it starts an order of magnitude lower.
+
+## 8. The model
+
+![In the base case money binds every year, within 6% of power in 2026–27](/basis/datacenters/three-limits.svg)
+
+The model is deliberately simple, so you can see why it says what it says. Each year from 2026 to 2030 it adds the smallest of three amounts of AI IT capacity worldwide:
+
+- **Money:** capex × the share that builds new capacity ÷ the cost of a gigawatt. Capex starts from 2026 guidance and JPMorgan's estimate of about $1.4T of global AI capex in 2027.
+- **Power:** the IT load grids and onsite plants can connect, rising from 22 GW in 2026 to 37 GW in 2030. This is my synthesis of LBNL, BloombergNEF and the IEA, not a published series.
+- **Chips:** what accelerator and memory supply can fill, 25 GW in 2026 and 2027 (the IEA's memory limit) and rising as packaging doubles.
+
+![Spending plans imply 1,060–1,460 TWh in 2030, above the IEA's 950 TWh base case](/basis/datacenters/electricity-2030.svg)
+
+Electricity is capacity × average load × PUE (the facility's total power divided by its IT power) × 8,760 hours, for AI and conventional datacenters separately. Water is electricity × litres per kWh, onsite and at the power plant.
+
+| Case | Capex 2026–30 | AI capacity added | Binding limit | Electricity, 2030 | Water 2030, onsite / power plant |
+| --- | --- | --- | --- | --- | --- |
+| Bear: spending plateaus | $5.4T | 86 GW | Money, every year | 1,064 TWh | 341 / 1,915 GL |
+| Base: current guidance | $7.2T | 129 GW | Money, every year | 1,326 TWh | 432 / 2,388 GL |
+| Bull: spending compounds | $9.0T | 151 GW | Power, every year | 1,460 TWh | 479 / 2,627 GL |
+
+What I take from it:
+
+1. **Money and power are close.** In the base case spending binds, but in 2026 and 2027 the power ceiling is only 4–6% higher. Cut the power path by a fifth and power binds in four of five years. The honest answer to "what limits the build-out" is both, and which one you see depends on the year and the region.
+2. **Chips stop binding after 2027** if packaging doubles as planned. In 2027 the chip and power ceilings are equal.
+3. **The model is above the IEA, and the gap is informative.** Taking guidance at face value gives about 1,330 TWh in 2030. The IEA's base case is 950. To get there you need spending to slip, utilisation to stay lower (at 45% average load the model gives about 1,100 TWh), or both. Read the other way, the IEA's number only works if a good part of today's plans is built late or runs well below capacity.
+4. **Water follows electricity.** Onsite water roughly doubles by 2030 in every case, but the power-plant water is five to six times larger. Which grid powers the load matters more than the cooling design. At LBNL's 4.4 litres per kWh, which counts hydro reservoirs, the base case's power-plant water would be about 5,800 GL; at a gas plant's 0.8, about 1,060.
+
+The interactive page lets you change every input.
+
+## 9. What would change the answer
+
+- **A revenue disappointment.** The money limit is the one that can move fastest. If AI revenue stalls, capex can be cut within a year, while power and chip capacity stay.
+- **A faster grid.** FERC's large-load interconnection orders of June 2026, Texas's audit and PJM's capacity reforms decide whether power stays a local constraint or becomes a national one.
+- **Onsite generation.** If gas turbines and fuel cells keep sites off the grid, power binds on turbine supply instead, and that is booked out to 2028.
+- **Efficiency.** Chips that do more per watt lower the electricity per unit of compute, but so far efficiency has been spent on more compute, not less power.
+- **Local opposition.** Ballot measures, moratoria and water rules do not show up in national totals, but they decide where sites go.
+
+## Limits
+
+| Limit | What it means |
+| --- | --- |
+| Global and annual | The model has no regions and no lag between spending and connection; both make it run hot |
+| Guidance taken at face value | Company guidance is a plan, and plans are often cut |
+| Ceilings are my synthesis | The power and chip paths combine several sources; no single source publishes them |
+| Capex definitions differ | Totals across companies mix bases and fiscal years |
+| Reported deals | Some deal terms are reported, not confirmed, and are marked as such |
+| Water intensities vary | Litres per kWh range from 0.8 (gas) to 4.5 (with hydro) for power plants |
+| Fast-moving facts | Several figures date from the last six weeks; Oracle and Broadcom report in mid-December |
+
+## What I'd watch next
+
+1. **Oracle's and Broadcom's December results**, for any change in OpenAI's commitments.
+2. **The next PJM capacity auction**, the clearest market test of power scarcity.
+3. **Whether 2027 capex guidance arrives as large as signalled** in the January and February earnings calls.
+4. **The first outside TPU and Trainium sales** at scale, which would show whether custom chips cut NVIDIA's share or just add to the total.
+
+## Sources
+
+Electricity: IEA, *Key Questions on Energy and AI* (April 2026); LBNL, *United States Data Center Energy Usage Report: 2025 Update* (June 2026); EPRI, *Powering Intelligence 2026* (February 2026); BloombergNEF (July 2026); Grid Strategies (November 2025); PJM auction reports and market monitor (2025–2026); ERCOT and the Office of the Texas Governor (August 2026); GE Vernova and Siemens Energy results (2026); Wood Mackenzie transformer survey. Water: LBNL (December 2024); USGS; GCSAA; Google 2026 Environmental Report; Microsoft 2026 Environmental Data Fact Sheet; Meta and Amazon 2026 sustainability reports; Han, Li, Wierman and Ren, "Small Bottle, Big Pipe" (arXiv, March 2026); Data Center Watch (2026). Companies: SEC filings and XBRL data, earnings releases and calls through November 2026; NVIDIA's 8-K of 12 November 2026; Epoch AI's datacenter directory; Anthropic's and SpaceX's S-1 filings as reported by Reuters, Fortune, DCD and TechCrunch. Costs: Epoch AI (May 2026), Bernstein, Morgan Stanley, JPMorgan and NVIDIA. Chips: TrendForce (June 2026) and memory makers' calls (October 2026). Each figure's date and source are in the model's notes and on the interactive page.
+
+This page is research, not investment advice. The question and the judgments are mine. The research, model, analysis, figures and drafts were produced with Claude under my direction, and every figure was checked against its source as of 4 December 2026.

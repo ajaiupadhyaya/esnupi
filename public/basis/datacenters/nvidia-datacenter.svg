@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 336" role="img" aria-label="NVIDIA’s datacenter revenue grew almost fivefold in ten quarters">
+<rect width="760" height="336" fill="#fff"/>
+<text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">NVIDIA’s datacenter revenue grew almost fivefold in ten quarters</text>
+<text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">Data Center revenue a quarter, $B; fiscal years end in late January. Source: NVIDIA results releases</text>
+<line x1="40.0" y1="290.0" x2="760.0" y2="290.0" stroke="#000" stroke-width="1"/>
+<text x="32.0" y="294.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">0</text>
+<line x1="40.0" y1="253.3" x2="760.0" y2="253.3" stroke="#e2e2e2" stroke-width="1"/>
+<text x="32.0" y="257.3" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">20</text>
+<line x1="40.0" y1="216.7" x2="760.0" y2="216.7" stroke="#e2e2e2" stroke-width="1"/>
+<text x="32.0" y="220.7" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">40</text>
+<line x1="40.0" y1="180.0" x2="760.0" y2="180.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="32.0" y="184.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">60</text>
+<line x1="40.0" y1="143.3" x2="760.0" y2="143.3" stroke="#e2e2e2" stroke-width="1"/>
+<text x="32.0" y="147.3" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">80</text>
+<line x1="40.0" y1="106.7" x2="760.0" y2="106.7" stroke="#e2e2e2" stroke-width="1"/>
+<text x="32.0" y="110.7" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">100</text>
+<line x1="40.0" y1="70.0" x2="760.0" y2="70.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="32.0" y="74.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">120</text>
+<rect x="52.4" y="248.6" width="40.6" height="41.4" fill="#8a8a8a"/>
+<text x="72.7" y="242.6" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000" text-anchor="middle">$22.6</text>
+<text x="72.7" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">Q1 FY25</text>
+<rect x="117.9" y="241.8" width="40.6" height="48.2" fill="#8a8a8a"/>
+<text x="138.2" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">Q2</text>
+<rect x="183.3" y="233.5" width="40.6" height="56.5" fill="#8a8a8a"/>
+<text x="203.6" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">Q3</text>
+<rect x="248.8" y="224.7" width="40.6" height="65.3" fill="#8a8a8a"/>
+<text x="269.1" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">Q4</text>
+<rect x="314.3" y="218.3" width="40.6" height="71.7" fill="#8a8a8a"/>
+<text x="334.5" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">Q1 FY26</text>
+<rect x="379.7" y="214.7" width="40.6" height="75.3" fill="#8a8a8a"/>
+<text x="400.0" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">Q2</text>
+<rect x="445.2" y="196.1" width="40.6" height="93.9" fill="#8a8a8a"/>
+<text x="465.5" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">Q3</text>
+<rect x="510.6" y="175.8" width="40.6" height="114.2" fill="#8a8a8a"/>
+<text x="530.9" y="169.8" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000" text-anchor="middle">$62.3</text>
+<text x="530.9" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">Q4</text>
+<rect x="576.1" y="152.1" width="40.6" height="137.9" fill="#8a8a8a"/>
+<text x="596.4" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">Q1 FY27</text>
+<rect x="641.5" y="126.8" width="40.6" height="163.2" fill="#8a8a8a"/>
+<text x="661.8" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">Q2</text>
+<rect x="707.0" y="92.7" width="40.6" height="197.3" fill="#160bff"/>
+<text x="727.3" y="86.7" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000" text-anchor="middle">$107.6</text>
+<text x="727.3" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">Q3</text>
+<text x="52.4" y="326.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">Quarter ending Apr 2024</text>
+<text x="760.0" y="326.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">Quarter ending Oct 2026</text>
+</svg>

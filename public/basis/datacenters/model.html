@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Datacenter Build-out Model · BASIS · AJ Upadhyaya</title>
+<meta name="description" content="An interactive model of the AI datacenter build-out to 2030: money, power and chips as three limits, with electricity and water consequences.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+html, body { margin: 0; }
+/* Layout: a term sheet. A narrow spec rail (labels, units, sources) beside a wide working column; controls sit directly above the chart they move. */
+:root {
+  --bg: #ffffff; --panel: #ffffff; --ink: #000000; --ink-2: #3d3d3d; --muted: #6b6b6b;
+  --rule: #e2e2e2; --axis: #000000; --accent: #160bff; --accent-wash: #eceaff;
+  --s1: #160bff; --s2: #000000; --s3: #8a8a8a; --s4: #c4c4c4;
+  --good: #006300; --bad: #c8102e;
+  --f-display: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  --f-body: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  --f-mono: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 4.6vw, 48px); line-height: 1.05; }
+h2 { font-size: 24px; line-height: 1.2; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 66ch; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+a { color: var(--accent); }
+
+/* Masthead: a contract-spec strip, the way an exchange lists a product */
+.mast { padding-block: 40px 28px; border-bottom: 1px solid var(--ink); display: grid; gap: 18px; }
+.mast .lede { color: var(--ink-2); font-size: 17px; }
+.spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--rule); }
+.spec div { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 2px; min-width: 0; }
+.spec dt { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.spec dd { margin: 0; font-family: var(--f-mono); font-size: 13px; }
+
+section { padding-block: 44px 8px; display: grid; gap: 20px; }
+.sec-head { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: start; }
+.sec-head .eyebrow { padding-top: 6px; }
+.sec-head > div { display: grid; gap: 8px; min-width: 0; }
+.sec-head p { color: var(--ink-2); }
+.body-grid { display: grid; grid-template-columns: 200px 1fr; gap: 24px; }
+.body-grid > * { min-width: 0; }
+.rail { font-size: 12.5px; color: var(--muted); display: grid; gap: 12px; align-content: start; }
+.rail b { color: var(--ink-2); font-weight: 500; }
+
+/* Controls */
+.controls { display: grid; gap: 14px; }
+.seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; width: max-content; }
+.seg button { font: 500 13px var(--f-mono); padding: 7px 16px; background: transparent; color: var(--ink); border: 0; border-right: 1px solid var(--ink); cursor: pointer; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button:focus-visible, .knob input:focus-visible, .reset:focus-visible, .tbl-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.knobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 22px; }
+.knob { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
+.knob label { font-size: 12.5px; color: var(--ink-2); }
+.knob output { font: 500 12.5px var(--f-mono); font-variant-numeric: tabular-nums; }
+.knob input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 2px 0 0; }
+.ctl-row { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+.reset { font: 12px var(--f-mono); color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Readouts */
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.ro { padding: 14px 14px 14px 0; display: grid; gap: 4px; min-width: 0; }
+.ro + .ro { padding-left: 14px; border-left: 1px solid var(--rule); }
+.ro .v { font-family: var(--f-display); font-size: 28px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ro .k { font-size: 12px; color: var(--muted); }
+.ro .v.neg { color: var(--bad); }
+.ro .v.sm { font-size: 21px; }
+
+/* Charts */
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.legend i.line { height: 2px; width: 14px; border-radius: 0; }
+.tick { font: 11px var(--f-mono); fill: var(--muted); }
+.lbl { font: 500 11.5px var(--f-mono); fill: var(--ink); }
+.lbl2 { font: 11px var(--f-mono); fill: var(--ink-2); }
+.grid line { stroke: var(--rule); stroke-width: 1; }
+.baseline { stroke: var(--axis); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font: 12px var(--f-mono); padding: 8px 10px; border-radius: 3px; min-width: 150px; opacity: 0; transition: opacity .1s; z-index: 5; line-height: 1.5; }
+.tip b { font-weight: 500; }
+.tip .r { display: flex; justify-content: space-between; gap: 14px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.two > * { min-width: 0; }
+.note { font-size: 13px; color: var(--ink-2); }
+.callout { border-left: 2px solid var(--accent); padding: 4px 0 4px 14px; font-size: 14px; color: var(--ink); max-width: 70ch; }
+
+/* Table */
+.tbl-toggle { font: 12px var(--f-mono); background: none; border: 1px solid var(--rule); color: var(--ink-2); padding: 5px 10px; border-radius: 3px; cursor: pointer; width: max-content; }
+.tbl-wrap { overflow-x: auto; border-top: 1px solid var(--ink); }
+table { border-collapse: collapse; width: 100%; font: 12.5px var(--f-mono); font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; font-family: var(--f-body); }
+thead th { font-weight: 500; color: var(--muted); }
+tr.sum td { font-weight: 500; border-top: 1px solid var(--axis); }
+td.neg { color: var(--bad); }
+
+/* Heatmap */
+.hm { display: grid; grid-template-columns: 64px repeat(6, minmax(0, 1fr)); gap: 2px; font: 11.5px var(--f-mono); font-variant-numeric: tabular-nums; }
+.hm div { padding: 9px 4px; text-align: center; border-radius: 2px; }
+.hm .h { color: var(--muted); background: none; }
+.hm .c { color: var(--ink); }
+.foot { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--ink); display: grid; gap: 10px; font-size: 12.5px; color: var(--ink-2); }
+.foot ol { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+.lc-band { background: var(--accent); color: #fff; margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.lc-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding-block: 14px; font-size: 13px; }
+.lc-nav a { color: #fff; text-decoration: none; }
+.lc-nav a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .sec-head, .body-grid, .two { grid-template-columns: 1fr; gap: 14px; }
+  .ro + .ro { border-left: 0; padding-left: 0; }
+  .ro { border-bottom: 1px solid var(--rule); }
+  .hm { font-size: 10.5px; grid-template-columns: 48px repeat(6, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.binds { display: flex; gap: 2px; font: 11.5px var(--f-mono); }
+.binds div { flex: 1; padding: 8px 4px; text-align: center; border-radius: 2px; background: var(--accent-wash); }
+.binds div.money { background: var(--ink); color: var(--bg); }
+.binds div.power { background: var(--accent); color: #fff; }
+.binds div.chips { background: var(--s4); color: var(--ink); }
+.binds span { display: block; font-size: 10.5px; opacity: 0.8; }
+</style>
+</head>
+<body>
+
+<div class="lc-band"><div class="wrap">
+  <nav class="lc-nav" aria-label="Site">
+    <a href="/basis/012-datacenters">← BASIS No. 012: the full write-up</a>
+    <a href="/">ajaiupadhyaya.com</a>
+  </nav>
+</div></div>
+<div class="wrap">
+  <header class="mast">
+    <div class="eyebrow">Build-out model · prepared by AJ Upadhyaya · December 2026</div>
+    <h1>What limits the datacenter build-out?</h1>
+    <p class="lede">Each year the world adds the smallest of three amounts of AI capacity: what the spending pays for, what the grid can connect, and what the chip supply can fill. Move any of them and see which one binds, and what the result means for electricity and water through 2030. Every default comes from a public source or a labelled assumption.</p>
+    <dl class="spec" id="spec"></dl>
+  </header>
+
+  <section id="model" aria-labelledby="h-model">
+    <div class="sec-head">
+      <div class="eyebrow">01 · The three limits</div>
+      <div>
+        <h2 id="h-model">AI capacity added each year, 2026–2030</h2>
+        <p>Bars are the gigawatts of IT load actually added. Lines are the three ceilings. Where the bar touches a line, that limit is the one that binds.</p>
+      </div>
+    </div>
+    <div class="body-grid">
+      <div class="rail" id="rail-model"></div>
+      <div class="controls">
+        <div class="ctl-row">
+          <div class="seg" role="group" aria-label="Scenario" id="seg"></div>
+          <button type="button" class="reset" id="reset">Reset levers to scenario</button>
+        </div>
+        <div class="knobs" id="knobs"></div>
+      </div>
+    </div>
+
+    <div class="readouts" aria-live="polite">
+      <div class="ro"><span class="k">AI IT capacity, end 2030</span><span class="v" id="r-gw"></span></div>
+      <div class="ro"><span class="k">All datacenters, electricity 2030</span><span class="v" id="r-twh"></span></div>
+      <div class="ro"><span class="k">Share of world electricity 2030</span><span class="v" id="r-share"></span></div>
+      <div class="ro"><span class="k">Capex 2026–2030</span><span class="v" id="r-capex"></span></div>
+      <div class="ro"><span class="k">Onsite water 2030</span><span class="v sm" id="r-water"></span></div>
+      <div class="ro"><span class="k">Power-plant water 2030</span><span class="v sm" id="r-plant"></span></div>
+    </div>
+
+    <div>
+      <div class="chart-title"><h3>Which limit binds, by year</h3>
+        <div class="legend"><span><i style="background:var(--ink)"></i>Money</span><span><i style="background:var(--accent)"></i>Power</span><span><i style="background:var(--s4)"></i>Chips</span></div>
+      </div>
+      <div class="binds" id="binds"></div>
+    </div>
+
+    <div class="two">
+      <div class="chart" id="c-added">
+        <div class="chart-title"><h3>GW of AI IT load added per year</h3>
+          <div class="legend"><span><i style="background:var(--s3)"></i>Added</span><span><i class="line" style="background:var(--ink)"></i>Money</span><span><i class="line" style="background:var(--accent)"></i>Power</span><span><i class="line" style="background:var(--s3)"></i>Chips (dashed)</span></div>
+        </div>
+      </div>
+      <div class="chart" id="c-twh">
+        <div class="chart-title"><h3>Datacenter electricity, TWh, against the IEA</h3>
+          <div class="legend"><span><i class="line" style="background:var(--accent)"></i>This model</span><span><i class="line" style="background:var(--s3)"></i>Other scenarios</span><span><i style="background:var(--ink);border-radius:50%"></i>IEA: 2025 estimate, 2030 base case</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="callout" id="insight"></p>
+    <button type="button" class="tbl-toggle" id="tbl-toggle" aria-expanded="false" aria-controls="tbl">Show the year-by-year table</button>
+    <div class="tbl-wrap" id="tbl" hidden></div>
+  </section>
+
+  <section id="water" aria-labelledby="h-water">
+    <div class="sec-head">
+      <div class="eyebrow">02 · Water</div>
+      <div>
+        <h2 id="h-water">Onsite water is the small number; the power plant's is the big one</h2>
+        <p>Onsite water depends on the cooling design (WUE, litres per kWh of IT load). The water evaporated at the power plants that feed the site depends on the grid. Both are levers above. The chart shows both, year by year, for the scenario and levers you have set. For scale: all US crop irrigation consumes about 104,600 GL a year and US golf courses apply about 2,000 GL (USGS, GCSAA).</p>
+      </div>
+    </div>
+    <div class="chart" id="c-water">
+      <div class="chart-title"><h3>Water consumed by all datacenters worldwide, GL a year</h3>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Onsite (cooling)</span><span><i style="background:var(--s3)"></i>At the power plants</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="eyebrow">Sources and limits</div>
+    <ol id="sources"></ol>
+  </footer>
+</div>
+
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

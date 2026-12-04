@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 316" role="img" aria-label="Spending plans imply 1,060–1,460 TWh in 2030, above the IEA’s 950 TWh base case">
+<rect width="760" height="316" fill="#fff"/>
+<text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">Spending plans imply 1,060–1,460 TWh in 2030, above the IEA’s 950 TWh base case</text>
+<text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">All datacenters worldwide, TWh a year; base case 1,326. Source: my model; IEA (Apr 2026)</text>
+<line x1="46.0" y1="290.0" x2="610.0" y2="290.0" stroke="#000" stroke-width="1"/>
+<text x="38.0" y="294.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">0</text>
+<line x1="46.0" y1="235.0" x2="610.0" y2="235.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="38.0" y="239.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">400</text>
+<line x1="46.0" y1="180.0" x2="610.0" y2="180.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="38.0" y="184.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">800</text>
+<line x1="46.0" y1="125.0" x2="610.0" y2="125.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="38.0" y="129.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">1,200</text>
+<line x1="46.0" y1="70.0" x2="610.0" y2="70.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="38.0" y="74.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">1,600</text>
+<text x="46.0" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">2025</text>
+<text x="158.8" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">2026</text>
+<text x="271.6" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">2027</text>
+<text x="384.4" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">2028</text>
+<text x="497.2" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">2029</text>
+<text x="610.0" y="308.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">2030</text>
+<polyline points="46.0,224.6 158.8,204.5 271.6,180.2 384.4,152.5 497.2,122.2 610.0,89.3" fill="none" stroke="#8a8a8a" stroke-width="2" stroke-linejoin="round"/>
+<text x="622.0" y="93.3" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#8a8a8a">Bull 1,460</text>
+<polyline points="46.0,224.6 158.8,205.6 271.6,182.2 384.4,157.7 497.2,132.8 610.0,107.6" fill="none" stroke="#160bff" stroke-width="2" stroke-linejoin="round"/>
+<text x="622.0" y="111.6" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#160bff">Base 1,326</text>
+<polyline points="46.0,224.6 158.8,208.3 271.6,190.8 384.4,174.3 497.2,158.6 610.0,143.7" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<text x="622.0" y="147.7" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000">Bear 1,064</text>
+<circle cx="46.0" cy="223.3" r="5" fill="#000"/>
+<text x="56.0" y="245.3" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000">IEA 2025: 485</text>
+<rect x="604.0" y="153.4" width="12.0" height="12.0" fill="#fff"/>
+<rect x="605.0" y="154.4" width="10" height="10" fill="none" stroke="#000" stroke-width="2"/>
+<text x="622.0" y="163.4" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000">IEA base 950</text>
+</svg>

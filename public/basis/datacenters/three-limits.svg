@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="In the base case the money binds every year, within 6% of power in 2026–27">
+<rect width="760" height="380" fill="#fff"/>
+<text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">In the base case the money binds every year, within 6% of power in 2026–27</text>
+<text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">Global AI IT capacity added a year, GW, base case, and the three ceilings. Source: my model</text>
+<rect x="40.0" y="61.0" width="10.0" height="10.0" fill="#c4c4c4"/>
+<text x="55.0" y="70.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">Added</text>
+<line x1="105.0" y1="66.0" x2="121.0" y2="66.0" stroke="#000" stroke-width="2"/>
+<text x="127.0" y="70.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">Money</text>
+<line x1="177.0" y1="66.0" x2="193.0" y2="66.0" stroke="#160bff" stroke-width="2"/>
+<text x="199.0" y="70.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">Power</text>
+<line x1="249.0" y1="66.0" x2="265.0" y2="66.0" stroke="#7a7a7a" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="271.0" y="70.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">Chips</text>
+<line x1="40.0" y1="300.0" x2="610.0" y2="300.0" stroke="#000" stroke-width="1"/>
+<text x="32.0" y="304.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">0</text>
+<line x1="40.0" y1="258.4" x2="610.0" y2="258.4" stroke="#e2e2e2" stroke-width="1"/>
+<text x="32.0" y="262.4" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">10</text>
+<line x1="40.0" y1="216.8" x2="610.0" y2="216.8" stroke="#e2e2e2" stroke-width="1"/>
+<text x="32.0" y="220.8" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">20</text>
+<line x1="40.0" y1="175.2" x2="610.0" y2="175.2" stroke="#e2e2e2" stroke-width="1"/>
+<text x="32.0" y="179.2" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">30</text>
+<line x1="40.0" y1="133.6" x2="610.0" y2="133.6" stroke="#e2e2e2" stroke-width="1"/>
+<text x="32.0" y="137.6" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">40</text>
+<line x1="40.0" y1="92.0" x2="610.0" y2="92.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="32.0" y="96.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">50</text>
+<rect x="73.1" y="213.6" width="47.9" height="86.4" fill="#c4c4c4"/>
+<text x="97.0" y="318.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">2026</text>
+<text x="97.0" y="334.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10" fill="#6b6b6b" text-anchor="middle">binds: money</text>
+<rect x="187.1" y="192.4" width="47.9" height="107.6" fill="#c4c4c4"/>
+<text x="211.0" y="318.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">2027</text>
+<text x="211.0" y="334.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10" fill="#6b6b6b" text-anchor="middle">binds: money</text>
+<rect x="301.1" y="187.1" width="47.9" height="112.9" fill="#c4c4c4"/>
+<text x="325.0" y="318.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">2028</text>
+<text x="325.0" y="334.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10" fill="#6b6b6b" text-anchor="middle">binds: money</text>
+<rect x="415.1" y="185.8" width="47.9" height="114.2" fill="#c4c4c4"/>
+<text x="439.0" y="318.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">2029</text>
+<text x="439.0" y="334.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10" fill="#6b6b6b" text-anchor="middle">binds: money</text>
+<rect x="529.1" y="184.5" width="47.9" height="115.5" fill="#c4c4c4"/>
+<text x="553.0" y="318.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">2030</text>
+<text x="553.0" y="334.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10" fill="#6b6b6b" text-anchor="middle">binds: money</text>
+<polyline points="97.0,213.6 211.0,192.4 325.0,187.1 439.0,185.8 553.0,184.5" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="97.0" cy="213.6" r="3" fill="#000"/>
+<circle cx="211.0" cy="192.4" r="3" fill="#000"/>
+<circle cx="325.0" cy="187.1" r="3" fill="#000"/>
+<circle cx="439.0" cy="185.8" r="3" fill="#000"/>
+<circle cx="553.0" cy="184.5" r="3" fill="#000"/>
+<text x="583.0" y="188.5" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000">Money 27.8</text>
+<polyline points="97.0,208.5 211.0,187.7 325.0,171.0 439.0,158.6 553.0,146.1" fill="none" stroke="#160bff" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="97.0" cy="208.5" r="3" fill="#160bff"/>
+<circle cx="211.0" cy="187.7" r="3" fill="#160bff"/>
+<circle cx="325.0" cy="171.0" r="3" fill="#160bff"/>
+<circle cx="439.0" cy="158.6" r="3" fill="#160bff"/>
+<circle cx="553.0" cy="146.1" r="3" fill="#160bff"/>
+<text x="583.0" y="150.1" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#160bff">Power 37.0</text>
+<polyline points="97.0,196.0 211.0,187.7 325.0,150.2 439.0,121.1 553.0,100.3" fill="none" stroke="#7a7a7a" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="97.0" cy="196.0" r="3" fill="#7a7a7a"/>
+<circle cx="211.0" cy="187.7" r="3" fill="#7a7a7a"/>
+<circle cx="325.0" cy="150.2" r="3" fill="#7a7a7a"/>
+<circle cx="439.0" cy="121.1" r="3" fill="#7a7a7a"/>
+<circle cx="553.0" cy="100.3" r="3" fill="#7a7a7a"/>
+<text x="583.0" y="104.3" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">Chips 48.0</text>
+<text x="0.0" y="352.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">Cumulative 2026–30: 129 GW added for $7.15T of capex. In the bull case power binds every year; in the bear case</text>
+<text x="0.0" y="367.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">money binds with wide slack.</text>
+</svg>
