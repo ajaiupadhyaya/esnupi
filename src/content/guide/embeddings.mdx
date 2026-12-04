@@ -1,0 +1,167 @@
+export const meta = {
+  title: "Embeddings",
+  part: 1,
+  order: 2,
+  dek: "How words and documents become lists of numbers that capture meaning.",
+  updated: "2026-12-04",
+  related: ["tokenization", "rag", "attention"],
+};
+
+Once text is cut into tokens, each token is turned into a long list of numbers called an embedding. Embeddings are the model's working representation of meaning: words used in similar ways get similar numbers. The same idea, applied to whole sentences and documents, powers semantic search and the retrieval step in RAG. An embedding is where language first becomes geometry.
+
+<Level only={1}>
+
+Imagine placing every word on a giant map, so that words with related meanings end up near each other: "apple" near "pear", "Paris" near "Rome". An embedding is a word's address on that map. Because the map is built from how words are used, even directions on it can mean something: the step from "man" to "woman" is roughly the same as the step from "king" to "queen".
+
+</Level>
+
+<Level only={2}>
+
+A computer can't do arithmetic on words, so each token gets an **embedding**: a list of a few hundred to a few thousand numbers. You can think of it as coordinates in a space with that many directions. During training, these numbers are adjusted so that tokens appearing in similar contexts end up close together. A separate kind of model, an **embedding model**, does the same for whole sentences or documents. Two texts about the same thing get nearby embeddings even when they share no words, which is what makes searching by meaning possible.
+
+</Level>
+
+<Level from={3}>
+
+Inside a language model, the embedding layer is a lookup table with one row per vocabulary entry: Qwen3-8B's is 151,936 × 4,096. Each token ID selects a row, and that vector is the input to the first transformer layer. Embedding models used for search are different: full encoder or decoder networks that map a whole text to one vector, trained so that related texts land close together under cosine similarity.
+
+</Level>
+
+![A two-dimensional sketch of word embeddings. "Man", "woman", "king" and "queen" sit so that the arrow from man to woman is parallel to the arrow from king to queen. Fruit words cluster in one corner and capital cities in another.](/basis/guide/embeddings/fig-1-word-space.svg)
+
+## Where the meaning comes from
+
+<Level only={1}>
+
+Nobody tells the computer what words mean. It learns from patterns: a word is known by the company it keeps. If two words keep appearing in the same kinds of sentences, the computer places them close together. Later systems went further, giving the same word different addresses depending on context, so "bank" by a river and "bank" with money end up in different places.
+
+</Level>
+
+<Level only={2}>
+
+The key insight, from word2vec in 2013, is that you can learn a word's embedding by training a small model to predict its neighbours. Words used in similar contexts end up with similar embeddings, and the resulting space has surprising structure: subtracting and adding embeddings can complete analogies. Those early embeddings gave each word one fixed vector. Modern models produce **contextual** embeddings, where a word's vector depends on the sentence around it, so different senses of the same word separate.
+
+</Level>
+
+<Level from={3}>
+
+Word2vec (Mikolov et al., 2013) learned word vectors from a 1.6-billion-word dataset in under a day. Its introduction cites the observation that "vector("King") - vector("Man") + vector("Woman") results in a vector that is closest to the vector representation of the word Queen". A companion paper showed phrases like vec("Madrid") - vec("Spain") + vec("France") "is closer to vec("Paris")", and noted that word vectors' "indifference to word order" limits them.
+
+BERT (2018) made representations contextual, pre-training "deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers". In a decoder LLM the same thing happens implicitly: the input embedding is static, but each layer's output for a token is a contextual vector, mixed with its neighbours through attention.
+
+Inside LLMs, many small models tie the input embedding table to the output projection, following Press and Wolf (2016), who found tying can cut translation models "to less than half of their original size". Qwen3-0.6B ties them; Qwen3-8B doesn't.
+
+</Level>
+
+<Level only={4}>
+
+With vocabulary $$V$$ and width $$d$$, the input embedding is a matrix $$E \in \mathbb{R}^{|V| \times d}$$, and token $$i$$ maps to row $$E_i$$, a one-hot vector times $$E$$. The output layer computes logits $$z = W h$$ with $$W \in \mathbb{R}^{|V| \times d}$$. Tying sets $$W = E$$, so the score for token $$i$$ is $$E_i \cdot h$$: the same vector that represents a token on the way in scores it on the way out.
+
+Similarity between embeddings is almost always cosine:
+
+$$
+\cos(\mathbf a, \mathbf b) = \frac{\mathbf a \cdot \mathbf b}{\lVert \mathbf a \rVert\, \lVert \mathbf b \rVert}.
+$$
+
+OpenAI's embeddings "are normalized to length 1", so cosine reduces to a dot product. Text-embedding models are trained contrastively: for a query $$q$$ with a relevant passage $$p^+$$ and negatives $$p_j^-$$, an InfoNCE-style loss
+
+$$
+\mathcal{L} = -\log \frac{\exp(\cos(q, p^+)/\tau)}{\exp(\cos(q, p^+)/\tau) + \sum_j \exp(\cos(q, p_j^-)/\tau)}
+$$
+
+pulls the pair together and pushes negatives away, with temperature $$\tau$$. Hard negatives (passages that look relevant but aren't) and synthetic training pairs generated by LLMs are central to current recipes. Microsoft's Harrier (Apr 2026) used "over 2 billion" weakly supervised examples for contrastive pre-training, with synthetic data generated by GPT-5.
+
+</Level>
+
+## Embeddings for search
+
+<Level only={1}>
+
+The same trick works for whole paragraphs. Turn every document into an address on the meaning map, turn your question into one too, and the documents closest to your question are probably the ones you want, even if they use different words. That's how AI systems find the right pages before answering.
+
+</Level>
+
+<Level only={2}>
+
+To search by meaning, an embedding model turns every document into a vector once, ahead of time. At query time it embeds the question and finds the nearest document vectors, typically by measuring the angle between them (**cosine similarity**). This is the semantic half of the retrieval step in RAG. Two practical tricks matter: training embeddings so they can be **shortened** to save storage, and **late interaction**, which keeps one vector per word instead of one per document for more precise matching.
+
+</Level>
+
+<Level from={3}>
+
+Running a full model over every pair of texts is too slow. Sentence-BERT (2019) showed that finding the most similar pair among 10,000 sentences took "about 50 million inference computations (~65 hours) with BERT", and cut it to "about 5 seconds" by embedding each sentence once and comparing vectors.
+
+- **Benchmarks.** MTEB (2022) spans 8 task types, 58 datasets and 112 languages, and found that "no particular text embedding method dominates across all tasks". MMTEB (2025) expanded it to "over 500 quality-controlled evaluation tasks" in "250+ languages". To counter overfitting to public test sets, the RTEB leaderboard (Oct 2025) mixes open and private datasets: "a model with a significant performance drop between the open and the private datasets would suggest overfitting".
+- **Variable length.** Matryoshka Representation Learning (2022) trains nested prefixes of the vector to work alone, reporting "up to 14x smaller embedding size" at equal accuracy, on images. OpenAI's text-embedding-3 (Jan 2024) exposed this through a `dimensions` parameter. A text-embedding-3-large vector "can be shortened to a size of 256 while still outperforming" the older 1,536-dimension ada-002.
+- **Late interaction.** ColBERT-style models keep one vector per token and score with MaxSim: "for each query token, take its highest similarity against any document token, then sum those maxima". They are more precise but far more storage-hungry.
+
+</Level>
+
+<Level from={3}>
+
+![One embedding used at several lengths: bars of 3,072, 1,536, 768 and 256 dimensions, each a prefix of the full vector, with the unused remainder dashed.](/basis/guide/embeddings/fig-2-matryoshka.svg)
+
+</Level>
+
+<Level only={4}>
+
+The storage trade-off for late interaction is concrete. In Hugging Face's August 2026 comparison on 4,874 Natural Questions passages, a multi-vector index held 608,414 token vectors, 311.5 MB in float32, against 7.5 MB for a single-vector MiniLM index. Pooling tokens two-to-one halved it to 156.4 MB while keeping "100.6% of the unpooled retrieval performance on average". On 13 NanoBEIR datasets, a 149M-parameter multi-vector model averaged 0.6868 NDCG against 0.6764 for its single-vector twin, and won on 9 of 13.
+
+Matryoshka training adds the loss at several prefix lengths $$m \in \mathcal{M}$$, $$\mathcal{L} = \sum_{m} c_m\, \mathcal{L}(z_{1:m})$$, which concentrates information in the leading coordinates. Combined with int8 or binary quantisation of each coordinate, it lets one model serve very different storage budgets.
+
+Embeddings are not anonymised text. Vec2Text (2023) recovered 92% of 32-token inputs exactly from their embeddings. In 2026, inversion attacks became cheaper and more general:
+
+- **Zero2Text** (Feb 2026), a training-free, cross-domain attack, reported 1.8× ROUGE-L and 6.4× BLEU-2 over baselines against OpenAI's embedding model on MS MARCO.
+- **Diffusion-based inversion** (Feb 2026) recovers tokens in parallel in "only 8 forward passes with no access to the target encoder at inference time".
+
+Treat stored embeddings as sensitive as the text they came from.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **March 2026.** Google released an embedding model that puts text, images, video, audio and PDFs on the same meaning map, so you can search across all of them at once.
+- **October 2026.** Google released a small version that runs on a phone.
+
+</Level>
+
+<Level only={2}>
+
+- **January 2026.** Voyage AI released a family of four embedding models that share one space, so a cheap model can embed documents and a stronger one the questions.
+- **March–April 2026.** Google's Gemini Embedding 2, its first natively multimodal embedding model, put text, images, video, audio and PDFs in one space, and Microsoft open-sourced Harrier, which topped a major multilingual benchmark.
+- **February 2026.** Researchers showed new ways to reconstruct text from its embeddings, a reminder that embeddings can leak what they encode.
+
+</Level>
+
+<Level from={3}>
+
+- **15 January 2026: Voyage 4.** Four models with "compatible embeddings" in one shared space. Voyage-4-large is mixture-of-experts, with serving costs "40% lower than comparable dense models". All offer 2,048 to 256 dimensions; voyage-4-nano is open-weight.
+- **February 2026: inversion attacks.** Zero2Text (training-free, cross-domain) and diffusion-based parallel inversion.
+- **10 March 2026: Gemini Embedding 2**, Google's "first natively multimodal" embedding model, covering text, images, video, audio and PDFs, with a 3,072-dimension Matryoshka default. It became generally available on 22 April. Its May tech report gives 69.9 on MTEB multilingual and 84.0 on MTEB Code.
+- **7 April 2026: Microsoft Harrier-OSS-v1** (27B, 0.6B and 270M, MIT licence). The 27B model averaged 74.3 on multilingual MTEB v2, rank 1 "as of April 6, 2026". The smaller models were distilled from it.
+- **18 August 2026: late interaction in Sentence Transformers v6.0** as a standard model type, with storage and quality measurements.
+- **30 September 2026: Cohere Embed 5.** Text, images and fused inputs, 128K context, Pro and Fast models sharing one space. Cohere's own ViDoRe V3 figures put Pro at 85.8, against 83.7 for Voyage 4 Large and 83.2 for Gemini Embedding 2.
+- **6 October 2026: EmbeddingGemma 2.** 740M parameters (270M text-only), built on Gemma 4, multimodal. MTEB Code rose "from 68.76 to 78.68". The text-only quantised weights take about 191MB of RAM on a phone.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Mikolov et al., [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781), 2013, and [Distributed Representations of Words and Phrases and their Compositionality](https://arxiv.org/abs/1310.4546), 2013 (primary)
+- Press and Wolf, [Using the Output Embedding to Improve Language Models](https://arxiv.org/abs/1608.05859), 2016 (primary)
+- Devlin et al., [BERT](https://arxiv.org/abs/1810.04805), 2018 (primary)
+- Reimers and Gurevych, [Sentence-BERT](https://arxiv.org/abs/1908.10084), 2019 (primary)
+- Kusupati et al., [Matryoshka Representation Learning](https://arxiv.org/abs/2205.13147), 2022 (primary)
+- Muennighoff et al., [MTEB](https://arxiv.org/abs/2210.07316), 2022; [MMTEB](https://arxiv.org/abs/2502.13595), 2025; Hugging Face, [RTEB](https://huggingface.co/blog/rteb), October 2025 (primary)
+- OpenAI, [New embedding models and API updates](https://openai.com/index/new-embedding-models-and-api-updates/), January 2024, and [embeddings guide](https://developers.openai.com/api/docs/guides/embeddings) (primary)
+- Qwen, [Qwen3-8B config](https://huggingface.co/Qwen/Qwen3-8B/blob/main/config.json) and [Qwen3-0.6B config](https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/config.json) (primary)
+- Morris et al., [Text Embeddings Reveal (Almost) As Much As Text](https://arxiv.org/abs/2310.06816), 2023; [Zero2Text](https://arxiv.org/abs/2602.01757), February 2026; Xiao, [Embedding Inversion via Conditional Masked Diffusion Language Models](https://arxiv.org/abs/2602.11047), February 2026 (primary)
+- Voyage AI, [Voyage 4](https://blog.voyageai.com/2026/01/15/voyage-4/), January 2026 (primary)
+- Google, [Gemini Embedding 2](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-embedding-2/), March 2026, and [tech report](https://arxiv.org/abs/2605.27295), May 2026; [EmbeddingGemma 2](https://blog.google/innovation-and-ai/technology/developers-tools/embeddinggemma-2), October 2026 (primary)
+- Microsoft, [Harrier-OSS-v1](https://blogs.bing.com/search/April-2026/Microsoft-Open-Sources-Industry-Leading-Embedding-Model), April 2026 (primary)
+- Hugging Face, [multi-vector encoders in Sentence Transformers](https://huggingface.co/blog/multi-vector-encoder), August 2026 (primary)
+- Cohere, [Embed 5](https://cohere.com/blog/embed-5), September 2026 (primary)
