@@ -4,7 +4,7 @@ export const meta = {
   order: 7,
   dek: "Why models stop learning when training ends, and the attempts to let them learn on the job.",
   updated: "2026-12-04",
-  related: ["fine-tuning", "memory-layers", "rag", "long-context-and-compressed-attention"],
+  related: ["fine-tuning", "memory-layers", "rag", "long-context"],
 };
 
 A language model learns during training, and then it stops. Everything it knows afterwards either was in its training data or is in front of it in the current conversation. **Continual learning** is the goal of letting a model keep learning from experience after it is deployed, the way a new employee gets better at a job, without forgetting what it already knew. Many researchers see its absence as the biggest gap between today's models and a capable colleague. This entry explains why it is hard, what the shipped "memory" features actually do, and what research in 2026 has tried.
