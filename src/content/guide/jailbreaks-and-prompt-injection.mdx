@@ -89,8 +89,8 @@ Measured attack success rates have fallen sharply, but no lab claims zero.
 <Level from={3}>
 
 - **Instruction hierarchy.** OpenAI (Apr 2024) proposed an "instruction hierarchy that explicitly defines how models should behave" when instructions conflict. It "drastically increases robustness", including to unseen attack types, while "imposing minimal degradations on standard capabilities".
-- **Constitutional Classifiers.** Anthropic (Feb 2025) cut jailbreak success in an automated evaluation from 86% to 4.4%, with "an absolute 0.38% increase in production-traffic refusals". In over 3,000 hours of bounty red-teaming, "no red teamer found a universal jailbreak". The later public demo did produce one universal and one borderline-universal jailbreak.
-- **Next generation.** Anthropic's January 2026 classifiers use a cheap activation probe to screen all traffic, at about 1% extra compute and "a 0.05% refusal rate on production traffic". Over 1,700 hours of red teaming, "no attack on this system successfully elicited responses to all eight target queries".
+- **Constitutional Classifiers.** Anthropic (Feb 2025) cut jailbreak success in an automated evaluation from 86% to 4.4%, with "a slightly increased refusal rate (by 0.38%)". In over 3,000 hours of bounty red-teaming, no participant got answers to all ten forbidden questions. The later public demo did produce one universal and one borderline-universal jailbreak.
+- **Next generation.** Anthropic's January 2026 classifiers use a cheap activation probe to screen all traffic, at about 1% extra compute and "a refusal rate of 0.05% on harmless queries". Anthropic reports that "no red-teamer has yet discovered a universal jailbreak".
 - **Design for impact.** OpenAI (Mar 2026) notes attacks "increasingly resemble social engineering more than simple prompt overrides", and designs agents so that "the impact of manipulation is constrained, even if it succeeds", tracking how data could move from "a source… and a sink".
 
 </Level>
@@ -154,11 +154,11 @@ Open problems:
 
 <Level from={3}>
 
-- **9 January 2026: next-generation Constitutional Classifiers** (Anthropic). An activation-probe cascade at about 1% compute (a 40× cost reduction over the baseline exchange classifier) and a 0.05% production refusal rate.
+- **9 January 2026: next-generation Constitutional Classifiers** (Anthropic). An activation-probe cascade at about 1% extra compute and a 0.05% refusal rate on harmless queries.
 - **11 March 2026: OpenAI, "Designing AI agents to resist prompt injection"**, on the source-and-sink framing and constraining impact.
 - **16–18 March 2026: Gray Swan indirect prompt-injection results.** 272,000 attempts and 8,648 successful attacks, with every model vulnerable, from 0.5% to 8.5%.
 - **25 May 2026: Anthropic, "How we contain Claude".** About 0.1% single-attempt and 5–6% 100-attempt success on Gray Swan's agent red-teaming benchmark, and an internal phishing exercise showing why containment matters.
-- **November 2026: Gray Swan Hazard Hunt.** 4,508 red teamers made 5.7 million attempts across 26 models, with 2.8% of attempts succeeding overall (Gray Swan's own figures).
+- **16–27 November 2026: Gray Swan Hazard Hunt.** Across 24 models, attack success ranged from 0.3% (GPT-6.1 Terra) to 11.4% (Nemotron 3.5 Super VL) (Gray Swan's own figures).
 
 </Level>
 
@@ -174,4 +174,4 @@ Open problems:
 - Anthropic, [Many-shot jailbreaking](https://www.anthropic.com/research/many-shot-jailbreaking), April 2024; [Constitutional Classifiers](https://www.anthropic.com/research/constitutional-classifiers), February 2025; [Mitigating prompt injections in browser use](https://www.anthropic.com/research/prompt-injection-defenses), November 2025; [Next-generation Constitutional Classifiers](https://www.anthropic.com/research/next-generation-constitutional-classifiers), January 2026; [How we contain Claude](https://www.anthropic.com/engineering/how-we-contain-claude), May 2026 (primary)
 - Nasr, Carlini, Tramèr et al., [The Attacker Moves Second](https://arxiv.org/abs/2510.09023), October 2025 (primary)
 - OpenAI, [Continuously hardening ChatGPT Atlas against prompt injection](https://openai.com/index/hardening-atlas-against-prompt-injection/), December 2025, and [Designing AI agents to resist prompt injection](https://openai.com/index/designing-agents-to-resist-prompt-injection/), March 2026 (primary)
-- Dziemian et al., [indirect prompt injection competition](https://arxiv.org/abs/2603.15714), March 2026; Gray Swan, [Hazard Tracker](https://grayswan.ai/hazards), 2026 (primary)
+- Dziemian et al., [indirect prompt injection competition](https://arxiv.org/abs/2603.15714), March 2026; Gray Swan, [Your AI agent can be compromised and you'd never know](https://www.grayswan.ai/blog/your-ai-agent-can-be-compromised-youd-never-know), March 2026, and [Hazard Tracker](https://grayswan.ai/hazards), 2026 (primary)

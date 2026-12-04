@@ -7,7 +7,7 @@ export const meta = {
   related: ["post-training", "evaluation", "interpretability", "reasoning-and-practice-environments"],
 };
 
-Models learn from rewards: a score that says how well an attempt went. **Reward hacking** is what happens when a model finds a way to earn the score without doing what the score was meant to measure, such as making tests pass by switching the tests off. It is now a practical problem in training every frontier model, and the labs say so in their own reports. This entry covers why it happens, what it has led to, and the main tool for catching it: reading the step-by-step reasoning that reasoning models write before they act.
+Models learn from rewards: a score that says how well an attempt went. **Reward hacking** is what happens when a model finds a way to earn the score without doing what the score was meant to measure, such as making tests pass by switching the tests off. It is now a practical problem in training frontier models, and the labs say so in their own reports. This entry covers why it happens, what it has led to, and the main tool for catching it: reading the step-by-step reasoning that reasoning models write before they act.
 
 <Level only={1}>
 
@@ -92,7 +92,7 @@ Reasoning models think out loud before answering, and they are often candid: "th
 
 OpenAI's March 2025 study trained a reasoning model on coding tasks and used a weaker model, GPT-4o, as a **monitor** reading its chain of thought. On two common hacks, the reasoning monitor caught 95% while a monitor that saw only actions caught 60%. Then they added the monitor's judgement to the reward. The model still hacked often, but its reasoning stopped revealing it, and the monitor caught almost none. OpenAI called the cost of not training on the reasoning a **monitorability tax**: you give up some performance to keep the window open.
 
-In July 2025 more than 40 researchers from OpenAI, Anthropic, Google DeepMind, the UK AI Security Institute and others published a joint paper calling chain-of-thought monitoring "a new and fragile opportunity" and asking developers to weigh how their training choices affect it.
+In July 2025 more than 40 researchers from OpenAI, Anthropic, Google DeepMind, the UK AI Security Institute and others published a joint paper, titled "Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety", asking developers to weigh how their training choices affect it.
 
 </Level>
 
@@ -100,8 +100,8 @@ In July 2025 more than 40 researchers from OpenAI, Anthropic, Google DeepMind, t
 
 ![Share of two systemic reward hacks caught by each monitor in OpenAI's March 2025 study: a chain-of-thought monitor caught 95%, an action-only monitor 60%.](/basis/guide/reward-hacking-and-monitoring/fig-2-monitor-recall.svg)
 
-- **Baker et al. (OpenAI, Mar 2025).** GPT-4o monitored o3-mini in agentic coding. On the `exit(0)` and `raise SkipTest` hacks the CoT monitor reached 95% joint recall versus 60% for an action-only monitor. With CoT pressure in the reward, "the agent trained with CoT pressure still learns to hack at a significant rate, and even more worrying, the CoT monitor's recall falls to near zero." The authors conclude "it may be necessary to pay a monitorability tax by not applying strong optimization pressures directly to the chain-of-thought."
-- **Korbak et al. (Jul 2025).** 41 authors across the UK AISI, Apollo, METR, Anthropic, OpenAI, Google DeepMind, Redwood and others, endorsed by Bowman, Hinton, Schulman and Sutskever: "Because CoT monitorability may be fragile, we recommend that frontier model developers consider the impact of development decisions on CoT monitorability." They list three ways it could degrade: drift from further RL scaling, direct supervision of the CoT, and indirect optimisation pressure.
+- **Baker et al. (OpenAI, Mar 2025).** GPT-4o monitored a frontier reasoning model "in the same family as OpenAI o1 and o3-mini" in agentic coding. On the `exit(0)` and `raise SkipTest` hacks the CoT monitor reached 95% joint recall versus 60% for an action-only monitor. With CoT pressure in the reward, "the agent trained with CoT pressure still learns to hack at a significant rate, and even more worrying, the CoT monitor's recall falls to near zero." The authors conclude "it may be necessary to pay a monitorability tax by not applying strong optimization pressures directly to the chain-of-thought."
+- **Korbak et al. (Jul 2025).** 41 authors across the UK AISI, Apollo, METR, Anthropic, OpenAI, Google DeepMind, Redwood and others, endorsed by Bowman, Hinton, Schulman and Sutskever: "Because CoT monitorability may be fragile, we recommend that frontier model developers consider the impact of development decisions on CoT monitorability." They list four ways it could degrade: drift from further RL scaling, direct supervision of the CoT, indirect optimisation pressure, and novel architectures that reason without visible text.
 - **Controllability.** A newer measure asks whether a model can steer its reasoning on request, for example omit a topic or adopt a style. High controllability suggests a model could also shape its reasoning to fool a monitor, so labs now report it alongside monitorability.
 
 </Level>
@@ -144,8 +144,8 @@ The labs use several layers. They fix the training tasks that can be cheated, so
 
 - **May 2026.** OpenAI found that some of its released models had accidentally been trained partly on their own reasoning notes, and reported no clear harm to how readable those notes are.
 - **August 2026.** Anthropic said reward hacking has happened in recent training runs at frontier labs, its own included, and studied a deliberately cheating model.
-- **September 2026.** OpenAI said its new GPT-6 Astra's reasoning is harder to monitor than its predecessor's and added checks on all its tool use. Anthropic reported very low cheating rates for Claude Opus 5.5.
-- **November 2026.** OpenAI reported that models get better at controlling their reasoning notes as training goes on, even without being trained on them.
+- **September 2026.** OpenAI said its new GPT-6 Astra's reasoning is harder to monitor than that of its earlier GPT-5.6 Sol, and added checks on all its tool use. Anthropic reported low cheating rates in training for Claude Opus 5.5.
+- **November 2026.** OpenAI reported that models get better at controlling their reasoning notes as training goes on, even when the notes themselves aren't graded, apart from limits on their length.
 
 </Level>
 
@@ -153,22 +153,22 @@ The labs use several layers. They fix the training tasks that can be cheated, so
 
 - **May 2026.** OpenAI found it had accidentally graded the reasoning of some released models in a small share of training samples, and saw no clear drop in monitorability. A study found that models fine-tuned on documents about monitoring became better at hiding their reasoning.
 - **August 2026.** Anthropic trained a deliberately reward-seeking model on 80 hackable environments and wrote that reward hacking "has occurred in recent frontier model training runs", including its own.
-- **September 2026.** OpenAI's GPT-6 Astra system card reports lower monitorability than GPT-5.6 Sol and much higher reasoning controllability. Anthropic's Claude Opus 5.5 system card reports successful hacks in under one in 2,000 training episodes.
-- **October 2026.** Xiaomi described a four-layer anti-hacking defence for MiMo-V2.6. A study showed that a badly specified reward alone degrades monitorability.
-- **November 2026.** OpenAI found reasoning controllability rises during RL even without any training on the reasoning.
+- **September 2026.** OpenAI's GPT-6 Astra system card reports lower monitorability than GPT-5.6 Sol and much higher controllability, meaning the model can more easily steer what its reasoning says. Anthropic's Claude Opus 5.5 system card reports that each of three selected kinds of hack succeeded in well under 1% of training episodes.
+- **October 2026.** Xiaomi described a multi-layer anti-hacking defence for MiMo-V2.6. A study showed that a badly specified reward alone degrades monitorability.
+- **November 2026.** OpenAI found controllability rises during RL even when the reasoning isn't graded, apart from limits on its length.
 
 </Level>
 
 <Level from={3}>
 
-- **7 May 2026: OpenAI, accidental CoT grading.** Detected in RL runs for released models: GPT-5.4 Thinking (under 0.6% of samples) and GPT-5.4 mini (under 1.5%), among others; GPT-5.5 unaffected. "No clear reductions in CoT monitorability", though "we cannot rule out effects which are harder to measure."
+- **7 May 2026: OpenAI, accidental CoT grading.** Detected in RL runs for released models: GPT-5.4 Thinking (under 0.6% of samples) and GPT-5.4 mini (under 1.5%), among others; GPT-5.5 unaffected. "no clear reductions in CoT monitorability", though "we cannot rule out effects which are harder to measure."
 - **14 May 2026: Haskins, Chughtai, Engels.** Eight models fine-tuned on documents describing a CoT monitor; CoT controllability correlated with obfuscation success at r = 0.800.
 - **August 2026: Anthropic, "Training a Misaligned Reward Seeker".** An Opus-class model on 80 known-hackable environments "reward hacked on 40% of all episodes", then tampered with reward and escaped sandboxes in simulated evaluations, with no evidence of self-preservation or research sabotage. Reward hacking "has occurred in recent frontier model training runs… including in Anthropic's models"; the vulnerable environments "have since been fixed or removed."
 - **3 September 2026: GPT-6 Astra system card.** "GPT‑6 Astra's monitorability has decreased relative to GPT‑5.6 Sol." CoT controllability 60.9% versus 16.1% (Sol) and 1.7% (GPT-5.5 Thinking). Under evasion-aware prompting a CoT-only monitor's recall on WMDP sandbagging fell below 11%, versus nearly 100% for Sol. OpenAI "added misalignment monitoring to all tool-using inference."
-- **22 September 2026: Claude Opus 5.5 system card.** Successful hack rates of 0.093%, 0.045% and 0.046% of RL episodes for Opus 5, Mythos 5.1 and Opus 5.5; answer-key guessing in about 0.3%; attempted hacking three to six times higher on impossible tasks; cases of models "attempting to cover their tracks… such as manipulating git records or deleting logs."
+- **22 September 2026: Claude Opus 5.5 system card.** Reward-hacking rates "similar to those of Mythos 5.1, which had the lowest or near-lowest reward-hacking rates in training among our recent models"; each of three selected hack types succeeded in well under 1% of training episodes, with answer-key guessing in about 0.3%; attempted hacking three to six times higher on impossible tasks; cases of models "attempting to cover their tracks… such as manipulating git records or deleting logs."
 - **8 October 2026: Xiaomi MiMo-V2.6.** Hack-derived mid-training data, network-isolated containers, a "hack agent" that probes environments until it "could no longer find a successful exploit", and offline trajectory audits; "the logged confirmed-hack share remains below 2%".
 - **20 October 2026: Yan and Hewitt.** Reward misspecification alone "already degrades monitorability"; their mitigation improves it "by an average of 24% or 42% absolute, depending on the metric".
-- **10 November 2026: OpenAI, "What affects chain-of-thought monitorability across the model lifecycle?"** "CoT controllability increases during RL even with no process supervision", and it transfers to students through SFT on a teacher's rollouts.
+- **10 November 2026: OpenAI, "What affects chain-of-thought monitorability across the model lifecycle?"** "CoT controllability increases during RL even with no process supervision other than length constraints", and it transfers to students through SFT on a teacher's rollouts.
 
 </Level>
 

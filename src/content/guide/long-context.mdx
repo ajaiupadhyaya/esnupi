@@ -82,7 +82,7 @@ The classic test, **needle in a haystack**, hides a sentence in long filler text
 - **NoLiMa** (2025) removes literal overlap between question and needle: "At 32K, for instance, 11 models drop below 50% of their strong short-length baselines." GPT-4o fell from 99.3% to 69.7%.
 - **LongBench v2** (Dec 2024): 503 questions over contexts of 8k to 2M words; human experts 53.7% in 15 minutes; best direct-answering model 50.1%, o1-preview 57.7%.
 - **Context rot** (Chroma, Jul 2025): across 18 models with task difficulty held fixed, "performance grows increasingly unreliable as input length grows". Anthropic's own docs now use the term: "As token count grows, accuracy and recall degrade, a phenomenon known as context rot."
-- **Window versus capacity** (NeurIPS 2026): re-analysing RULER and NoLiMa, "advertised context length has only moderate descriptive rank association" with retained capability (ρ = 0.437).
+- **Window versus capacity** (NeurIPS 2026 workshop poster): re-analysing RULER and NoLiMa, "advertised context length has only moderate descriptive rank association" with retained capability (ρ = 0.437 on RULER, across 33 models).
 
 </Level>
 
@@ -144,7 +144,7 @@ Models also have to learn how to behave near the limit. Anthropic described earl
 
 - **February 2026.** Claude Opus 4.6 got a 1M-token window in beta and scored 76% on a hard eight-item retrieval test at that length, against 18.5% for Sonnet 4.5.
 - **March 2026.** Anthropic made the 1M window generally available at standard pricing, and described "context anxiety" and how newer models lost it.
-- **April 2026.** GPT-5.5 scored 74% at 512K–1M tokens on OpenAI's retrieval test, up from 36.6%. DeepSeek-V4 offered 1M tokens with 10% of its predecessor's KV cache.
+- **April 2026.** GPT-5.5 scored 74% at 512K–1M tokens on OpenAI's retrieval test, up from 36.6%. DeepSeek-V4-Pro offered 1M tokens with 10% of its predecessor's KV cache.
 - **July 2026.** Google's Gemini 3.6 Flash doubled its predecessor's score at 1M tokens. Kimi K3 launched with a 1M window.
 - **September 2026.** Anthropic reported context per request up 2.6 times and cut cached-read prices by 60% with Opus 5.5.
 
@@ -160,7 +160,7 @@ Models also have to learn how to behave near the limit. Anthropic described earl
 - **July 2026: Gemini 3.6 Flash and Kimi K3.** Gemini 3.6 Flash scores 54.0% at 1M pointwise on Google's MRCR v2, against 26.6% for 3.5 Flash. Kimi K3 ships a 1M window.
 - **24 September 2026: Anthropic, Opus 5.5 and context.** Context per request up 2.6×; input-to-output ratio 189:1 → 324:1; cached-read price down 60%.
 - **November 2026: GPT-6.2 Astra.** 1,050,000-token window, with input and cache rates doubling above 272K input tokens.
-- **December 2026: NeurIPS, "Context Windows Are Not Context Capacity".** ρ = 0.437 between advertised length and retained capability.
+- **December 2026: NeurIPS workshop, "Context Windows Are Not Context Capacity".** ρ = 0.437 on RULER between advertised length and retained capability.
 
 </Level>
 
@@ -174,8 +174,8 @@ Models also have to learn how to behave near the limit. Anthropic described earl
 - Hsieh et al., [RULER](https://arxiv.org/abs/2404.06654), 2024; [NoLiMa](https://arxiv.org/abs/2502.05167), 2025; [LongBench v2](https://arxiv.org/abs/2412.15204), 2024 (primary)
 - Chroma, [Context Rot](https://research.trychroma.com/context-rot), July 2025 (primary)
 - Anthropic, [Prompt caching](https://www.anthropic.com/news/prompt-caching), August 2024; [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), September 2025; [Claude Opus 4.6](https://www.anthropic.com/news/claude-opus-4-6), February 2026; [1M context generally available](https://claude.com/blog/1m-context-ga), March 2026; [Harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps), March 2026; [Claude Opus 5.5 is built with that in mind](https://claude.com/blog/claude-opus-5-5-built-for-coding-sessions-that-use-more-context), September 2026; [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows), accessed December 2026 (primary)
-- OpenAI, [Introducing GPT-5.5](https://openai.com/index/introducing-gpt-5-5/), April 2026; [GPT-6.2 Astra model page](https://developers.openai.com/api/docs/models/gpt-6.2-astra), accessed December 2026 (primary)
+- OpenAI, [Introducing GPT-5.5](https://openai.com/index/introducing-gpt-5-5/), April 2026; [Introducing GPT-6.2 Astra and Sol](https://openai.com/index/introducing-gpt-6-2-astra-sol), November 2026; [GPT-6.2 Astra model page](https://developers.openai.com/api/docs/models/gpt-6.2-astra), accessed December 2026 (primary)
 - Google DeepMind, [Gemini 3.1 Pro model card](https://deepmind.google/models/model-cards/gemini-3-1-pro/), February 2026; [Gemini 3.6 Flash model card](https://deepmind.google/models/model-cards/gemini-3-6-flash/), July 2026 (primary)
-- DeepSeek, [DeepSeek-V4-Pro model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro), April 2026; Moonshot AI, [Kimi K3](https://github.com/MoonshotAI/Kimi-K3), July 2026; Qwen, [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B), April 2026 (primary)
+- DeepSeek, [DeepSeek-V4-Pro model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro), April 2026; Moonshot AI, [Kimi K3 repository](https://github.com/MoonshotAI/Kimi-K3) and [technical report](https://arxiv.org/abs/2607.24653), July 2026; Qwen, [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B), April 2026 (primary)
 - [Facts as First Class Objects](https://arxiv.org/abs/2603.17781), March 2026 (primary)
-- Harish and Ghimiray, [Context Windows Are Not Context Capacity](https://neurips.cc/virtual/2026/173749), NeurIPS 2026 (primary)
+- Harish and Ghimiray, [Context Windows Are Not Context Capacity](https://neurips.cc/virtual/2026/173749), NeurIPS 2026 long-context workshop (primary)

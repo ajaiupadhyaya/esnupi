@@ -142,7 +142,7 @@ In a standard transformer, each layer adds its output to a running sum called th
 
 <Level from={3}>
 
-- **mHC** (DeepSeek, Dec 2025) fixes Hyper-Connections, which "compromis[e] the identity mapping property", by constraining the residual mixing matrix "to the manifold of doubly stochastic matrices (the Birkhoff polytope)". The spectral norm is then bounded by 1, "so the residual transformation is non-expansive". V4-Flash uses $$n_{hc} = 4$$ streams, projecting with 20 Sinkhorn–Knopp iterations, with input-dependent plus static mixing parameters. V4 was its first frontier use.
+- **mHC** (DeepSeek, Dec 2025) fixes Hyper-Connections, which "compromis[e] the identity mapping property", by projecting the residual mixing matrix onto "the manifold of doubly stochastic matrices (also known as the Birkhoff polytope)". The spectral norm is then bounded by 1: in the V4 report's words, "the residual transformation is non-expansive". V4-Flash uses $$n_{hc} = 4$$ streams, projecting with 20 Sinkhorn–Knopp iterations, with input-dependent plus static mixing parameters. V4 was its first frontier use.
 - **Attention Residuals** (Kimi, Mar 2026): standard PreNorm residuals "accumulate all layer outputs with fixed unit weights", causing "uncontrolled hidden-state growth with depth". AttnRes uses a learned per-layer pseudo-query over RMS-normalised earlier outputs. Block AttnRes sums outputs within blocks and attends over block summaries, cutting memory from $$O(Ld)$$ to $$O(Nd)$$. K3 partitions "its layers into 8 blocks with 12-layer size, giving a partial final block and 9 total blocks when counting the embedding layer."
 
 </Level>
@@ -193,7 +193,7 @@ DeepSeek trained its model on about 32 trillion tokens of text; Kimi hasn't said
 
 <Level from={3}>
 
-- **V4-Flash optimiser.** Muon for most modules, with AdamW for "the embedding, the prediction head", mHC static biases and gates, and all RMSNorm weights. Muon uses a hybrid Newton–Schulz iteration (10 steps, two coefficient sets) and no QK-Clip. Learning rate 2.7e-4 cosine-decayed to 2.7e-5; batch size ramped to 75.5M tokens.
+- **V4-Flash optimiser.** Muon for most modules, with AdamW for the embedding and prediction head modules, mHC static biases and gates, and all RMSNorm weights. Muon uses a hybrid Newton–Schulz iteration (10 steps, two coefficient sets) and no QK-Clip. Learning rate 2.7e-4 cosine-decayed to 2.7e-5; batch size ramped to 75.5M tokens.
 - **K3 optimiser.** "Per-Head Muon" orthogonalises each head's block of the Q, K and V momenta separately, with Kimi K2's weight clipping; a cosine schedule beat WSD.
 - **Precision.** V4: "MoE expert parameters use FP4 precision; most other parameters use FP8", with MXFP4 quantization-aware training of experts and the indexer's QK path in post-training. K3: "MXFP4 weights / MXFP8 activations", QAT "from the SFT stage onward", with attention, latent projections, shared experts and routers left in higher precision, and "rollout and training share the same quantization scheme".
 - **Post-training.** V4: "The mixed RL stage was entirely replaced by On-Policy Distillation": specialists per domain (SFT then GRPO), with separate specialists for three reasoning modes, then "multi-teacher On-Policy Distillation" with reverse KL over the full vocabulary. K3: SFT, then "nine expert models" (three domains by three effort levels), then Multi-Teacher On-Policy Distillation (MOPD).
@@ -204,13 +204,13 @@ DeepSeek trained its model on about 32 trillion tokens of text; Kimi hasn't said
 
 <Level only={1}>
 
-Two companies, working separately, ended up with remarkably similar recipes: many specialists used a few at a time, mostly cheap attention with some full attention, a redesigned conveyor belt, the same training method, compact number formats, and specialists merged at the end. When rivals converge like this, it's a good sign those choices really work.
+Two companies ended up with similar recipes, partly by borrowing from each other: many specialists used a few at a time, mostly cheap attention with some full attention, a redesigned conveyor belt, the same training method, compact number formats, and specialists merged at the end.
 
 </Level>
 
 <Level from={2}>
 
-Neither report claims a trend, but side by side the overlap is striking: fine-grained experts with shared experts and bias-based balancing; a hybrid of cheap and full attention; a redesigned residual stream; Muon; bounded activations for stability; 4-bit experts learned in post-training; specialist RL merged by on-policy distillation; and a million-token context. The differences are in how each idea is implemented, and in scale: K3 is about ten times larger in total parameters and eight times larger in active ones.
+Neither report claims a trend, and the labs borrow from each other (K3 keeps DeepSeek's MLA), but side by side they share: fine-grained experts with shared experts and bias-based balancing; a hybrid of cheap and full attention; a redesigned residual stream; Muon; bounded activations for stability; 4-bit experts learned in post-training; specialist RL merged by on-policy distillation; and a million-token context. The differences are in how each idea is implemented, and in scale: K3 is about ten times larger in total parameters and eight times larger in active ones.
 
 Both have successors. DeepSeek-V4.1-Flash (September 2026) adds Engram, a large lookup-table memory (see Memory layers), and Kimi K3.1 Pro (November 2026) swaps K3's full-attention layers for sparse ones.
 
@@ -220,7 +220,7 @@ Both have successors. DeepSeek-V4.1-Flash (September 2026) adds Engram, a large 
 
 The Kimi report frames K3's scale against the field: "many recent models remain within or slightly above the 1T-class parameter regime." K3 is a direct descendant of Kimi K2 (1.04T total, 32.6B active, 61 layers, 384 experts, 8 active): more than twice the experts, twice the active count and half again the depth. V4-Flash is the small sibling of V4-Pro (1.6T total, 49B active).
 
-Successors, from their model cards: DeepSeek-V4.1-Flash's config has Engram layers (ids 1 and 14, n-grams up to 4, a 16M-entry table), 40 layers, hidden size 5,120, 384 routed experts and 3 MTP layers. Kimi K3.1 Pro converts the 24 gated MLA layers to gated DeepSeek Sparse Attention (see Attention).
+Successors, from their model cards: DeepSeek-V4.1-Flash's config has Engram layers (ids 1 and 14, n-grams up to 4, two tables of about 384 million entries, 196B parameters), 40 layers, hidden size 5,120, 384 routed experts and 3 MTP layers. Kimi K3.1 Pro converts the 24 gated MLA layers to gated DeepSeek Sparse Attention (see Attention).
 
 </Level>
 
@@ -252,7 +252,7 @@ Successors, from their model cards: DeepSeek-V4.1-Flash's config has Engram laye
 - **24 April 2026: DeepSeek-V4.** Flash (284B/13B) and Pro (1.6T/49B); CSA/HCA hybrid attention, mHC, Muon, FP4 experts, 32T tokens for Flash.
 - **July 2026: Kimi K3.** 2.78T/104.2B; 69 KDA + 24 gated MLA, NoPE, Block AttnRes, Stable LatentMoE, Per-Head Muon, MXFP4 QAT, nine RL experts merged by MOPD.
 - **10 September 2026: DeepSeek-V4.1-Flash.** Engram layers, Compressed Sparse Attention 2, three MTP layers.
-- **October 2026: Multi-Stream Attention Residuals** (Qin et al.), an independent comparison reporting iso-loss compute speedups of 1.30× for mHC, 1.35× for AttnRes and 1.58× for its own variant at 18B–28B MoE scale.
+- **October 2026: Multi-Stream Attention Residuals** (Qin et al.), an independent comparison reporting iso-loss compute speedups of 1.30× for mHC, 1.35× for AttnRes and 1.58× for its own variant in scaling-law runs from 2B to 17B parameters, with downstream gains at 18B and 28B MoE scale.
 - **November 2026: Kimi K3.1 Pro.** Gated MLA layers converted to gated DeepSeek Sparse Attention.
 
 </Level>

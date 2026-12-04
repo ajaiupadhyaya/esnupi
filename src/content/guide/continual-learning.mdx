@@ -86,7 +86,7 @@ All three major assistants remember things across conversations, and all do it w
 
 - **Claude.** In August 2026 Anthropic made memory on by default for its Free, Pro, Max and Ultra plans, with what Claude remembers kept as a list of files under Topics in its settings, and shared across chat and Claude Cowork.
 - **ChatGPT.** Draws on saved memories, past chats, custom instructions, files and connected apps. OpenAI notes memory "does not retain every detail from every conversation".
-- **Gemini.** Google renamed its "past chats" feature "memories" in March 2026 and added import of memories from other apps.
+- **Gemini.** Google renamed its "past chats" feature "memory" in March 2026 and added import of memories and chat history from other apps.
 
 This is closer to retrieval than to learning. It is still useful: Anthropic reported in November 2026 that letting agents review and consolidate their notes between sessions, which it calls "dreaming", raised performance substantially on a long-running task.
 
@@ -95,9 +95,9 @@ This is closer to retrieval than to learning. It is still useful: Anthropic repo
 <Level from={3}>
 
 - **Claude** (Aug 25 2026): "Claude now adds topics to memory as you chat, instead of summarizing conversations after they end." "Everything Claude remembers is in a list of files under Topics in Memory settings." "Memory is on by default on Free, Pro, Max, and Ultra plans." Past-chat search uses retrieval and appears as tool calls.
-- **Dreaming.** Launched in research preview for Claude Managed Agents in May 2026, reviewing "past sessions and saved memory" to remove duplicates and stale notes. In "The components of agent memory" (Nov 2026), "as we scaled dreaming from two sessions to 128, performance on the 25 questions grew from 13% to 48% of graded criteria."
+- **Dreaming.** Launched in research preview for Claude Managed Agents in May 2026, letting Claude "review past sessions to curate an agent's memory". In "The components of agent memory" (Nov 2026), "as we scaled dreaming from two sessions to 128, performance on the 25 questions grew from 13% to 48% of graded criteria."
 - **ChatGPT.** The help article lists "past chats, saved memories, custom instructions, saved files… content from connected apps, such as Gmail" as sources. Separately, chats "may" be used to improve future models when the user allows it: offline training on pooled data, not per-user live updates.
-- **Gemini.** Past-chat personalisation from August 2025; renamed "memories" on 26 March 2026.
+- **Gemini.** Past-chat personalisation from August 2025; renamed "memory" on 26 March 2026.
 
 </Level>
 
@@ -141,7 +141,7 @@ Open problems:
 
 <Level only={1}>
 
-- **March 2026.** Google renamed Gemini's "past chats" feature "memories".
+- **March 2026.** Google renamed Gemini's "past chats" feature "memory".
 - **June 2026.** Researchers published ways for models to keep learning after release, and a test showing how far there still is to go.
 - **August 2026.** Claude's memory became on by default, with everything it remembers visible as a list you can edit.
 - **October 2026.** Google described a "sleep" phase that lets a model store new knowledge in its own internal settings.
@@ -151,7 +151,7 @@ Open problems:
 
 <Level only={2}>
 
-- **March 2026.** Gemini's past-chat feature was renamed "memories", with import from other apps.
+- **March 2026.** Gemini's past-chat feature was renamed "memory", with import from other apps.
 - **May 2026.** Anthropic previewed "dreaming" for its managed agents: reviewing past sessions and cleaning up saved memory.
 - **June 2026.** The "Sleep" paper, CLaaS and CL-Bench were published. CL-Bench found plain context beat dedicated memory systems.
 - **August 2026.** Claude memory went on by default for Free, Pro, Max and Ultra plans, stored as visible files and shared with Cowork. DeepMind listed continual learning among the core challenges for its new research in the game EVE Online.
@@ -162,8 +162,8 @@ Open problems:
 
 <Level from={3}>
 
-- **26 March 2026: Gemini "memories".** Past chats renamed; memory and chat-history import added.
-- **6 May 2026: dreaming preview** for Claude Managed Agents.
+- **26 March 2026: Gemini "memory".** Past chats renamed; memory and chat-history import added.
+- **19 May 2026: dreaming preview** for Claude Managed Agents.
 - **2–4 June 2026: three papers.** "Language Models Need Sleep" (arXiv 2606.03979), CLaaS (2606.05559) and CL-Bench (2606.05661).
 - **21 August 2026: DeepMind, "From Atari to EVE Online".** Lists "Continual learning: Acquiring new skills without forgetting what came before, in a constantly changing world" among its core challenges.
 - **25 August 2026: Claude memory everywhere.** On by default for Free, Pro, Max and Ultra; topics added during the chat; shared with Cowork.
@@ -188,5 +188,7 @@ Open problems:
 - Fallah et al., [CLaaS: Continual learning as a service](https://arxiv.org/abs/2606.05559), June 2026 (primary)
 - [Continual Learning Bench](https://arxiv.org/abs/2606.05661), June 2026; [Routed Continual Learning](https://arxiv.org/abs/2610.38796), October 2026 (primary)
 - Google DeepMind, [From Atari to EVE Online](https://deepmind.google/blog/from-atari-to-eve-online-building-on-15-years-of-ai-research-in-games/), August 2026 (primary)
-- Anthropic, [Bringing memory to Claude](https://www.anthropic.com/news/memory), September 2025; [Claude's memory works everywhere, and you decide what's in it](https://claude.com/blog/claudes-memory-works-everywhere-and-you-decide-whats-in-it), August 2026; [The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory), November 2026 (primary)
+- Anthropic, [Bringing memory to Claude](https://claude.com/blog/memory), September 2025; [New in Claude Managed Agents](https://claude.com/blog/new-in-claude-managed-agents), May 2026; [Claude's memory works everywhere, and you decide what's in it](https://claude.com/blog/claudes-memory-works-everywhere-and-you-decide-whats-in-it), August 2026; [The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory), November 2026 (primary)
+- Anthropic, [Use Claude's chat search and memory](https://support.claude.com/en/articles/11817273), accessed December 2026 (primary)
+- Google, [temporary chats and past-chat personalisation](https://blog.google/products/gemini/temporary-chats-privacy-controls/), August 2025; [switching to the Gemini app](https://blog.google/innovation-and-ai/products/gemini-app/switch-to-gemini-app/), March 2026 (primary)
 - OpenAI, [Memory in ChatGPT](https://help.openai.com/en/articles/8590148), accessed December 2026 (primary)

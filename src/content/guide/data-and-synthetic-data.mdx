@@ -38,7 +38,7 @@ Quality filtering and deduplication are the steps with the largest measured effe
 
 </Level>
 
-![A funnel from raw web crawl to training data: Common Crawl, with over 300 billion pages since 2007; text extracted, filtered and deduplicated into FineWeb's 15 trillion tokens from 96 crawls; the most educational kept as FineWeb-Edu's 1.3 trillion tokens; and some rewritten into synthetic rephrasings such as FinePhrase's 486 billion tokens.](/basis/guide/data-and-synthetic-data/fig-1-funnel.svg)
+![A funnel from raw web crawl to training data: Common Crawl, with over 300 billion pages spanning 15 years; text extracted, filtered and deduplicated into FineWeb's 15 trillion tokens from 96 crawls; the most educational kept as FineWeb-Edu's 1.3 trillion tokens; and some rewritten into synthetic rephrasings such as FinePhrase's 486 billion tokens.](/basis/guide/data-and-synthetic-data/fig-1-funnel.svg)
 
 ## Cleaning the web
 
@@ -132,7 +132,7 @@ Rephrasing real documents has proved especially effective. The known risk is **m
 - **Textbooks.** "Textbooks Are All You Need" (phi-1, 2023) trained a 1.3B model on "textbook quality" web data (6B tokens) plus "synthetically generated textbooks and exercises with GPT-3.5 (1B tokens)", reaching 50.6% on HumanEval.
 - **Collapse.** Shumailov et al. (Nature, 2024) found "indiscriminate use of model-generated content in training causes irreversible defects in the resulting models, in which tails of the original content distribution disappear". The key word is indiscriminate: mixing synthetic with real data, and grounding rephrasings in source documents, is the standard mitigation.
 - **Rephrasing at scale.** FinePhrase (Apr 2026) generated "over one trillion tokens" and found that "structured output formats, such as tables, math problems, FAQs, and tutorials, consistently outperform both curated web baselines and prior synthetic methods", and that "increasing the size of the generator model beyond 1B parameters provides no additional benefit". It released "a 486-billion-token open dataset of rephrased web text".
-- **In frontier pipelines.** Kimi K3 (Jul 2026) rephrases "knowledge and mathematics corpora with style and perspective-diverse prompting… and fidelity verification against the source documents". Aleph Alpha's Kolibri (Oct 2026) trained on 24T tokens with German above 20% of the mix, supplementing German data with "more than 2T German tokens that we curate from the web… and generate synthetically", including rephrasings produced with Mistral-NeMo-12B.
+- **In frontier pipelines.** Kimi K3 (Jul 2026) rephrases "knowledge and mathematics corpora with style and perspective-diverse prompting… and fidelity verification against the source documents". Aleph Alpha's Bienenelfe (released in October 2026 as Kolibri) trained on 24T tokens with German above 20% of the mix, supplementing German data with "more than 2T German tokens that we curate from the web… and generate synthetically", including rephrasings produced with Mistral-NeMo-12B.
 
 </Level>
 
@@ -171,7 +171,7 @@ Open problems: measuring diversity loss before it shows up in benchmarks; the le
 - **20 July 2026: Bartz v. Anthropic final approval** (N.D. Cal.): a $1.5 billion fund, about $3,000 per work, 482,460 works.
 - **July 2026: Kimi K3**, with fidelity-verified rephrasing of knowledge and maths corpora. Also **The Stack v3**: about 3.6T tokens, 713 languages, opt-outs removed before each release.
 - **29 September 2026: Thomson Reuters v. ROSS** (3d Cir.), holding the use not fair, for a non-generative AI.
-- **3 and 22 October 2026: Kolibri** (Aleph Alpha), 24T tokens with more than 2T curated and synthetic German tokens.
+- **3 and 22 October 2026: Kolibri, since renamed Bienenelfe** (Aleph Alpha), 24T tokens with more than 2T curated and synthetic German tokens.
 - **16 October 2026: NVIDIA Indic pretraining corpus**, about 2.8T tokens across 22 Indian languages, largely translated from English.
 
 </Level>
@@ -189,6 +189,6 @@ Open problems: measuring diversity loss before it shows up in benchmarks; the le
 - Villalobos et al., [Will we run out of data?](https://arxiv.org/abs/2211.04325), 2022, updated 2024, and [Epoch AI summary](https://epoch.ai/blog/will-we-run-out-of-data-limits-of-llm-scaling-based-on-human-generated-data) (primary)
 - Longpre et al., [Consent in Crisis](https://arxiv.org/abs/2407.14933), 2024 (primary)
 - [FinePhrase](https://arxiv.org/abs/2604.13977), April 2026 (primary)
-- Moonshot AI, [Kimi K3](https://arxiv.org/abs/2607.24653), July 2026; Aleph Alpha, [Kolibri technical report](https://arxiv.org/abs/2610.31945) and [model card](https://huggingface.co/Aleph-Alpha/Kolibri-1), October 2026 (primary)
+- Moonshot AI, [Kimi K3](https://arxiv.org/abs/2607.24653), July 2026; Aleph Alpha, [Bienenelfe (formerly Kolibri) technical report](https://arxiv.org/abs/2610.31945) and [model card](https://huggingface.co/Aleph-Alpha/Bienenelfe-1), October 2026 (primary)
 - Hugging Face, [The Stack v3](https://huggingface.co/datasets/HuggingFaceCode/stack-v3-train), 2026; NVIDIA, [Scaling Indic pretraining](https://huggingface.co/blog/nvidia/scaling-indic-pretraining), October 2026 (primary)
 - [Order granting final approval, Bartz v. Anthropic](https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf), N.D. Cal., July 2026; [Thomson Reuters v. ROSS Intelligence](https://www2.ca3.uscourts.gov/opinarch/252153p.pdf), 3d Cir., September 2026 (primary)

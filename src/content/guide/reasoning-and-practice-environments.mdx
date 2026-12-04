@@ -11,7 +11,7 @@ A **reasoning model** writes out a long working before giving its answer, and it
 
 <Level only={1}>
 
-Ask someone a hard sum and they do better with a pencil than in their head. Language models are the same: when they write out the steps, they make fewer mistakes. Reasoning models are trained to do this well, by practising on millions of problems that have checkable answers, like maths questions and programming tasks, and being rewarded when they get them right. Giving a model more time to think usually helps, up to a point. In 2026 models like this helped settle open questions in mathematics that people had worked on for decades.
+Ask someone a hard sum and they do better with a pencil than in their head. Language models are the same: when they write out the steps, they make fewer mistakes. Reasoning models are trained to do this well, by practising on millions of problems that have checkable answers, like maths questions and programming tasks, and being rewarded when they get them right. Giving a model more time to think usually helps, up to a point. In 2026 models like this settled a decades-old open question in mathematics and turned a famous proof into one a computer can check.
 
 </Level>
 
@@ -55,7 +55,7 @@ OpenAI's o1 showed all three helping on a hard maths competition (the chart abov
 
 - **Compute-optimal allocation.** Snell et al. (2024) found "the effectiveness of different approaches to scaling test-time compute critically varies depending on the difficulty of the prompt". Allocating compute by difficulty improved efficiency "by more than 4x compared to a best-of-N baseline", and on problems where a small model has non-trivial success, test-time compute "can be used to outperform a 14x larger model" at matched FLOPs.
 - **Budget forcing.** s1 (Jan 2025) fine-tuned Qwen2.5-32B on 1,000 curated reasoning traces, then controlled length "by forcefully terminating the model's thinking process or lengthening it by appending 'Wait'". Extending thinking lifted AIME24 "from 50% to 57%".
-- **Process vs outcome rewards.** Lightman et al. (2023) compared supervising each step with supervising only the final answer: "process supervision significantly outperforms outcome supervision", reaching 78% on a MATH subset, and released PRM800K, 800,000 step-level labels. Large-scale RL has nonetheless mostly used outcome rewards from rule-based checkers: DeepSeek-R1 avoided learned reward models because they "may suffer from reward hacking".
+- **Process vs outcome rewards.** Lightman et al. (2023) compared supervising each step with supervising only the final answer: "process supervision significantly outperforms outcome supervision", reaching 78% on a MATH subset, and released PRM800K, 800,000 step-level labels. Large-scale RL has nonetheless mostly used outcome rewards from rule-based checkers: DeepSeek-R1 avoided learned reward models because they "may suffer from reward hacking" (first version of its paper).
 - **Overthinking.** Chen et al. (2024) found "o1-like models consumed 1,953% more tokens than conventional models to reach the same answer", with one model producing "13 solutions for this trivially simple question" (2+3).
 
 </Level>
@@ -118,7 +118,7 @@ Benchmarks show the effort trade-off directly: on Epoch AI's hardest maths set, 
 
 <Level from={3}>
 
-- **Erdős unit distance (20 May 2026).** An internal OpenAI model "from a new general-purpose reasoning model, rather than from a system trained specifically for mathematics" constructed point sets with at least $$n^{1+\delta}$$ unit distances, refuting the conjectured $$n^{1+o(1)}$$. "The proof has been checked by a group of external mathematicians"; Alon, Bloom, Gowers and others posted "a short, digested, human-verified version".
+- **Erdős unit distance (20 May 2026).** The proof came "from a new general-purpose reasoning model, rather than from a system trained specifically for mathematics". The internal OpenAI model constructed point sets with at least $$n^{1+\delta}$$ unit distances, refuting the conjectured $$n^{1+o(1)}$$. "The proof has been checked by a group of external mathematicians"; Alon, Bloom, Gowers and others posted "a short, digested, human-verified version".
 - **Fermat's Last Theorem (4 Sep 2026).** "In 11 days, working largely autonomously", a model "roughly comparable to Claude Fable 5.1" used about six billion output tokens to produce "13 million lines of Lean" and "29,500 intermediate theorems", using only Lean's three standard axioms.
 - **Independent reproduction (26 Oct 2026).** Yichen Huang (PNAS) noted the OpenAI result "relied on an internal model with undisclosed test-time compute", and built "a problem-agnostic three-stage prompting pipeline: brainstorm, execute, and review" on GPT-5.5 Pro. In eight trials with web search off, each produced "a correct or essentially correct disproof", averaging 106.7k reasoning tokens.
 - **Fable 5.2 (9 Nov 2026).** 1,000 agents "fully formalized the theorem in just 30 hours", given 47 lemmas from the earlier run; Opus 5.5 in the same setup got 26% of the way in 18 hours.
@@ -159,10 +159,10 @@ Open problems:
 
 - **January 2026.** Epoch AI's survey of environment builders found reward-hacking resistance the top priority, with typical costs of $200 to $2,000 per task.
 - **May 2026.** OpenAI's general-purpose reasoning model disproved Erdős's unit distance conjecture, checked by external mathematicians.
-- **June 2026.** An audit found about a fifth of tasks in a popular coding benchmark would accept a patch that behaves differently from the correct one.
+- **June 2026.** An audit of 49 tasks from a popular coding benchmark found about a fifth would accept a patch that behaves differently from the correct one.
 - **September 2026.** Anthropic formalised Fermat's Last Theorem in Lean in 11 days. NVIDIA's open model reached the gold-medal threshold at the International Mathematical Olympiad.
 - **October 2026.** An independent researcher reproduced the Erdős disproof with a public model.
-- **November 2026.** Claude Fable 5.2 redid the Fermat formalisation in 30 hours, with effort settings where Low matched Opus 5.5's best score on a hard benchmark for a tenth of the cost.
+- **November 2026.** Claude Fable 5.2 redid the Fermat formalisation in 30 hours, with effort settings where Low matched Opus 5.5's best score on a hard benchmark for less than a tenth of the cost.
 
 </Level>
 
@@ -187,6 +187,7 @@ Open problems:
 - Snell et al., [Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](https://arxiv.org/abs/2408.03314), 2024 (primary)
 - OpenAI, [Learning to Reason with LLMs](https://openai.com/index/learning-to-reason-with-llms/), September 2024 (primary)
 - Chen et al., [Do NOT Think That Much for 2+3=? On the Overthinking of o1-Like LLMs](https://arxiv.org/abs/2412.21187), December 2024 (primary)
+- DeepSeek, [DeepSeek-R1, first version](https://arxiv.org/abs/2501.12948v1), January 2025 (primary)
 - Muennighoff et al., [s1: Simple test-time scaling](https://arxiv.org/abs/2501.19393), January 2025 (primary)
 - Epoch AI, [An FAQ on reinforcement learning environments](https://epoch.ai/gradient-updates/state-of-rl-envs), January 2026; [benchmark data](https://epoch.ai/data/benchmarks.csv), accessed December 2026 (primary)
 - OpenAI, [announcement of the unit distance disproof](https://openai.com/index/model-disproves-discrete-geometry-conjecture/), May 2026; Alon, Bloom, Gowers et al., [Remarks on the disproof of the unit distance conjecture](https://arxiv.org/abs/2605.20695), May 2026 (primary)
