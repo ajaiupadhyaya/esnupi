@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 400" width="540" height="400" role="img">
+<rect width="540" height="400" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">A MODEL’S INTERNAL STATE, SQUASHED TO TWO DIMENSIONS</text>
+<line x1="40" y1="320" x2="500" y2="320" stroke="#e5e5e5" stroke-width="1"/>
+<line x1="40" y1="40" x2="40" y2="320" stroke="#e5e5e5" stroke-width="1"/>
+<circle cx="161.1" cy="250.2" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="148.0" cy="247.8" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="184.1" cy="249.0" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="200.6" cy="220.5" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="161.8" cy="224.5" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="139.6" cy="236.0" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="165.8" cy="249.2" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="173.2" cy="289.1" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="182.4" cy="204.9" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="165.3" cy="226.3" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="146.6" cy="268.7" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="154.2" cy="197.1" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="168.1" cy="233.6" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="129.5" cy="219.7" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="143.7" cy="239.5" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="148.9" cy="241.6" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="207.7" cy="222.4" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="139.0" cy="234.5" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="188.5" cy="224.5" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="197.3" cy="211.2" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="133.2" cy="238.8" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="137.6" cy="226.4" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="171.7" cy="255.9" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="163.0" cy="234.0" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="194.9" cy="248.9" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="153.9" cy="266.7" r="4" fill="#000" fill-opacity="0.55"/>
+<circle cx="336.6" cy="123.6" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="377.2" cy="119.8" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="345.1" cy="127.7" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="345.9" cy="106.9" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="333.4" cy="148.7" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="345.7" cy="145.4" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="369.9" cy="114.3" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="377.4" cy="126.0" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="363.4" cy="89.7" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="361.8" cy="139.7" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="372.7" cy="141.9" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="398.7" cy="129.0" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="411.3" cy="86.7" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="353.7" cy="64.5" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="381.3" cy="122.1" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="403.9" cy="111.9" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="307.3" cy="148.1" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="325.1" cy="92.1" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="355.4" cy="133.8" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="346.8" cy="124.1" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="311.1" cy="158.1" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="358.3" cy="122.6" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="375.2" cy="123.7" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="365.2" cy="99.6" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="357.1" cy="129.6" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<circle cx="387.1" cy="117.4" r="4" fill="none" stroke="#160bff" stroke-width="1.5"/>
+<text x="90" y="302" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#000" text-anchor="start" font-weight="400">requests it answers</text>
+<text x="340" y="68" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#160bff" text-anchor="start" font-weight="400">requests it refuses</text>
+<line x1="160" y1="240" x2="352" y2="125" stroke="#160bff" stroke-width="2.5"/>
+<path d="M340,124 L354,124 L345,135" fill="none" stroke="#160bff" stroke-width="2.5"/>
+<text x="258" y="196" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#160bff" text-anchor="start" font-weight="700">the “refusal direction”</text>
+<text x="258" y="214" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#160bff" text-anchor="start" font-weight="400">difference of the two averages</text>
+<text x="24" y="352" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Research found one direction like this explains refusal in many chat models.</text>
+<text x="24" y="370" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Removing it stops refusals; adding it makes harmless requests get refused.</text>
+<text x="24" y="392" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Schematic: real states have thousands of dimensions.</text>
+</svg>
