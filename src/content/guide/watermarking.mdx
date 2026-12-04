@@ -7,7 +7,7 @@ export const meta = {
   related: ["tokenization", "abliteration", "distillation"],
 };
 
-A text watermark is a hidden pattern built into an AI model's word choices as it writes. It is invisible to a reader and doesn't change the meaning, but anyone with the right key can test a passage for it and say whether it probably came from that model. Since 2 August 2026 the EU requires AI-generated content to be marked in a machine-readable way, and the major labs now watermark text. The open question is how much a watermark proves once someone edits the text.
+A text watermark is a hidden pattern built into an AI model's word choices as it writes. It is invisible to a reader and doesn't change the meaning, but anyone with the right key can test a passage for it and say whether it probably came from that model. Since 2 August 2026 the EU requires AI-generated content to be marked in a machine-readable way, and Anthropic, Google and OpenAI all watermark at least some of their models' text. The open question is how much a watermark proves once someone edits the text.
 
 <Level only={1}>
 
@@ -38,7 +38,7 @@ Anthropic describes Claude's text watermark as "a version of the SynthID-Text ap
 
 <Level only={1}>
 
-The first published method simply nudged the model towards a secret half of the dictionary at each step. Google's version, used in its Gemini models, runs a kind of knockout tournament between candidate words, decided by the secret code. It was tested on about 20 million real conversations, and people rated the answers no differently from unwatermarked ones.
+The first published method simply nudged the model towards a secret half of the dictionary at each step. Google's version, used in its Gemini models, runs a kind of knockout tournament between candidate words, decided by the secret code. It was tested on nearly 20 million real responses, and people rated the answers no differently from unwatermarked ones.
 
 </Level>
 
@@ -128,7 +128,7 @@ A watermark can show that text probably came from a particular AI, but it can't 
 
 <Level from={2}>
 
-A watermark's evidence runs one way. Finding it is strong evidence the text came from that model. Not finding it proves little: the text may have been edited, paraphrased, translated, kept very short, or produced by a model that doesn't watermark. Anthropic's own guidance says a detected mark is "not fully conclusive". Independent studies in 2026 found that simple paraphrasing removes open-source watermark implementations almost every time, and that the evidence is hard to verify because the deployed detectors are closed. A *Nature* news report on Anthropic's rollout in August 2026 was headlined "Researchers remain sceptical".
+A watermark's evidence runs one way. Finding it is strong evidence the text came from that model. Not finding it proves little: the text may have been edited, paraphrased, translated, kept very short, or produced by a model that doesn't watermark. Anthropic's own guidance says a detected mark is "not fully conclusive". Independent studies in 2026 found that simple paraphrasing removes open-source watermark implementations almost every time, and that the evidence is hard to verify because the deployed detectors are closed. A *Nature* news report on Anthropic's rollout in August 2026 carried the headline "Can Anthropic's invisible watermarks curb 'AI slop'? Researchers remain sceptical".
 
 </Level>
 
@@ -137,7 +137,7 @@ A watermark's evidence runs one way. Finding it is strong evidence the text came
 - **Paraphrase.** Krishna et al. (2023) showed an 11B paraphraser "evades several detectors, including watermarking". Their retrieval-based defence, which looks up candidate text in a store of a provider's own generations, detected "80% to 97% of paraphrased generations" at a 1% false-positive rate.
 - **Removal in 2026.** Tamim and Khan (Jul 2026) found 100% conditional removal for two green-list variants across 846 paraphrase runs, and 98.3% for an open SynthID implementation (not Google's deployed system).
 - **Effect and verifiability.** Nemecek, Chaudhary and Ayday (Sep 2026) tested open-source SynthID-Text on open-weight models. On prose the effect "does not exceed that of changing the sampling seed". On code it cost "three points of correctness on one model", with detection near chance. They argue that the governance gap is verification: outsiders can't audit closed detectors.
-- **Scepticism.** *Nature*'s news coverage of Anthropic's rollout (13 Aug 2026) was headlined "Researchers remain sceptical".
+- **Scepticism.** *Nature*'s news coverage of Anthropic's rollout (13 Aug 2026) carried the headline "Can Anthropic's invisible watermarks curb 'AI slop'? Researchers remain sceptical".
 
 </Level>
 

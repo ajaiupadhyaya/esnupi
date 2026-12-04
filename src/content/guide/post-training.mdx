@@ -46,13 +46,13 @@ The 2026 change is in the third step. The bottleneck has moved from the algorith
 
 <Level only={1}>
 
-The first big step was simply asking people which of two answers was better, and training the model to give more answers like the winners. It worked remarkably well: a small model trained this way was preferred over a model a hundred times its size that hadn't been. Some labs now also write down principles, a kind of constitution, and let the model use them to judge its own answers.
+The first big step was simply asking people which of two answers was better, and training the model to give more answers like the winners. It worked: a small model trained this way was preferred over a model a hundred times its size that hadn't been. Some labs now also write down principles, a kind of constitution, and let the model use them to judge its own answers.
 
 </Level>
 
 <Level from={2}>
 
-People are better at judging answers than writing perfect ones, so preference training collects judgements: which of these two responses is more helpful, more accurate, less harmful? The model learns to produce more of the preferred kind. The approach was shown to work dramatically in 2022, when a small instruction-trained model was preferred over a much larger one. Two refinements followed. **Direct preference optimisation** skips a separate scoring model and trains on the preferences directly. **Constitutional AI** replaces many human labels with a written list of principles that the model uses to critique and rank its own outputs.
+People are better at judging answers than writing perfect ones, so preference training collects judgements: which of these two responses is more helpful, more accurate, less harmful? The model learns to produce more of the preferred kind. The approach proved itself in 2022, when a small instruction-trained model was preferred over a much larger one. Two refinements followed. **Direct preference optimisation** skips a separate scoring model and trains on the preferences directly. **Constitutional AI** replaces many human labels with a written list of principles that the model uses to critique and rank its own outputs.
 
 </Level>
 
@@ -88,13 +88,13 @@ The KL term is what keeps the policy from drifting into degenerate text that exp
 
 <Level only={1}>
 
-The breakthrough of 2025 was letting models practise on problems with right answers, like maths and code, and rewarding them only when they got it right. Nobody told them how to think. They worked out for themselves that writing out their reasoning step by step, and checking it, earned more rewards. In 2026, labs scaled this up to millions of practice sessions on realistic tasks, like fixing real software.
+The big change in 2025 was letting models practise on problems with right answers, like maths and code, and rewarding them only when they got it right. Nobody told them how to think. They worked out for themselves that writing out their reasoning step by step, and checking it, earned more rewards. In 2026, labs scaled this up to millions of practice sessions on realistic tasks, like fixing real software.
 
 </Level>
 
 <Level only={2}>
 
-For tasks with checkable answers, a program can grade the model's attempt: is the maths answer correct, do the tests pass? This is **reinforcement learning with verifiable rewards**. In early 2025 DeepSeek showed that this alone, with no human examples of reasoning, taught a model to reason step by step and lifted its maths scores dramatically. Since then the method has spread to agent tasks: fixing bugs in real code repositories, using a terminal, searching the web. Each task needs an **environment**, a safe sandbox where the model can act, and a grader. Building enough good environments is now the main constraint.
+For tasks with checkable answers, a program can grade the model's attempt: is the maths answer correct, do the tests pass? This is **reinforcement learning with verifiable rewards**. In early 2025 DeepSeek showed that this alone, with no human examples of reasoning, taught a model to reason step by step and lifted its score on a maths competition from 15.6% to 71.0%. Since then the method has spread to agent tasks: fixing bugs in real code repositories, using a terminal, searching the web. Each task needs an **environment**, a safe sandbox where the model can act, and a grader. Building enough good environments is now the main constraint.
 
 </Level>
 
@@ -106,7 +106,7 @@ DeepSeek-R1 (Jan 2025) showed that R1-Zero, "trained via large-scale reinforceme
 
 - **GLM-5** (Feb 2026) runs reasoning RL, then agentic RL, then general RL, on "over 10k verifiable environments across thousands of repositories spanning 9 programming languages". A fully asynchronous orchestrator handles "over 1k concurrent rollouts", because "naive synchronous RL suffers from severe GPU idle time during long-horizon agent rollouts".
 - **Qwen3.5** (Feb 2026) attributes its post-training gains "primarily" to "extensive scaling of virtually all RL tasks". Qwen3.8-Max (Aug 2026) scales environments along separate axes of task, workspace and harness.
-- **Kimi K3** (Jul 2026) trained nine expert models, three domains at three reasoning-effort levels, then merged them by multi-teacher on-policy distillation. Across training and evaluation it created 51,219,741 sandboxes from 1,505,678 images. They are resumable microVMs that checkpoint in as little as 49–133 ms and use no memory or CPU while paused, because agents can spend "as much as 98% of the sandbox lifetime" waiting for the model.
+- **Kimi K3** (Jul 2026) trained nine expert models, three domains at three reasoning-effort levels, then merged them by multi-teacher on-policy distillation. Across training and evaluation it created 51,219,741 sandboxes from 1,505,678 images. They are resumable microVMs, with checkpoint and resume latencies as low as 133 ms and 49 ms, that use no memory or CPU while paused, because agents can spend "as much as 98% of the sandbox lifetime" waiting for the model.
 
 </Level>
 
@@ -126,7 +126,7 @@ $$
 
 in a clipped PPO-style objective with a KL penalty, with no learned value function. With binary verifiable rewards, a group in which all responses succeed or all fail carries no signal. That is one reason task difficulty curricula and environment diversity matter as much as the update rule.
 
-Where the compute goes is now reported. Xiaomi's MiMo-V2.6 (Oct 2026) splits RL compute "43.8%" rollout, "43.5%" training and "12.7%" grading, and puts the RL post-training cost at "$2.6M and $0.9M" for its Pro and Flash models. Cursor reported in February 2026 that the post-training compute for Composer 1.5 "even surpasses the amount used to pretrain the base model". Primary figures for frontier labs' overall split are not public.
+Where the compute goes is now reported. For its Pro model, Xiaomi's MiMo-V2.6 (Oct 2026) splits RL compute "43.8%" rollout, "43.5%" training and "12.7%" grading, and puts the RL post-training cost at "$2.6M and $0.9M" for its Pro and Flash models. Cursor reported in February 2026 that the post-training compute for Composer 1.5 "even surpasses the amount used to pretrain the base model". Primary figures for frontier labs' overall split are not public.
 
 Open problems:
 
@@ -146,7 +146,7 @@ Reasoning models can think for a few seconds or several minutes before answering
 
 <Level from={2}>
 
-Because reasoning models write out their thinking before answering, more thinking costs more tokens and more time. Providers now expose a control for this. OpenAI's API has a reasoning-effort setting from "none" up to "max". Anthropic's newer Claude models use **adaptive thinking**, where the model decides whether and how much to think, guided by an effort level, rather than a fixed token budget. Post-training is what makes these settings work: models are trained at several effort levels so that each setting behaves predictably.
+Because reasoning models write out their thinking before answering, more thinking means more text to generate, and so more cost and time. Providers now expose a control for this. OpenAI's developer interface has a reasoning-effort setting from "none" up to "max". Anthropic's newer Claude models use **adaptive thinking**, where the model decides whether and how much to think, guided by an effort level, rather than a fixed token budget. Post-training is what makes these settings work: models are trained at several effort levels so that each setting behaves predictably.
 
 </Level>
 
@@ -181,7 +181,7 @@ OpenAI's docs describe `reasoning.effort` as guiding "the model on how much to t
 - **17 February 2026: GLM-5.** Staged reasoning, agentic and general RL over 10k+ verifiable environments, then on-policy cross-stage distillation to recover earlier skills.
 - **February and August 2026: Qwen3.5 and Qwen3.8-Max.** Post-training gains attributed to scaling RL tasks and environments, the latter along task, workspace and harness axes.
 - **July 2026: Kimi K3.** Nine RL experts merged by multi-teacher on-policy distillation; 51.2 million sandboxes from 1.5 million images across training and evaluation; resumable microVMs.
-- **October 2026: Xiaomi MiMo-V2.6.** RL compute split 43.8% rollout, 43.5% training and 12.7% grading, and an RL cost of $2.6M (Pro) and $0.9M (Flash).
+- **October 2026: Xiaomi MiMo-V2.6.** RL compute split (Pro model) 43.8% rollout, 43.5% training and 12.7% grading, and an RL cost of $2.6M (Pro) and $0.9M (Flash).
 - **29 October 2026: OpenAI Model Spec update.** Reorganised "around five underlying values", retiring most of its detailed style guidance, and now referring to the model as "GPT" rather than "the assistant".
 
 </Level>

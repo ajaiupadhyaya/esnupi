@@ -60,7 +60,7 @@ Attention costs $$O(L^2)$$ compute in sequence length $$L$$ during prefill. Duri
 
 - **Multi-query attention** (2019) shares one set of keys and values across all heads, with "only minor quality degradation".
 - **Grouped-query attention** (2023) shares each set among a group of heads. Existing checkpoints can be converted "using 5% of original pre-training compute", reaching quality close to full multi-head attention at speed close to multi-query.
-- **Multi-head latent attention** (DeepSeek-V2, 2024) caches a small latent vector per token and expands it into keys and values when needed. Against DeepSeek 67B, it "reduces the KV cache by 93.3%" and raised maximum generation throughput 5.76 times.
+- **Multi-head latent attention** (DeepSeek-V2, 2024) caches a small latent vector per token and expands it into keys and values when needed. DeepSeek-V2, which introduced it, "reduces the KV cache by 93.3%" against DeepSeek 67B and raised maximum generation throughput 5.76 times.
 - **FlashAttention** (2022) attacks the compute side without approximation, by "making attention algorithms IO-aware": it tiles the computation so intermediate scores stay in fast on-chip memory. It gave a 3× training speedup on GPT-2 at 1K context.
 
 </Level>
@@ -89,7 +89,7 @@ The variance argument for $$\sqrt{d_k}$$: if the components of $$q$$ and $$k$$ a
 
 <Level only={1}>
 
-When you look something up in a long report, you don't reread every page. You skim, find the few relevant passages, and read those closely. The newest models do the same: a quick, cheap pass picks out which earlier parts matter, and the careful looking-back happens only there. Others keep a running summary instead of every note. Together these tricks are why models in 2026 can take in a million words of input.
+When you look something up in a long report, you don't reread every page. You skim, find the few relevant passages, and read those closely. The newest models do the same: a quick, cheap pass picks out which earlier parts matter, and the careful looking-back happens only there. Others keep a running summary instead of every note. Together these tricks are why models in 2026 can take in roughly three-quarters of a million words at once.
 
 </Level>
 
@@ -142,7 +142,7 @@ Open problems:
 
 <Level only={1}>
 
-- **April 2026.** DeepSeek released models that can read a million tokens of input while keeping about a tenth of the notes its previous model needed.
+- **April 2026.** DeepSeek released models that can read about three-quarters of a million words at once while keeping about a tenth of the notes its previous model needed.
 - **November 2026.** Moonshot released Kimi K3.1 Pro, which skims long inputs and reads closely only the parts that matter.
 
 </Level>

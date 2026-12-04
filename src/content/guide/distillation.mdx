@@ -43,7 +43,7 @@ Distilled models can be much smaller and faster while keeping most of what made 
 
 <Level from={2}>
 
-The classic result is DistilBERT (2019): 40% smaller, 60% faster, and 97% of the original's language-understanding ability. Google trains its small Gemma models by distillation from larger ones rather than from raw text alone. The most striking result came in January 2025, when DeepSeek fine-tuned small open models on 800,000 reasoning examples written by its R1 model. The 7-billion-parameter student beat a much larger reasoning model on a maths competition benchmark, and the distilled students did better than the same small models trained with reinforcement learning on their own.
+The classic result is DistilBERT (2019): 40% smaller, 60% faster, and 97% of the original's language-understanding ability. Google trains its small Gemma models by distillation from larger ones rather than from raw text alone. The best-known recent result came in January 2025, when DeepSeek fine-tuned small open models on 800,000 reasoning examples written by its R1 model. The 7-billion-parameter student beat a much larger reasoning model on a maths competition benchmark, and the distilled students did better than the same small models trained with reinforcement learning on their own.
 
 </Level>
 
@@ -111,7 +111,7 @@ $$
 
 Reverse KL is mode-seeking: the student concentrates on what the teacher rates highly instead of spreading itself across everything the teacher allows. The per-token term $$\log \pi_T(y_t \mid \cdot) - \log \pi_S(y_t \mid \cdot)$$ acts as a dense reward, which explains the sample efficiency against RL's single sparse reward per episode. GLM-5 uses it inside GRPO with group size 1, because "the advantage is computed directly from the gap with the teacher models".
 
-When does it work? An April 2026 study finds that "the student and teacher should share compatible thinking patterns" and that the teacher must offer "genuinely new capabilities". A September 2026 paper finds that one-shot on-policy distillation "recovers most of full-data OPD's gain", and that 16 queries match full-data training. The April study also finds that a small set of tokens shared by student and teacher holds 97–99% of the probability mass.
+When does it work? An April 2026 study finds that "the student and teacher should share compatible thinking patterns" and that the teacher must offer "genuinely new capabilities". A September 2026 paper finds that a single query "recovers most of full-data OPD's gain", and that with several teachers, 16 queries per domain match full-data training. The April study also finds that a small set of tokens shared by student and teacher holds 97–99% of the probability mass in successful runs.
 
 </Level>
 
@@ -119,13 +119,13 @@ When does it work? An April 2026 study finds that "the student and teacher shoul
 
 <Level only={1}>
 
-Because a model can learn so much from another model's answers, some labs have been caught collecting huge numbers of answers from their rivals' AI services to train their own. In 2026 Anthropic and Google both said publicly that they had detected and blocked large campaigns doing this.
+Because a model can learn so much from another model's answers, some companies collect huge numbers of answers from rivals' AI services to train their own. In 2026 Anthropic and Google both reported large campaigns like this against their models, and Anthropic named the labs it says were responsible.
 
 </Level>
 
 <Level from={2}>
 
-If anyone with API access can collect a model's outputs, a competitor can distil it without permission. Most providers' terms forbid this. In 2026 the issue went public. Anthropic and Google each published reports of large distillation campaigns against their models, named the labs they say were responsible, and described new defences. Anthropic was careful to say distillation itself "is a widely used and legitimate training method". The dispute is about doing it to someone else's model without permission.
+If anyone with API access can collect a model's outputs, a competitor can distil it without permission. Most providers' terms forbid this. In 2026 the issue went public. Anthropic and Google each published reports of large distillation campaigns against their models and described new defences. Anthropic named the three labs it says were responsible. Anthropic was careful to say distillation itself "is a widely used and legitimate training method". The dispute is about doing it to someone else's model without permission.
 
 </Level>
 
@@ -143,7 +143,7 @@ These attributions are the reporting companies' own. The named labs' responses a
 
 <Level only={1}>
 
-- **February 2026.** Anthropic and Google both reported that rival labs had secretly collected millions of answers from their AI models to train their own, and described how they are stopping it.
+- **February 2026.** Anthropic said three rival labs had collected millions of answers from Claude to train their own models, and Google reported similar attempts on Gemini. Both described how they are stopping it.
 - **July 2026.** Moonshot built Kimi K3 by training nine specialist models and then distilling them into one.
 
 </Level>
@@ -152,7 +152,7 @@ These attributions are the reporting companies' own. The named labs' responses a
 
 - **February 2026.** Anthropic and Google published reports of large unauthorised distillation campaigns against Claude and Gemini.
 - **February–October 2026.** On-policy distillation became the standard final step for merging specialist models in GLM-5, Kimi K3 and Xiaomi's MiMo-V2.6.
-- **October 2026.** A study showed that judgements from a large decision model, TypeSafe's Jev, could train a small ranking model as good as one trained on an open model's labels, from 21 minutes of API calls.
+- **October 2026.** Researchers used the verdicts of TypeSafe's Jev, a commercial decision-making model, to teach a small model to put candidate answers in order as well as one taught by a large open model, from about 21 minutes of requests to Jev.
 
 </Level>
 
@@ -160,7 +160,7 @@ These attributions are the reporting companies' own. The named labs' responses a
 
 - **February 2026: GLM-5**, with on-policy cross-stage distillation as its final post-training stage.
 - **12 and 23 February 2026: Google and Anthropic** report distillation campaigns: over 100,000 prompts in one Gemini campaign, and over 16 million Claude exchanges via about 24,000 fraudulent accounts attributed to three labs.
-- **April and September 2026: when on-policy distillation works.** Teacher and student need compatible reasoning patterns, and one-shot OPD with 16 queries matches full-data training.
+- **April and September 2026: when on-policy distillation works.** Teacher and student need compatible reasoning patterns. One query recovers most of the gain, and 16 per domain match full-data multi-teacher training.
 - **July 2026: Kimi K3.** Multi-teacher on-policy distillation merges nine RL experts. Top-k logit objectives gave no clear advantage.
 - **October 2026: MiMo-V2.6** introduces MOPD2 for hard-to-verify tasks. MiMo-V2.6-Distill-Qwen-9B lifts SWE-bench Pro from 32.0 to 44.6 and AutomationBench from 5.0% to 30.3%.
 - **October 2026: distilling judgements.** A third-party paper distils TypeSafe's Jev, a decision model its makers describe as "neither small nor an LLM", into small evaluators: "Jev's labels alone train a reranker that scores as high as Qwen's, from 21 minutes of API calls instead of 5.1 GPU-hours".

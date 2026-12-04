@@ -66,7 +66,7 @@ $$
 C \approx 6ND = 6 \times 37 \times 10^{9} \times 14.8 \times 10^{12} \approx 3.3 \times 10^{24} \ \text{FLOPs}.
 $$
 
-This is a rough figure: attention FLOPs, multi-token prediction and the dense layers of a mixture-of-experts model shift it. Aleph Alpha's Kolibri-1 (Oct 2026) is one of the few 2026 models with fully disclosed compute: 6.4e23 FLOPs, and a pre-training stage on 768 B200 GPUs for 21 days (about 392,000 GPU-hours) over 20T tokens, 62.5% English, 23.9% German and 13.6% code.
+This is a rough figure: attention FLOPs, multi-token prediction and the dense layers of a mixture-of-experts model shift it. Aleph Alpha's Kolibri-1 (Oct 2026) discloses its compute in full: 6.4e23 FLOPs, and a pre-training stage on 768 B200 GPUs for 21 days (about 392,000 GPU-hours) over 20T tokens, 62.5% English, 23.9% German and 13.6% code.
 
 The Chinchilla fit models loss as
 
@@ -103,9 +103,9 @@ The basic idea hasn't changed since the first large models, but the details have
 - **Schedules.** Warmup–Stable–Decay (MiniCPM, 2024) holds the learning rate constant and decays only briefly at the end, which makes runs extensible. Hägele et al. (2024) showed a constant rate with cooldowns "scales predictably and reliably similar to cosine". In 2026 labs split:
   - DeepSeek-V4 holds the rate constant for most of training, then decays it with a cosine at the end.
   - Kimi K3's scaling study "consistently favors cosine decay over Warmup Stable Decay".
-  - Aleph Alpha's Kolibri-1 never decays: it holds the rate constant through pre-, mid- and long-context training and averages the last 20 checkpoints instead.
-- **Residual connections.** DeepSeek-V4 replaces plain residuals with Manifold-Constrained Hyper-Connections (mHC), at "only 6.7%" wall-time overhead. Kimi K3 uses Attention Residuals instead.
-- **Precision.** Kimi K3 trains with block-wise FP8 activations. Both K3 and DeepSeek-V4 (for its expert weights) add FP4 quantisation-aware training, but only from post-training onward. Neither pretrains in FP4.
+  - Aleph Alpha's Kolibri-1 never decays: it holds the rate constant through pre-, mid- and long-context training and averages the 20 checkpoints of its long-context stage instead.
+- **Residual connections.** DeepSeek-V4 replaces plain residuals with Manifold-Constrained Hyper-Connections (mHC), with the overhead held to "only 6.7%" of an overlapped pipeline stage. Kimi K3 uses Attention Residuals instead.
+- **Precision.** Kimi K3 stores most saved activations in block-wise FP8. Both K3 and DeepSeek-V4 (for its expert weights) add FP4 quantisation-aware training, but only from post-training onward. Neither pretrains in FP4.
 - **Data.** Kimi K3 rephrases knowledge and mathematics corpora. Kolibri-1 combines curated web data with synthetic rephrasings and translations.
 
 </Level>
@@ -120,7 +120,7 @@ The basic idea hasn't changed since the first large models, but the details have
 
 Why constant-rate schedules are attractive: with cosine, the schedule depends on the planned total steps $$T$$. Stopping early or extending later leaves the model at a suboptimal point on the curve, and comparing scales needs a new run per budget. Warmup–stable–decay decouples the stable phase from $$T$$: one long run can be branched into cooldowns at several budgets, so a single run gives a whole scaling curve. Kolibri-1 goes further and replaces the cooldown with checkpoint averaging. Its report finds that "a constant learning rate with checkpoint merging improves post-trained performance over a learning-rate cooldown". Schedule-Free optimisation (Defazio et al., 2024) removes the schedule altogether, with "no additional hyper-parameters over standard optimizers with momentum".
 
-The disagreement is real. Kimi K3's study found cosine reaching a lower final loss than WSD at its scale, while Kolibri-1's held constant. Differences in batch size, optimiser (Muon against AdamW) and what is measured (base loss against post-trained quality) make the results hard to compare. This is unsettled, not a solved question with a lagging minority.
+The disagreement is real. Kimi K3's study found cosine reaching a lower final loss than WSD at its scale, while Kolibri-1's held constant. Differences in batch size, Muon variants and parameter groupings, and what is measured (base loss against post-trained quality) make the results hard to compare. This is unsettled, not a solved question with a lagging minority.
 
 </Level>
 
@@ -166,7 +166,7 @@ Sebastian Raschka summarised the reading in a post titled "Pre-training is (stil
 <Level from={3}>
 
 - **January 2026: Engram's U-shaped law**, splitting sparse parameters between mixture-of-experts computation and lookup memory.
-- **24 April 2026: DeepSeek-V4.** 32T tokens (Flash) and 33T (Pro), Muon, mHC at 6.7% overhead, a constant learning rate with a late cosine decay, and batch sizes up to 94.4M tokens.
+- **24 April 2026: DeepSeek-V4.** 32T tokens (Flash) and 33T (Pro), Muon, mHC (6.7% overhead in its pipeline stage), a constant learning rate with a late cosine decay, and batch sizes up to 94.4M tokens.
 - **July 2026: Kimi K3.** 2.8T parameters, Per-Head Muon, Attention Residuals and a cosine schedule (its scaling study favoured cosine over WSD), with "approximately 2.5× improvement in overall scaling efficiency over Kimi K2". The report gives no pretraining token count.
 - **3 October 2026: Aleph Alpha Kolibri-1.** Warmup–Stable–Merge: a constant learning rate and averaged checkpoints, no decay. 20T pre-training tokens, 392,000 B200 GPU-hours, 6.4e23 FLOPs, fully disclosed.
 - **22 November 2026: OpenAI, "Perplexity and Intelligence".** Internal log-perplexity by generation (GPT-3.5 about 0.99, GPT-4 about 0.91, current models below 0.8) and the claim that capabilities keep emerging as it falls.

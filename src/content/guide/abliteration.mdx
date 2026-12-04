@@ -23,7 +23,7 @@ As a model reads a request, it builds up an internal state: thousands of numbers
 
 <Level from={3}>
 
-Arditi et al. (NeurIPS 2024) showed that refusal "is mediated by a one-dimensional subspace, across 13 popular open-source chat models up to 72B parameters in size", spanning the Qwen, Yi, Gemma, Llama-2 and Llama-3 families. They found the direction as the difference between "the model's mean activations when run on harmful and harmless instructions". Erasing it from the residual stream suppressed refusal, and adding it to harmless inputs induced refusal. Because the model's weight matrices can be edited so that they never write along that direction, the same effect can be made permanent: "this interpretable rank-one weight edit results in an effective jailbreak technique". The authors' conclusion: "our findings underscore the brittleness of current safety fine-tuning methods".
+Arditi et al. (NeurIPS 2024) showed that refusal "is mediated by a one-dimensional subspace, across 13 popular open-source chat models up to 72B parameters in size", spanning the Qwen, Yi, Gemma, Llama-2 and Llama-3 families. They found the direction as the difference between "the model's mean activations when run on harmful and harmless instructions". Erasing it from the residual stream suppressed refusal, and adding it to harmless inputs induced refusal. Because the model's weight matrices can be edited so that they never write along that direction, the same effect can be made permanent, which the paper describes as "a simple white-box jailbreak via an interpretable rank-one weight edit that effectively disables refusal with minimal impact on other capabilities". The authors' conclusion: "our findings underscore the brittleness of current safety fine-tuning methods".
 
 </Level>
 
@@ -89,7 +89,7 @@ Follow-up studies in 2025 and 2026 found that refusal involves several related d
 <Level from={3}>
 
 - **Concept cones** (Wollschläger et al., ICML 2025) found "multiple independent directions and even multi-dimensional concept cones that mediate refusal", and showed "orthogonality alone does not imply independence under intervention".
-- **Multi-directional suppression** (Piras et al., AAAI 2026) proved that self-organising maps generalise the difference-in-means method, and that ablating several directions "outperforms not only the single-direction baseline".
+- **Multi-directional suppression** (Piras et al., AAAI 2026) proved that self-organising maps generalise the difference-in-means method, and that ablating several directions "outperforms not only the single-direction baseline but also specialized jailbreak algorithms".
 - **"There Is More to Refusal… than a Single Direction"** (Feb 2026, EMNLP 2026) found that "refusal behaviors correspond to geometrically distinct directions", yet steering along any of them "produces nearly identical refusal–over-refusal trade-offs". The directions "primarily affect not whether the model refuses, but how it refuses". Sparse autoencoders reveal "a reusable core of shared refusal latents supplemented by style- and domain-specific latents".
 - **Category-specific directions** (Mar 2026): training with refusal tokens "induces separable, category-aligned directions in the residual stream".
 

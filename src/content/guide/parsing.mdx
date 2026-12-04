@@ -21,7 +21,7 @@ To a computer, a scanned page is just a picture: millions of coloured dots with 
 
 <Level only={2}>
 
-The first step is **OCR**, optical character recognition: turning an image of text into the text itself. That alone isn't enough. A page has a **layout**, columns, headers, captions and tables, and a **reading order** that a person sees at a glance but a program has to infer. Traditional tools ran a chain of separate steps: find the text blocks, read each one, rebuild the tables, then stitch it all together. Since 2025 many of the strongest tools use **vision-language models**, models that read images and text together, to look at the whole page and write out clean text in one go, often as Markdown so headings and tables survive.
+The first step is **OCR**, optical character recognition: turning an image of text into the text itself. That alone isn't enough. A page has a **layout**, columns, headers, captions and tables, and a **reading order** that a person sees at a glance but a program has to infer. Traditional tools ran a chain of separate steps: find the text blocks, read each one, rebuild the tables, then stitch it all together. Since 2025 many of the strongest tools use **vision-language models**, models that read images and text together, to look at the whole page and write out clean text in one go, often in a simple text format that keeps headings and tables intact.
 
 </Level>
 
@@ -62,7 +62,7 @@ Asking a model for an answer is like asking a person to fill in a form by talkin
 
 <Level only={2}>
 
-Programs usually want data in a format like **JSON**, a standard way of writing labelled fields such as `{"people": 2}`. There are three ways to get it:
+Programs usually want data in a format like **JSON**, a standard way of writing labelled fields, such as a field called "people" holding the number 2. There are three ways to get it:
 
 - **Ask nicely.** Put "reply in JSON" in the prompt. Usually works, sometimes doesn't.
 - **JSON mode.** The model is tuned to produce JSON, but not necessarily the fields you need.
@@ -136,7 +136,7 @@ Most failures in AI document tools happen before the AI even starts thinking: a 
 
 <Level only={2}>
 
-- **January–March 2026.** A wave of small, open document-reading models arrived: DeepSeek-OCR 2, Baidu's PaddleOCR-VL-1.5 and Zhipu's GLM-OCR, the last two under a billion parameters each, all reporting top scores on standard document benchmarks.
+- **January–March 2026.** A wave of small, open document-reading models arrived: DeepSeek-OCR 2, Baidu's PaddleOCR-VL-1.5 and Zhipu's GLM-OCR, the last two far smaller than most AI models, all reporting top scores on standard document tests.
 - **February 2026.** Anthropic's structured outputs, which force Claude's answers to match a schema, became generally available.
 - **April–May 2026.** Two studies found that much of the accuracy lost when models are forced into strict formats comes from how the request is phrased, and can be recovered by letting the model reason before it formats.
 

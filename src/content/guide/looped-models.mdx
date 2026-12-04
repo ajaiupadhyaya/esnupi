@@ -89,7 +89,7 @@ Reasoning models usually write a **chain of thought**, visible step-by-step note
 The concern is that better no-chain-of-thought reasoning reduces the pressure on models to reason legibly in text. In September 2026 it became concrete:
 
 - **OpenAI's GPT-6 Astra system card** (3 Sep 2026) states that "GPT-6 Astra's monitorability has decreased relative to GPT-5.6 Sol". It gives no architecture details, and adds that OpenAI is "quite confident that changes in CoT controllability are not differentially due to any architectural changes".
-- **The rumour.** Press reports the same week, citing The Information, said Astra uses a form of recurrent depth. OpenAI has not confirmed this. Its chief scientist, Jakub Pachocki, wrote that the depth of the computation graph of its frontier models, Astra included, "is within a factor of two of GPT-4".
+- **The rumour.** The Information reported the same week that Astra uses a form of recurrent depth. OpenAI has not confirmed this. Its chief scientist, Jakub Pachocki, wrote that the depth of the computation graph of its frontier models, Astra included, "is within a factor of two of GPT-4".
 - **Neel Nanda's measurements** (10 Sep 2026): Astra has "8.6x better odds of doing a reasoning task without CoT than the next best model", and does 7.2 serial arithmetic steps in a forward pass against 4.1. He attributes this to looping, but says it "is unproven".
 
 Evidence from open looped models is more reassuring so far:
@@ -118,7 +118,7 @@ Open problems:
 
 <Level only={1}>
 
-- **September 2026.** OpenAI said its new GPT-6 Astra model is harder to monitor than its previous one. Reports said it uses looping, which OpenAI has not confirmed.
+- **September 2026.** OpenAI said its new GPT-6 Astra model is harder to monitor than its previous one. A news report said it uses looping, which OpenAI has not confirmed.
 - **November 2026.** Thinking Machines released Inkling 2 Mini, a looped model, and reported that its reasoning stayed readable.
 
 </Level>
@@ -126,8 +126,8 @@ Open problems:
 <Level only={2}>
 
 - **July–October 2026.** Small looped models shipped from Nanbeige (Nanbeige4.2-3B) and NVIDIA (Nemotron-Labs Dory), each reusing layers to get more out of a few billion parameters.
-- **September 2026.** OpenAI's GPT-6 Astra system card reported lower monitorability than the previous model. Press reports said Astra is looped; OpenAI has not confirmed its architecture.
-- **November 2026.** Thinking Machines released Inkling 2 Mini, a looped mixture-of-experts model, with a study finding no meaningful loss of monitorability at its scale.
+- **September 2026.** OpenAI's GPT-6 Astra system card reported lower monitorability than the previous model. The Information reported that Astra is looped; OpenAI has not confirmed its architecture.
+- **November 2026.** Thinking Machines released Inkling 2 Mini, a looped model, with a study finding no meaningful loss of monitorability at its scale.
 
 </Level>
 
@@ -154,6 +154,7 @@ Open problems:
 - Nanbeige Lab, [Nanbeige4.2-3B](https://arxiv.org/abs/2607.22083), July 2026 (primary)
 - NVIDIA, [Nemotron-Labs Dory 1.0 4B model card](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16), October 2026 (primary)
 - OpenAI, [GPT-6 Astra system card](https://deploymentsafety.openai.com/gpt-6-astra), September 2026 (primary); Jakub Pachocki, [post on X](https://x.com/merettm/status/2095023204993490967), 2 September 2026 (primary)
+- The Information, [The secret technique behind OpenAI's Astra model sparks security concerns](https://www.theinformation.com/articles/secret-technique-behind-openais-astra-model-sparks-security-concerns), September 2026 (news, paywalled), and Sebastian Raschka, [GPT-6 Astra, looped transformers and…](https://magazine.sebastianraschka.com/p/gpt-6-astra-looped-transformers-and), September 2026 (commentary)
 - Neel Nanda, [Astra can do a concerning amount with no chain of thought](https://www.lesswrong.com/posts/eRmzz8J8Qkzqvzrgg/), September 2026 (primary, author's own post)
 - Wang, Balappanawar, Zhang, [On the Chain-of-Thought Monitorability of Looped Language Models](https://arxiv.org/abs/2610.02741), October 2026 (primary)
 - Thinking Machines Lab, [Inkling 2 Mini](https://thinkingmachines.ai/news/inkling-2-mini/), November 2026 (primary)
