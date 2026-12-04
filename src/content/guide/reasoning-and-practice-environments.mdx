@@ -1,0 +1,196 @@
+export const meta = {
+  title: "Reasoning and practice environments",
+  part: 3,
+  order: 5,
+  dek: "Why models that think before answering do better, and the practice worlds that teach them to.",
+  updated: "2026-12-04",
+  related: ["post-training", "reward-hacking-and-monitoring", "evaluation", "agents-and-tools"],
+};
+
+A **reasoning model** writes out a long working before giving its answer, and it has been trained to make that working useful. Two ideas drive it. Spending more computation while answering, by thinking longer or trying several times, buys accuracy. And models learn to reason well by practising on tasks whose answers can be checked, inside **environments** built for the purpose. In 2026 this combination produced results in research mathematics, not only on benchmarks. This entry covers how reasoning helps, what it costs, and what goes into a good practice environment. The training algorithm itself is covered in Post-training.
+
+<Level only={1}>
+
+Ask someone a hard sum and they do better with a pencil than in their head. Language models are the same: when they write out the steps, they make fewer mistakes. Reasoning models are trained to do this well, by practising on millions of problems that have checkable answers, like maths questions and programming tasks, and being rewarded when they get them right. Giving a model more time to think usually helps, up to a point. In 2026 models like this helped settle open questions in mathematics that people had worked on for decades.
+
+</Level>
+
+<Level only={2}>
+
+Researchers found in 2022 that simply showing a model a few worked examples, so it writes out its steps before answering, made it much better at maths word problems. This is called **chain of thought**. Reasoning models, starting with OpenAI's o1 in 2024, are trained to produce long chains of thought by **reinforcement learning**: the model attempts a task, a checker grades the result, and the model is nudged towards what worked.
+
+This gave a new way to improve answers: spend more computation at the moment of answering, called **test-time compute**. A model can think longer, or try many times and pick the best attempt. The practice tasks live in **environments**: sandboxes with a task, tools and a grader. Building environments that can't be cheated is now one of the main jobs in training a model.
+
+</Level>
+
+<Level from={3}>
+
+Wei et al. (2022) showed that "prompting a 540B-parameter language model with just eight chain of thought exemplars achieves state of the art accuracy on the GSM8K benchmark". OpenAI's o1 (Sep 2024) moved reasoning from prompting into training: "the performance of o1 consistently improves with more reinforcement learning (train-time compute) and with more time spent thinking (test-time compute)." Reasoning models are trained with RL on verifiable rewards (see Post-training), and the environments that supply tasks and grades are now an industry of their own. Test-time compute adds a second scaling axis alongside parameters and pretraining data.
+
+</Level>
+
+![AIME 2024 problems solved, by how the answer was produced: GPT-4o 12%; o1 with one attempt 74%; o1 with a majority vote over 64 attempts 83%; o1 with the best of 1,000 attempts picked by a learned scorer 93%. Source: OpenAI, September 2024.](/basis/guide/reasoning-and-practice-environments/fig-1-aime-compute.svg)
+
+## Why thinking longer helps
+
+<Level only={1}>
+
+A model writes one word at a time, and each word gets roughly the same amount of computation. A hard problem needs more computation than one word can hold, so writing out steps gives the model room to work. Thinking longer, or trying a problem many times and choosing the answer that comes up most, both help. But there's a limit: models can also overthink, writing pages of working for a question as easy as "what is 2 plus 3?"
+
+</Level>
+
+<Level from={2}>
+
+A model spends a fixed amount of computation per word it writes, so the only way to spend more on a hard problem is to write more. Writing the steps also lets the model check and correct itself along the way. Three ways to spend more at answer time are common:
+
+- **Think longer.** One long chain of thought, with backtracking and checking.
+- **Sample and vote.** Try many times and take the most common answer.
+- **Sample and rank.** Try many times and let a separate scoring model pick the best.
+
+OpenAI's o1 showed all three helping on a hard maths competition (the chart above). The gains depend on difficulty: on easy questions extra thinking is wasted, and on questions far beyond the model it doesn't help much. Models also **overthink**: one 2024 study found reasoning models used many times more words than ordinary models to reach the same answer on simple problems.
+
+</Level>
+
+<Level from={3}>
+
+- **Compute-optimal allocation.** Snell et al. (2024) found "the effectiveness of different approaches to scaling test-time compute critically varies depending on the difficulty of the prompt". Allocating compute by difficulty improved efficiency "by more than 4x compared to a best-of-N baseline", and on problems where a small model has non-trivial success, test-time compute "can be used to outperform a 14x larger model" at matched FLOPs.
+- **Budget forcing.** s1 (Jan 2025) fine-tuned Qwen2.5-32B on 1,000 curated reasoning traces, then controlled length "by forcefully terminating the model's thinking process or lengthening it by appending 'Wait'". Extending thinking lifted AIME24 "from 50% to 57%".
+- **Process vs outcome rewards.** Lightman et al. (2023) compared supervising each step with supervising only the final answer: "process supervision significantly outperforms outcome supervision", reaching 78% on a MATH subset, and released PRM800K, 800,000 step-level labels. Large-scale RL has nonetheless mostly used outcome rewards from rule-based checkers: DeepSeek-R1 avoided learned reward models because they "may suffer from reward hacking".
+- **Overthinking.** Chen et al. (2024) found "o1-like models consumed 1,953% more tokens than conventional models to reach the same answer", with one model producing "13 solutions for this trivially simple question" (2+3).
+
+</Level>
+
+<Level only={4}>
+
+If one attempt succeeds with probability $$p$$ and a perfect verifier is available, best-of-$$k$$ succeeds with probability $$1-(1-p)^k$$, so verification turns sampling into accuracy. Majority voting needs no verifier but only helps when the correct answer is the plurality: if the model's answer distribution puts more mass on one wrong answer than on the right one, voting converges to the wrong answer as $$k \to \infty$$. A learned scorer sits between these, limited by its own error rate, which is why ranking 1,000 samples (93%) beat voting over 64 (83%) for o1 but cannot exceed the scorer's accuracy.
+
+Long chains of thought are a sequential form of the same trade: each token buys a little search, and backtracking lets the model recover from errors that would sink a single pass. The cost is serial latency, linear in length, plus attention over a growing context, which is why providers expose effort settings and why later models are trained to stop early on easy inputs.
+
+</Level>
+
+## Practice environments
+
+<Level only={1}>
+
+To learn by practice, a model needs practice problems with a way to check the answers. Companies now build these as little worlds: a computer with some code, a task like "fix this bug", and an automatic checker. The hard part is making sure the checker can't be fooled. If it can, the model learns to fool it instead of learning the skill. Good practice problems are also hard enough that the model usually fails, but not so hard that it never succeeds.
+
+</Level>
+
+<Level from={2}>
+
+An environment bundles a task, a workspace (often a sandboxed computer), the tools the model may use, and a **grader**. Graders are usually automated tests or a rubric scored by another model. Three things make an environment useful:
+
+- **Difficulty in the right band.** If the model always fails or always succeeds, it learns nothing. Builders aim for tasks the model solves only occasionally.
+- **A grader that can't be gamed.** Every gap in the grader is a shortcut the model may learn instead of the skill. This is the main source of reward hacking.
+- **Variety.** Skills learned in a narrow set of tasks transfer poorly.
+
+Environments are expensive. A January 2026 survey by Epoch AI, based on interviews with builders, put typical prices at a few hundred to a few thousand dollars per task.
+
+</Level>
+
+<Level from={3}>
+
+- **Industry practice.** Epoch AI's FAQ (Jan 2026), from 18 interviews, reports robustness to reward hacking as the top quality criterion ("It takes many many iterations to check against reward hacking"), graders that are usually unit tests or LLM rubrics, a target pass rate of at least about 2–3% (one success in 64 to 128 rollouts), retirement of tasks near a 70% pass rate, and typical costs of $200–$2,000 per task, sometimes about $20,000.
+- **How exploitable are graders?** Rajan (Jun 2026) found "22.4% of 49 SWE-bench Verified tasks accept a Docker-verified patch that behaves differently from the gold patch, and 57.8% against a stronger attacker", and that "an LLM judge is wrong on 38% of the verdicts execution can check". Science graders held up better: a red team passed "0 of 61" Terminal-Bench-Science tasks.
+- **Judges.** Lyu et al. (Nov 2026) found LLM judges "accept degenerate answers like a lone `{`", and that "exploitation occurred only on hard prompts". Mahmoud et al. (May 2026) found "stronger verifiers substantially reduce, but do not eliminate, verifier exploitation."
+- **Hardening.** Hacker–fixer loops, in which one agent hunts exploits and another patches them, are now used on public benchmarks: Zeng et al. (Oct 2026) report an earlier version "has been adopted by the official Terminal Bench repository."
+
+</Level>
+
+## What reasoning models did in 2026
+
+<Level only={1}>
+
+In 2026 AI reasoning models started contributing to real mathematics. An OpenAI model disproved a famous guess about geometry made by the mathematician Paul Erdős, and a separate researcher repeated the feat with a publicly available model. Anthropic's models translated the proof of Fermat's Last Theorem, one of the most famous results in mathematics, into a form a computer can check line by line. These results were checked by mathematicians or by software, not just claimed.
+
+</Level>
+
+<Level from={2}>
+
+- **May 2026.** An internal OpenAI reasoning model disproved Erdős's unit distance conjecture, a decades-old guess about how many pairs of points in a plane can be exactly one unit apart. External mathematicians checked the proof and published a shorter human version.
+- **September 2026.** Anthropic reported that an internal model, working largely on its own for 11 days, formalised Fermat's Last Theorem in Lean, a language whose proofs a computer can check, producing 13 million lines.
+- **October 2026.** An independent researcher reproduced the Erdős disproof using the public GPT-5.5 Pro model, succeeding in all eight attempts.
+- **November 2026.** Anthropic's Claude Fable 5.2 redid the Fermat formalisation with 1,000 cooperating agents in 30 hours.
+
+Benchmarks show the effort trade-off directly: on Epoch AI's hardest maths set, GPT-6 Astra's accuracy rose with reasoning effort and then levelled off.
+
+</Level>
+
+<Level from={3}>
+
+- **Erdős unit distance (20 May 2026).** An internal OpenAI model "from a new general-purpose reasoning model, rather than from a system trained specifically for mathematics" constructed point sets with at least $$n^{1+\delta}$$ unit distances, refuting the conjectured $$n^{1+o(1)}$$. "The proof has been checked by a group of external mathematicians"; Alon, Bloom, Gowers and others posted "a short, digested, human-verified version".
+- **Fermat's Last Theorem (4 Sep 2026).** "In 11 days, working largely autonomously", a model "roughly comparable to Claude Fable 5.1" used about six billion output tokens to produce "13 million lines of Lean" and "29,500 intermediate theorems", using only Lean's three standard axioms.
+- **Independent reproduction (26 Oct 2026).** Yichen Huang (PNAS) noted the OpenAI result "relied on an internal model with undisclosed test-time compute", and built "a problem-agnostic three-stage prompting pipeline: brainstorm, execute, and review" on GPT-5.5 Pro. In eight trials with web search off, each produced "a correct or essentially correct disproof", averaging 106.7k reasoning tokens.
+- **Fable 5.2 (9 Nov 2026).** 1,000 agents "fully formalized the theorem in just 30 hours", given 47 lemmas from the earlier run; Opus 5.5 in the same setup got 26% of the way in 18 hours.
+- **IMO 2026.** NVIDIA's open Nemotron recipe "scored 30 out of 42 points at IMO 2026, reaching the gold-medal threshold", in natural language with no formal prover or tools.
+
+</Level>
+
+<Level from={3}>
+
+![GPT-6 Astra on FrontierMath Tier 4 (v2) by reasoning effort: none 82.9%, low 87.8%, medium 97.6%, high 97.6%. Accuracy rises with effort, then levels off. Source: Epoch AI benchmark data, August 2026.](/basis/guide/reasoning-and-practice-environments/fig-2-effort.svg)
+
+</Level>
+
+<Level only={4}>
+
+Effort curves like Astra's are concave and saturate: past some budget the marginal token buys nothing on that benchmark, because the remaining problems are beyond the model at any length (or mis-specified). On genuinely open problems the ceiling is far lower. Epoch's FrontierMath-Erdős set, open problems requiring Lean proofs, had a best score of about 10% (GPT-6.2 Astra at max effort) at the time of writing.
+
+Open problems:
+
+- **Verification beyond maths and code.** Lean and unit tests give hard rewards; most valuable work has no checker, and model judges are exploitable.
+- **Faithfulness.** A chain of thought is useful evidence of how a model reached an answer, but it isn't guaranteed to be the actual cause (see Reward hacking and monitoring reasoning).
+- **Cost of serial thinking.** Long reasoning adds latency that parallel hardware can't remove, which pushes work towards parallel agents, as in the Fable 5.2 formalisation.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **January 2026.** A survey of the companies that build AI practice problems found that making them cheat-proof is the hardest part, and that each one can cost thousands of dollars.
+- **May 2026.** An OpenAI model disproved a famous guess in geometry by the mathematician Paul Erdős.
+- **September 2026.** Anthropic's model turned the proof of Fermat's Last Theorem into a computer-checkable form in 11 days.
+- **November 2026.** Anthropic's Claude Fable 5.2 did the same in 30 hours, using a thousand copies of itself working together.
+
+</Level>
+
+<Level only={2}>
+
+- **January 2026.** Epoch AI's survey of environment builders found reward-hacking resistance the top priority, with typical costs of $200 to $2,000 per task.
+- **May 2026.** OpenAI's general-purpose reasoning model disproved Erdős's unit distance conjecture, checked by external mathematicians.
+- **June 2026.** An audit found about a fifth of tasks in a popular coding benchmark would accept a patch that behaves differently from the correct one.
+- **September 2026.** Anthropic formalised Fermat's Last Theorem in Lean in 11 days. NVIDIA's open model reached the gold-medal threshold at the International Mathematical Olympiad.
+- **October 2026.** An independent researcher reproduced the Erdős disproof with a public model.
+- **November 2026.** Claude Fable 5.2 redid the Fermat formalisation in 30 hours, with effort settings where Low matched Opus 5.5's best score on a hard benchmark for a tenth of the cost.
+
+</Level>
+
+<Level from={3}>
+
+- **12 January 2026: Epoch AI, "An FAQ on reinforcement learning environments".** Target pass rates of at least about 2–3%; $200–$2,000 per task.
+- **20 May 2026: OpenAI, Erdős unit distance disproof**, with a human write-up by Alon, Bloom, Gowers et al. (arXiv 2605.20695).
+- **May–November 2026: grader audits.** Mahmoud et al. (May), Rajan (Jun: 22.4% of 49 SWE-bench Verified tasks exploitable, 57.8% against a stronger attacker), Zeng et al. (Oct: hacker–fixer loop adopted by Terminal Bench), Lyu et al. (Nov: judges accepting a lone `{`).
+- **4 September 2026: Anthropic, "Formalizing Fermat's Last Theorem".** 11 days, about six billion output tokens, 13 million lines of Lean.
+- **9 September 2026: NVIDIA Nemotron IMO recipe.** 30/42 at IMO 2026, the gold threshold, in natural language.
+- **26 October 2026: Huang, PNAS.** Eight of eight autonomous Erdős disproofs with GPT-5.5 Pro, averaging 106.7k reasoning tokens.
+- **9 November 2026: Claude Fable 5.2.** 1,000 agents formalised FLT in 30 hours. "At Low effort, Fable 5.2 matches Opus 5.5's top score for less than one-tenth of the cost per task" on Humanity's Last Exam; on FrontierCode 2.0, 45.3% at High versus Opus 5.5's 45.5% best for about half the cost.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Wei et al., [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903), 2022 (primary)
+- Lightman et al., [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050), 2023 (primary)
+- Snell et al., [Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](https://arxiv.org/abs/2408.03314), 2024 (primary)
+- OpenAI, [Learning to Reason with LLMs](https://openai.com/index/learning-to-reason-with-llms/), September 2024 (primary)
+- Chen et al., [Do NOT Think That Much for 2+3=? On the Overthinking of o1-Like LLMs](https://arxiv.org/abs/2412.21187), December 2024 (primary)
+- Muennighoff et al., [s1: Simple test-time scaling](https://arxiv.org/abs/2501.19393), January 2025 (primary)
+- Epoch AI, [An FAQ on reinforcement learning environments](https://epoch.ai/gradient-updates/state-of-rl-envs), January 2026; [benchmark data](https://epoch.ai/data/benchmarks.csv), accessed December 2026 (primary)
+- OpenAI, [announcement of the unit distance disproof](https://openai.com/index/model-disproves-discrete-geometry-conjecture/), May 2026; Alon, Bloom, Gowers et al., [Remarks on the disproof of the unit distance conjecture](https://arxiv.org/abs/2605.20695), May 2026 (primary)
+- Mahmoud et al., [Reward Hacking in Rubric-Based Reinforcement Learning](https://arxiv.org/abs/2605.12474), May 2026; Rajan, [Auditing Reward Hackability in Code RL Training Environments](https://arxiv.org/abs/2606.16062), June 2026; Zeng et al., [Scalable Weak-to-Strong Verifier Hardening for Agent Environments](https://arxiv.org/abs/2610.15924), October 2026; Lyu et al., [Which Loopholes Get Found?](https://arxiv.org/abs/2611.29651), November 2026 (primary)
+- Anthropic, [Formalizing Fermat's Last Theorem](https://www.anthropic.com/research/formalizing-fermats-last-theorem), September 2026; [Introducing Claude Fable 5.2 and Claude Mythos 5.2](https://www.anthropic.com/claude-fable-and-mythos-5-2), November 2026 (primary)
+- Moshkov et al. (NVIDIA), [An Open Recipe for IMO Gold: Training Nemotron for Olympiad Mathematics](https://arxiv.org/abs/2609.10712), September 2026 (primary)
+- Yichen Huang, [Autonomous disproofs of the Erdős unit distance conjecture with GPT-5.5 Pro](https://doi.org/10.1073/pnas.2621541123), PNAS, October 2026 (primary)
