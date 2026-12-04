@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 316" width="540" height="316" role="img">
+<rect width="540" height="316" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">SHARE OF PROBLEMS FOUND FLAWED IN 2026 AUDITS</text>
+<line x1="210.0" y1="36" x2="210.0" y2="256" stroke="#e5e5e5" stroke-width="1"/>
+<text x="210.0" y="272" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">0%</text>
+<line x1="275.0" y1="36" x2="275.0" y2="256" stroke="#e5e5e5" stroke-width="1"/>
+<text x="275.0" y="272" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">25%</text>
+<line x1="340.0" y1="36" x2="340.0" y2="256" stroke="#e5e5e5" stroke-width="1"/>
+<text x="340.0" y="272" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">50%</text>
+<line x1="405.0" y1="36" x2="405.0" y2="256" stroke="#e5e5e5" stroke-width="1"/>
+<text x="405.0" y="272" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">75%</text>
+<line x1="470.0" y1="36" x2="470.0" y2="256" stroke="#e5e5e5" stroke-width="1"/>
+<text x="470.0" y="272" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">100%</text>
+<text x="24" y="60" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="start" font-weight="700">SWE-bench Verified</text>
+<text x="24" y="76" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">OpenAI audit, Feb 2026</text>
+<rect x="210" y="50" width="154.4" height="26" fill="#160bff" fill-opacity="0.85"/>
+<text x="370.44" y="68" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#000" text-anchor="start" font-weight="400">≥59.4%</text>
+<text x="24" y="114" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="start" font-weight="700">Humanity&#x27;s Last Exam</text>
+<text x="24" y="130" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Epoch AI sample of 48, Aug 2026</text>
+<rect x="210" y="104" width="119.6" height="26" fill="#160bff" fill-opacity="0.85"/>
+<text x="335.6" y="122" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#000" text-anchor="start" font-weight="400">46%</text>
+<text x="24" y="168" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="start" font-weight="700">FrontierMath</text>
+<text x="24" y="184" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">errors fixed in v2, Jun 2026</text>
+<rect x="210" y="158" width="109.2" height="26" fill="#160bff" fill-opacity="0.85"/>
+<text x="325.2" y="176" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#000" text-anchor="start" font-weight="400">42%</text>
+<text x="24" y="222" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="start" font-weight="700">SWE-bench Pro</text>
+<text x="24" y="238" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">OpenAI audit, Jul 2026</text>
+<rect x="210" y="212" width="78.0" height="26" fill="#160bff" fill-opacity="0.85"/>
+<text x="294.0" y="230" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#000" text-anchor="start" font-weight="400">~30%</text>
+<text x="24" y="290" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Each audit counts differently (sampled vs full sets), so compare with care.</text>
+</svg>

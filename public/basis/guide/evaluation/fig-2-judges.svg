@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 208" width="540" height="208" role="img">
+<rect width="540" height="208" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">HOW OFTEN AN AI JUDGE PICKED ITS OWN ANSWER, VS HUMAN VOTERS</text>
+<line x1="210.0" y1="36" x2="210.0" y2="148" stroke="#e5e5e5" stroke-width="1"/>
+<text x="210.0" y="164" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">0%</text>
+<line x1="275.0" y1="36" x2="275.0" y2="148" stroke="#e5e5e5" stroke-width="1"/>
+<text x="275.0" y="164" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">25%</text>
+<line x1="340.0" y1="36" x2="340.0" y2="148" stroke="#e5e5e5" stroke-width="1"/>
+<text x="340.0" y="164" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">50%</text>
+<line x1="405.0" y1="36" x2="405.0" y2="148" stroke="#e5e5e5" stroke-width="1"/>
+<text x="405.0" y="164" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">75%</text>
+<line x1="470.0" y1="36" x2="470.0" y2="148" stroke="#e5e5e5" stroke-width="1"/>
+<text x="470.0" y="164" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">100%</text>
+<text x="24" y="60" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="start" font-weight="700">AI judges</text>
+<text x="24" y="76" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">12 judges, 1,460 battles</text>
+<rect x="210" y="50" width="150.8" height="26" fill="#160bff" fill-opacity="0.85"/>
+<text x="366.8" y="68" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#000" text-anchor="start" font-weight="400">about 58%</text>
+<text x="24" y="114" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="start" font-weight="700">Human voters</text>
+<text x="24" y="130" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">same battles</text>
+<rect x="210" y="104" width="88.4" height="26" fill="#160bff" fill-opacity="0.85"/>
+<text x="304.4" y="122" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#000" text-anchor="start" font-weight="400">34%</text>
+<text x="24" y="182" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Arena, “Self-Preference of AI Judges”, September 2026.</text>
+</svg>

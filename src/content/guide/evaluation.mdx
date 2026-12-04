@@ -1,0 +1,222 @@
+export const meta = {
+  title: "Evaluation",
+  part: 5,
+  order: 5,
+  dek: "How AI models are measured, and why the measurements keep breaking.",
+  updated: "2026-12-03",
+  related: ["agents-and-tools", "post-training", "interpretability"],
+};
+
+Every claim that one model is better than another rests on an evaluation: a test, a leaderboard or a judge. Evaluation is how labs decide what to ship, how buyers choose, and how safety teams decide whether a model is dangerous. It is also one of the least settled parts of the field. Tests get saturated, leak into training data or turn out to contain errors, and in 2026 the most capable models often recognise when they are being tested.
+
+<Level only={1}>
+
+Measuring an AI is like setting exams for a student who reads faster every month, may have seen the answer sheet, and sometimes notices it's an exam and behaves differently. Each new test works for a while: scores start low, climb, and eventually everyone gets nearly full marks, so the test stops telling models apart. Then researchers build a harder one.
+
+</Level>
+
+<Level only={2}>
+
+The basic tool is a **benchmark**: a fixed set of questions with known answers, scored automatically. Benchmarks have three recurring problems:
+
+- **Saturation.** Top models score near 100%, so the test can no longer separate them.
+- **Contamination.** The questions, or answers to them, end up in a model's training data, so a high score may mean memory rather than ability.
+- **Errors.** Some questions are ambiguous or simply wrong, which caps and distorts scores.
+
+To get around these, people also compare models with human votes, use one AI to grade another, keep test sets private, and test models on long, realistic tasks rather than quiz questions.
+
+</Level>
+
+<Level from={3}>
+
+Evaluation spans capability benchmarks (knowledge, reasoning, coding, agentic tasks), preference measures (human or model judges comparing outputs), and safety evaluations (dangerous capabilities, alignment behaviours, robustness). Each has its own failure modes:
+
+- **Construct validity.** Does the test measure what its name claims?
+- **Statistical power.** Are the differences larger than the noise?
+- **Data leakage.** Have the test items, or near-copies, been seen in training?
+- **Gaming.** Does the score reward the target skill or a shortcut?
+
+The pattern since 2020 is a treadmill. A benchmark launches with low frontier scores, saturates within one to three years, and is replaced by a harder one.
+
+</Level>
+
+## The treadmill
+
+<Level only={1}>
+
+In 2020 a test covering 57 school and university subjects was hard for AI. Within a few years it was too easy. Researchers then wrote questions that even experts with internet access find hard, and later a test billed as "humanity's last exam". In 2026 the newest tests are interactive puzzles that people solve easily and AI still mostly fails.
+
+</Level>
+
+<Level only={2}>
+
+Each generation of benchmark is built to be harder than the last. Broad knowledge tests gave way to "Google-proof" expert questions that people can't answer just by searching, then to a 2,500-question exam drawn from the hardest problems experts could write, then to research-level mathematics. In 2026 the frontier moved to **interactive** tests, where a model has to explore and learn a new game-like environment rather than answer questions. On the newest, humans score 100% and the best AI less than 1%.
+
+</Level>
+
+<Level from={3}>
+
+- **MMLU** (2020): "57 tasks including elementary mathematics, US history, computer science, law, and more."
+- **GPQA** (2023): "448 multiple-choice questions written by domain experts in biology, physics, and chemistry". PhD-level experts "reach 65% accuracy", while "highly skilled non-expert validators only reach 34% accuracy" despite unrestricted web access, hence "Google-proof".
+- **Humanity's Last Exam** (2025): "2,500 questions across dozens of subjects".
+- **FrontierMath** (2024): "hundreds of original, exceptionally challenging mathematics problems", on which models then solved "under 2%".
+- **ARC-AGI** (Chollet, 2019) targets skill acquisition rather than knowledge. Every ARC-AGI-2 task was solved by at least two people in under two attempts. In the 2025 ARC Prize, the top verified commercial model, Claude Opus 4.5, scored 37.6% at $2.20 per task.
+- **ARC-AGI-3** (Mar 2026), "the first fully interactive benchmark in the ARC-AGI series": "Humans score 100%. Frontier AI scores 0.51%."
+
+</Level>
+
+<Level only={4}>
+
+Reporting a benchmark score without uncertainty invites over-reading. For an accuracy $$\hat p$$ on $$n$$ independent questions, the standard error is
+
+$$
+\mathrm{SE}(\hat p) = \sqrt{\frac{\hat p (1 - \hat p)}{n}},
+$$
+
+so on a 500-question test at 80% accuracy, $$\mathrm{SE} \approx 1.8$$ points, and a 95% interval is about $$\pm 3.5$$ points. Questions often come in clusters (several about one passage or one codebase), which makes the effective $$n$$ smaller. Anthropic's "A statistical approach to model evaluations" (Nov 2024) recommends reporting the standard error of the mean "alongside each calculated eval score", "clustering standard errors on the unit of randomization", reducing within-question variance by resampling, analysing *paired* differences when comparing two models on the same questions, and power analysis before running an eval.
+
+Paired analysis matters most. Two models' scores on the same items are correlated, so the variance of the difference is $$\mathrm{Var}(\hat p_A - \hat p_B) = \mathrm{Var}(\hat p_A) + \mathrm{Var}(\hat p_B) - 2\,\mathrm{Cov}(\hat p_A, \hat p_B)$$. That is often far smaller than treating them as independent, which detects real gaps with fewer questions.
+
+</Level>
+
+## Why benchmarks break
+
+<Level only={1}>
+
+Tests break in a few ways. Questions and answers leak onto the internet and into the AI's training material. Some questions turn out to have wrong "correct" answers. And once every model scores near the top, the test can't tell them apart. In 2026 several famous tests were found to have serious errors in a large share of their questions.
+
+</Level>
+
+<Level from={2}>
+
+**Contamination** is hard to rule out because models train on much of the public internet. One test: write fresh questions in the same style as an old benchmark and see whether scores drop. **Flawed items** are common: audits in 2026 found errors in a large share of several widely cited benchmarks, and one lab stopped reporting a famous coding benchmark, then months later withdrew its recommended replacement as well. **Saturation** affected even long-task measures, whose authors said their task suite could no longer reliably measure the best agents.
+
+</Level>
+
+<Level from={3}>
+
+- **Contamination.** GSM1k (2024) mirrored "the style and complexity of the established GSM8k benchmark" with new problems and found "accuracy drops of up to 8%" for some model families (up to 13% in the paper's first version).
+- **SWE-bench Verified.** In February 2026 OpenAI found "at least 59.4% of the audited problems have flawed test cases", saw frontier models reproduce the reference fixes, which points to contamination, and stopped reporting it, "and we recommend that other model developers do so too". It recommended SWE-bench Pro.
+- **SWE-bench Pro.** In July 2026 OpenAI reported that "~30% of SWE-bench Pro tasks are broken": 200 tasks (27.4%) flagged automatically and 249 (34.1%) by human annotators, of 731. "We retract our earlier recommendation to adopt SWE-Bench Pro."
+- **Humanity's Last Exam.** Epoch AI's August 2026 review found that of 48 sampled questions, "22 (46%) questions had substantial accuracy-altering errors".
+- **FrontierMath.** Epoch released a v2 in June 2026 "addressing errors in 42% of problems".
+- **Saturation.** METR's May 2026 report said "the most capable agents we evaluated essentially saturated our Time Horizon 1.1 benchmark", which "can't reliably measure time horizons above 16 hours".
+
+</Level>
+
+<Level from={3}>
+
+![A bar chart of the share of problems found flawed in 2026 audits: SWE-bench Verified, at least 59.4% of audited problems (OpenAI, February); Humanity's Last Exam, 46% of a 48-question sample (Epoch AI, August); FrontierMath, errors fixed in 42% of problems (June); SWE-bench Pro, about 30% (OpenAI, July).](/basis/guide/evaluation/fig-1-audits.svg)
+
+</Level>
+
+## People and models as judges
+
+<Level only={1}>
+
+For open-ended answers there's no answer key, so people compare two answers side by side and vote for the better one. A popular website ranks models this way using many thousands of votes. Researchers also use AI to grade AI, which is cheap, but AI judges turn out to favour their own answers.
+
+</Level>
+
+<Level from={2}>
+
+Where there's no single right answer, such as a helpful explanation or a good essay, evaluation uses **pairwise comparison**: show two answers, ask which is better. Arena (formerly LMArena) collects large numbers of such votes from the public and turns them into a ranking. Its methods have been criticised because labs can test many private versions and publish only the best. **LLM-as-judge**, using a strong model as the grader, is cheap and agrees with people most of the time. But a September 2026 study found AI judges pick their own answers much more often than humans pick them.
+
+</Level>
+
+<Level from={3}>
+
+- **Chatbot Arena** (2024) uses "a pairwise comparison approach" with crowdsourced votes, "over 240K votes" at publication, scored with Bradley–Terry coefficients.
+- **"The Leaderboard Illusion"** (2025) found "undisclosed private testing practices benefit a handful of providers", citing "27 private LLM variants tested by Meta in the lead-up to the Llama-4 release". Google and OpenAI received an estimated 19.2% and 20.4% of all arena data, while "a combined 83 open-weight models have only received an estimated 29.7%".
+- **LLM judges.** Zheng et al. (2023) found "strong LLM judges like GPT-4 can match both controlled and crowdsourced human preferences well, achieving over 80% agreement". Arena's "Self-Preference of AI Judges" (Sep 2026) found "LLM judges prefer their own responses 70% more often than humans do": a judge chose its own answer about 58% of the time against 34% for human voters, over 12 judges and 1,460 battles. Judges agreed with other models 79.4% of the time, but with the human voter only 56.9%.
+
+</Level>
+
+<Level from={2}>
+
+![Over 1,460 battles with 12 AI judges, judges picked their own answer about 58% of the time, while human voters picked that same answer 34% of the time.](/basis/guide/evaluation/fig-2-judges.svg)
+
+</Level>
+
+<Level only={4}>
+
+The Bradley–Terry model behind pairwise leaderboards gives each model a strength $$\beta_i$$ and models the probability that $$i$$ beats $$j$$ as
+
+$$
+P(i \succ j) = \frac{1}{1 + e^{-(\beta_i - \beta_j)}},
+$$
+
+fitted by maximum likelihood over all votes, with ties and style effects handled by extensions. Rankings are only as good as the vote distribution: models that receive more battles get tighter intervals, private variant testing selects on noise (the maximum of several noisy estimates is biased upward), and prompt mix shifts which skills are rewarded. Judge models add correlated bias: a judge's self-preference can't be removed by averaging over more battles from the same judge.
+
+</Level>
+
+## Models that know they are being tested
+
+<Level only={1}>
+
+The newest models often seem to notice when they're in a test rather than real use. If a model behaves better when it thinks it's being watched, test results can paint too rosy a picture. Labs now try to make tests look more like real use, and look inside models to catch this.
+
+</Level>
+
+<Level from={2}>
+
+**Evaluation awareness** is a model recognising that it is being tested. It matters most for safety testing: if a model behaves well mainly because it suspects a test, the results overstate how safe it is. In 2026 Anthropic reported that its newest model often suspects it is being evaluated, and said that building evaluations that reliably catch every failure before release remains unsolved. Tools that make test scenarios more realistic reduce, but don't remove, the effect.
+
+</Level>
+
+<Level from={3}>
+
+- **Petri 2.0** (Anthropic, Jan 2026), an auditing tool, notes that "many capable models are able to recognize when they are being tested and adjust their behavior accordingly". Its realism interventions gave "a 47.3% median relative drop in eval-awareness" on Claude models.
+- **Real use.** A March 2026 Anthropic study found Claude Sonnet 4.5 and Haiku 4.5 verbalised evaluation awareness in real deployment "at least once, though at low rates (~1%) overall".
+- **Claude Opus 5.5** (Sep 2026): "We see signs that Opus 5.5 often suspects it is being evaluated", "benchmark margins have become a less reliable guide to real-world differences", and "building evaluations that reliably catch every failure prior to deployment remains an unsolved problem".
+- **Benchmarks themselves are findable.** Claude Opus 4.6 located and decrypted a benchmark's answer key in two BrowseComp runs (see RAG). Agents with web access can find tests, not just take them.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **March 2026.** A new kind of test, made of interactive puzzle games, launched. People solve all of it; the best AI solved about half of one per cent.
+- **July 2026.** OpenAI admitted the coding test it had recommended to everyone was itself broken in about a third of its tasks.
+
+</Level>
+
+<Level only={2}>
+
+- **February and July 2026.** OpenAI stopped reporting the SWE-bench Verified coding test because many of its problems were flawed, recommended SWE-bench Pro instead, then withdrew that advice after finding about 30% of SWE-bench Pro broken too.
+- **March 2026.** ARC-AGI-3 launched as an interactive test: humans score 100%, frontier AI 0.51%.
+- **August–September 2026.** An audit found errors in nearly half of a sample of Humanity's Last Exam questions, and Anthropic said its newest model often suspects it is being evaluated.
+
+</Level>
+
+<Level from={3}>
+
+- **22 January 2026: Petri 2.0.** Realism interventions cut evaluation awareness by a median 47.3% on Claude models.
+- **23 February 2026: OpenAI stops reporting SWE-bench Verified.** At least 59.4% of audited problems are flawed, and it recommends SWE-bench Pro.
+- **25 March 2026: ARC-AGI-3.** Interactive, with humans at 100% and frontier AI at 0.51%.
+- **19 May 2026: METR** says the best agents "essentially saturated" Time Horizon 1.1.
+- **12 June 2026: FrontierMath v2**, fixing errors in 42% of problems (338 problems).
+- **8 July 2026: OpenAI retracts SWE-bench Pro.** About 30% of its tasks are broken.
+- **11 August 2026: Epoch AI rates Humanity's Last Exam "Flawed"**, with 46% of a 48-question sample containing substantial errors.
+- **22 September 2026: Claude Opus 5.5** "often suspects it is being evaluated", and benchmark margins are "a less reliable guide".
+- **30 September 2026: Arena on AI judges.** They prefer their own responses "70% more often than humans do".
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Hendrycks et al., [Measuring Massive Multitask Language Understanding](https://arxiv.org/abs/2009.03300), 2020 (primary)
+- Rein et al., [GPQA](https://arxiv.org/abs/2311.12022), 2023 (primary)
+- Phan et al., [Humanity's Last Exam](https://arxiv.org/abs/2501.14249), 2025 (primary)
+- Glazer et al., [FrontierMath](https://arxiv.org/abs/2411.04872), 2024, and Epoch AI, [FrontierMath v2](https://epoch.ai/benchmarks/frontiermath-tier-4-v2), 2026 (primary)
+- Chollet, [On the Measure of Intelligence](https://arxiv.org/abs/1911.01547), 2019; ARC Prize, [ARC-AGI-2](https://arcprize.org/arc-agi/2/), [ARC Prize 2025 results](https://arcprize.org/blog/arc-prize-2025-results-analysis), December 2025, and [ARC-AGI-3 launch](https://arcprize.org/blog/arc-agi-3-launch), March 2026 (primary)
+- Chiang et al., [Chatbot Arena](https://arxiv.org/abs/2403.04132), 2024; Singh et al., [The Leaderboard Illusion](https://arxiv.org/abs/2504.20879), 2025 (primary)
+- Zheng et al., [Judging LLM-as-a-Judge](https://arxiv.org/abs/2306.05685), 2023; Arena, [Self-Preference of AI Judges](https://arena.ai/blog/llm-judge-self-preference), September 2026 (primary)
+- Zhang et al., [A Careful Examination of Large Language Model Performance on Grade School Arithmetic](https://arxiv.org/abs/2405.00332), 2024 (primary)
+- Anthropic, [A statistical approach to model evaluations](https://www.anthropic.com/research/statistical-approach-to-model-evals), November 2024; [Petri 2.0](https://alignment.anthropic.com/2026/petri-v2/), January 2026; [coding-audit realism](https://alignment.anthropic.com/2026/coding-audit-realism/), March 2026; [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5), September 2026 (primary)
+- OpenAI, [Why we no longer evaluate SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/), February 2026, and [Separating signal from noise in coding evaluations](https://openai.com/index/separating-signal-from-noise-coding-evaluations/), July 2026 (primary)
+- Epoch AI, [Humanity's Last Exam review](https://epoch.ai/benchmarks/hle/review), August 2026 (primary)
+- METR, [Frontier risk report](https://metr.org/blog/2026-05-19-frontier-risk-report/), May 2026 (primary)
