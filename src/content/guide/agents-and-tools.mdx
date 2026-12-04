@@ -3,7 +3,7 @@ export const meta = {
   part: 4,
   order: 3,
   dek: "Models that act, not just answer: calling tools, running code, using computers, working for hours.",
-  updated: "2026-12-04",
+  updated: "2026-12-03",
   related: ["rag", "post-training", "inference-and-quantization"],
 };
 
@@ -39,7 +39,7 @@ For an AI to use a tool, someone has to describe the tool in a way the AI unders
 
 <Level only={2}>
 
-Every app that wanted to connect a model to a tool used to write its own glue code. The **Model Context Protocol (MCP)**, released by Anthropic in November 2024, standardised this: a tool provider writes one MCP server, and any MCP-compatible assistant can use it. In December 2025 Anthropic donated MCP to a new industry foundation co-founded with Block and OpenAI. A related standard, **Agent Skills**, packages instructions and scripts for a task as a folder an agent can load when needed.
+Every app that wanted to connect a model to a tool used to write its own connecting code. The **Model Context Protocol (MCP)**, released by Anthropic in November 2024, standardised this: a tool provider writes one connector, called an MCP server, and any MCP-compatible assistant can use it. In December 2025 Anthropic donated MCP to a new industry foundation co-founded with Block and OpenAI. A related standard, **Agent Skills**, packages instructions and scripts for a task as a folder an agent can load when needed.
 
 </Level>
 
@@ -62,13 +62,13 @@ Researchers measure agents by how long a task they can finish, counted in how lo
 
 <Level only={2}>
 
-The clearest measure comes from METR, an independent research group. It asks: how long a task, measured by how long it takes a skilled human, can an AI agent complete half the time? In March 2025 the answer for the best model was about 50 minutes, and the figure had been doubling roughly every seven months since 2019. Measurements in 2026 put frontier models at many hours, with a faster doubling rate. Coding benchmarks tell the same story: real bug-fixing tasks that models almost never solved in 2023 are now mostly solved on the standard test set, so labs have moved to harder ones.
+The clearest measure comes from METR, an independent research group. It asks: how long a task, measured by how long it takes a skilled human, can an AI agent complete half the time? In March 2025 the answer for the best model was about 50 minutes, and the figure had been doubling roughly every seven months since 2019. Measurements in 2026 put frontier models at many hours, with a faster doubling rate. Coding tests tell the same story: real bug-fixing tasks that models almost never solved in 2023 are now mostly solved on the standard test set, so labs have moved to harder ones.
 
 </Level>
 
 <Level from={3}>
 
-- **SWE-bench** (2023) collected "2,294 software engineering problems drawn from real GitHub issues" across 12 Python repositories. At launch "the best-performing model, Claude 2, is able to solve a mere 1.96% of the issues". OpenAI's SWE-bench Verified (Aug 2024) is a 500-task subset whose problems were checked by human annotators. In 2026 labs moved to harder suites: OpenAI reported 58.6% on SWE-Bench Pro and 82.7% on Terminal-Bench 2.0 for GPT-5.5 (Apr 2026), while noting evidence of memorisation on SWE-Bench Pro.
+- **SWE-bench** (2023) collected "2,294 software engineering problems drawn from real GitHub issues" across 12 Python repositories. At launch "the best-performing model, Claude 2, is able to solve a mere 1.96% of the issues". OpenAI's SWE-bench Verified (Aug 2024) is a 500-task subset whose problems were checked by human annotators. In 2026 labs moved to harder suites: OpenAI reported 58.6% on SWE-Bench Pro and 82.7% on Terminal-Bench 2.0 for GPT-5.5 (Apr 2026), noting that labs have reported memorisation on SWE-Bench Pro.
 - **Time horizons.** METR (Mar 2025) defined the 50% time horizon as "the time humans typically take to complete tasks that AI models can complete with 50% success rate". Claude 3.7 Sonnet was "around 50 minutes", and frontier horizons had been "doubling approximately every seven months since 2019". Its Time Horizon 1.1 update (Jan 2026) grew the suite "from 170 to 228 tasks" and put the doubling time since 2023 at about 131 days.
 - **2026 measurements.** METR's data puts Claude Opus 4.6 at about 719 minutes, around 12 hours (95% interval 317 to 3,634 minutes), and an early Claude Mythos Preview at about 1,045 minutes. METR warns that "measurements above 16 hrs are unreliable with our current task suite", and since September 2026 says its page "is no longer actively updated".
 
@@ -76,7 +76,7 @@ The clearest measure comes from METR, an independent research group. It asks: ho
 
 <Level from={3}>
 
-![METR's 50% time horizons on a log scale: Claude 3.7 Sonnet at about 50 minutes in early 2025; Claude Opus 4.5 at about 4.9 hours and GPT-5.2 at about 5.9 hours around the turn of 2026; Gemini 3.1 Pro at about 6.4 hours; Claude Opus 4.6 at about 12 hours; and Claude Mythos Preview at about 17 hours, drawn hollow because it is above METR's 16-hour reliability limit.](/basis/guide/agents-and-tools/fig-2-time-horizons.svg)
+![METR's 50% time horizons on a log scale: Claude 3.7 Sonnet at about an hour in early 2025; Claude Opus 4.5 at about 4.9 hours and GPT-5.2 at about 5.9 hours around the turn of 2026; Gemini 3.1 Pro at about 6.4 hours; Claude Opus 4.6 at about 12 hours; and Claude Mythos Preview at about 17 hours, drawn hollow because it is above METR's 16-hour reliability limit.](/basis/guide/agents-and-tools/fig-2-time-horizons.svg)
 
 </Level>
 
@@ -88,13 +88,13 @@ METR fits a logistic curve of success probability against log task length for ea
 - **Ceiling effects.** Few tasks in the suite take humans more than 8–16 hours (31 of 228 in version 1.1 take 8 hours or more), so estimates near the top are extrapolations.
 - **Doubling times move with the window.** In version 1.1 the doubling time is about 197 days over all data, 131 since 2023 and 89 since 2024.
 
-Long-horizon agents are as much a systems problem as a model one. Context fills up over hundreds of turns, so harnesses summarise, offload state to files, and split work across sub-agents with their own contexts. Anthropic's Claude Opus 4.6 launch (Feb 2026) introduced "agent teams" in Claude Code that "work in parallel as a team and coordinate autonomously". In November 2026 Anthropic reported an internal experiment in which Claude Fable 5.2 "coordinated over 1,000 subagents, working around the clock for eight days" to produce a bootable prototype operating system.
+Long-horizon agents are as much a systems problem as a model one. Context fills up over hundreds of turns, so harnesses summarise, offload state to files, and split work across sub-agents with their own contexts. Anthropic's Claude Opus 4.6 launch (Feb 2026) introduced "agent teams" in Claude Code that "work in parallel as a team and coordinate autonomously". In November 2026 Anthropic reported an experiment by one of its engineers in which Claude Fable 5.2 "coordinated over 1,000 subagents, working around the clock for eight days" to produce a bootable prototype operating system.
 
 Open problems:
 
 - **Reliability at length.** A 95%-reliable step fails about two times in three over 20 steps. Recovering from errors matters more than raw capability.
 - **Evaluation.** Benchmarks leak into training data, and agents can find answer keys. Private suites and human-time baselines are expensive to maintain.
-- **Credit and cost.** Multi-agent runs consume enormous token budgets. Knowing which agent's work mattered, and whether the parallelism paid off, is unsolved.
+- **Credit and cost.** Multi-agent runs consume very large token budgets. Knowing which agent's work mattered, and whether the parallelism paid off, is unsolved.
 
 </Level>
 
@@ -149,9 +149,9 @@ In late 2025 Anthropic had written that even a 1% attack success rate "still rep
 - **23 April 2026: GPT-5.5.** Terminal-Bench 2.0 82.7%, SWE-Bench Pro 58.6%, OSWorld-Verified 78.7%.
 - **25 May 2026: Anthropic, "How we contain Claude".** 84% fewer permission prompts, about 0.1% single-attempt injection success for Opus 4.7, and auto mode catching about 83% of overeager actions.
 - **28 July 2026: MCP specification revision.** A stateless core, tighter authorisation and deprecations with 12 months' notice.
-- **22 September 2026: Claude Opus 5.5.** 66.4% on Terminal-Bench 4.0 and 81.8% on OSWorld 2.1.
+- **22 September 2026: Claude Opus 5.5.** 66.4% on Terminal-Bench 4.0 and 81.8% (partial) on OSWorld 2.1.
 - **22 October 2026: Agent Skills donated** to the Agentic AI Foundation, with over 70 adopting platforms.
-- **9 November 2026: Claude Fable 5.2.** An internal run of over 1,000 subagents for eight days built a bootable prototype OS, and "a team of 1,000 Fable 5.2 agents fully formalized" Fermat's Last Theorem "in just 30 hours".
+- **9 November 2026: Claude Fable 5.2.** In an experiment by an Anthropic engineer, over 1,000 subagents working for eight days built a bootable prototype OS, and "a team of 1,000 Fable 5.2 agents fully formalized" Fermat's Last Theorem "in just 30 hours".
 
 </Level>
 

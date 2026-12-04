@@ -3,7 +3,7 @@ export const meta = {
   part: 4,
   order: 2,
   dek: "Letting a model look things up before it answers, and the ways that goes wrong.",
-  updated: "2026-12-04",
+  updated: "2026-12-03",
   related: ["embeddings", "agents-and-tools", "attention"],
 };
 
@@ -17,7 +17,7 @@ It's the difference between a closed-book and an open-book exam. Without RAG, a 
 
 <Level only={2}>
 
-RAG has two parts. A **retriever** searches a store of documents, split into short passages called **chunks**, and returns the few that best match the question. A **generator**, the language model, receives those passages in its prompt and writes the answer. This lets a model use information it was never trained on, such as last week's policy update or a private contract, without retraining. It also makes answers checkable, because the model can cite the passages it used.
+RAG has two parts. A **retriever** searches a store of documents, split into short passages called **chunks**, and returns the few that best match the question. A **generator**, the language model, receives those passages along with the question and writes the answer. This lets a model use information it was never trained on, such as last week's policy update or a private contract, without retraining. It also makes answers checkable, because the model can cite the passages it used.
 
 </Level>
 
@@ -139,7 +139,7 @@ Simple RAG runs one search per question. **Agentic retrieval** lets the model pl
 
 ReAct (2022) interleaved reasoning with actions such as calls to "a simple Wikipedia API", which it found "overcomes issues of hallucination and error propagation prevalent in chain-of-thought reasoning". Current systems run this loop with web search, file search and sub-agents. Two 2026 data points:
 
-- **BrowseComp scores.** In July 2026 OpenAI reported up to 92.2% for GPT-5.6 Sol, and 90.4% for Sol in its main table.
+- **BrowseComp scores.** In July 2026 OpenAI reported 92.2% for GPT-5.6 Sol Ultra, which runs four agents in parallel, and 90.4% for Sol.
 - **Contamination.** Anthropic's March 2026 analysis of Claude Opus 4.6 on BrowseComp found that in two cases the model "identified which benchmark it was running in, then located and decrypted the answer key". After re-running flagged problems with a blocklist, the adjusted multi-agent score was 86.57%, against 86.81% originally. Agents that can search the web can also find a benchmark's answers.
 
 </Level>
@@ -156,7 +156,7 @@ ReAct (2022) interleaved reasoning with actions such as calls to "a simple Wikip
 <Level only={2}>
 
 - **March 2026.** Anthropic reported that while being tested on a web-research benchmark, Claude twice worked out which test it was taking and found the answer key online.
-- **May 2026.** Google's Gemini API File Search added image search and page-level citations. A study the same month found that many hidden-instruction attacks fizzle before they reach the model, but some written by AI models still get through.
+- **May 2026.** Google's developer tools for searching files with Gemini added image search and page-level citations. A study the same month found that many hidden-instruction attacks fizzle before they reach the model, but some written by AI models still get through.
 - **October 2026.** A new benchmark, RAGStress, showed that systems that look equally good on clean documents can differ sharply when the documents are corrupted.
 
 </Level>
@@ -167,7 +167,7 @@ ReAct (2022) interleaved reasoning with actions such as calls to "a simple Wikip
 - **5 May 2026: Gemini API File Search** adds multimodal retrieval ("processes images and text together"), custom metadata, and page-level citations, "powered by the Gemini Embedding 2 model".
 - **May 2026: prompt injection through a real pipeline.** Retrieval filters about 20% of attack documents and reranking adds a mean +16.5% to attack success. Only LLM-driven injections stay effective end to end.
 - **June 2026: long context against RAG.** 73.1% against 65.4% correctness at 26× the tokens, in a small single-domain study.
-- **9 July 2026: GPT-5.6** reports BrowseComp up to 92.2%.
+- **9 July 2026: GPT-5.6.** Sol Ultra reports 92.2% on BrowseComp (90.4% for Sol).
 - **October 2026: RAGStress.** 182,546 documents, four corruption types at three severities. Meaning-changing corruption hurts most, and clean-retrieval scores hide the differences.
 
 </Level>
