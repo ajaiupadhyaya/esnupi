@@ -28,14 +28,8 @@ function GuideIndex({ go }: { go: InternalLink }) {
       <h1 className="seo-visually-hidden">BASIS Field Guide — AI and language models, explained at four levels, by AJ</h1>
       <section className="gd-intro" aria-label="About the Field Guide">
         <p className="bas-cap">Field Guide</p>
-        <p className="gd-intro__lede">
-          How AI and large language models work: how text becomes numbers, what happens inside a model, how one is
-          made and run, and how researchers open it up and break it.
-        </p>
-        <p>
-          Every entry has a reading-level dial with four stops, from No background to Practitioner. The level you
-          pick carries over to every entry you read.
-        </p>
+        <p className="gd-intro__lede">Notes on how AI and large language models work.</p>
+        <p>Each entry can be read at four levels, from no background to practitioner.</p>
       </section>
       {GUIDE_PARTS.map((part) => {
         const topics = GUIDE_TOPICS.filter((t) => t.part === part.part);
