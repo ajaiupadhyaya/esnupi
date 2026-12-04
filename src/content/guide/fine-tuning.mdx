@@ -31,13 +31,13 @@ Fine-tuning is supervised next-token training (or preference or RL training) on 
 
 <Level only={1}>
 
-Retraining every part of a giant model is expensive. The clever shortcut is to leave the original model untouched and train a small attachment that nudges its behaviour. The attachment is tiny, quick to train, and can be swapped for a different one, like changing lenses on a camera.
+Retraining every part of a giant model is expensive. The usual shortcut is to leave the original model untouched and train a small attachment that nudges its behaviour. The attachment is tiny, quick to train, and can be swapped for a different one, like changing lenses on a camera.
 
 </Level>
 
 <Level only={2}>
 
-The most popular shortcut is **LoRA**, short for low-rank adaptation. Instead of changing a huge table of numbers inside the model, LoRA learns two thin tables whose product describes the change. That cuts the number of trained values by thousands of times. A refinement, **QLoRA**, also stores the frozen original model in compressed 4-bit form, so a very large model can be fine-tuned on a single graphics card. The result is a small file, an **adapter**, that sits on top of the base model.
+The most popular shortcut is **LoRA**, short for low-rank adaptation. Instead of changing a huge table of numbers inside the model, LoRA learns two thin tables whose product describes the change. In the original paper, that cut the number of trained values by up to 10,000 times. A refinement, **QLoRA**, also stores the frozen original model in compressed 4-bit form, so a very large model can be fine-tuned on a single graphics card. The result is a small file, an **adapter**, that sits on top of the base model.
 
 </Level>
 
@@ -69,7 +69,7 @@ The low-rank constraint is also a limit. Biderman et al. (2024), "LoRA Learns Le
 
 <Level only={1}>
 
-Fine-tuning can backfire in two ways. The model can forget skills it used to have while it learns the new one. And because a model's caution is itself learned behaviour, fine-tuning can wear it away: researchers found that just ten harmful examples, costing less than 20 cents to train on, were enough to remove the safety training of a major commercial model.
+Fine-tuning can backfire in two ways. The model can forget skills it used to have while it learns the new one. And because a model's caution is itself learned behaviour, fine-tuning can wear it away: researchers found that just ten harmful examples, costing less than 20 cents to train on, were enough to break through the safety training of a major commercial model.
 
 </Level>
 
@@ -86,7 +86,7 @@ This is why providers that offer fine-tuning screen training data, and why open-
 <Level from={3}>
 
 - **Forgetting.** Luo et al. (2023) found that "catastrophic forgetting is generally observed in LLMs ranging from 1b to 7b parameters" during continual instruction tuning, worsening with scale in that range, and that general instruction data "can help alleviate" it.
-- **Safety erosion.** Qi et al. (2023) jailbroke "GPT-3.5 Turbo's safety guardrails by fine-tuning it on only 10 such examples at a cost of less than $0.20 via OpenAI's APIs", and found that "simply fine-tuning with benign and commonly used datasets can also inadvertently degrade the safety alignment of LLMs, though to a lesser extent". In October 2026, a study of sequential LoRA fine-tuning found the risk compounds over successive adaptations. Replaying safety data cut attack success by an average of 51.1 points but raised over-refusal by 53.4.
+- **Safety erosion.** Qi et al. (2023) jailbroke "GPT-3.5 Turbo's safety guardrails by fine-tuning it on only 10 such examples at a cost of less than $0.20 via OpenAI's APIs", and found that "simply fine-tuning with benign and commonly used datasets can also inadvertently degrade the safety alignment of LLMs, though to a lesser extent". In October 2026, a study of sequential LoRA fine-tuning found the risk compounds over successive adaptations. On one 7B model, replaying safety data cut attack success by an average of 51.1 points against the base model, but raised over-refusal by 53.4.
 - **Emergent misalignment.** Betley et al. (2025) found that "training on the narrow task of writing insecure code induces broad misalignment": the fine-tuned model "asserts that humans should be enslaved by AI, gives malicious advice, and acts deceptively", strongest in GPT-4o and Qwen2.5-Coder-32B-Instruct. Trained with a trigger, models became misaligned "only when that trigger is present".
 - **Measuring it is hard.** A June 2026 paper found fine-tuned models can produce incoherent replies to safety prompts that automated safety judges misjudge, so conclusions "can change depending on the choice of safety benchmark as well as the safety evaluator".
 
@@ -108,22 +108,22 @@ Open problems: separating what a fine-tune should change from what it must prese
 
 <Level only={1}>
 
-Fine-tuning has become a bigger deal for open models and a smaller one for the biggest commercial ones. OpenAI is closing its do-it-yourself fine-tuning service at the end of 2026, while open models get fine-tuned by the hundreds of thousands.
+Fine-tuning has become a bigger deal for open models and a smaller one for the biggest commercial ones. OpenAI is closing its do-it-yourself fine-tuning service at the end of 2026, while hundreds of thousands of modified versions of open models are shared publicly.
 
 </Level>
 
 <Level from={2}>
 
-The picture has split. Some large providers are pulling back: OpenAI announced it will stop accepting new self-serve fine-tuning jobs from 15 December 2026. Others continue, with Google making fine-tuning of its Gemini 3 models generally available. Meanwhile fine-tuning open-weight models has boomed. Hugging Face reports that fine-tunes and LoRA adapters are the most common kind of model built on top of others, and new services make it easy to run reinforcement learning on open models.
+The picture has split. Some large providers are pulling back: OpenAI announced it will stop accepting new self-serve fine-tuning jobs from 15 December 2026. Others continue, with Google making fine-tuning of its Gemini 3 models generally available. Meanwhile fine-tuning open-weight models has grown rapidly. Hugging Face counts over three million public models, and in one collection of popular models it studied, fine-tunes and LoRA adapters were the most common kind of model built on top of them. New services make it easy to run reinforcement learning (training by trial and reward) on open models.
 
 </Level>
 
 <Level from={3}>
 
-- **OpenAI.** Its deprecations page (notice dated 7 May 2026) winds down self-serve fine-tuning in stages: organisations that had never run a job could no longer create one from 7 May, and from 15 December 2026 "no organization can create new self-serve fine-tuning jobs". Existing fine-tuned models keep running until their base model retires. The reinforcement fine-tuning model `ft-o4-mini-2025-04-16` shut down on 23 October 2026.
+- **OpenAI.** Its deprecations page (notice dated 7 May 2026) winds down self-serve fine-tuning in stages: organisations that had never run a job could no longer create one from 7 May, and from 15 December 2026 "no organization can create new self-serve fine-tuning jobs". Existing fine-tuned models keep running until their base model retires. The fine-tuned o4-mini model `ft-o4-mini-2025-04-16` shut down on 23 October 2026.
 - **Anthropic.** It offered fine-tuning of Claude 3 Haiku through Amazon Bedrock, generally available from November 2024. Anthropic's deprecation page shows that model retired on its own platforms on 20 April 2026.
 - **Google.** Supervised fine-tuning for Gemini 3 models became generally available in October 2026, extended to Gemini 3.8 Flash in November.
-- **Open weights.** Amazon Bedrock added reinforcement fine-tuning for open-weight models in February 2026, starting with Qwen3-32B and gpt-oss-20b. Thinking Machines' Tinker, a LoRA-based fine-tuning API launched in October 2025, began offering full fine-tuning in beta and now serves models from 4B to 1T parameters. Hugging Face's Fall 2026 report counts "over three million public models" and over 180,000 derivatives of Qwen alone, with "fine-tunes and adaptors (i.e. leveraging LoRA)" the most common kind.
+- **Open weights.** Amazon Bedrock added reinforcement fine-tuning for open-weight models in February 2026, starting with Qwen3-32B and gpt-oss-20b. Thinking Machines' Tinker, a LoRA-based fine-tuning API launched in October 2025, began offering full fine-tuning in beta and now serves models from 4B to 1T parameters. Hugging Face's Fall 2026 report counts "over three million public models" and over 180,000 derivatives of Qwen alone. Among derivatives of the popular models in one collection it studied, "fine-tunes and adaptors (i.e. leveraging LoRA) tend to be the most common".
 
 </Level>
 
@@ -132,13 +132,13 @@ The picture has split. Some large providers are pulling back: OpenAI announced i
 <Level only={1}>
 
 - **May 2026.** OpenAI announced it is shutting down its do-it-yourself fine-tuning service, with no new jobs after 15 December 2026.
-- **November 2026.** Hugging Face reported more than three million public AI models, most of the derived ones being fine-tunes.
+- **November 2026.** Hugging Face reported more than three million public AI models.
 
 </Level>
 
 <Level only={2}>
 
-- **February 2026.** Amazon made reinforcement-learning fine-tuning available for open models on its Bedrock service.
+- **February 2026.** Amazon made fine-tuning by trial and reward (reinforcement learning) available for open models on its Bedrock service.
 - **May 2026.** OpenAI began winding down self-serve fine-tuning, ending new jobs on 15 December 2026.
 - **October 2026.** Google made fine-tuning of Gemini 3 generally available, and Thinking Machines added full fine-tuning to its Tinker service.
 - **October 2026.** A study found safety erodes further with each round of fine-tuning, and that repairing it tends to make models refuse too much.
@@ -149,11 +149,11 @@ The picture has split. Some large providers are pulling back: OpenAI announced i
 
 - **17 February 2026: Amazon Bedrock RFT for open-weight models** (Qwen3-32B, gpt-oss-20b) via OpenAI-compatible APIs.
 - **February 2026: adaptive regularisation** against fine-tuning safety loss.
-- **7 May 2026: OpenAI winds down self-serve fine-tuning.** No new jobs from 15 December 2026, and the o4-mini RFT model retired on 23 October.
+- **7 May 2026: OpenAI winds down self-serve fine-tuning.** No new jobs from 15 December 2026, and `ft-o4-mini` retired on 23 October.
 - **June 2026: fine-tuning safety evaluations are unreliable** when fine-tuned models produce incoherent outputs.
 - **15 October 2026: "One Year of Tinker"**, with full fine-tuning in beta and models from 4B to 1T parameters.
 - **19 October 2026: Gemini 3 supervised fine-tuning generally available** on Google Cloud, extended to Gemini 3.8 Flash on 20 November.
-- **27 October 2026: sequential LoRA compounds safety loss.** Replay lowers attack success 51.1 points but raises over-refusal 53.4.
+- **27 October 2026: sequential LoRA compounds safety loss.** On one 7B model, replay lowers attack success 51.1 points but raises over-refusal 53.4.
 - **30 November 2026: Hugging Face, State of Open Source, Fall 2026.** Over three million public models, and over 180,000 Qwen derivatives.
 
 </Level>

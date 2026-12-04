@@ -41,5 +41,5 @@
 <text x="24" y="290" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">The router picks the top 2 of 8 experts for this token; the other six do no</text>
 <text x="24" y="308" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">work. The two outputs are blended, weighted by their scores. The next token</text>
 <text x="24" y="326" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">may go to different experts.</text>
-<text x="24" y="352" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Scores illustrative. 2026 models choose 6–22 experts out of 128–896.</text>
+<text x="24" y="352" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Scores illustrative. 2026 models choose 4–22 experts out of 128–896.</text>
 </svg>

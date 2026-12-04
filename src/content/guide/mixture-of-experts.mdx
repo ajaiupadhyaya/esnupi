@@ -23,7 +23,7 @@ A model's **parameters** are the numbers it learns, and normally every word pass
 
 <Level from={3}>
 
-In a transformer, MoE replaces the dense feed-forward block with $$E$$ expert feed-forward networks and a learned router that selects the top-$$k$$ per token. Compute per token scales with active parameters; memory scales with total parameters. The 2026 design space is fine-grained: hundreds of small experts, 6–22 routed per token, usually one or two always-on shared experts, auxiliary-loss-free load balancing, and dense first layers sometimes replaced by hash-routed MoE.
+In a transformer, MoE replaces the dense feed-forward block with $$E$$ expert feed-forward networks and a learned router that selects the top-$$k$$ per token. Compute per token scales with active parameters; memory scales with total parameters. The 2026 design space is fine-grained: hundreds of small experts, 4–22 routed per token, usually one or two always-on shared experts, auxiliary-loss-free load balancing, and dense first layers sometimes replaced by hash-routed MoE.
 
 </Level>
 
@@ -61,11 +61,11 @@ $$
 
 where the bias $$b$$ affects selection but not the mixing weights. DeepSeek-V3 used sigmoid scores; DeepSeek-V4 switches to $$\sqrt{\mathrm{Softplus}(\cdot)}$$. Auxiliary-loss balancing instead adds a term proportional to $$E \sum_i f_i P_i$$, the product of each expert's fraction of tokens $$f_i$$ and mean router probability $$P_i$$, which DeepSeek notes can "impair the model performance" if too large.
 
-At very high expert counts the bias update itself becomes unstable. Kimi K3 found that "balancing the load of nearly $$10^3$$ experts exceeds the regime in which existing auxiliary-loss-free bias updates remain well behaved", and instead "sets each expert bias from the router-score quantile that matches its target load". Aleph Alpha's Exact Quantile Balancing (Sep 2026) computes that quantile exactly across the global batch "with negligible communication", reporting layer-averaged maximum load violation of 0.31.
+At very high expert counts the bias update itself becomes unstable. Kimi K3 found that "balancing the load of nearly $$10^3$$ experts exceeds the regime in which existing auxiliary-loss-free bias updates remain well behaved", and instead "sets each expert bias from the router-score quantile that matches its target load". Aleph Alpha's Exact Quantile Balancing (Sep 2026) computes that quantile exactly across the global batch "with negligible communication". Over the Kolibri pre-training run, combined with load-error injection, the maximum load violation averaged 0.31 across layers, though the first two layers reached 2.39.
 
 </Level>
 
-## Why everyone uses it
+## Why the largest models use it
 
 <Level only={1}>
 
@@ -88,8 +88,8 @@ Representative 2026 configurations, from the labs' own cards and configs:
 | Qwen3.5-397B-A17B (Feb 2026) | 397B | 17B | 512 | 10 | 1 |
 | DeepSeek-V4-Pro (Apr 2026) | 1.6T | 49B | 384 | 6 | 1 |
 | Kimi K3 (Jul 2026) | 2.78T | 104.2B | 896 | 16 | 2 |
-| Mistral Large 4 (Sep 2026) | ~1T | 49B | 128 | 4 | 1 |
-| Tencent Hy4 (Oct 2026) | 770B | 49B | 256 | 8 | 1 |
+| Mistral Large 4 (Oct 2026) | ~1T | 49B | 128 | 4 | 1 |
+| Tencent Hy4 (2026) | 770B | 49B | 256 | 8 | 1 |
 | Inkling 2 Small (Nov 2026) | 594B | 17B | 384 | 8 | 0 |
 
 Kimi K3 describes its 896-expert, 16-active design as "a sparsity of 56". Aleph Alpha's Kolibri report tested sparsity directly at 3.4B active parameters: going from 128 to 256 routed experts (42.1B to 82.3B total) "improves loss and aggregate eval accuracy", while 384 experts (122.6B) improved it "only slightly further".
@@ -108,7 +108,7 @@ Serving MoE is a communication problem. With expert parallelism, each device hol
 
 Two 2026 variations:
 
-- **LatentMoE** (NVIDIA; named in the Nemotron 3 white paper, Dec 2025; paper Jan 2026) projects tokens "into a smaller latent dimension for expert routing and computation". Nemotron 3 Super (Mar 2026) uses it with 512 experts and 22 active, at 120B total and 12B active.
+- **LatentMoE** (NVIDIA; named in the Nemotron 3 white paper, Dec 2025; paper Jan 2026) projects tokens into a smaller latent dimension for expert routing and computation. Nemotron 3 Super (Mar 2026) uses it with 512 experts and 22 active, at 120B total and 12B active.
 - **Hash routing** in DeepSeek-V4 replaces the dense early layers with MoE layers routed "according to a predefined hash function with regard to the input token ID", with no learned router at all.
 
 Open problems: whether experts specialise in interpretable ways or just partition load; how sparse is too sparse (Kolibri's diminishing returns above 256 experts); and how MoE capacity should be traded against lookup memory (see Memory layers), where Engram found an optimum around 75–80% to experts.
@@ -126,9 +126,9 @@ Open problems: whether experts specialise in interpretable ways or just partitio
 
 <Level only={2}>
 
-- **March 2026.** NVIDIA shipped Nemotron 3 Super, the first model in its family to route words through a compressed version of the expert network.
+- **March 2026.** NVIDIA shipped Nemotron 3 Super, the first model in its family to compress each word's representation before routing it to experts.
 - **April–July 2026.** DeepSeek-V4-Pro (1.6 trillion parameters, 49 billion active) and Kimi K3 (2.8 trillion, 104 billion active) pushed the scale of open models.
-- **September 2026.** Aleph Alpha published an exact method for keeping hundreds of experts evenly used, and found that adding more experts beyond a point gives little extra benefit.
+- **September–October 2026.** Aleph Alpha published an exact method for keeping hundreds of experts evenly used, and its Kolibri report found that adding more experts beyond a point gives little extra benefit.
 
 </Level>
 
@@ -139,8 +139,8 @@ Open problems: whether experts specialise in interpretable ways or just partitio
 - **March 2026: Nemotron 3 Super**, "the first model in the Nemotron 3 family" to use LatentMoE: 120B total, 12B active, 512 experts, top-22.
 - **April 2026: DeepSeek-V4.** Pro has 1.6T parameters and 49B active over 384 experts, top-6. It uses $$\sqrt{\mathrm{Softplus}}$$ scores, hash-routed early layers and no node-limit on routing.
 - **July 2026: Kimi K3.** 896 experts, 16 active and 2 shared, with quantile-based load balancing for "nearly $$10^3$$ experts".
-- **September 2026: Exact Quantile Balancing** (Aleph Alpha), and **Mistral Large 4**: about 1T parameters, 49B active (52B with embeddings), 128 experts, top-4.
-- **October 2026: Kolibri sparsity study.** 128 to 256 experts helps; 384 adds little. Also **Tencent Hy4**: 770B parameters, 49B active, 256 experts, top-8.
+- **September 2026: Exact Quantile Balancing** (Aleph Alpha), exact global-batch quantiles for load balancing.
+- **October 2026: Mistral Large 4.** About 1T parameters and 49B active (52B with embeddings), 128 experts, top-4. Also the **Kolibri sparsity study**: going from 128 to 256 experts helps; 384 adds little.
 - **November 2026: Inkling 2 Small** (Thinking Machines). 594B parameters, 17B active, 8 of 384 experts, and no shared expert.
 
 </Level>
@@ -160,4 +160,5 @@ Open problems: whether experts specialise in interpretable ways or just partitio
 - Mistral AI, [Mistral Large 4 model card](https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B), September 2026 (primary)
 - Tencent, [Hy4 model card](https://huggingface.co/tencent/Hy4), October 2026 (primary)
 - MiniMax, [MiniMax-M3 model card](https://huggingface.co/MiniMaxAI/MiniMax-M3), June 2026 (primary)
+- DeepSeek-AI, [Conditional Memory via Scalable Lookup](https://arxiv.org/abs/2601.07372), January 2026 (primary)
 - Thinking Machines Lab, [Inkling 2 Small model card](https://huggingface.co/thinkingmachines/Inkling-2-Small), November 2026 (primary)

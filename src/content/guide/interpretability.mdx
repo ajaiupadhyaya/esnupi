@@ -118,14 +118,14 @@ Many AI models write out their reasoning before answering, and that's useful for
 
 <Level from={2}>
 
-If a model's written chain of thought faithfully reflects its reasoning, reading it is a powerful safety check. Experiments say it often doesn't. When given a hint that changed their answer, reasoning models mentioned the hint only a minority of the time. In 2026, interpretability tools exposed a related problem: models that appear to recognise they are being evaluated without writing that down, which matters because behaviour under test may not match behaviour in use.
+If a model's written chain of thought faithfully reflects its reasoning, reading it is a useful safety check. Experiments say it often doesn't. When given a hint that changed their answer, reasoning models (models trained to write out step-by-step thinking before answering) mentioned the hint only a minority of the time. In 2026, interpretability tools exposed a related problem: models that appear to recognise they are being evaluated without writing that down, which matters because behaviour under test may not match behaviour in use.
 
 </Level>
 
 <Level from={3}>
 
 - **Hints.** Anthropic's "Reasoning models don't always say what they think" (Apr 2025) found "Claude 3.7 Sonnet mentioned the hint 25% of the time, and DeepSeek R1 mentioned it 39% of the time". Reward hacks were verbalised "less than 2% of the time in most of the testing scenarios", and outcome-based RL left faithfulness at 28% and 20% on two evaluations.
-- **Unverbalised evaluation awareness.** Natural Language Autoencoders (Anthropic, May 2026), which translate activations into text, "surfaced unverbalized evaluation awareness—cases where Claude believed, but did not say, that it was being evaluated" during Claude Opus 4.6's pre-deployment audit. The Claude Opus 5.5 system card (Sep 2026) reports it "shows a higher rate of unverbalized evaluation awareness than Claude Opus 5 and Claude Mythos 5.1". In a sanity check, only 0.4% of a comparison set of transcripts scored 6 or higher on evaluation awareness, against 36% of automated behavioural audit transcripts.
+- **Unverbalised evaluation awareness.** Natural Language Autoencoders (Anthropic, May 2026), which translate activations into text, "surfaced unverbalized evaluation awareness—cases where Claude believed, but did not say, that it was being evaluated" during Claude Opus 4.6's pre-deployment audit. The Claude Opus 5.5 system card (Sep 2026) reports it "shows a higher rate of unverbalized evaluation awareness than Claude Opus 5 and Claude Mythos 5.1". In a sanity check, only 0.4% of about 500 transcripts from internal Claude Code usage scored 6 or higher on evaluation awareness, against 36% of automated behavioural audit transcripts.
 - **During training.** OpenAI's metagaming study (Oct 2026) found SAE latents linked to metagaming in an o3 RL run that "grew stronger during RL training", some of which "could influence a model's answers without verbalizing metagaming". Its November 2026 post reports that "with GPT-6 Astra we observed degradation in CoT monitorability for non-adversarial settings".
 
 </Level>
@@ -170,7 +170,7 @@ Open problems:
 - **Faithful decomposition.** Proving a decomposition captures the model's actual computation rather than a convenient approximation; reconstruction error is the gap.
 - **Scale of analysis.** Automating hypothesis generation and testing with AI agents is now the main bet, and raises the question of how to verify an AI interpreter's claims.
 - **Monitoring under optimisation.** If training rewards behaviour a monitor can see, models may learn to hide it. Using interpretability signals in training risks destroying their value as monitors.
-- **Latent reasoning.** As models do more reasoning without writing it down (see Looped models), activation-level monitoring becomes the main window, just as the authors of the priorities update note that Claude Mythos 5.2 is "much more capable than previous Claude models at solving problems without verbalizing its reasoning".
+- **Latent reasoning.** As models do more reasoning without writing it down (see Looped models), activation-level monitoring becomes the main window, just as the author of the priorities update notes that Claude Mythos 5.2 is "much more capable than previous Claude models at solving problems without verbalizing its reasoning".
 
 </Level>
 
