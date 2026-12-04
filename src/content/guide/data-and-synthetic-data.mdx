@@ -1,0 +1,194 @@
+export const meta = {
+  title: "Data and synthetic data",
+  part: 3,
+  order: 2,
+  dek: "Where training text comes from, how it is cleaned, and why models increasingly learn from text other models wrote.",
+  updated: "2026-12-03",
+  related: ["pretraining", "tokenization", "distillation"],
+};
+
+A language model is shaped as much by what it reads as by its design. Most training text starts as a crawl of the public web, which is mostly low-quality, duplicated and of uncertain legal status. Turning it into training data means extracting, filtering, deduplicating and mixing it carefully. With good human-written text getting scarcer and more often off-limits, labs increasingly add **synthetic data**: text written or rewritten by other models.
+
+<Level only={1}>
+
+Imagine educating someone by giving them the entire internet to read. Much of it is spam, duplicates, adverts and junk; a little is excellent. Before training, labs throw most of it away and keep the useful parts. Because the supply of good writing is limited, and more websites now block AI companies from copying them, labs also use AI to rewrite and generate extra practice material, a bit like a teacher writing their own exercises.
+
+</Level>
+
+<Level only={2}>
+
+The raw material is usually **Common Crawl**, a free archive of billions of web pages collected every month. A pipeline then extracts the text, removes duplicates, and uses rules and small AI classifiers to keep higher-quality pages, for example ones that read like educational material. The result is mixed with code, books, maths and other sources in chosen proportions, the **data mix**. More and more, labs also train on **synthetic data**: web text rewritten into clearer forms, generated textbooks and exercises, or worked solutions produced by a stronger model.
+
+</Level>
+
+<Level from={3}>
+
+A modern pretraining corpus is the output of an engineering pipeline:
+
+1. Crawl or ingest.
+2. Extract text from HTML.
+3. Identify the language.
+4. Apply heuristic filters for length, repetition and boilerplate.
+5. Deduplicate, exactly and approximately.
+6. Filter for quality with model-based classifiers.
+7. Filter for safety and personal information.
+8. Mix domains to target ratios.
+
+Quality filtering and deduplication are the steps with the largest measured effect on downstream performance. Synthetic data now enters at several points: rephrased web documents in pretraining, translated text for under-represented languages, and model-generated solutions and reasoning traces in mid- and post-training.
+
+</Level>
+
+![A funnel from raw web crawl to training data: Common Crawl, with over 300 billion pages since 2007; text extracted, filtered and deduplicated into FineWeb's 15 trillion tokens from 96 crawls; the most educational kept as FineWeb-Edu's 1.3 trillion tokens; and some rewritten into synthetic rephrasings such as FinePhrase's 486 billion tokens.](/basis/guide/data-and-synthetic-data/fig-1-funnel.svg)
+
+## Cleaning the web
+
+<Level only={1}>
+
+Most of the web isn't worth learning from, and much of it appears many times over. Removing repeated text helps models learn faster and stops them parroting the same passages word for word. Labs also train small AI judges to spot pages that read like good teaching material, and keep those.
+
+</Level>
+
+<Level only={2}>
+
+Two cleaning steps matter most. **Deduplication** removes repeated text. Duplicates waste training time and make models memorise and regurgitate passages. **Quality filtering** keeps pages likely to teach something. Early filters were simple rules, such as dropping pages with too few words. Now labs ask a large model to grade a sample of pages, then train a small, fast classifier to apply those grades to billions of pages. Open datasets built this way have produced better models than older, larger collections.
+
+</Level>
+
+<Level from={3}>
+
+- **Common Crawl** reports "over 300 billion pages spanning 15 years", with "3–5 billion new pages added each month". Its October 2026 crawl alone held 2.16 billion pages, 371.19 TiB of uncompressed content.
+- **Deduplication.** Lee et al. (2021) found "over 1% of the unprompted output of language models trained on these datasets is copied verbatim from the training data". In one case a single 61-word sentence was repeated over 60,000 times in C4. Deduplicated training let models "emit memorized text ten times less frequently".
+- **FineWeb** (2024) is "a 15-trillion token dataset derived from 96 Common Crawl snapshots". Its FineWeb-Edu subset, 1.3T tokens, was built by having Llama-3-70B-Instruct score 460,000 pages for educational quality from 0 to 5, then training a small regression model on those labels. At a threshold of 3 it reached an F1 of 82%, and scoring all 15T tokens took 6,000 H100 GPU-hours.
+- **DCLM** (2024) built a 240T-token pool and concluded that "model-based filtering is key to assembling a high-quality training set". Its 7B model reached 64% five-shot MMLU on 2.6T tokens, with 40% less compute than the previous open baseline.
+
+</Level>
+
+<Level only={4}>
+
+Approximate deduplication at web scale uses MinHash with locality-sensitive hashing. Each document is shingled into $$n$$-grams, and $$k$$ hash functions give a signature whose per-position collision probability equals the Jaccard similarity
+
+$$
+J(A, B) = \frac{|A \cap B|}{|A \cup B|}.
+$$
+
+Signatures are split into $$b$$ bands of $$r$$ rows, and two documents become candidates if any band matches, with probability $$1 - (1 - J^r)^b$$. That gives a sharp threshold near $$J \approx (1/b)^{1/r}$$, tunable by choosing $$b$$ and $$r$$. Exact substring deduplication with suffix arrays catches the repeated boilerplate that document-level methods miss.
+
+Classifier-based filtering raises a validity question: a classifier trained on "educational" labels from one model encodes that model's taste. Data ablations, training small models on candidate mixes and measuring downstream benchmarks, are how labs check that a filter improves models rather than just matching a proxy. This also risks optimising for the benchmarks used to judge the ablations.
+
+</Level>
+
+## Running out, and being shut out
+
+<Level only={1}>
+
+There is only so much good human writing in the world, and AI training is using it up. Researchers estimate the supply could be fully used somewhere between 2026 and 2032. At the same time, many websites now tell AI companies not to copy their pages, and courts have begun ruling on what training is allowed.
+
+</Level>
+
+<Level from={2}>
+
+Two pressures are squeezing the supply of human text. The first is **scarcity**: Epoch AI estimates the stock of high-quality public text will be fully used by models trained sometime between 2026 and 2032. The second is **consent**. Website owners increasingly block AI crawlers through robots.txt files (instructions to automated crawlers) and terms of service, and copyright cases have started to set limits. In 2026 a US court approved a $1.5 billion settlement with authors over books used to train Claude, and an appeals court ruled against a legal-research company's use of copyrighted material.
+
+</Level>
+
+<Level from={3}>
+
+- **Data stock.** Epoch AI (2022, updated 2024) estimates the effective stock of public human text "at around 300 trillion tokens" (90% interval 100T–1000T), and that it "will be fully utilized at some point between 2026 and 2032", earlier if models are overtrained.
+- **Consent.** Longpre et al.'s "Consent in Crisis" (2024), an audit of 14,000 web domains, found that in one year "~5%+ of all tokens in C4, or 28%+ of the most actively maintained, critical sources in C4" had become fully restricted from use, and that terms-of-service restrictions covered "a full 45% of C4".
+- **Courts, 2026.** The US District Court for the Northern District of California granted final approval of the class settlement in Bartz v. Anthropic on 20 July 2026: a "non-reversionary Settlement Fund of $1.5 billion", about $3,000 per work, across 482,460 works. On 29 September 2026 the Third Circuit held in Thomson Reuters v. ROSS that "ROSS's use was not fair", noting that ROSS's AI "was not a generative AI", which limits how far the ruling reaches.
+- **Opt-outs in practice.** The Stack v3 (Jul 2026), an open code dataset of about 3.6T tokens across 713 programming languages, removes "repositories that opted out… before each patch release".
+
+</Level>
+
+<Level from={3}>
+
+![A bar chart from "Consent in Crisis" (2024): within one year, about 5% or more of all tokens in C4 became fully restricted by robots.txt, 28% or more of the most-maintained critical sources, and 45% of C4 by terms-of-service limits.](/basis/guide/data-and-synthetic-data/fig-2-consent.svg)
+
+</Level>
+
+## Synthetic data
+
+<Level only={1}>
+
+When good writing runs short, AI can help make more. A model can rewrite messy web pages as clear explanations, write practice problems with solutions, or translate text into languages that have little of it online. The danger is that if models only ever learn from other models, mistakes and blind spots can build up over generations, so labs mix synthetic text with real human writing.
+
+</Level>
+
+<Level from={2}>
+
+**Synthetic data** is text produced by a model for training another model. Common forms in 2026:
+
+- **Rephrasing**: rewriting real documents into clearer styles, Q&A or tutorials, keeping the facts.
+- **Generated exercises and textbooks**: practice problems with worked solutions.
+- **Translation**: making more text for languages that are scarce online.
+- **Reasoning traces**: step-by-step solutions from a stronger model.
+
+Rephrasing real documents has proved especially effective. The known risk is **model collapse**: training repeatedly on model output, with no fresh human data, gradually loses the rare and unusual parts of language.
+
+</Level>
+
+<Level from={3}>
+
+- **Textbooks.** "Textbooks Are All You Need" (phi-1, 2023) trained a 1.3B model on "textbook quality" web data (6B tokens) plus "synthetically generated textbooks and exercises with GPT-3.5 (1B tokens)", reaching 50.6% on HumanEval.
+- **Collapse.** Shumailov et al. (Nature, 2024) found "indiscriminate use of model-generated content in training causes irreversible defects in the resulting models, in which tails of the original content distribution disappear". The key word is indiscriminate: mixing synthetic with real data, and grounding rephrasings in source documents, is the standard mitigation.
+- **Rephrasing at scale.** FinePhrase (Apr 2026) generated "over one trillion tokens" and found that "structured output formats, such as tables, math problems, FAQs, and tutorials, consistently outperform both curated web baselines and prior synthetic methods", and that "increasing the size of the generator model beyond 1B parameters provides no additional benefit". It released "a 486-billion-token open dataset of rephrased web text".
+- **In frontier pipelines.** Kimi K3 (Jul 2026) rephrases "knowledge and mathematics corpora with style and perspective-diverse prompting… and fidelity verification against the source documents". Aleph Alpha's Kolibri (Oct 2026) trained on 24T tokens with German above 20% of the mix, supplementing German data with "more than 2T German tokens that we curate from the web… and generate synthetically", including rephrasings produced with Mistral-NeMo-12B.
+
+</Level>
+
+<Level only={4}>
+
+A simple model of collapse: fit a distribution to $$N$$ samples, sample $$N$$ new points from the fit, refit, and repeat. Estimation error compounds. For a Gaussian, the estimated variance follows a multiplicative random walk that drifts towards zero over generations, so tails vanish first. The general mechanism is that each generation under-represents low-probability events it rarely samples. Mitigations target that directly:
+
+- **Accumulate real data** across generations instead of replacing it.
+- **Ground synthetic text in sources.** Rephrasing with fidelity checks, as Kimi K3 does, preserves the source's facts while changing style.
+- **Filter synthetic outputs** with verifiers. Code that must run and maths that must check prevent errors from propagating.
+
+Open problems: measuring diversity loss before it shows up in benchmarks; the legal status of training on model outputs (see Distillation); and data attribution, tracing which training documents drove a given behaviour, which matters both for copyright and for debugging.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **April 2026.** Researchers showed that having a small AI rewrite web pages as tables, problems and tutorials makes better training data than the original pages.
+- **July 2026.** A US court approved a $1.5 billion settlement between Anthropic and authors whose books were used in training.
+
+</Level>
+
+<Level only={2}>
+
+- **April 2026.** The FinePhrase study released nearly 500 billion tokens of rephrased web text and found structured rewrites beat the original web pages as training data.
+- **July 2026.** A court approved the $1.5 billion Bartz v. Anthropic settlement, and Hugging Face released The Stack v3, an open code dataset that removes code from projects that opted out.
+- **September–October 2026.** An appeals court ruled against an AI legal-research tool's use of copyrighted material, and NVIDIA released 2.8 trillion tokens of training text in 22 Indian languages, built largely by translation.
+
+</Level>
+
+<Level from={3}>
+
+- **15 April 2026: FinePhrase.** Over a trillion generated tokens; structured formats beat curated web and earlier synthetic methods; generators above 1B parameters add nothing; 486B tokens released.
+- **20 July 2026: Bartz v. Anthropic final approval** (N.D. Cal.): a $1.5 billion fund, about $3,000 per work, 482,460 works.
+- **July 2026: Kimi K3**, with fidelity-verified rephrasing of knowledge and maths corpora. Also **The Stack v3**: about 3.6T tokens, 713 languages, opt-outs removed before each release.
+- **29 September 2026: Thomson Reuters v. ROSS** (3d Cir.), holding the use not fair, for a non-generative AI.
+- **3 and 22 October 2026: Kolibri** (Aleph Alpha), 24T tokens with more than 2T curated and synthetic German tokens.
+- **16 October 2026: NVIDIA Indic pretraining corpus**, about 2.8T tokens across 22 Indian languages, largely translated from English.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Common Crawl, [homepage](https://commoncrawl.org/) and [October 2026 crawl archive](https://commoncrawl.org/blog/october-2026-crawl-archive-now-available) (primary)
+- Lee et al., [Deduplicating Training Data Makes Language Models Better](https://arxiv.org/abs/2107.06499), 2021 (primary)
+- Penedo et al., [The FineWeb Datasets](https://arxiv.org/abs/2406.17557), 2024 (primary)
+- Li et al., [DataComp-LM](https://arxiv.org/abs/2406.11794), 2024 (primary)
+- Gunasekar et al., [Textbooks Are All You Need](https://arxiv.org/abs/2306.11644), 2023 (primary)
+- Shumailov et al., [AI models collapse when trained on recursively generated data](https://www.nature.com/articles/s41586-024-07566-y), *Nature*, 2024 (primary)
+- Villalobos et al., [Will we run out of data?](https://arxiv.org/abs/2211.04325), 2022, updated 2024, and [Epoch AI summary](https://epoch.ai/blog/will-we-run-out-of-data-limits-of-llm-scaling-based-on-human-generated-data) (primary)
+- Longpre et al., [Consent in Crisis](https://arxiv.org/abs/2407.14933), 2024 (primary)
+- [FinePhrase](https://arxiv.org/abs/2604.13977), April 2026 (primary)
+- Moonshot AI, [Kimi K3](https://arxiv.org/abs/2607.24653), July 2026; Aleph Alpha, [Kolibri technical report](https://arxiv.org/abs/2610.31945) and [model card](https://huggingface.co/Aleph-Alpha/Kolibri-1), October 2026 (primary)
+- Hugging Face, [The Stack v3](https://huggingface.co/datasets/HuggingFaceCode/stack-v3-train), 2026; NVIDIA, [Scaling Indic pretraining](https://huggingface.co/blog/nvidia/scaling-indic-pretraining), October 2026 (primary)
+- [Order granting final approval, Bartz v. Anthropic](https://www.courthousenews.com/wp-content/uploads/2026/07/order-anthropic-authors.pdf), N.D. Cal., July 2026; [Thomson Reuters v. ROSS Intelligence](https://www2.ca3.uscourts.gov/opinarch/252153p.pdf), 3d Cir., September 2026 (primary)
