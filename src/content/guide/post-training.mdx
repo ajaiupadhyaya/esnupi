@@ -1,0 +1,205 @@
+export const meta = {
+  title: "Post-training",
+  part: 3,
+  order: 4,
+  dek: "Everything that turns a raw text predictor into an assistant that helps, reasons and behaves.",
+  updated: "2026-12-01",
+  related: ["pretraining", "distillation", "abliteration"],
+};
+
+A model fresh from pretraining knows a great deal but isn't yet useful as an assistant. Ask it a question and it may continue with three more questions. Post-training is everything that comes after: teaching it to follow instructions, to prefer helpful and honest answers, to reason through hard problems, to use tools, and to have a consistent character. In 2026 it is where labs report much of their recent gains.
+
+<Level only={1}>
+
+Pretraining is like a student who has read the whole library but never had a job. Post-training is the apprenticeship. First they copy good examples. Then they get feedback on which of their answers are better. Finally they practise real tasks, again and again, and keep what works. That last step, practice with feedback, has become the most important part of making a top model.
+
+</Level>
+
+<Level only={2}>
+
+Post-training usually happens in stages.
+
+- **Supervised fine-tuning (SFT).** Train on example conversations written to show good behaviour.
+- **Preference training.** Show the model pairs of answers and train it to prefer the better one. The rankings come from people (**RLHF**, reinforcement learning from human feedback) or from a written set of principles.
+- **Reinforcement learning (RL).** Let the model attempt tasks whose results can be checked automatically, such as a maths answer or code that has to pass tests, and reward what works.
+
+The last stage is what made "reasoning models" possible, and it is where most of the effort now goes.
+
+</Level>
+
+<Level from={3}>
+
+The modern stack, roughly in order:
+
+- **SFT** on curated demonstrations.
+- **Preference optimisation**: RLHF with a learned reward model and PPO, or direct methods such as DPO.
+- **Reinforcement learning with verifiable rewards** on maths, code and agentic tasks.
+- Often a final **distillation** stage that merges specialist models.
+
+The 2026 change is in the third step. The bottleneck has moved from the algorithm to the **environments**: realistic, varied, checkable tasks in sandboxes, at a scale of thousands of environment types and millions of sandboxes.
+
+</Level>
+
+![A post-training pipeline in six stages: base model, supervised fine-tuning, preference training, reinforcement learning in environments with checkable rewards, merging specialist models by distillation, and the finished assistant. The reinforcement-learning and merge stages are highlighted as the 2026 bottleneck.](/basis/guide/post-training/fig-1-pipeline.svg)
+
+## Learning from preferences
+
+<Level only={1}>
+
+The first big step was simply asking people which of two answers was better, and training the model to give more answers like the winners. It worked remarkably well: a small model trained this way was preferred over a model a hundred times its size that hadn't been. Some labs now also write down principles, a kind of constitution, and let the model use them to judge its own answers.
+
+</Level>
+
+<Level from={2}>
+
+People are better at judging answers than writing perfect ones, so preference training collects judgements: which of these two responses is more helpful, more accurate, less harmful? The model learns to produce more of the preferred kind. The approach was shown to work dramatically in 2022, when a small instruction-trained model was preferred over a much larger one. Two refinements followed. **Direct preference optimisation** skips a separate scoring model and trains on the preferences directly. **Constitutional AI** replaces many human labels with a written list of principles that the model uses to critique and rank its own outputs.
+
+</Level>
+
+<Level from={3}>
+
+Ouyang et al. (InstructGPT, 2022) found that "outputs from the 1.3B parameter InstructGPT model are preferred to outputs from the 175B GPT-3" despite being more than a hundred times smaller. The pipeline was SFT, then a reward model trained on human rankings, then PPO against that reward with a KL penalty to the SFT model.
+
+DPO (Rafailov et al., 2023) introduced "a new parameterization of the reward model in RLHF" that makes it possible "to solve the standard RLHF problem with only a simple classification loss", with no sampling during training. Constitutional AI (Bai et al., 2022) trained a harmless assistant "without any human labels identifying harmful outputs"; "the only human oversight is provided through a list of rules or principles".
+
+Anthropic's character training is a variant of the same idea. Claude 3 "was the first model where we added 'character training' to our alignment finetuning process", using "a 'character' variant of our Constitutional AI training" in which the model generates responses and "ranks its own responses to each message by how well they align with its character". In January 2026 Anthropic published a new constitution, which it describes as "a crucial part of our model training process". It moves from a "list of standalone principles" towards having models "apply broad principles rather than mechanically following specific rules", with hard constraints kept for the highest-stakes cases.
+
+</Level>
+
+<Level only={4}>
+
+The RLHF objective maximises reward while staying close to a reference policy:
+
+$$
+\max_{\pi_\theta} \; \mathbb{E}_{x,\, y \sim \pi_\theta}\big[r_\phi(x, y)\big] - \beta\, \mathrm{KL}\big(\pi_\theta(\cdot \mid x) \,\Vert\, \pi_{\text{ref}}(\cdot \mid x)\big).
+$$
+
+Its optimum is $$\pi^*(y \mid x) \propto \pi_{\text{ref}}(y \mid x) \exp(r(x, y)/\beta)$$. DPO inverts this to express the reward through the policy, $$r(x,y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \text{const}$$. Substituting into a Bradley–Terry preference model gives a loss over preferred and dispreferred responses $$y_w, y_l$$:
+
+$$
+\mathcal{L}_{\text{DPO}} = -\,\mathbb{E}\left[\log \sigma\!\left(\beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right)\right].
+$$
+
+The KL term is what keeps the policy from drifting into degenerate text that exploits the reward model, a problem that gets worse as optimisation pressure grows.
+
+</Level>
+
+## Learning by practice
+
+<Level only={1}>
+
+The breakthrough of 2025 was letting models practise on problems with right answers, like maths and code, and rewarding them only when they got it right. Nobody told them how to think. They worked out for themselves that writing out their reasoning step by step, and checking it, earned more rewards. In 2026, labs scaled this up to millions of practice sessions on realistic tasks, like fixing real software.
+
+</Level>
+
+<Level only={2}>
+
+For tasks with checkable answers, a program can grade the model's attempt: is the maths answer correct, do the tests pass? This is **reinforcement learning with verifiable rewards**. In early 2025 DeepSeek showed that this alone, with no human examples of reasoning, taught a model to reason step by step and lifted its maths scores dramatically. Since then the method has spread to agent tasks: fixing bugs in real code repositories, using a terminal, searching the web. Each task needs an **environment**, a safe sandbox where the model can act, and a grader. Building enough good environments is now the main constraint.
+
+</Level>
+
+<Level from={3}>
+
+DeepSeek-R1 (Jan 2025) showed that R1-Zero, "trained via large-scale reinforcement learning (RL) without supervised fine-tuning (SFT) as a preliminary step", improved from 15.6% to 71.0% pass@1 on AIME 2024 (86.7% with majority voting). It used rule-based accuracy and format rewards rather than a neural reward model, because "the neural reward model may suffer from reward hacking in the large-scale reinforcement learning process". The algorithm, GRPO, came from DeepSeekMath (2024): "a variant of Proximal Policy Optimization (PPO)" that drops the value model and uses group-relative advantages.
+
+2026 reports describe scale in environments, not algorithms:
+
+- **GLM-5** (Feb 2026) runs reasoning RL, then agentic RL, then general RL, on "over 10k verifiable environments across thousands of repositories spanning 9 programming languages". A fully asynchronous orchestrator handles "over 1k concurrent rollouts", because "naive synchronous RL suffers from severe GPU idle time during long-horizon agent rollouts".
+- **Qwen3.5** (Feb 2026) attributes its post-training gains "primarily" to "extensive scaling of virtually all RL tasks". Qwen3.8-Max (Aug 2026) scales environments along separate axes of task, workspace and harness.
+- **Kimi K3** (Jul 2026) trained nine expert models, three domains at three reasoning-effort levels, then merged them by multi-teacher on-policy distillation. Across training and evaluation it created 51,219,741 sandboxes from 1,505,678 images. They are resumable microVMs that checkpoint in as little as 49–133 ms and use no memory or CPU while paused, because agents can spend "as much as 98% of the sandbox lifetime" waiting for the model.
+
+</Level>
+
+<Level from={3}>
+
+![One round of reinforcement learning in an environment. The model sends actions to a sandbox environment and gets results back. A grader checks whether tests pass or the answer is right and returns a reward. An update makes the model do more of what scored well, and the loop repeats.](/basis/guide/post-training/fig-2-rl-environment.svg)
+
+</Level>
+
+<Level only={4}>
+
+GRPO samples a group of $$G$$ responses $$\{y_i\}$$ per prompt, scores them $$r_i$$, and uses the group-normalised advantage
+
+$$
+\hat A_i = \frac{r_i - \mathrm{mean}(r_1, \ldots, r_G)}{\mathrm{std}(r_1, \ldots, r_G)}
+$$
+
+in a clipped PPO-style objective with a KL penalty, with no learned value function. With binary verifiable rewards, a group in which all responses succeed or all fail carries no signal. That is one reason task difficulty curricula and environment diversity matter as much as the update rule.
+
+Where the compute goes is now reported. Xiaomi's MiMo-V2.6 (Oct 2026) splits RL compute "43.8%" rollout, "43.5%" training and "12.7%" grading, and puts the RL post-training cost at "$2.6M and $0.9M" for its Pro and Flash models. Cursor reported in February 2026 that the post-training compute for Composer 1.5 "even surpasses the amount used to pretrain the base model". Primary figures for frontier labs' overall split are not public.
+
+Open problems:
+
+- **Reward hacking.** Graders are code, and code has loopholes. Policies under heavy optimisation find them (tests that can be edited, checks that can be skipped), so environments need adversarial hardening.
+- **Unverifiable tasks.** Writing, advice and research taste have no unit tests. Rubric-graded rewards and model judges help, but they import the judge's biases.
+- **Consolidation.** Training separate experts per domain or effort level and distilling them back together (Kimi K3, GLM-5, MiMo) works, but adds a stage whose interactions are poorly understood.
+
+</Level>
+
+## Controlling how hard it thinks
+
+<Level only={1}>
+
+Reasoning models can think for a few seconds or several minutes before answering. Thinking longer helps on hard problems but costs time and money. Most AI services now let you choose how hard the model should think, or let the model decide for itself.
+
+</Level>
+
+<Level from={2}>
+
+Because reasoning models write out their thinking before answering, more thinking costs more tokens and more time. Providers now expose a control for this. OpenAI's API has a reasoning-effort setting from "none" up to "max". Anthropic's newer Claude models use **adaptive thinking**, where the model decides whether and how much to think, guided by an effort level, rather than a fixed token budget. Post-training is what makes these settings work: models are trained at several effort levels so that each setting behaves predictably.
+
+</Level>
+
+<Level from={3}>
+
+OpenAI's docs describe `reasoning.effort` as guiding "the model on how much to think when performing a task". Values are model-dependent and "can include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`". Anthropic's extended thinking originally used `budget_tokens`, "a target rather than a strict cap". The docs now mark it deprecated: Claude 4.7 and later models reject it. The replacement is adaptive thinking with an effort setting: "Claude determines whether and how much to think on each request", and at low effort "it might skip thinking entirely on easy inputs". Kimi K3's nine experts, one per domain at each of three effort levels, show how effort control is built in during post-training rather than bolted on.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **January 2026.** Anthropic published a new constitution for Claude, the document it uses to shape the model's values and character during training.
+- **July 2026.** Moonshot reported creating over 51 million practice sandboxes to train and test Kimi K3, a sign of how much effort now goes into practice environments.
+
+</Level>
+
+<Level only={2}>
+
+- **January 2026.** Anthropic's new constitution for Claude moved from a list of rules to broad principles the model is trained to apply, with a few hard limits.
+- **February 2026.** Zhipu's GLM-5 and Alibaba's Qwen3.5 both credited their gains to scaling reinforcement learning across thousands of practice environments.
+- **July 2026.** Kimi K3 trained nine specialist models, ran tens of millions of sandboxes, and merged the specialists into one.
+- **October 2026.** OpenAI rewrote its Model Spec, the public description of how its models should behave, around five core values.
+
+</Level>
+
+<Level from={3}>
+
+- **22 January 2026: Anthropic's new constitution**, used at "various stages of the training process", including to generate synthetic data and "rankings of possible responses". It favours broad principles over specific rules, with hard constraints for the highest-stakes cases.
+- **9 February 2026: Cursor Composer 1.5**, "built by scaling reinforcement learning 20x further on the same pretrained model". Post-training compute exceeded the base model's pretraining compute.
+- **17 February 2026: GLM-5.** Staged reasoning, agentic and general RL over 10k+ verifiable environments, then on-policy cross-stage distillation to recover earlier skills.
+- **February and August 2026: Qwen3.5 and Qwen3.8-Max.** Post-training gains attributed to scaling RL tasks and environments, the latter along task, workspace and harness axes.
+- **July 2026: Kimi K3.** Nine RL experts merged by multi-teacher on-policy distillation; 51.2 million sandboxes from 1.5 million images across training and evaluation; resumable microVMs.
+- **October 2026: Xiaomi MiMo-V2.6.** RL compute split 43.8% rollout, 43.5% training and 12.7% grading, and an RL cost of $2.6M (Pro) and $0.9M (Flash).
+- **29 October 2026: OpenAI Model Spec update.** Reorganised "around five underlying values", retiring most of its detailed style guidance, and now referring to the model as "GPT" rather than "the assistant".
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155), 2022 (primary)
+- Bai et al., [Constitutional AI: Harmlessness from AI Feedback](https://arxiv.org/abs/2212.08073), 2022 (primary)
+- Rafailov et al., [Direct Preference Optimization](https://arxiv.org/abs/2305.18290), 2023 (primary)
+- Shao et al., [DeepSeekMath](https://arxiv.org/abs/2402.03300), 2024 (primary)
+- DeepSeek-AI, [DeepSeek-R1](https://arxiv.org/abs/2501.12948), January 2025 (primary)
+- Anthropic, [Claude's Character](https://www.anthropic.com/research/claude-character), June 2024, and [Claude's new constitution](https://www.anthropic.com/news/claude-new-constitution), January 2026 (primary)
+- OpenAI, [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning), and [Updated Model Spec](https://openai.com/index/updated-model-spec/), October 2026 (primary)
+- Anthropic, [extended thinking docs](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) (primary)
+- Cursor, [Composer 1.5](https://cursor.com/blog/composer-1-5), February 2026 (primary)
+- Zhipu, [GLM-5: from Vibe Coding to Agentic Engineering](https://arxiv.org/abs/2602.15763), February 2026 (primary)
+- Qwen, [Qwen3.5: towards native multimodal agents](https://www.alibabacloud.com/blog/qwen3-5-towards-native-multimodal-agents_602894) and [model card](https://huggingface.co/Qwen/Qwen3.5-397B-A17B), February 2026, and [Qwen3.8-Max](https://www.alibabacloud.com/blog/603421), August 2026 (primary)
+- Moonshot AI, [Kimi K3: Open Frontier Intelligence](https://arxiv.org/abs/2607.24653), July 2026 (primary)
+- Xiaomi, [MiMo-V2.6](https://arxiv.org/abs/2610.11959), October 2026 (primary)

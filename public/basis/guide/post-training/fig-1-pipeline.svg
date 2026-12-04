@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 412" width="540" height="412" role="img">
+<rect width="540" height="412" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">A TYPICAL 2026 POST-TRAINING PIPELINE</text>
+<rect x="24" y="36" width="492" height="40" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="38" y="54" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="14" fill="#000" text-anchor="start" font-weight="700">Base model</text>
+<text x="38" y="69" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#555" text-anchor="start" font-weight="400">from pretraining: continues any text</text>
+<line x1="270" y1="76" x2="270" y2="92" stroke="#000" stroke-width="1"/><path d="M266,91 L270,98 L274,91" fill="none" stroke="#000" stroke-width="1"/>
+<rect x="24" y="98" width="492" height="40" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="38" y="116" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="14" fill="#000" text-anchor="start" font-weight="700">Supervised fine-tuning</text>
+<text x="38" y="131" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#555" text-anchor="start" font-weight="400">imitate example conversations</text>
+<line x1="270" y1="138" x2="270" y2="154" stroke="#000" stroke-width="1"/><path d="M266,153 L270,160 L274,153" fill="none" stroke="#000" stroke-width="1"/>
+<rect x="24" y="160" width="492" height="40" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="38" y="178" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="14" fill="#000" text-anchor="start" font-weight="700">Preference training</text>
+<text x="38" y="193" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#555" text-anchor="start" font-weight="400">prefer the answers people (or a constitution) rank higher</text>
+<line x1="270" y1="200" x2="270" y2="216" stroke="#000" stroke-width="1"/><path d="M266,215 L270,222 L274,215" fill="none" stroke="#000" stroke-width="1"/>
+<rect x="24" y="222" width="492" height="40" fill="#160bff" fill-opacity="0.06" stroke="#160bff" stroke-width="2"/>
+<text x="38" y="240" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="14" fill="#160bff" text-anchor="start" font-weight="700">Reinforcement learning</text>
+<text x="38" y="255" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#555" text-anchor="start" font-weight="400">practise in environments with checkable rewards</text>
+<line x1="270" y1="262" x2="270" y2="278" stroke="#000" stroke-width="1"/><path d="M266,277 L270,284 L274,277" fill="none" stroke="#000" stroke-width="1"/>
+<rect x="24" y="284" width="492" height="40" fill="#160bff" fill-opacity="0.06" stroke="#160bff" stroke-width="2"/>
+<text x="38" y="302" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="14" fill="#160bff" text-anchor="start" font-weight="700">Merge</text>
+<text x="38" y="317" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#555" text-anchor="start" font-weight="400">distil specialist models into one</text>
+<line x1="270" y1="324" x2="270" y2="340" stroke="#000" stroke-width="1"/><path d="M266,339 L270,346 L274,339" fill="none" stroke="#000" stroke-width="1"/>
+<rect x="24" y="346" width="492" height="40" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
+<text x="38" y="364" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="14" fill="#000" text-anchor="start" font-weight="700">Assistant</text>
+<text x="38" y="379" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#555" text-anchor="start" font-weight="400">the model people use</text>
+<text x="516" y="248" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#160bff" text-anchor="end" font-weight="400">the 2026 bottleneck</text>
+</svg>
