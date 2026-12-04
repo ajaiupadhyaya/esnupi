@@ -27,5 +27,5 @@
 <rect x="150" y="290" width="240" height="40" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
 <text x="270" y="308.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="middle" font-weight="700">Output head</text>
 <text x="270" y="324.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="11" fill="#000" text-anchor="middle" font-weight="400">scores every possible next token</text>
-<text x="24" y="356" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Around it: an optimiser (Muon), low-precision formats (FP4/FP8), and post-training.</text>
+<text x="24" y="356" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="start" font-weight="400">Around it: the optimiser, number formats and post-training.</text>
 </svg>
