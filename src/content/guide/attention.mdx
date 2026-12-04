@@ -79,7 +79,7 @@ $$
 \text{bytes per token} = 2 \cdot n_\ell \cdot n_{kv} \cdot d_h \cdot b,
 $$
 
-with the 2 for keys and values. A conventional grouped-query model with 32 layers, 8 KV heads of dimension 128, in 16-bit precision, needs $$2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072$$ bytes, or 128 KiB, per token: about 131 GB at a million tokens. For comparison, DeepSeek reports 890 bytes per token for DeepSeek-V4.1-Flash (Sep 2026). The 2026 designs below get there by compressing across tokens, sharing across layers and quantising the cache to 4 bits.
+with the 2 for keys and values. A conventional grouped-query model with 32 layers, 8 KV heads of dimension 128, in 16-bit precision, needs $$2 \cdot 32 \cdot 8 \cdot 128 \cdot 2 = 131{,}072$$ bytes, or 128 KiB, per token: about 131 GB at a million tokens. For comparison, DeepSeek reports 890 bytes per token for DeepSeek-V4.1-Flash (Sep 2026). The 2026 designs below get there by compressing across tokens, sharing across layers and quantizing the cache to 4 bits.
 
 The variance argument for $$\sqrt{d_k}$$: if the components of $$q$$ and $$k$$ are independent with mean 0 and variance 1, then $$q \cdot k = \sum_i q_i k_i$$ has mean 0 and variance $$d_k$$. Dividing by $$\sqrt{d_k}$$ restores unit variance, so the softmax doesn't saturate as heads get wider.
 

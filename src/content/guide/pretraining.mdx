@@ -105,7 +105,7 @@ The basic idea hasn't changed since the first large models, but the details have
   - Kimi K3's scaling study "consistently favors cosine decay over Warmup Stable Decay".
   - Aleph Alpha's Kolibri-1 never decays: it holds the rate constant through pre-, mid- and long-context training and averages the 20 checkpoints of its long-context stage instead.
 - **Residual connections.** DeepSeek-V4 replaces plain residuals with Manifold-Constrained Hyper-Connections (mHC), with the overhead held to "only 6.7%" of an overlapped pipeline stage. Kimi K3 uses Attention Residuals instead.
-- **Precision.** Kimi K3 stores most saved activations in block-wise FP8. Both K3 and DeepSeek-V4 (for its expert weights) add FP4 quantisation-aware training, but only from post-training onward. Neither pretrains in FP4.
+- **Precision.** Kimi K3 stores most saved activations in block-wise FP8. Both K3 and DeepSeek-V4 (for its expert weights) add FP4 quantization-aware training, but only from post-training onward. Neither pretrains in FP4.
 - **Data.** Kimi K3 rephrases knowledge and mathematics corpora. Kolibri-1 combines curated web data with synthetic rephrasings and translations.
 
 </Level>

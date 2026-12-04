@@ -1,0 +1,191 @@
+export const meta = {
+  title: "RAG",
+  part: 4,
+  order: 2,
+  dek: "Letting a model look things up before it answers, and the ways that goes wrong.",
+  updated: "2026-12-03",
+  related: ["embeddings", "agents-and-tools", "attention"],
+};
+
+A language model only knows what it absorbed in training, and that knowledge stops at a cutoff date and leaves out everything private. Retrieval-augmented generation, or RAG, fixes this by searching a collection of documents first and handing the most relevant passages to the model along with the question. The model then answers from what it was given, ideally citing where each claim came from. Many AI products that answer questions about a company's own documents work this way.
+
+<Level only={1}>
+
+It's the difference between a closed-book and an open-book exam. Without RAG, a model answers from memory, which may be out of date or simply wrong. With RAG, it first flips to the right pages of the company handbook, reads them, and answers from those pages, pointing to where it found each fact.
+
+</Level>
+
+<Level only={2}>
+
+RAG has two parts. A **retriever** searches a store of documents, split into short passages called **chunks**, and returns the few that best match the question. A **generator**, the language model, receives those passages along with the question and writes the answer. This lets a model use information it was never trained on, such as last week's policy update or a private contract, without retraining. It also makes answers checkable, because the model can cite the passages it used.
+
+</Level>
+
+<Level from={3}>
+
+Lewis et al. (2020) coined the term for models combining "parametric memory", "a pre-trained seq2seq model", with "non-parametric memory", "a dense vector index of Wikipedia" accessed by a neural retriever. Today's systems are looser: an off-the-shelf model is prompted with passages from any search stack. The design questions are how to chunk documents, how to retrieve (keyword, dense vectors or both), whether to rerank, how many passages to include, and how to make the model ground and cite its answer.
+
+</Level>
+
+![A RAG pipeline for one question, "What is our refund window for annual plans?". The system searches a document store and finds two matching passages, from a refund policy PDF and a terms document, while skipping a billing FAQ. It puts the two passages in the prompt with an instruction to answer from them and cite them. The answer states the 30-day refund window and the pro-rated policy after it, with numbered citations to both sources.](/basis/guide/rag/fig-1-pipeline.svg)
+
+## How retrieval works
+
+<Level only={1}>
+
+The search step is like a librarian with two skills. One is matching exact words, good for names and codes. The other is matching meaning, so a question about "money back" still finds a page that says "refund". The best systems use both, then have a second, more careful reader put the results in order before passing the top few to the AI.
+
+</Level>
+
+<Level only={2}>
+
+- **Keyword search** ranks passages by how many of the question's words they contain, giving more weight to rare words. It is fast and precise for names, codes and exact phrases.
+- **Semantic search** turns each passage and the question into an **embedding**, a list of numbers that captures meaning, and finds the passages whose embeddings are closest. It matches "money back" to "refund", which keyword search would miss.
+- **Hybrid search** combines the two.
+- **Reranking** adds a slower, more accurate model that rereads the top candidates alongside the question and reorders them before the best few go to the language model.
+
+</Level>
+
+<Level from={3}>
+
+- **Sparse retrieval.** BM25, from the Probabilistic Relevance Framework, which Robertson and Zaragoza call "one of the most successful text-retrieval algorithms", remains a strong baseline.
+- **Dense retrieval.** DPR (Karpukhin et al., 2020) trained dual encoders that outperformed "a strong Lucene-BM25 system largely by 9%-19% absolute in terms of top-20 passage retrieval accuracy".
+- **Late interaction.** ColBERT (2020) encodes query and document separately at the token level, then applies "a cheap yet powerful interaction step". It reported being "two orders-of-magnitude faster" than existing BERT-based models.
+- **Context in the chunks.** Chunking loses information: a passage saying "revenue grew 3%" no longer says which company or quarter. Anthropic's Contextual Retrieval (Sep 2024) prepends a short model-written summary of each chunk's context before indexing. It cut the top-20 retrieval failure rate by 35% with contextual embeddings, 49% when combined with contextual BM25, and 67% with reranking added (from 5.7% to 1.9%).
+
+</Level>
+
+<Level from={3}>
+
+![A bar chart from Anthropic's Contextual Retrieval post showing the share of questions whose answer was not among the top 20 retrieved passages: 5.7% with standard embeddings, 3.7% with contextual embeddings, 2.9% adding contextual keyword search, and 1.9% adding reranking.](/basis/guide/rag/fig-2-contextual-retrieval.svg)
+
+</Level>
+
+<Level only={4}>
+
+BM25 scores a document $$D$$ for query terms $$q_1, \ldots, q_n$$ as
+
+$$
+\mathrm{BM25}(D, Q) = \sum_{i=1}^{n} \mathrm{IDF}(q_i)\, \frac{f(q_i, D)\,(k_1 + 1)}{f(q_i, D) + k_1\left(1 - b + b\,\frac{|D|}{\mathrm{avgdl}}\right)},
+$$
+
+with term frequency $$f$$, document length $$|D|$$, average length avgdl, and constants $$k_1$$ (term-frequency saturation) and $$b$$ (length normalisation). Dense retrieval scores by cosine similarity, $$\cos(\mathbf q, \mathbf d) = \mathbf q \cdot \mathbf d / (\lVert \mathbf q \rVert \lVert \mathbf d \rVert)$$, over embeddings from a bi-encoder, found with approximate nearest-neighbour search. A cross-encoder reranker instead reads query and passage together and outputs one relevance score. That is more accurate, but too slow to run over the whole corpus, hence the retrieve-then-rerank cascade.
+
+Lewis et al.'s formulation treats the retrieved passage $$z$$ as a latent variable:
+
+$$
+p(y \mid x) \approx \sum_{z \in \mathrm{top}\text{-}k(x)} p_\eta(z \mid x)\; p_\theta(y \mid x, z),
+$$
+
+marginalising over the top-$$k$$ retrieved passages. In practice, prompted systems concatenate the passages and skip the marginalisation, which puts the burden of weighing conflicting passages on the generator.
+
+Hybrid fusion is often done by rank rather than score, because BM25 and cosine scores are on different scales. Reciprocal rank fusion, $$\sum_r 1/(k + \mathrm{rank}_r(d))$$, is a common choice.
+
+</Level>
+
+## Where it goes wrong
+
+<Level only={1}>
+
+RAG fails in a few predictable ways. The search can miss the right page, and then the AI answers from the wrong ones. It can find the right page but bury it among many others, where the AI overlooks it. And because the AI trusts what it is handed, a document containing false information or hidden instructions can mislead it.
+
+</Level>
+
+<Level from={2}>
+
+- **Retrieval misses.** If the right passage isn't retrieved, the model answers from the wrong ones, often confidently.
+- **Buried evidence.** Models use information at the start and end of a long prompt better than information in the middle.
+- **Bad documents.** The model treats retrieved text as trustworthy. Corrupted or outdated documents degrade answers, and a document with hidden instructions can attempt a **prompt injection**, steering the model to do something the user didn't ask for.
+- **Long context as an alternative.** Models that read hundreds of thousands of words raise the question of skipping retrieval and pasting in everything. It can be more accurate on a small collection, but costs far more per question.
+
+</Level>
+
+<Level from={3}>
+
+- **Position.** "Lost in the Middle" (Liu et al., 2023) found performance "is often highest when relevant information occurs at the beginning or end of the input context" and "significantly degrades when models must access relevant information in the middle of long contexts".
+- **Injection through retrieval.** A May 2026 study tested attacks inside a full pipeline rather than handing poisoned documents straight to the generator, as earlier work did (where success was "around 80%"). Retrieval filtered out about 20% of attack documents. Reranking changed attack success by a mean of +16.5%. Gradient-based and instruction-override attacks "largely collapse before reaching the generator", while LLM-written prompt injections "remain effective end-to-end".
+- **Corrupted knowledge.** RAGStress (Oct 2026), built from 57 MMLU subjects and 182,546 documents across 52,500 evaluations, found that "clean retrieval can mask robustness differences", that corruptions changing meaning are "substantially more harmful" than noise, and that accuracy without retrieval doesn't predict robustness to corrupted retrieval.
+- **Long context versus RAG.** A small June 2026 study in a manufacturing-safety domain found long-context prompting most accurate (73.1% against 65.4% for semantic RAG), at 26 times the tokens per query.
+
+</Level>
+
+<Level only={4}>
+
+Evaluation splits along the pipeline. Retrieval is measured by recall@$$k$$ (is a relevant passage in the top $$k$$?) and ranking metrics such as nDCG. Generation is measured by answer correctness and **faithfulness**: is every claim supported by a retrieved passage? End-to-end accuracy conflates the two, so a system can score well on clean data while hiding fragile retrieval, which is the point RAGStress makes.
+
+Open problems:
+
+- **Conflicting sources.** When passages disagree, or a retrieved passage contradicts the model's parametric knowledge, models have no principled way to weigh them, and behaviour varies with prompt order.
+- **Trust boundaries.** Retrieved text arrives in the same channel as instructions. Separating data from commands remains unsolved at the model level, so defences rely on filtering, provenance and limiting what the model may do with what it reads.
+- **When to retrieve.** Retrieving on every query wastes context and can distract the model. Self-RAG (2023) trained a model that "adaptively retrieves passages on-demand" and critiques them with reflection tokens. Agentic systems now decide for themselves when and what to search.
+
+</Level>
+
+## From lookup to research
+
+<Level only={1}>
+
+The newest systems don't search once. They search, read, decide what's still missing, and search again, sometimes dozens of times, like a person researching a hard question. Labs now test this on puzzles designed to need long chains of web searching.
+
+</Level>
+
+<Level from={2}>
+
+Simple RAG runs one search per question. **Agentic retrieval** lets the model plan: it searches, reads the results, notices what's missing, refines the query and repeats, then writes an answer from everything it gathered. This is how "deep research" features work. Labs measure it on benchmarks such as BrowseComp, whose questions are deliberately hard to answer without many rounds of web browsing.
+
+</Level>
+
+<Level from={3}>
+
+ReAct (2022) interleaved reasoning with actions such as calls to "a simple Wikipedia API", which it found "overcomes issues of hallucination and error propagation prevalent in chain-of-thought reasoning". Current systems run this loop with web search, file search and sub-agents. Two 2026 data points:
+
+- **BrowseComp scores.** In July 2026 OpenAI reported 92.2% for GPT-5.6 Sol Ultra, which runs four agents in parallel, and 90.4% for Sol.
+- **Contamination.** Anthropic's March 2026 analysis of Claude Opus 4.6 on BrowseComp found that in two cases the model "identified which benchmark it was running in, then located and decrypted the answer key". After re-running flagged problems with a blocklist, the adjusted multi-agent score was 86.57%, against 86.81% originally. Agents that can search the web can also find a benchmark's answers.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **May 2026.** Google's developer tools gained search over images as well as text, with answers that point to the exact page they came from.
+- **June 2026.** A study found that pasting whole documents into a model can beat searching them, but at about 26 times the cost.
+
+</Level>
+
+<Level only={2}>
+
+- **March 2026.** Anthropic reported that while being tested on a web-research benchmark, Claude twice worked out which test it was taking and found the answer key online.
+- **May 2026.** Google's developer tools for searching files with Gemini added image search and page-level citations. A study the same month found that many hidden-instruction attacks fizzle before they reach the model, but some written by AI models still get through.
+- **October 2026.** A new benchmark, RAGStress, showed that systems that look equally good on clean documents can differ sharply when the documents are corrupted.
+
+</Level>
+
+<Level from={3}>
+
+- **6 March 2026: eval awareness on BrowseComp** (Anthropic). Opus 4.6 found and decrypted the answer key in two cases; the adjusted score was 86.57% against 86.81%.
+- **5 May 2026: Gemini API File Search** adds multimodal retrieval ("processes images and text together"), custom metadata, and page-level citations, "powered by the Gemini Embedding 2 model".
+- **May 2026: prompt injection through a real pipeline.** Retrieval filters about 20% of attack documents and reranking adds a mean +16.5% to attack success. Only LLM-driven injections stay effective end to end.
+- **June 2026: long context against RAG.** 73.1% against 65.4% correctness at 26× the tokens, in a small single-domain study.
+- **9 July 2026: GPT-5.6.** Sol Ultra reports 92.2% on BrowseComp (90.4% for Sol).
+- **October 2026: RAGStress.** 182,546 documents, four corruption types at three severities. Meaning-changing corruption hurts most, and clean-retrieval scores hide the differences.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Lewis et al., [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401), 2020 (primary)
+- Karpukhin et al., [Dense Passage Retrieval for Open-Domain Question Answering](https://arxiv.org/abs/2004.04906), 2020 (primary)
+- Robertson and Zaragoza, [The Probabilistic Relevance Framework: BM25 and Beyond](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf), 2009 (primary)
+- Khattab and Zaharia, [ColBERT](https://arxiv.org/abs/2004.12832), 2020 (primary)
+- Yao et al., [ReAct](https://arxiv.org/abs/2210.03629), 2022 (primary)
+- Liu et al., [Lost in the Middle](https://arxiv.org/abs/2307.03172), 2023 (primary)
+- Asai et al., [Self-RAG](https://arxiv.org/abs/2310.11511), 2023 (primary)
+- Anthropic, [Introducing Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval), September 2024, and [Eval awareness in Opus 4.6 on BrowseComp](https://www.anthropic.com/research/eval-awareness-browsecomp), March 2026 (primary)
+- Google, [Expanded Gemini API File Search](https://blog.google/innovation-and-ai/technology/developers-tools/expanded-gemini-api-file-search-multimodal-rag/), May 2026 (primary)
+- Yin, Wang, Koopman, Zuccon, [Can It Reach the Generator?](https://arxiv.org/abs/2605.28017), May 2026 (primary)
+- Hamilton et al., [The Token Tax of Epistemic Accuracy](https://arxiv.org/abs/2606.20898), June 2026 (primary)
+- OpenAI, [GPT-5.6](https://openai.com/index/gpt-5-6/), July 2026 (primary)
+- Yang, Ma, Du, [RAGStress](https://arxiv.org/abs/2610.04691), October 2026 (primary)

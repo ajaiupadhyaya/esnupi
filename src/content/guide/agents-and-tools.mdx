@@ -1,0 +1,169 @@
+export const meta = {
+  title: "Agents and tools",
+  part: 4,
+  order: 3,
+  dek: "Models that act, not just answer: calling tools, running code, using computers, working for hours.",
+  updated: "2026-12-03",
+  related: ["rag", "post-training", "inference-and-quantization"],
+};
+
+A chatbot answers. An agent acts. Give a language model the ability to call tools, such as search, a code interpreter, a web browser or a company's internal systems, and run it in a loop where it sees the result of each action and decides the next, and it can carry out multi-step tasks on its own. In 2026 agents went from demos to everyday work, especially in software, and the length of task they can complete has been doubling every few months.
+
+<Level only={1}>
+
+Think of the difference between asking a well-read friend for advice and hiring an assistant who can actually use your computer. The friend can only talk. The assistant can look things up, open files, write and test code, fill in forms, and come back when it's done. An AI agent is a language model given those abilities, plus permission rules about what it may and may not do without asking.
+
+</Level>
+
+<Level only={2}>
+
+A **tool** is any function a model is allowed to call, such as "search the web", "run this code" or "read this file". The model writes a structured request, the software around it runs the tool, and the result goes back into the model's context. An **agent** repeats this in a loop: read the goal, pick an action, see what happened, pick the next action, until the task is done. Because agents act on real systems, they run in **sandboxes**, isolated environments, and ask for approval before risky steps.
+
+</Level>
+
+<Level from={3}>
+
+The pattern traces to ReAct (2022), which had models "generate both reasoning traces and task-specific actions in an interleaved manner", and to Toolformer (2023), which taught a model to decide which APIs to call, when, and with what arguments. Vendors standardised it: OpenAI's function calling (Jun 2023) let developers "describe functions" so the model returns JSON arguments, and every major API now has an equivalent. An agent harness wraps the model with tool definitions, a loop, context management (summarising or dropping old turns), and a permission layer.
+
+</Level>
+
+![An agent loop. The model sends a tool call to tools such as search, files, code, a browser, a terminal and APIs, and receives the result. A permission check, a sandbox or an approval, sits between them. The loop: read the goal and everything so far, choose an action, run it, add the result and repeat.](/basis/guide/agents-and-tools/fig-1-agent-loop.svg)
+
+## Connecting models to the world
+
+<Level only={1}>
+
+For an AI to use a tool, someone has to describe the tool in a way the AI understands. At first every company did this differently. Now there are shared standards, a bit like a universal plug, so any AI assistant can connect to any tool that supports the standard.
+
+</Level>
+
+<Level only={2}>
+
+Every app that wanted to connect a model to a tool used to write its own connecting code. The **Model Context Protocol (MCP)**, released by Anthropic in November 2024, standardised this: a tool provider writes one connector, called an MCP server, and any MCP-compatible assistant can use it. In December 2025 Anthropic donated MCP to a new industry foundation co-founded with Block and OpenAI. A related standard, **Agent Skills**, packages instructions and scripts for a task as a folder an agent can load when needed.
+
+</Level>
+
+<Level from={3}>
+
+- **MCP.** Anthropic open-sourced it on 25 November 2024 as "a new standard for connecting AI assistants" to data sources and tools, an open standard for "secure, two-way connections".
+- **The Agentic AI Foundation.** On 9 December 2025 Anthropic donated MCP to the foundation, "co-founded by Anthropic, Block and OpenAI". It cited "more than 10,000 active public MCP servers" and "97M+ monthly SDK downloads".
+- **MCP in 2026.** The 2026-07-28 revision moved to "a stateless protocol core", removing the initialisation handshake and session IDs. It tightened authorisation and deprecated several features with at least 12 months' notice.
+- **Agent Skills.** In October 2026 Anthropic donated Agent Skills, folders built around a `SKILL.md` file, to the same foundation, reporting adoption by over 70 platforms, about a million published skills and about 280 million installs.
+
+</Level>
+
+## How far agents have come
+
+<Level only={1}>
+
+Researchers measure agents by how long a task they can finish, counted in how long it would take a skilled person. In early 2025 the best agents could finish about an hour's worth of human work about half the time. By 2026 that had grown to many hours, and labs report agents working for days on big software projects.
+
+</Level>
+
+<Level only={2}>
+
+The clearest measure comes from METR, an independent research group. It asks: how long a task, measured by how long it takes a skilled human, can an AI agent complete half the time? In March 2025 the answer for the best model was about 50 minutes, and the figure had been doubling roughly every seven months since 2019. Measurements in 2026 put frontier models at many hours, with a faster doubling rate. Coding tests tell the same story: real bug-fixing tasks that models almost never solved in 2023 are now mostly solved on the standard test set, so labs have moved to harder ones.
+
+</Level>
+
+<Level from={3}>
+
+- **SWE-bench** (2023) collected "2,294 software engineering problems drawn from real GitHub issues" across 12 Python repositories. At launch "the best-performing model, Claude 2, is able to solve a mere 1.96% of the issues". OpenAI's SWE-bench Verified (Aug 2024) is a 500-task subset whose problems were checked by human annotators. In 2026 labs moved to harder suites: OpenAI reported 58.6% on SWE-Bench Pro and 82.7% on Terminal-Bench 2.0 for GPT-5.5 (Apr 2026), noting that labs have reported memorisation on SWE-Bench Pro.
+- **Time horizons.** METR (Mar 2025) defined the 50% time horizon as "the time humans typically take to complete tasks that AI models can complete with 50% success rate". Claude 3.7 Sonnet was "around 50 minutes", and frontier horizons had been "doubling approximately every seven months since 2019". Its Time Horizon 1.1 update (Jan 2026) grew the suite "from 170 to 228 tasks" and put the doubling time since 2023 at about 131 days.
+- **2026 measurements.** METR's data puts Claude Opus 4.6 at about 719 minutes, around 12 hours (95% interval 317 to 3,634 minutes), and an early Claude Mythos Preview at about 1,045 minutes. METR warns that "measurements above 16 hrs are unreliable with our current task suite", and since September 2026 says its page "is no longer actively updated".
+
+</Level>
+
+<Level from={3}>
+
+![METR's 50% time horizons on a log scale: Claude 3.7 Sonnet at about an hour in early 2025; Claude Opus 4.5 at about 4.9 hours and GPT-5.2 at about 5.9 hours around the turn of 2026; Gemini 3.1 Pro at about 6.4 hours; Claude Opus 4.6 at about 12 hours; and Claude Mythos Preview at about 17 hours, drawn hollow because it is above METR's 16-hour reliability limit.](/basis/guide/agents-and-tools/fig-2-time-horizons.svg)
+
+</Level>
+
+<Level only={4}>
+
+METR fits a logistic curve of success probability against log task length for each model, $$P(\text{success} \mid t) = \sigma\big(\beta_0 - \beta_1 \log t\big)$$, and reports the task length $$t_{50}$$ where the fitted probability crosses 50%. Fitting $$\log t_{50}$$ against release date gives an exponential trend, and the doubling time is $$\ln 2$$ divided by the slope. Three cautions apply:
+
+- **Wide intervals.** For Opus 4.6 the interval spans an order of magnitude.
+- **Ceiling effects.** Few tasks in the suite take humans more than 8–16 hours (31 of 228 in version 1.1 take 8 hours or more), so estimates near the top are extrapolations.
+- **Doubling times move with the window.** In version 1.1 the doubling time is about 197 days over all data, 131 since 2023 and 89 since 2024.
+
+Long-horizon agents are as much a systems problem as a model one. Context fills up over hundreds of turns, so harnesses summarise, offload state to files, and split work across sub-agents with their own contexts. Anthropic's Claude Opus 4.6 launch (Feb 2026) introduced "agent teams" in Claude Code that "work in parallel as a team and coordinate autonomously". In November 2026 Anthropic reported an experiment by one of its engineers in which Claude Fable 5.2 "coordinated over 1,000 subagents, working around the clock for eight days" to produce a bootable prototype operating system.
+
+Open problems:
+
+- **Reliability at length.** A 95%-reliable step fails about two times in three over 20 steps. Recovering from errors matters more than raw capability.
+- **Evaluation.** Benchmarks leak into training data, and agents can find answer keys. Private suites and human-time baselines are expensive to maintain.
+- **Credit and cost.** Multi-agent runs consume very large token budgets. Knowing which agent's work mattered, and whether the parallelism paid off, is unsolved.
+
+</Level>
+
+## Keeping agents safe
+
+<Level only={1}>
+
+An assistant that can act can also act wrongly. A web page could contain hidden instructions trying to trick it, or it could do something drastic by mistake. So agents work inside protected spaces where they can't damage anything important, and ask before taking risky actions. The tricky part is that people asked to approve too many things start clicking "yes" without reading.
+
+</Level>
+
+<Level from={2}>
+
+Agents face two main risks. **Prompt injection**: text the agent reads, on a web page or in a document, contains instructions that try to hijack it. **Overreach**: the agent does something drastic, like deleting files, because it misjudged the task. The defences are layered. Models are trained to resist injected instructions. Agents run in sandboxes with limited access to files and the network. Risky actions need approval. But approval prompts have a weakness: people stop reading them. Anthropic found its users approved roughly 93% of permission prompts, which is why sandboxing that reduces the number of prompts can make agents safer.
+
+</Level>
+
+<Level from={3}>
+
+Anthropic's "How we contain Claude" (May 2026) describes the layers:
+
+- **Containment.** gVisor on claude.ai; OS-level sandboxing in Claude Code with network access denied by default; a virtual machine for Cowork.
+- **Approval fatigue.** Before sandboxing, users approved "roughly 93% of permission prompts". The Claude Code sandbox gave "an 84% reduction in permission prompts".
+- **Injection resistance.** Claude Opus 4.7's prompt-injection success rate on Gray Swan's agent red-teaming benchmark was "roughly 0.1% on single attempts", rising to about 5–6% after 100 adaptive attempts.
+- **Automatic review.** Claude Code's auto mode catches about 83% of overeager actions while blocking about 0.4% of benign commands.
+
+In late 2025 Anthropic had written that even a 1% attack success rate "still represents meaningful risk" for browser agents. The September 2026 Claude Opus 5.5 announcement reports it "ties Fable 5.1 for the lowest prompt injection success rate of any model tested" on a Gray Swan benchmark, without a number.
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **February 2026.** Anthropic let several Claude agents work together as a team on coding projects.
+- **November 2026.** Anthropic reported more than a thousand Claude agents working together for eight days to build a simple working operating system.
+
+</Level>
+
+<Level only={2}>
+
+- **January 2026.** METR updated its measure of how long a task AI agents can complete, and found the length doubling faster than before, roughly every four months since 2023.
+- **February–April 2026.** Claude Opus 4.6 introduced agent teams, and OpenAI's GPT-5.3-Codex and GPT-5.5 posted large gains on coding and computer-use tests.
+- **July and October 2026.** MCP, the shared standard for connecting AI to tools, was redesigned to be simpler and more secure, and Anthropic gave its Agent Skills standard to the same industry foundation.
+
+</Level>
+
+<Level from={3}>
+
+- **29 January 2026: METR Time Horizon 1.1.** 228 tasks, and a doubling time of about 131 days since 2023.
+- **5 February 2026: Claude Opus 4.6** with agent teams in Claude Code as a research preview. METR later measured a 50% horizon of about 12 hours. Also **GPT-5.3-Codex**: SWE-Bench Pro 56.8%, Terminal-Bench 2.0 77.3%, OSWorld-Verified 64.7%.
+- **23 April 2026: GPT-5.5.** Terminal-Bench 2.0 82.7%, SWE-Bench Pro 58.6%, OSWorld-Verified 78.7%.
+- **25 May 2026: Anthropic, "How we contain Claude".** 84% fewer permission prompts, about 0.1% single-attempt injection success for Opus 4.7, and auto mode catching about 83% of overeager actions.
+- **28 July 2026: MCP specification revision.** A stateless core, tighter authorisation and deprecations with 12 months' notice.
+- **22 September 2026: Claude Opus 5.5.** 66.4% on Terminal-Bench 4.0 and 81.8% (partial) on OSWorld 2.1.
+- **22 October 2026: Agent Skills donated** to the Agentic AI Foundation, with over 70 adopting platforms.
+- **9 November 2026: Claude Fable 5.2.** In an experiment by an Anthropic engineer, over 1,000 subagents working for eight days built a bootable prototype OS, and "a team of 1,000 Fable 5.2 agents fully formalized" Fermat's Last Theorem "in just 30 hours".
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Yao et al., [ReAct](https://arxiv.org/abs/2210.03629), 2022; Schick et al., [Toolformer](https://arxiv.org/abs/2302.04761), 2023 (primary)
+- OpenAI, [Function calling and other API updates](https://openai.com/index/function-calling-and-other-api-updates/), June 2023 (primary)
+- Anthropic, [Introducing the Model Context Protocol](https://www.anthropic.com/news/model-context-protocol), November 2024, and [Donating MCP and establishing the Agentic AI Foundation](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation), December 2025 (primary)
+- Model Context Protocol, [2026-07-28 specification](https://blog.modelcontextprotocol.io/posts/2026-07-28/), July 2026 (primary)
+- Jimenez et al., [SWE-bench](https://arxiv.org/abs/2310.06770), 2023; OpenAI, [Introducing SWE-bench Verified](https://openai.com/index/introducing-swe-bench-verified/), August 2024 (primary)
+- METR, [Measuring AI Ability to Complete Long Tasks](https://arxiv.org/abs/2503.14499), March 2025; [Time Horizon 1.1](https://metr.org/blog/2026-01-29-time-horizon-1-1/), January 2026; [time horizons page and data](https://metr.org/time-horizons/) (primary)
+- Anthropic, [computer use](https://www.anthropic.com/news/3-5-models-and-computer-use), October 2024; [prompt injection defenses](https://www.anthropic.com/research/prompt-injection-defenses), November 2025; [Claude Opus 4.6](https://www.anthropic.com/news/claude-opus-4-6), February 2026; [How we contain Claude](https://www.anthropic.com/engineering/how-we-contain-claude), May 2026; [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5), September 2026; [Donating Agent Skills](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation), October 2026; [Claude Fable and Mythos 5.2](https://www.anthropic.com/claude-fable-and-mythos-5-2), November 2026 (primary)
+- OpenAI, [GPT-5.3-Codex](https://openai.com/index/introducing-gpt-5-3-codex/), February 2026, and [GPT-5.5](https://openai.com/index/introducing-gpt-5-5/), April 2026 (primary)

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 280" width="540" height="280" role="img">
+<rect width="540" height="280" fill="#fff"/>
+<text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">ONE EMBEDDING, USABLE AT SEVERAL LENGTHS</text>
+<text x="24" y="62" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#000" text-anchor="start" font-weight="400">3,072</text>
+<rect x="70" y="48" width="470.0" height="22" fill="#160bff" fill-opacity="0.85"/>
+<text x="24" y="112" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#160bff" text-anchor="start" font-weight="400">1,536</text>
+<rect x="70" y="98" width="235.0" height="22" fill="#160bff" fill-opacity="0.70"/>
+<rect x="305.0" y="98" width="235.0" height="22" fill="none" stroke="#d4d4d4" stroke-dasharray="3 3"/>
+<text x="24" y="162" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#160bff" text-anchor="start" font-weight="400">768</text>
+<rect x="70" y="148" width="117.5" height="22" fill="#160bff" fill-opacity="0.55"/>
+<rect x="187.5" y="148" width="352.5" height="22" fill="none" stroke="#d4d4d4" stroke-dasharray="3 3"/>
+<text x="24" y="212" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="12" fill="#160bff" text-anchor="start" font-weight="400">256</text>
+<rect x="70" y="198" width="39.2" height="22" fill="#160bff" fill-opacity="0.40"/>
+<rect x="109.2" y="198" width="430.8" height="22" fill="none" stroke="#d4d4d4" stroke-dasharray="3 3"/>
+<text x="24" y="250" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Training puts the most useful information first, so the vector can be cut</text>
+<text x="24" y="268" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">short to save storage and search time, at a small cost in accuracy.</text>
+</svg>
