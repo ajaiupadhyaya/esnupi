@@ -1,0 +1,190 @@
+export const meta = {
+  title: "Inference and quantization",
+  part: 4,
+  order: 1,
+  dek: "What it takes to run a trained model for millions of people, and how shrinking its numbers makes that affordable.",
+  updated: "2026-12-04",
+  related: ["attention", "pretraining", "memory-layers"],
+};
+
+Training a model happens once. Running it, called inference, happens every time anyone asks it anything, and for popular models that adds up to most of the computing bill. Inference engineering is the craft of serving a model quickly and cheaply: keeping expensive chips busy, avoiding wasted memory, and storing the model's numbers in as few bits as possible without hurting its answers. That last trick, quantization, is why a model that once needed a rack of hardware can now fit on far less.
+
+<Level only={1}>
+
+Think of a huge reference book that must be consulted to write every single word of an answer. The slow part isn't the thinking; it's flipping through the whole book each time. Serving AI well means arranging things so the book is consulted as efficiently as possible, for example by answering many people's questions in the same pass, and printing the book in smaller type so there's less to flip through. Printing it smaller is quantization.
+
+</Level>
+
+<Level only={2}>
+
+Answering a request has two phases. **Prefill** reads the whole prompt in one parallel pass. **Decode** then writes the answer one token at a time, and each new token needs a pass through the entire model. Decode is usually limited not by arithmetic but by **memory bandwidth**, how fast the chip can read the model's billions of numbers. Two ideas follow:
+
+- Serve many users at once, so each read of the model produces many tokens. This is **batching**.
+- Store each number in fewer bits, so there is less to read and the model fits in less memory. This is **quantization**.
+
+</Level>
+
+<Level from={3}>
+
+Prefill is compute-bound: matrix–matrix multiplications over the whole prompt. Decode is memory-bound. The vLLM paper notes it "severely underutilizes GPU computation" and is "responsible for most portion of the latency of a single request". Serving systems therefore separate the two latency targets, time to first token (prefill) and time per output token (decode), and attack decode with batching, cache management, speculative decoding and low-precision formats. DistServe (2024) goes further and runs prefill and decode on different GPUs, "eliminating prefill-decoding interferences". It reported serving "7.4x more requests or 12.6x tighter SLO" within latency limits.
+
+</Level>
+
+![Two phases of answering one request. Prefill reads the whole prompt in one parallel pass, limited by arithmetic, and sets the time to the first token. Decode writes the answer one token at a time; each step rereads all the weights and the cache, is limited by memory bandwidth, and sets tokens per second.](/basis/guide/inference-and-quantization/fig-1-prefill-decode.svg)
+
+## Keeping the chips busy
+
+<Level only={1}>
+
+The biggest savings come from organisation, not new chips. Answering many people together uses the same pass through the book for all of them. Smart bookkeeping stops memory being reserved and then wasted. And a clever trick lets a small, fast helper guess the next few words, which the big model then checks all at once, keeping the guesses that are right.
+
+</Level>
+
+<Level only={2}>
+
+- **Continuous batching.** Requests join and leave the batch at every step rather than waiting for the whole batch to finish, so the chip never idles.
+- **Paged memory for the cache.** The model keeps notes on every token it has seen (the KV cache). Storing them in small fixed-size pages, like an operating system's memory, avoids reserving space that never gets used, so more users fit at once.
+- **Speculative decoding.** A small, fast "draft" model guesses several tokens ahead; the big model checks them in a single pass and keeps the ones it agrees with. When guesses are good, several tokens come out per expensive pass, and the output is exactly what the big model alone would have produced.
+
+</Level>
+
+<Level from={3}>
+
+- **Paging.** PagedAttention (vLLM, 2023) found that in earlier systems "only 20.4% - 38.2% of the KV cache memory is used to store the actual token states", the rest lost to reservation and fragmentation. Paging the cache gave "near-zero waste" and "2-4×" higher throughput at the same latency than FasterTransformer and Orca.
+- **Continuous batching.** Iteration-level scheduling, from Orca (2022), removes finished requests and admits new ones after every step.
+- **Speculative decoding.** Leviathan et al. (2022) sample "without any changes to the outputs" and "without changing the distribution", with "a 2X-3X acceleration" on T5-XXL. Chen et al. (2023) reported "a 2-2.5x decoding speedup" on Chinchilla 70B with "a novel modified rejection sampling scheme which preserves the distribution of the target model within hardware numerics".
+- **Better drafts.** Multi-token prediction heads trained with the model (Gloeckle et al., 2024) made 4-token models "up to 3 times faster at inference". DeepSeek-V3's second-token prediction is accepted 85–90% of the time, "delivering 1.8 times TPS". EAGLE-3 (2025) reported up to 6.5× speedups, and DFlash (Feb 2026) uses a small block-diffusion drafter for "over 6x lossless acceleration".
+
+</Level>
+
+<Level only={4}>
+
+Why decode is memory-bound: generating one token for a batch of $$B$$ sequences multiplies each $$d_{\text{in}} \times d_{\text{out}}$$ weight matrix by a $$B$$-row activation matrix, about $$2 B\, d_{\text{in}} d_{\text{out}}$$ FLOPs for $$d_{\text{in}} d_{\text{out}} \cdot b$$ bytes of weights read at $$b$$ bytes per weight. Arithmetic intensity is therefore about $$2B/b$$ FLOPs per byte. A modern accelerator needs hundreds of FLOPs per byte to be compute-bound, so at small $$B$$ the chip waits on memory. Batching raises $$B$$, and quantisation lowers $$b$$. Both raise intensity.
+
+Speculative sampling's acceptance rule keeps the output distribution exact. With draft distribution $$q$$ and target $$p$$, a drafted token $$x$$ is accepted with probability
+
+$$
+\min\!\left(1, \frac{p(x)}{q(x)}\right),
+$$
+
+and on rejection a replacement is sampled from the normalised residual $$\max(0,\, p - q)$$. If $$\alpha$$ is the expected acceptance rate and $$\gamma$$ tokens are drafted per step, the expected number of tokens per target pass is $$(1 - \alpha^{\gamma+1})/(1 - \alpha)$$. High acceptance matters more than draft length, which is why drafts trained on the target model's own hidden states (EAGLE, MTP) beat independent small models.
+
+</Level>
+
+## Fewer bits per number
+
+<Level only={1}>
+
+A model is billions of numbers. Normally each is stored with 16 binary digits. It turns out most of them can be stored with 8, or even 4, with almost no effect on the answers, as long as it's done carefully. Halving the size of the numbers halves the memory needed and roughly doubles how fast the model can run. In 2026, leading open models began shipping with most of their numbers in 4 bits.
+
+</Level>
+
+<Level only={2}>
+
+**Quantization** stores a model's numbers in fewer bits: 8 or 4 instead of 16. A 70-billion-parameter model needs about 140 GB at 16 bits, 70 GB at 8, and 35 GB at 4. The catch is precision: fewer bits means coarser values. Two tricks make it work. First, numbers are grouped into small **blocks** that share a scale factor, so each block's values can be precise relative to each other. Second, a few unusually large values (**outliers**) are handled with extra care. Done well, 4-bit models lose very little accuracy. The newest models are trained knowing they will be run in 4 bits, which works better still.
+
+</Level>
+
+<Level from={3}>
+
+- **Outliers.** LLM.int8() (2022) found "highly systematic emergent features" that "dominate attention and transformer predictive performance". It kept those dimensions in 16-bit while "more than 99.9% of values are multiplied in 8-bit", which halved inference memory at full precision.
+- **4-bit weights after training.** GPTQ (2022) quantised 175B-parameter models "in approximately four GPU hours, reducing the bitwidth down to 3 or 4 bits per weight, with negligible accuracy degradation". AWQ (2023) found "protecting only 1% salient weights can greatly reduce quantization error", choosing them by activation statistics.
+- **Floating-point formats.** FP8 comes in "E4M3 (4-bit exponent and 3-bit mantissa) and E5M2". The Open Compute Project's microscaling spec (2023) defines MXFP4: 4-bit E2M1 elements sharing one 8-bit power-of-two scale per 32 values. NVIDIA's NVFP4 (2025) uses "a fine-grained E4M3 scaling factor to each 16-value micro-block" plus a per-tensor FP32 scale. NVIDIA reports about 3.5× less memory than FP16 and "1% or less accuracy degradation" on DeepSeek-R1-0528.
+- **Training for 4 bits.** Quantisation-aware training simulates low precision during training, so the model adapts. DeepSeek-V4 (Apr 2026) applies MXFP4 to its expert weights and the indexer's query-key path, with "lossless" dequantisation to FP8 for compute. Kimi K3 ships "MXFP4 weights / MXFP8 activations (quantization-aware training)".
+
+</Level>
+
+<Level from={3}>
+
+![Weights of a 70-billion-parameter model by number format: about 140 GB at 16 bits, 70 GB at 8 bits, and 35 GB at 4 bits, before the small extra for scale factors.](/basis/guide/inference-and-quantization/fig-2-formats.svg)
+
+</Level>
+
+<Level only={4}>
+
+Block-scaled quantisation stores, for a block of $$k$$ values $$x_1, \ldots, x_k$$, one shared scale $$s$$ and low-precision codes $$c_i$$ with
+
+$$
+\hat x_i = s \cdot c_i, \qquad c_i = \mathrm{round}_{\mathcal{F}}(x_i / s), \qquad s = \frac{\max_i |x_i|}{\max \mathcal{F}},
+$$
+
+where $$\mathcal{F}$$ is the element format's representable set (for E2M1: $$\pm\{0, 0.5, 1, 1.5, 2, 3, 4, 6\}$$). The storage cost per value is the element bits plus the scale bits divided by $$k$$. MXFP4 is $$4 + 8/32 = 4.25$$ bits. NVFP4's smaller blocks cost $$4 + 8/16 = 4.5$$ bits, plus a negligible per-tensor scale, in exchange for tighter scales. The error is dominated by the block's largest value: one outlier stretches $$s$$ and crushes its neighbours towards zero, which is why outlier handling, rotations and smaller blocks recur in every method.
+
+Quantising the KV cache is the 2026 frontier for long context. DeepSeek-V4 stores most KV dimensions in FP8 (RoPE dimensions in BF16), "nearly half" of pure BF16. DeepSeek-V4.1-Flash's model card describes FP4 main KV caching, "E2M1 format, one E4M3 scale per 16 channels", reaching "890 bytes per token". The vLLM release notes for it describe MXFP8 KV storage on one hardware path, so treat the FP4 figure as the card's own claim.
+
+Open problems:
+
+- **Below 4 bits.** Ternary and 2-bit weights work in research but still cost accuracy on reasoning-heavy tasks.
+- **Activations and attention.** Weights are easy, but quantising activations and attention scores at 4 bits without outlier blow-ups is harder.
+- **Evaluation.** Small average-benchmark losses can hide large drops on long-tail tasks. Quantised models need task-specific checks.
+
+</Level>
+
+## What it costs
+
+<Level only={1}>
+
+All these tricks, together with faster chips, have made AI much cheaper to run each year. The same quality of answer that cost a lot in 2023 costs a small fraction of that now.
+
+</Level>
+
+<Level from={2}>
+
+The price of a given level of AI quality has fallen steeply, from better serving software, smaller and more efficient models, quantization, and new chips designed for 4-bit arithmetic. Chipmakers now quote their products' speed in 4-bit operations.
+
+</Level>
+
+<Level from={3}>
+
+- **Prices.** Epoch AI estimates that the cost of reaching a fixed level of performance "has fallen about 47% per quarter since 2023, or 13× per year", with "major caveats".
+- **Hardware.** NVIDIA's Rubin platform (announced January 2026) lists "50 PFLOPS of NVFP4 inference performance" and up to 288 GB of HBM4 at up to 22 TB/s per GPU, and claims "up to 10x lower cost per token" than Blackwell for mixture-of-experts inference.
+- **Software.** vLLM's 2026 releases removed its legacy PagedAttention kernel in favour of newer backends (Jul), added a host-memory tier that spills KV pages under pressure (Sep), and raised the default KV block size to 64 (Nov).
+
+</Level>
+
+<WhatsNew>
+
+<Level only={1}>
+
+- **January 2026.** NVIDIA announced new AI chips built around 4-bit arithmetic, claiming a big cut in the cost of running AI.
+- **April–July 2026.** DeepSeek and Moonshot released leading open models designed from training onward to run with 4-bit numbers.
+
+</Level>
+
+<Level only={2}>
+
+- **January 2026.** NVIDIA's Rubin platform quoted its speed in 4-bit operations and claimed up to ten times lower cost per token than its previous generation.
+- **February 2026.** A new speculative-decoding method, DFlash, reported over 6× faster output with no change to the answers.
+- **April–September 2026.** DeepSeek-V4 and Kimi K3 trained for 4-bit weights, and DeepSeek-V4.1-Flash's model card reports shrinking its memory of past tokens to under a kilobyte per token.
+
+</Level>
+
+<Level from={3}>
+
+- **5 January 2026: NVIDIA Rubin.** 50 PFLOPS NVFP4 inference per GPU, 288 GB HBM4, "up to 10x lower cost per token" than Blackwell for MoE inference. Partner products arrive in the second half of 2026.
+- **February 2026: DFlash.** Block-diffusion drafting, "over 6x lossless acceleration", "up to 2.5x higher speedup" than EAGLE-3.
+- **April 2026: DeepSeek-V4.** MXFP4 quantisation-aware training for expert weights and the indexer QK path, with an FP8 KV cache.
+- **July 2026: Kimi K3.** MXFP4 weights and MXFP8 activations via quantisation-aware training from SFT onward.
+- **September 2026: DeepSeek-V4.1-Flash.** Its model card claims FP4 KV caching at 890 bytes per token, plus its own speculative decoding.
+- **July–November 2026: vLLM.** The legacy PagedAttention kernel was removed (v0.25), a host-memory KV tier added (v0.30), and the default block size raised to 64 (v0.34). SGLang's November release reports up to 44% faster single-user decode for DeepSeek-V4.1-Flash on GB300.
+- **22 September 2026: Epoch AI**, "The plunging price of thought". Cost at fixed performance is down about 13× per year since 2023.
+
+</Level>
+
+</WhatsNew>
+
+## Sources
+
+- Kwon et al., [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180), 2023 (primary)
+- Zhong et al., [DistServe](https://arxiv.org/abs/2401.09670), 2024 (primary)
+- Leviathan et al., [Fast Inference from Transformers via Speculative Decoding](https://arxiv.org/abs/2211.17192), 2022; Chen et al., [Accelerating Large Language Model Decoding with Speculative Sampling](https://arxiv.org/abs/2302.01318), 2023 (primary)
+- Gloeckle et al., [Better & Faster Large Language Models via Multi-token Prediction](https://arxiv.org/abs/2404.19737), 2024 (primary)
+- Li et al., [EAGLE-3](https://arxiv.org/abs/2503.01840), 2025; [DFlash](https://arxiv.org/abs/2602.06036), February 2026 (primary)
+- Dettmers et al., [LLM.int8()](https://arxiv.org/abs/2208.07339), 2022; Frantar et al., [GPTQ](https://arxiv.org/abs/2210.17323), 2022; Lin et al., [AWQ](https://arxiv.org/abs/2306.00978), 2023 (primary)
+- Micikevicius et al., [FP8 Formats for Deep Learning](https://arxiv.org/abs/2209.05433), 2022 (primary)
+- Open Compute Project, [OCP Microscaling Formats (MX) Specification v1.0](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf), 2023 (primary)
+- NVIDIA, [Introducing NVFP4](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/), June 2025, and [Inside the NVIDIA Rubin Platform](https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/), January 2026 (primary)
+- DeepSeek-AI, [DeepSeek-V3](https://arxiv.org/abs/2412.19437), 2024; [DeepSeek-V4](https://arxiv.org/abs/2606.19348), April 2026; [DeepSeek-V4.1-Flash model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash), September 2026 (primary)
+- Moonshot AI, [Kimi K3 model card](https://huggingface.co/moonshotai/Kimi-K3), 2026 (primary)
+- vLLM, [release notes](https://github.com/vllm-project/vllm/releases), 2026; SGLang, [release notes](https://github.com/sgl-project/sglang/releases), 2026 (primary)
+- Epoch AI, [The plunging price of thought](https://epoch.ai/publications/the-plunging-price-of-thought), September 2026 (primary)
