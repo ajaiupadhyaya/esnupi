@@ -82,8 +82,27 @@ function reportLink(id: string): ProjectLink {
 
 export const PROJECTS: Project[] = [
   {
-    id: "delegating-to-the-machine",
+    id: "ohcamel",
     index: "01",
+    accession: "Esn-0108",
+    kind: "drive",
+    title: "OhCamel",
+    year: "2026",
+    role: "Real-time risk engine · OCaml · Live quant site",
+    blurb:
+      "A live quant site and the OCaml risk engine under it. Nine VaR/ES models with backtests, seven nightly research products that lead with a verdict, and an engine that recomputes only what a tick touches.",
+    tags: ["Risk", "OCaml", "Incremental", "VaR", "2026"],
+    status: "ongoing",
+    hex: "4f 68 43 61 6d 65 6c 00 69 6e 63 72 00 00 01 08",
+    links: [
+      reportLink("ohcamel"),
+      { label: "Live site", href: "https://ohcamel.ajaiupadhyaya.com", kind: "demo" },
+      { label: "BASIS No. 005", href: "/basis/005-is-the-number-any-good", kind: "writeup" },
+    ],
+  },
+  {
+    id: "delegating-to-the-machine",
+    index: "02",
     accession: "Esn-0005",
     kind: "drive",
     title: "Delegating to the Machine",
@@ -109,7 +128,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "sharp-markets",
-    index: "02",
+    index: "03",
     accession: "Esn-0006",
     kind: "drive",
     title: "Are Prediction Markets Sharp?",
@@ -134,7 +153,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "forecasting-or-remembering",
-    index: "03",
+    index: "04",
     accession: "Esn-0013",
     kind: "drive",
     title: "Forecasting or Remembering?",
@@ -157,7 +176,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "rental-implied-depreciation",
-    index: "04",
+    index: "05",
     accession: "Esn-0014",
     kind: "drive",
     title: "Rental-Implied Depreciation",
@@ -185,7 +204,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "the-rational-transformer",
-    index: "05",
+    index: "06",
     accession: "Esn-0015",
     kind: "drive",
     title: "The Rational Transformer",
@@ -212,7 +231,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "who-remembers-the-data",
-    index: "06",
+    index: "07",
     accession: "Esn-0016",
     kind: "drive",
     title: "Who Remembers the Data?",
@@ -235,7 +254,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "private-credit-modeling",
-    index: "07",
+    index: "08",
     accession: "Esn-0001",
     kind: "drive",
     title: "Private Credit Modeling",
@@ -256,7 +275,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "gpu-depreciation-cycle",
-    index: "08",
+    index: "09",
     accession: "Esn-0002",
     kind: "drive",
     title: "GPU Depreciation Cycle",
@@ -277,7 +296,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "computer-vision-investment-research",
-    index: "09",
+    index: "10",
     accession: "Esn-0003",
     kind: "drive",
     title: "Computer Vision for Investment Research",
@@ -299,7 +318,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "case-study-dashboard",
-    index: "10",
+    index: "11",
     accession: "Esn-0004",
     kind: "drive",
     title: "Case Study Dashboard",
@@ -325,7 +344,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "machine-learning-investment-research",
-    index: "11",
+    index: "12",
     accession: "Esn-0101",
     kind: "kext",
     title: "Machine Learning strategies for investment research",
@@ -347,7 +366,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "financial-modeling-wealth-management",
-    index: "12",
+    index: "13",
     accession: "Esn-0102",
     kind: "kext",
     title: "Financial Modeling for Wealth Management",
@@ -361,7 +380,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "autonomous-option-pricing-model",
-    index: "13",
+    index: "14",
     accession: "Esn-0103",
     kind: "kext",
     title: "Autonomous Option Pricing Model",
@@ -382,7 +401,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "sports-quant-ideas",
-    index: "14",
+    index: "15",
     accession: "Esn-0104",
     kind: "kext",
     title: "Sports + Quant",
@@ -395,7 +414,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "prediction-markets",
-    index: "15",
+    index: "16",
     accession: "Esn-0105",
     kind: "kext",
     title: "Prediction Markets Analysis",
@@ -408,7 +427,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "injury-cv",
-    index: "16",
+    index: "17",
     accession: "Esn-0106",
     kind: "kext",
     title: "Injury-Risk Computer Vision",
@@ -420,7 +439,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "wallmachine",
-    index: "17",
+    index: "18",
     accession: "Esn-0107",
     kind: "kext",
     title: "Wall Machine",

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ParticleFigure } from "@/components/home/ParticleFigure";
 import { FieldGuideFeature } from "@/components/home/FieldGuideFeature";
+import { OhCamelFeature } from "@/components/home/OhCamelFeature";
 import { GaltonIntro } from "@/components/home/GaltonIntro";
 import { MosaicPhoto } from "@/components/home/MosaicPhoto";
 import { Signature } from "@/components/home/Signature";
@@ -192,6 +193,7 @@ export default function Home() {
           </a>
 
           <FieldGuideFeature go={go} />
+          <OhCamelFeature go={go} />
 
           <FilterList filter={filter} counts={counts} onPick={setFilter} className="ajh-filter--inline" />
           {INDEX_SECTIONS.map((section) => {

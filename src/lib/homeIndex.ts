@@ -48,16 +48,6 @@ const FROM_PROJECTS: IndexEntry[] = PROJECTS.map((p) => ({
 
 const CODE: IndexEntry[] = [
   {
-    id: "ohcamel",
-    kind: "code",
-    title: "OhCamel",
-    blurb:
-      "Reactive real-time risk and limits engine in OCaml: risk quantities are nodes in a self-adjusting graph (Jane Street Incremental), so a tick recomputes only what depends on it. Eight VaR/ES models, 13F import",
-    year: "2026",
-    status: "ongoing",
-    href: gh("OhCamel"),
-  },
-  {
     id: "five-dollar-quant",
     kind: "code",
     title: "Five Dollar Quant",
