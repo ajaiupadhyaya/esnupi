@@ -5,6 +5,7 @@ import { OhCamelFeature } from "@/components/home/OhCamelFeature";
 import { GaltonIntro } from "@/components/home/GaltonIntro";
 import { MosaicPhoto } from "@/components/home/MosaicPhoto";
 import { Signature } from "@/components/home/Signature";
+import { UnitPatch } from "@/components/home/UnitPatch";
 import { useRouteTransition } from "@/components/layout/RouteTransition";
 import { BASIS_ISSUES, formatIssueNumber } from "@/lib/basisIssues";
 import { HOME_INDEX, INDEX_SECTIONS, type IndexEntry, type IndexKind } from "@/lib/homeIndex";
@@ -234,6 +235,8 @@ export default function Home() {
               </section>
             );
           })}
+
+          <UnitPatch />
 
           <div className="ajh-contact" ref={contactRef}>
             <button

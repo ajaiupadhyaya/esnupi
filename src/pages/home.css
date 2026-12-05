@@ -649,6 +649,41 @@ html[data-home-page] body {
 }
 
 /* ACC "+" */
+/* ── Unit patch: a drawn emblem, captioned like the other figures ──────── */
+.ajh-patch {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: end;
+  margin: 34px 0 0;
+}
+
+.ajh-patch__link {
+  display: block;
+  line-height: 0;
+}
+
+.ajh-patch img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ajh-patch figcaption {
+  max-width: 34ch;
+  padding-bottom: 14px;
+}
+
+@media (max-width: 640px) {
+  .ajh-patch {
+    grid-template-columns: minmax(0, 220px);
+  }
+
+  .ajh-patch figcaption {
+    padding-bottom: 0;
+  }
+}
+
 .ajh-contact {
   margin-top: 30px;
 }
