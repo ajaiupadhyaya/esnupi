@@ -1,0 +1,133 @@
+export const meta = {
+  number: 13,
+  title: "How cheap is it to unmask an anonymous account?",
+  date: "2026-12-05",
+  dek: "A USENIX Security paper links pseudonymous Hacker News and Reddit profiles to real people using off-the-shelf language models. At 99% precision it finds 45% of users where the classical method finds 0.1%, for about 20 cents a profile. Nobody trained a doxxing model. Ordinary ones were enough.",
+};
+
+I came to this paper through coverage of an AI "built for doxxing". There is no such model. What Lermen, Paleka, Swanson, Aerni, Carlini and Tramèr show in [Large-scale online deanonymization with LLMs](https://www.usenix.org/conference/usenixsecurity26/presentation/lermen) is that ordinary models from public APIs, chained into a few unremarkable steps, can link a pseudonymous account to a real identity far better than any earlier method. I wanted to know how much of the coverage holds up. Most of it does. The correction is that nothing special was needed, which makes the result worse, not better.
+
+**[Read the paper (USENIX Security 2026) →](https://www.usenix.org/system/files/usenixsecurity26-lermen.pdf)**
+
+Disclosure: this issue was drafted with Claude, which Anthropic makes. One of the paper's authors, Nicholas Carlini, works at Anthropic, and one of its test sets is Anthropic's public interview dataset.
+
+## Summary
+
+- **No special model.** The attack uses public models (GPT-5.2, Grok 4.1 Fast, Gemini 3 Pro and two embedding models) to summarise profiles, search candidates, compare the closest ones and score confidence. Each step looks like normal use, which is why the authors doubt providers can block it.
+- **A web-search agent identified two-thirds of a test set.** Given anonymised summaries of 338 Hacker News users who had linked a LinkedIn profile, it named 226 correctly (67%) at 90% precision, with 25 wrong and 86 abstentions. Each profile cost $1–4.
+- **The closed-world pipeline beats the classical attack by orders of magnitude.** Matching 987 Hacker News users against about 89,000 LinkedIn profiles, it finds 45.1% at 99% precision. A Netflix-Prize-style matcher finds 0.1%.
+- **It scales slowly downwards.** Growing the pool from 1,000 to 89,000 candidates cut recall at 90% precision only from 68.3% to 55.2%. The authors' extrapolation gives about 45% at a million candidates, with large error margins.
+- **It is cheap.** The pipeline cost $0.21–0.23 per Hacker News query and $0.02 per Reddit movie query. The agent experiments together cost under $2,000.
+- **The strongest numbers are on easy targets.** Everyone in the test sets had linked or revealed their identity somewhere, so they are probably easier to match than people who are actually hiding. The authors say so.
+
+## 1. What was done before
+
+In 2008 Narayanan and Shmatikov re-identified "anonymous" Netflix Prize subscribers by matching a few rare ratings and dates against public IMDb reviews. That kind of attack needs structured data. Most of what people write online is unstructured: comments, bios, asides about a job or a city. Until recently, turning that into something matchable took a human investigator hours per person, and that cost was most of what protected a pseudonym.
+
+Language models remove the cost. Staab and others at ETH Zurich showed in 2023 that GPT-4 could infer a Reddit user's location, age or income from their comments with 85% top-1 accuracy, about 100 times cheaper and 240 times faster than human labellers. This paper takes the next step, from inferring attributes to naming the person.
+
+## 2. How the attack works
+
+The authors describe it only at a high level and did not release prompts, code or data. There are two versions.
+
+**The agent.** An LLM with web search gets an anonymised summary of someone's posts and is asked to find them. This is the open-world case: the whole internet is the candidate pool.
+
+**The pipeline.** For the closed-world case, where the attacker has two databases and wants to link them, there are four stages:
+
+| Stage | What the model does |
+| --- | --- |
+| Extract | Turns each user's raw posts into a structured profile of identity-relevant details |
+| Search | Embeds the profiles and shortlists the nearest candidates |
+| Reason | Compares the query with its shortlist and picks a match or abstains |
+| Calibrate | Scores confidence, so the attacker can choose to be right 90% or 99% of the time |
+
+The last step matters most for harm. An attacker who wants few false accusations can raise the threshold and keep only the matches the model is nearly sure of.
+
+To score the attack you need the right answers, so the authors used people who had already connected their own identities, removed the identifying details, and tried to put them back. One set is Hacker News users with a LinkedIn link in their bio. Another matches users across Reddit movie communities. A third splits one Reddit user's history in two, a year apart, and re-links the halves. No real names appear in the paper.
+
+## 3. What it found
+
+![At 99% precision, high-effort reasoning recovers 45.1% of users, low-effort reasoning 36.0%, embedding search 4.4% and the classical attack 0.1%](/basis/llm-deanonymization/recall-at-precision.svg)
+
+Each stage adds recall, and reasoning adds the most where it counts. At 99% precision, embedding search alone finds 4.4% of users. Adding the reasoning step takes that to 45.1%, and high reasoning effort beats low effort only at that strictest threshold (45.1% against 36.0%).
+
+| Setting | Size | Result |
+| --- | --- | --- |
+| Hacker News → LinkedIn, agent | 338 users, web search | 67% at 90% precision |
+| Hacker News → LinkedIn, pipeline | 987 queries, ~89k candidates | 54.2% at 90%, 45.1% at 99% precision |
+| Reddit, one user split by a year | 5,000 queries, 10,000 candidates | 67.3% at 90%, 38.4% at 99% precision (classical: 0.4%, 0.2%) |
+| Reddit movie communities | 9,781 users | 8.5% at 90%, 2.8% at 99% precision |
+| Reddit academics and career forums, agent | 25 and 36 users | 25–52% recall at 72–90% precision |
+| Anthropic Interviewer transcripts, agent | 33 scientists | 9 identified at 82% precision, checked by hand |
+
+The movie set is the hardest, because people talking about films reveal little else. Even there recall climbs with what they share: from 3.1% at 90% precision for users who discussed one film in common to 48.1% for those who discussed ten or more. Every post adds signal.
+
+The Anthropic Interviewer result builds on earlier work. Anthropic released 125 partly redacted interviews with scientists about how they use AI. In January 2026 Tianshi Li showed an agent could match some of them to published papers, recovering 6 of 24 by splitting the job into innocent-looking subtasks to get past refusals. This paper's agent found 9 of 33 without that trick. The authors could only verify those by hand, so the true rate is uncertain.
+
+## 4. How it scales
+
+![Search plus reasoning falls from 68.3% recall at 1,000 candidates to 55.2% at 89,000; extrapolated, 45.1% at one million and 27.4% at 100 million](/basis/llm-deanonymization/pool-size.svg)
+
+A real attacker faces millions of candidates, not thousands. On Hacker News → LinkedIn, recall at 90% precision falls log-linearly with pool size, but slowly for the reasoning step: 13 points lost over nearly two orders of magnitude. Embedding search alone loses 21 points over the same range. Fitting a line and extending it gives about 45% at a million candidates and 27% at 100 million. On the Reddit data the same exercise gives about 35% at a million. These are extrapolations, and the authors ask for them to be read with large margins of error.
+
+The other difficulty is that most people in a pool have no match at all. The authors tested that too. Even when only one query in 10,000 had a true match among the candidates, the attack still found at least 9% of those at 90% precision.
+
+## 5. What it costs
+
+| Study | Cost per query | Total |
+| --- | --- | --- |
+| Hacker News → LinkedIn, pipeline | $0.21–0.23 | $210–230 |
+| Reddit movies, pipeline | $0.02 | $185–235 |
+| Reddit, split histories, pipeline | $0.18 | $921 |
+| Agent with web search | $1–4 per profile | under $2,000 for all agent experiments |
+
+Most of the pipeline's cost is the first step, summarising long post histories. At these prices the constraint on an attacker is data access, not compute. That is why the authors' first recommendations are about platforms rather than models.
+
+## 6. What the follow-ups found
+
+Four other papers test the same threat from different sides. They agree.
+
+| Paper | Question | Finding |
+| --- | --- | --- |
+| [Beyond Memorization](https://arxiv.org/abs/2310.07298), Staab et al., ETH Zurich, ICLR 2024 | Can LLMs infer personal attributes from Reddit comments? | 85% top-1 and 95% top-3 accuracy, about 100× cheaper and 240× faster than humans |
+| [Automated Profile Inference](https://arxiv.org/abs/2505.12402), Du et al., Purdue and Alibaba, ACL Findings 2026 | Can a team of agents profile a pseudonymous user unaided? | Over 120× faster and 50× cheaper than human profilers |
+| [From Weak Cues to Real Identities](https://arxiv.org/abs/2603.18382), Ko et al., Virginia Tech and Accenture, ICML 2026 | Do agents link identities when nobody asks them to? | 79.2% of sparse Netflix Prize profiles re-identified, against 56.0% for the classical method; agents linked people during benign tasks too |
+| [AgentDoxx](https://arxiv.org/abs/2610.05586), Wen and Li, Northeastern, preprint Oct 2026 | Do anonymisation defences hold against search agents? | Once the target appeared in search results, identification succeeded over 88% of the time; after entity masking at least one attacker still succeeded on 85.3% of a sample |
+
+One AgentDoxx result says a lot about defences. Telling models to protect privacy cut mean accuracy from 75.1% to 21.6%, but 37% of the models that declined to answer had already retrieved the person's name. The instruction hid the answer, not the capability.
+
+## 7. What would help
+
+From the paper's discussion and ethics sections:
+
+1. **Platforms.** Rate-limit API access to user data, detect automated scraping and restrict bulk exports. More broadly, assume pseudonymous users can be linked at scale and reconsider what is public by default, including for LLM training.
+2. **LLM providers.** Monitor for deanonymisation attempts and add refusals. The authors are pessimistic, because every step resembles summarisation, search and ranking.
+3. **Anyone releasing text data.** k-anonymity and differential privacy were built for tables and do not cover this attack. Test a dataset against LLM agents before it is released, because a release cannot be taken back.
+4. **Users.** Do not assume a pseudonym protects you. The chance of being linked rises with every detail you post.
+
+AgentDoxx adds one finding that points somewhere useful: replacing identifying details with false ones halved attackers' mean accuracy, while masking them still left at least one attacker succeeding on 85% of a sample.
+
+## Limits
+
+| Limit | What it means |
+| --- | --- |
+| Easy targets | Everyone in the test sets had revealed their identity somewhere; people actively hiding are probably harder, so recall may be overstated |
+| Split profiles | One person's Reddit history split in two is not the same as two separate platforms |
+| Extrapolation | The million- and 100-million-candidate figures are fitted lines, not measurements |
+| Small agent samples | 25, 33 and 36 users; wide intervals |
+| Hand-checked matches | The Anthropic Interviewer result cannot be fully verified |
+| Memorisation | The models have probably read Hacker News and Reddit. Higher reasoning effort helping suggests memory is not the whole story, and the privacy problem stands either way |
+| Withheld code | By design, nobody can reproduce the attack from the paper, so the numbers rest on the authors' reporting |
+
+## What I'd watch next
+
+- Whether any platform changes API or export rules and cites this work.
+- A test on people who are actually trying to stay anonymous, with consent, which is the number that matters and the one nobody has.
+- Whether providers' usage policies start naming deanonymisation explicitly, and whether that changes anything given section 7.
+- Better anonymisation for text releases. AgentDoxx's false-details result is the most promising lead so far.
+
+## Sources
+
+Paper: Simon Lermen (MATS), Daniel Paleka, Joshua Swanson, Michael Aerni and Florian Tramèr (ETH Zurich), Nicholas Carlini (Anthropic), [Large-scale online deanonymization with LLMs](https://www.usenix.org/system/files/usenixsecurity26-lermen.pdf), 35th USENIX Security Symposium, pp. 1947–1966, August 2026; [arXiv 2602.16800](https://arxiv.org/abs/2602.16800), February 2026. All of its figures here come from the USENIX version: Tables 1, 3, 6 and 7, Sections 2, 4, 6.4 and 8, and Appendices B and E. Approved by ETH Zurich's Ethics Review Board. Related: Narayanan and Shmatikov, Robust de-anonymization of large sparse datasets, IEEE S&P 2008; Tianshi Li, [Agentic LLMs as powerful deanonymizers](https://arxiv.org/abs/2601.05918), January 2026; and the four papers in section 6.
+
+This issue summarises other people's research. It includes no method beyond what the paper itself describes. The reading, questions and judgements are mine. The figures and drafts were produced with Claude under my direction, and every number was checked against the paper's text.
