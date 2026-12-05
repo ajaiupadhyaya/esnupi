@@ -8,10 +8,7 @@ import { GUIDE_SAMPLE, parseSample } from "@/lib/guideSample";
 type Go = (path: string) => (e: React.MouseEvent<HTMLAnchorElement>) => void;
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
-const PARTS = GUIDE_PARTS.map((part) => ({
-  ...part,
-  entries: GUIDE_ENTRIES.filter((e) => e.part === part.part),
-})).filter((part) => part.entries.length > 0);
+const PART_COUNT = GUIDE_PARTS.filter((part) => GUIDE_ENTRIES.some((e) => e.part === part.part)).length;
 
 function Sample({ text }: { text: string }) {
   return (
@@ -34,7 +31,7 @@ function Sample({ text }: { text: string }) {
 
 /**
  * The BASIS Field Guide, featured on the home page: a working copy of its
- * reading-level dial over one real passage, then every entry by part. The
+ * reading-level dial over one real passage, kept compact. The
  * dial shares the guide's saved level, so the level picked here is the one
  * the entries open at. Only the chosen passage is rendered (the guide's rule
  * too), so the prerender holds the level-2 text and nothing hidden.
@@ -43,7 +40,7 @@ export function FieldGuideFeature({ go }: { go: Go }) {
   const { level, setLevel } = useGuideLevel();
   const sample = GUIDE_SAMPLE.levels[level];
   const sampleHref = `${guideTopicPath(GUIDE_SAMPLE.slug)}?level=${level}`;
-  const partsWord = NUMBER_WORDS[PARTS.length] ?? String(PARTS.length);
+  const partsWord = NUMBER_WORDS[PART_COUNT] ?? String(PART_COUNT);
 
   return (
     <section className="ajh-guide" aria-labelledby="ajh-guide-title">
@@ -55,11 +52,6 @@ export function FieldGuideFeature({ go }: { go: Go }) {
           How AI and language models work, explained at four levels.
         </a>
       </h2>
-      <p className="ajh-guide__lede">
-        Every entry can be read from no background up to practitioner. Pick a level and the passage below changes;
-        the entries open at the level you pick.
-      </p>
-
       <div className="ajh-guide__dial" role="radiogroup" aria-label="Reading level">
         {GUIDE_LEVELS.map((stop) => (
           <label key={stop.level} className="ajh-guide__stop" data-on={stop.level === level ? "" : undefined}>
@@ -89,37 +81,16 @@ export function FieldGuideFeature({ go }: { go: Go }) {
             {level === 4 ? " …" : ""}
           </p>
         </blockquote>
+      </figure>
+
+      <div className="ajh-guide__foot">
+        <a className="ajh-guide__open" href="/basis/guide" onClick={go("/basis/guide")}>
+          Open the Field Guide →
+        </a>
         <a className="ajh-cap ajh-guide__more" href={sampleHref} onClick={go(sampleHref)}>
           Read {GUIDE_SAMPLE.entry} at level {level} →
         </a>
-      </figure>
-
-      <ol className="ajh-guide__parts">
-        {PARTS.map((part) => (
-          <li key={part.part}>
-            <span className="ajh-cap ajh-guide__part">
-              {part.numeral}. {part.title}
-            </span>
-            <span className="ajh-guide__entries">
-              {part.entries.map((entry, i) => {
-                const href = guideTopicPath(entry.slug);
-                return (
-                  <Fragment key={entry.slug}>
-                    {i > 0 ? ", " : ""}
-                    <a href={href} onClick={go(href)}>
-                      {entry.title}
-                    </a>
-                  </Fragment>
-                );
-              })}
-            </span>
-          </li>
-        ))}
-      </ol>
-
-      <a className="ajh-guide__open" href="/basis/guide" onClick={go("/basis/guide")}>
-        Open the Field Guide →
-      </a>
+      </div>
     </section>
   );
 }
