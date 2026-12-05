@@ -4,6 +4,7 @@ import { BasisMasthead } from "@/components/basis/BasisMasthead";
 import { useInternalLink, type InternalLink } from "@/components/basis/useInternalLink";
 import { BASIS_ISSUES, basisArticleSeo, formatIssueDate, formatIssueNumber, type BasisIssue } from "@/lib/basisIssues";
 import { useArticleSeo } from "@/components/seo/SiteSeoHead";
+import { GUIDE_ENTRIES } from "@/lib/guideEntries";
 import { SITE_OWNER_SUBSTACK } from "@/lib/siteIdentity";
 import NotFound from "@/pages/NotFound";
 import "./basis.css";
@@ -124,13 +125,14 @@ export default function Basis() {
           <>
             {/* The visible "BASIS" mark is a link; the index's page heading is for screen readers. */}
             <h1 className="seo-visually-hidden">BASIS — research notes by AJ</h1>
-            <p className="bas-guide-note">
-              Also in BASIS:{" "}
-              <a href="/basis/guide" onClick={go("/basis/guide")}>
-                the Field Guide
-              </a>
-              , AI and language models explained at four levels.
-            </p>
+            <a className="bas-guide-feature" href="/basis/guide" onClick={go("/basis/guide")}>
+              <span className="bas-cap">Also in BASIS · The Field Guide</span>
+              <b className="bas-guide-feature__title">How AI and language models work, explained at four levels.</b>
+              <span>
+                {GUIDE_ENTRIES.length} entries on everything from tokenization to interpretability, each readable from no background
+                up to practitioner. Open the Field Guide →
+              </span>
+            </a>
             <IssueList go={go} />
           </>
         )}
