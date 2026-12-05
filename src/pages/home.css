@@ -291,9 +291,10 @@ html[data-home-page] body {
   color: var(--ajh-blue);
 }
 
-/* ── BASIS Field Guide: the dial over a real passage, kept compact ──────
+/* ── BASIS Field Guide: the dial over a real passage, folded by default ──
  * Hairline rules (adamclarkecolour), the ○/● radios (fromouterspace), mono
- * captions (RAW), the outlined pill for the way in. */
+ * captions (RAW), the outlined pill for the way in, and the "+" toggle
+ * (adamclarkecolour again, as on Contact) that opens the working figure. */
 .ajh-guide {
   margin: 28px 0 4px;
   padding: 12px 0 14px;
@@ -433,6 +434,41 @@ html[data-home-page] body {
   border-color: var(--ajh-blue);
   background: var(--ajh-blue);
   color: #fff;
+}
+
+/* Featured projects start folded to kicker, title and links, so the page
+ * reads as a portfolio first. The "+" opens the figure underneath. */
+.ajh-feature__toggle {
+  font-size: 13px;
+  transition: color 0.2s;
+}
+
+.ajh-feature__toggle span {
+  font-size: 22px;
+}
+
+.ajh-feature__toggle:hover {
+  color: var(--ajh-blue);
+}
+
+.ajh-feature__drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.ajh-feature__drawer > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ajh-feature__drawer.is-open {
+  grid-template-rows: 1fr;
+}
+
+/* Padding lives a level down: on the clipped box it would show while closed. */
+.ajh-feature__body {
+  padding: 14px 0 2px;
 }
 
 /* ── OhCamel: the engine's graph, tickable, and its measured tick costs ────
@@ -889,6 +925,7 @@ html[data-home-page] body {
   }
 
   .ajh-drawer,
+  .ajh-feature__drawer,
   .ajh-plus span,
   .ajh-frame__print img,
   .ajh-index a,
