@@ -75,6 +75,33 @@ assert.deepEqual(cat.GUIDE_PARTS.map((p) => p.title), [
   "Opening it up and breaking it",
 ]);
 
+// The home page's demo quotes a real entry: each passage is verbatim in the MDX, inside a
+// <Level> block that shows at that level, and its markup parses into the expected runs.
+{
+  const sample = await loadTs("src/lib/guideSample.ts");
+  const { GUIDE_SAMPLE, parseSample } = sample;
+  const src = await readFile(new URL(`../src/content/guide/${GUIDE_SAMPLE.slug}.mdx`, import.meta.url), "utf8");
+  assert.ok(src.includes(`## ${GUIDE_SAMPLE.section}`), `home sample: ${GUIDE_SAMPLE.slug} has no section "${GUIDE_SAMPLE.section}"`);
+  for (const n of [1, 2, 3, 4]) {
+    const { text } = GUIDE_SAMPLE.levels[n];
+    const at = src.indexOf(text);
+    assert.ok(at >= 0, `home sample level ${n}: no longer verbatim in ${GUIDE_SAMPLE.slug}.mdx`);
+    const open = src.lastIndexOf("<Level", at);
+    const close = src.lastIndexOf("</Level>", at);
+    assert.ok(open > close, `home sample level ${n}: not inside a <Level> block`);
+    const props = src.slice(open, src.indexOf(">", open));
+    const range = Object.fromEntries([...props.matchAll(/(only|from|upTo)=\{(\d)\}/g)].map((m) => [m[1], Number(m[2])]));
+    assert.ok(level.levelVisible(range, n), `home sample level ${n}: its block (${props}>) doesn't show at level ${n}`);
+  }
+  assert.deepEqual(parseSample("a **b** c $$V_k$$."), [
+    { kind: "text", text: "a " },
+    { kind: "bold", text: "b" },
+    { kind: "text", text: " c " },
+    { kind: "sub", base: "V", sub: "k" },
+    { kind: "text", text: "." },
+  ]);
+}
+
 // MDX: guide files get $$ maths through KaTeX, and a single $ stays text.
 // Same plugins and options as the guide instance in vite.config.ts.
 const { compile } = await import("@mdx-js/mdx");

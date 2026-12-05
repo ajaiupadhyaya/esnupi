@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ParticleFigure } from "@/components/home/ParticleFigure";
+import { FieldGuideFeature } from "@/components/home/FieldGuideFeature";
 import { GaltonIntro } from "@/components/home/GaltonIntro";
 import { MosaicPhoto } from "@/components/home/MosaicPhoto";
 import { Signature } from "@/components/home/Signature";
@@ -152,6 +153,12 @@ export default function Home() {
               </a>
             </li>
             <li>
+              <a href="/basis/guide" onClick={go("/basis/guide")}>
+                <span className="ajh-dot" aria-hidden />
+                Field Guide
+              </a>
+            </li>
+            <li>
               <a href="/resume" onClick={go("/resume")}>
                 <span className="ajh-dot" aria-hidden />
                 Résumé, win it
@@ -183,6 +190,8 @@ export default function Home() {
               : `${formatIssueNumber(1)} coming soon`}{" "}
             →
           </a>
+
+          <FieldGuideFeature go={go} />
 
           <FilterList filter={filter} counts={counts} onPick={setFilter} className="ajh-filter--inline" />
           {INDEX_SECTIONS.map((section) => {

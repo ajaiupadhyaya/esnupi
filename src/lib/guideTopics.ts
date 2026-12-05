@@ -1,6 +1,7 @@
 import { lazy, type ComponentType } from "react";
 import type { ArticleSeo } from "@/lib/articleSeo";
-import { sortGuideEntries, type GuideMeta } from "@/lib/guideCatalog";
+import type { GuideMeta } from "@/lib/guideCatalog";
+import { GUIDE_ENTRIES, guideEntryFile, guideTopicPath } from "@/lib/guideEntries";
 import { SITE_OWNER_DISPLAY_NAME } from "@/lib/siteIdentity";
 
 /**
@@ -9,9 +10,9 @@ import { SITE_OWNER_DISPLAY_NAME } from "@/lib/siteIdentity";
  * are ignored, so `_template.mdx` never ships. Imported only by the guide's
  * own lazy chunk and the prerender, never by `/basis`.
  *
- * Metadata is loaded eagerly through the `?guide-meta` query (see
- * `vite.config.ts`), which returns only `meta`. Each body is a lazy chunk of
- * its own, so the index and every entry download only the text they show.
+ * Metadata comes from `guideEntries.ts` (the `?guide-meta` query, which
+ * returns only `meta`). Each body is a lazy chunk of its own, so the index
+ * and every entry download only the text they show.
  */
 type MdxBody = ComponentType<Record<string, unknown>>;
 
@@ -20,27 +21,16 @@ export type GuideTopic = GuideMeta & {
   Body: MdxBody;
 };
 
-const metas = import.meta.glob<GuideMeta>("/src/content/guide/[!_]*.mdx", {
-  eager: true,
-  query: "?guide-meta",
-  import: "meta",
-});
 const bodies = import.meta.glob<MdxBody>("/src/content/guide/[!_]*.mdx", { import: "default" });
 
 /** In index order: part, then order. */
-export const GUIDE_TOPICS: GuideTopic[] = sortGuideEntries(
-  Object.entries(metas).flatMap(([path, meta]) => {
-    const load = bodies[path];
-    if (!meta || !load) {
-      console.warn(`[guide] ${path} has no \`export const meta\`; skipped.`);
-      return [];
-    }
-    const slug = path.split("/").pop()!.replace(/\.mdx$/, "");
-    return [{ ...meta, slug, Body: lazy(() => load().then((Body) => ({ default: Body }))) }];
-  }),
-);
+export const GUIDE_TOPICS: GuideTopic[] = GUIDE_ENTRIES.flatMap((entry) => {
+  const load = bodies[guideEntryFile(entry.slug)];
+  if (!load) return [];
+  return [{ ...entry, Body: lazy(() => load().then((Body) => ({ default: Body }))) }];
+});
 
-export const guideTopicPath = (slug: string) => `/basis/guide/${slug}`;
+export { guideTopicPath };
 
 /**
  * Title, description and TechArticle data for one entry. Used by the entry

@@ -291,6 +291,177 @@ html[data-home-page] body {
   color: var(--ajh-blue);
 }
 
+/* ── BASIS Field Guide: the dial over a real passage, then every entry ──
+ * Hairline rules (adamclarkecolour), the ○/● radios (fromouterspace), mono
+ * captions (RAW), the outlined pill for the way in. */
+.ajh-guide {
+  margin: 34px 0 6px;
+  padding: 16px 0 22px;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+.ajh-root .ajh-guide__kicker {
+  margin-bottom: 10px;
+  color: var(--ajh-blue);
+}
+
+.ajh-guide__title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.ajh-root .ajh-guide__title a {
+  text-decoration: none;
+  transition: color 0.35s;
+}
+
+.ajh-root .ajh-guide__title a:hover {
+  color: var(--ajh-blue);
+}
+
+.ajh-guide__lede {
+  max-width: 60ch;
+  margin: 0 0 16px;
+}
+
+.ajh-guide__dial {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 14px;
+}
+
+.ajh-guide__stop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* The native radio stays for keyboard and screen readers; the dot draws it. */
+.ajh-guide__stop input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.ajh-guide__stop .ajh-dot {
+  width: 0.62em;
+  height: 0.62em;
+  margin-top: 0;
+  border-width: 1.5px;
+}
+
+.ajh-guide__stop[data-on] .ajh-dot {
+  background: currentColor;
+}
+
+/* Hover only where there is one: on touch screens it would stick to the last stop tapped. */
+@media (hover: hover) {
+  .ajh-guide__stop:hover .ajh-dot {
+    background: currentColor;
+  }
+}
+
+.ajh-guide__stop[data-on] {
+  color: var(--ajh-blue);
+}
+
+.ajh-guide__stop:has(input:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.ajh-guide__num {
+  font-family: var(--ajh-mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.ajh-guide__sample {
+  margin: 0 0 22px;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--ajh-blue);
+}
+
+.ajh-guide__sample blockquote {
+  margin: 6px 0 8px;
+}
+
+/* Tall enough for the longest passage at desktop widths, so the parts list doesn't jump. */
+.ajh-guide__sample p {
+  max-width: 62ch;
+  min-height: 5.8em;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.ajh-guide__sample sub {
+  font-size: 0.7em;
+}
+
+.ajh-root a.ajh-guide__more {
+  color: var(--ajh-blue);
+  text-underline-offset: 2px;
+}
+
+.ajh-guide__parts {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.ajh-guide__parts li {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 0 14px;
+}
+
+.ajh-root .ajh-guide__part {
+  padding-top: 2px;
+}
+
+/* Underlined, unlike the index rows: a run of titles otherwise reads as plain text. */
+.ajh-guide__entries a {
+  text-decoration: underline;
+  text-decoration-color: var(--ajh-grey);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  transition: color 0.35s;
+}
+
+.ajh-guide__entries a:hover {
+  color: var(--ajh-blue);
+}
+
+.ajh-root a.ajh-guide__open {
+  display: inline-block;
+  padding: 4px 14px 3px;
+  border: 1px solid #000;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.ajh-root a.ajh-guide__open:hover {
+  border-color: var(--ajh-blue);
+  background: var(--ajh-blue);
+  color: #fff;
+}
+
 .ajh-index {
   margin: 0;
   padding: 0;
@@ -583,6 +754,14 @@ html[data-home-page] body {
   .ajh-frame__print {
     width: 100%;
   }
+
+  .ajh-guide__parts li {
+    grid-template-columns: 1fr;
+  }
+
+  .ajh-guide__sample p {
+    min-height: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -594,7 +773,10 @@ html[data-home-page] body {
   .ajh-drawer,
   .ajh-plus span,
   .ajh-frame__print img,
-  .ajh-index a {
+  .ajh-index a,
+  .ajh-guide__title a,
+  .ajh-guide__entries a,
+  .ajh-root a.ajh-guide__open {
     transition: none;
   }
 }

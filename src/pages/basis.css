@@ -99,8 +99,36 @@ html[data-basis-page] body {
   padding: clamp(56px, 10vh, 120px) 22px 96px;
 }
 
-.bas-guide-note {
-  margin: 0 0 28px;
+/* The Field Guide, above the issues: a blue rule and the guide's one-line pitch. */
+.bas-root a.bas-guide-feature {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 44px;
+  padding: 14px 0 16px;
+  border-top: 3px solid var(--bas-blue);
+  border-bottom: 1px solid #000;
+  text-decoration: none;
+}
+
+.bas-guide-feature .bas-cap {
+  color: var(--bas-blue);
+}
+
+.bas-guide-feature__title {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  transition: color 0.35s;
+}
+
+.bas-root a.bas-guide-feature:hover .bas-guide-feature__title {
+  color: var(--bas-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bas-guide-feature__title {
+    transition: none;
+  }
 }
 
 .bas-list {
