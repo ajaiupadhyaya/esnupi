@@ -291,24 +291,24 @@ html[data-home-page] body {
   color: var(--ajh-blue);
 }
 
-/* ── BASIS Field Guide: the dial over a real passage, then every entry ──
+/* ── BASIS Field Guide: the dial over a real passage, kept compact ──────
  * Hairline rules (adamclarkecolour), the ○/● radios (fromouterspace), mono
  * captions (RAW), the outlined pill for the way in. */
 .ajh-guide {
-  margin: 34px 0 6px;
-  padding: 16px 0 22px;
+  margin: 28px 0 4px;
+  padding: 12px 0 14px;
   border-top: 1px solid #000;
   border-bottom: 1px solid #000;
 }
 
 .ajh-root .ajh-guide__kicker {
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   color: var(--ajh-blue);
 }
 
 .ajh-guide__title {
-  margin: 0 0 8px;
-  font-size: 20px;
+  margin: 0 0 10px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -323,16 +323,12 @@ html[data-home-page] body {
   color: var(--ajh-blue);
 }
 
-.ajh-guide__lede {
-  max-width: 60ch;
-  margin: 0 0 16px;
-}
-
 .ajh-guide__dial {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
-  margin: 0 0 14px;
+  gap: 4px 14px;
+  margin: 0 0 10px;
+  font-size: 13px;
 }
 
 .ajh-guide__stop {
@@ -384,26 +380,26 @@ html[data-home-page] body {
 
 .ajh-guide__num {
   font-family: var(--ajh-mono);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
 }
 
 .ajh-guide__sample {
-  margin: 0 0 22px;
-  padding: 2px 0 2px 14px;
+  margin: 0 0 12px;
+  padding: 1px 0 1px 12px;
   border-left: 2px solid var(--ajh-blue);
 }
 
 .ajh-guide__sample blockquote {
-  margin: 6px 0 8px;
+  margin: 4px 0 0;
 }
 
-/* Tall enough for the longest passage at desktop widths, so the parts list doesn't jump. */
+/* Tall enough for the longest passage at desktop widths, so the links below don't jump. */
 .ajh-guide__sample p {
-  max-width: 62ch;
+  max-width: 68ch;
   min-height: 5.8em;
   margin: 0;
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -416,40 +412,17 @@ html[data-home-page] body {
   text-underline-offset: 2px;
 }
 
-.ajh-guide__parts {
-  display: grid;
-  gap: 9px;
-  margin: 0 0 20px;
-  padding: 0;
-  list-style: none;
-}
-
-.ajh-guide__parts li {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  gap: 0 14px;
-}
-
-.ajh-root .ajh-guide__part {
-  padding-top: 2px;
-}
-
-/* Underlined, unlike the index rows: a run of titles otherwise reads as plain text. */
-.ajh-guide__entries a {
-  text-decoration: underline;
-  text-decoration-color: var(--ajh-grey);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-  transition: color 0.35s;
-}
-
-.ajh-guide__entries a:hover {
-  color: var(--ajh-blue);
+.ajh-guide__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
 }
 
 .ajh-root a.ajh-guide__open {
   display: inline-block;
-  padding: 4px 14px 3px;
+  padding: 3px 12px 2px;
+  font-size: 13px;
   border: 1px solid #000;
   border-radius: 999px;
   text-decoration: none;
@@ -755,10 +728,6 @@ html[data-home-page] body {
     width: 100%;
   }
 
-  .ajh-guide__parts li {
-    grid-template-columns: 1fr;
-  }
-
   .ajh-guide__sample p {
     min-height: 0;
   }
@@ -775,7 +744,6 @@ html[data-home-page] body {
   .ajh-frame__print img,
   .ajh-index a,
   .ajh-guide__title a,
-  .ajh-guide__entries a,
   .ajh-root a.ajh-guide__open {
     transition: none;
   }
