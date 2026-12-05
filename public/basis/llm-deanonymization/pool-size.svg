@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 492" role="img" aria-label="Line chart. Search plus reasoning: 90% at 10 candidates, 68.3% at 1k, 55.2% at 89k measured; extrapolated 45.1% at 1M and 27.4% at 100M. Embedding search: 80% at 10, 47.6% at 1k, 26.6% at 89k; extrapolated 12.1% at 1M and 0% at 10M.">
+<rect width="760" height="492" fill="#fff"/>
+<text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">Growing the pool 89-fold costs reasoning only 13 points of recall</text>
+<text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">Recall at 90% precision by candidate pool size, Hacker News → LinkedIn</text>
+<line x1="60.0" y1="380.0" x2="580.0" y2="380.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="52.0" y="384.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">0%</text>
+<line x1="60.0" y1="320.0" x2="580.0" y2="320.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="52.0" y="324.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">20%</text>
+<line x1="60.0" y1="260.0" x2="580.0" y2="260.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="52.0" y="264.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">40%</text>
+<line x1="60.0" y1="200.0" x2="580.0" y2="200.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="52.0" y="204.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">60%</text>
+<line x1="60.0" y1="140.0" x2="580.0" y2="140.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="52.0" y="144.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">80%</text>
+<line x1="60.0" y1="80.0" x2="580.0" y2="80.0" stroke="#e2e2e2" stroke-width="1"/>
+<text x="52.0" y="84.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="end">100%</text>
+<text x="60.0" y="398.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">10</text>
+<text x="134.3" y="398.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">100</text>
+<text x="208.6" y="398.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">1k</text>
+<text x="282.9" y="398.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">10k</text>
+<text x="357.1" y="398.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">100k</text>
+<text x="431.4" y="398.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">1M</text>
+<text x="505.7" y="398.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">10M</text>
+<text x="580.0" y="398.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">100M</text>
+<text x="320.0" y="418.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">candidates in the pool (log scale)</text>
+<rect x="353.4" y="80.0" width="226.6" height="300.0" fill="#f2f2f2"/>
+<text x="361.4" y="96.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">extrapolated</text>
+<polyline points="60.0,140.0 134.3,158.0 208.6,237.2 282.9,259.1 318.3,274.7 353.4,300.2" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="353.4,300.2 431.4,343.7 505.7,380.0 580.0,380.0" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="60.0" cy="140.0" r="3.5" fill="#000"/>
+<circle cx="134.3" cy="158.0" r="3.5" fill="#000"/>
+<circle cx="208.6" cy="237.2" r="3.5" fill="#000"/>
+<circle cx="282.9" cy="259.1" r="3.5" fill="#000"/>
+<circle cx="318.3" cy="274.7" r="3.5" fill="#000"/>
+<circle cx="353.4" cy="300.2" r="3.5" fill="#000"/>
+<circle cx="431.4" cy="343.7" r="3.5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="505.7" cy="380.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<circle cx="580.0" cy="380.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.6"/>
+<text x="592.0" y="362.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#000">embedding search</text>
+<text x="592.0" y="377.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000">0.0% at 100M</text>
+<polyline points="60.0,110.0 134.3,134.0 208.6,175.1 282.9,190.4 318.3,203.0 353.4,214.4" fill="none" stroke="#160bff" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="353.4,214.4 431.4,244.7 505.7,271.4 580.0,297.8" fill="none" stroke="#160bff" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="60.0" cy="110.0" r="3.5" fill="#160bff"/>
+<circle cx="134.3" cy="134.0" r="3.5" fill="#160bff"/>
+<circle cx="208.6" cy="175.1" r="3.5" fill="#160bff"/>
+<circle cx="282.9" cy="190.4" r="3.5" fill="#160bff"/>
+<circle cx="318.3" cy="203.0" r="3.5" fill="#160bff"/>
+<circle cx="353.4" cy="214.4" r="3.5" fill="#160bff"/>
+<circle cx="431.4" cy="244.7" r="3.5" fill="#fff" stroke="#160bff" stroke-width="1.6"/>
+<circle cx="505.7" cy="271.4" r="3.5" fill="#fff" stroke="#160bff" stroke-width="1.6"/>
+<circle cx="580.0" cy="297.8" r="3.5" fill="#fff" stroke="#160bff" stroke-width="1.6"/>
+<text x="592.0" y="301.8" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" fill="#160bff">search + reasoning</text>
+<text x="592.0" y="316.8" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#160bff">27.4% at 100M</text>
+<text x="343.4" y="236.4" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#160bff" text-anchor="end">55.2% at 89k</text>
+<text x="0.0" y="446.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">Recall at 90% precision, Hacker News → LinkedIn. Filled points are measured; open points beyond 89,000</text>
+<text x="0.0" y="461.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">candidates are the authors' log-linear extrapolation, which they say should be read with large margins of error.</text>
+<text x="0.0" y="476.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">Source: Lermen et al., USENIX Security 2026, Table 3 (Feb 2026).</text>
+</svg>
