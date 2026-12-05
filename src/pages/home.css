@@ -435,6 +435,151 @@ html[data-home-page] body {
   color: #fff;
 }
 
+/* ── OhCamel: the engine's graph, tickable, and its measured tick costs ────
+ * Shares the Field Guide's skeleton (rules, dials, pill) so the two read as a
+ * pair; the second rule is dropped where they meet. Ink hairlines, the panel
+ * blue for what a tick reaches. Colour and opacity transitions only. */
+.ajh-guide + .ajh-camel {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.ajh-root .ajh-camel__label {
+  align-self: center;
+  color: var(--ajh-grey);
+}
+
+.ajh-camel__fig {
+  margin: 0 0 12px;
+}
+
+.ajh-camel__graph {
+  display: block;
+  width: 100%;
+  max-width: 540px;
+  height: auto;
+  margin: 0 0 6px;
+  overflow: visible;
+}
+
+.ajh-camel__col {
+  font-family: var(--ajh-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--ajh-grey);
+}
+
+.ajh-camel__edge {
+  stroke: #d9d9d9;
+  stroke-width: 0.75;
+  transition: stroke 0.25s calc(var(--d) * 90ms), stroke-width 0.25s calc(var(--d) * 90ms);
+}
+
+.ajh-camel__edge[data-on] {
+  stroke: var(--ajh-blue);
+  stroke-width: 1.25;
+}
+
+.ajh-camel__node circle {
+  fill: #fff;
+  stroke: var(--ajh-grey);
+  stroke-width: 1.25;
+  transition: fill 0.25s calc(var(--d) * 90ms), stroke 0.25s calc(var(--d) * 90ms);
+}
+
+.ajh-camel__node[data-on] circle {
+  fill: var(--ajh-blue);
+  stroke: var(--ajh-blue);
+}
+
+.ajh-camel__node text {
+  font-family: var(--ajh-sans);
+  font-size: 13px;
+  fill: #000;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.ajh-camel__node:not([data-on]) text {
+  fill: #6b6b6b;
+}
+
+.ajh-camel__node[data-source] text {
+  font-weight: 700;
+  fill: var(--ajh-blue);
+}
+
+.ajh-camel__node[data-tick] {
+  cursor: pointer;
+}
+
+.ajh-camel__hit {
+  fill: transparent;
+}
+
+.ajh-camel__fig figcaption {
+  max-width: 68ch;
+}
+
+.ajh-camel__bench {
+  max-width: 540px;
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.ajh-camel__row {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 10px;
+  margin-bottom: 4px;
+}
+
+.ajh-camel__row dt {
+  font-weight: 700;
+}
+
+.ajh-camel__row dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.ajh-camel__bar {
+  flex: 0 1 auto;
+  min-width: 2px;
+  max-width: calc(100% - 5.5em);
+  height: 8px;
+  background: #000;
+}
+
+.ajh-camel__bar--graph {
+  background: var(--ajh-blue);
+}
+
+.ajh-camel__val {
+  flex: none;
+  font-family: var(--ajh-mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ajh-camel__note {
+  max-width: 68ch;
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ajh-camel__note .ajh-cap {
+  color: var(--ajh-grey);
+}
+
 .ajh-index {
   margin: 0;
   padding: 0;
@@ -731,6 +876,10 @@ html[data-home-page] body {
   .ajh-guide__sample p {
     min-height: 0;
   }
+
+  .ajh-camel__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -744,7 +893,9 @@ html[data-home-page] body {
   .ajh-frame__print img,
   .ajh-index a,
   .ajh-guide__title a,
-  .ajh-root a.ajh-guide__open {
+  .ajh-root a.ajh-guide__open,
+  .ajh-camel__edge,
+  .ajh-camel__node circle {
     transition: none;
   }
 }
