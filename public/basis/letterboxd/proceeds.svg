@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 385" role="img" aria-label="Of the $330 million, the co-founders' 40% is $132 million gross; Tiny Fund's 60% nets about $190 million, of which Tiny Ltd expects about $78 million">
+<rect width="760" height="385" fill="#fff"/>
+<text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">Where the US$330 million goes</text>
+<text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">Gross sale price split by seller, US$ millions</text>
+<rect x="0.0" y="96.0" width="302.5" height="34.0" fill="#c4c4c4"/>
+<text x="2.0" y="74.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#000">Co-founders' 40%</text>
+<text x="2.0" y="88.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">$132M gross</text>
+<rect x="304.0" y="96.0" width="16.9" height="34.0" fill="#e9e9e9"/>
+<text x="313.2" y="180.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10" fill="#6b6b6b" text-anchor="middle">Costs ~$8M</text>
+<line x1="313.2" y1="132.0" x2="313.2" y2="170.0" stroke="#8a8a8a" stroke-width="1"/>
+<rect x="322.4" y="96.0" width="256.4" height="34.0" fill="#000"/>
+<text x="324.4" y="74.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#000">Other Tiny Fund LPs</text>
+<text x="324.4" y="88.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">~$112M</text>
+<rect x="580.4" y="96.0" width="178.1" height="34.0" fill="#160bff"/>
+<text x="582.4" y="74.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#160bff">Tiny Ltd</text>
+<text x="582.4" y="88.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">~$78M</text>
+<line x1="304.0" y1="140.0" x2="758.5" y2="140.0" stroke="#000" stroke-width="1"/>
+<line x1="304.0" y1="134.0" x2="304.0" y2="140.0" stroke="#000" stroke-width="1"/>
+<line x1="758.5" y1="134.0" x2="758.5" y2="140.0" stroke="#000" stroke-width="1"/>
+<text x="344.0" y="156.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000">Tiny Fund's 60%: $198M gross, ~$190M (C$270M) net</text>
+<text x="0.0" y="226.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#000">Tiny Ltd's ~$78M (C$110M), split the simple way</text>
+<rect x="0.0" y="240.0" width="290.6" height="34.0" fill="#8a8a8a"/>
+<rect x="292.1" y="240.0" width="267.9" height="34.0" fill="#160bff"/>
+<text x="4.0" y="290.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000">21.41% of $190M = ~$41M</text>
+<text x="296.1" y="290.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#160bff">the other ~$37M comes through carried interest</text>
+<text x="0.0" y="325.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">Bar widths are to scale. Tiny's release gives the fund's net (C$270M) and Tiny's total (C$110M) but not the</text>
+<text x="0.0" y="340.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">split between Tiny's LP distribution and the carry, and the founders' costs are not disclosed. A carry lowers</text>
+<text x="0.0" y="355.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">what every LP gets, Tiny included, so the carry itself is larger than the blue segment. Amounts at C$1.4275 per</text>
+<text x="0.0" y="370.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">US$. Source: Tiny release, 7 Dec 2026.</text>
+</svg>
