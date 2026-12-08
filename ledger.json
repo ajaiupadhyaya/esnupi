@@ -109,6 +109,16 @@
         "referee": 0.3546
       },
       "calls": 19
+    },
+    {
+      "run_id": "2026-12-08-0334",
+      "finished": "2026-12-08T03:34:08+00:00",
+      "status": "error",
+      "slug": null,
+      "pr": null,
+      "usd": 0.0,
+      "by_stage": {},
+      "calls": 0
     }
   ]
 }
