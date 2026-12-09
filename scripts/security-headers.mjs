@@ -181,6 +181,10 @@ function buildConfig(html) {
         ],
       },
     ],
+    // Retired routes Google still lists. /archive (the old project archive,
+    // deleted 2026-10-21) kept drawing search impressions after it went, and
+    // landed on the noindex not-found page; /publications replaced it.
+    redirects: [{ source: "/archive", destination: "/publications", permanent: true }],
     // Filesystem first: a prerendered route (dist/basis/index.html, …; see
     // scripts/prerender.mjs) is served as is. Every other path gets the plain
     // client shell, which renders the route (or the noindex not-found page).
