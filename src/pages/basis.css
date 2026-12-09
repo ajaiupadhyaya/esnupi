@@ -255,6 +255,31 @@ html[data-basis-page] body {
   height: auto;
 }
 
+/* Photographs (first used in No. 015): the frame as scanned, borders and réseau
+   crosses left in, with a mono caption giving the frame ID, camera and film. */
+.bas-prose figure {
+  margin: 28px 0;
+}
+
+.bas-prose figure img {
+  display: block;
+  width: 100%;
+  background: #000;
+}
+
+.bas-prose figcaption {
+  margin-top: 8px;
+  font-family: var(--bas-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #555;
+}
+
+.bas-prose figcaption b {
+  color: #000;
+  font-weight: 700;
+}
+
 .bas-prose code {
   font-family: var(--bas-mono);
   font-size: 0.9em;

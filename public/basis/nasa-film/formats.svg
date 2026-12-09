@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-label="Frame sizes to scale: 35 mm is 36 by 24 mm, the Hasselblad 55 mm square, the Linhof 105 by 120, Skylab's S190B 115 square, a Lunar Orbiter dual exposure 298 mm of 70 mm film, the Large Format Camera 457 by 229, and the Apollo panoramic camera frame 114.8 by 11.4 cm, 43 times the Hasselblad's area">
+<rect width="760" height="420" fill="#fff"/>
+<text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">The frame sizes NASA flew, to scale</text>
+<text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">One frame of each format, millimetres; the Hasselblad in black</text>
+<rect x="0.0" y="82.0" width="720.0" height="71.5" fill="#160bff"/>
+<text x="0.0" y="169.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#000">Apollo panoramic camera: 114.8 × 11.4 cm</text>
+<text x="0.0" y="184.5" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">SIM bay, Apollo 15–17, 5-inch film</text>
+<rect x="0.0" y="314.9" width="22.6" height="15.1" fill="#c4c4c4"/>
+<text x="0.0" y="346.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#000">35 mm</text>
+<text x="0.0" y="360.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10.5" fill="#6b6b6b">36×24</text>
+<rect x="46.0" y="295.5" width="34.5" height="34.5" fill="#000"/>
+<text x="46.0" y="346.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#000">Hasselblad 70 mm</text>
+<text x="46.0" y="360.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10.5" fill="#6b6b6b">55×55</text>
+<rect x="162.4" y="254.7" width="65.9" height="75.3" fill="#c4c4c4"/>
+<text x="162.4" y="346.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#000">Linhof 4×5</text>
+<text x="162.4" y="360.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10.5" fill="#6b6b6b">105×120</text>
+<rect x="242.3" y="257.9" width="72.1" height="72.1" fill="#c4c4c4"/>
+<text x="242.3" y="346.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#000">Skylab S190B</text>
+<text x="242.3" y="360.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10.5" fill="#6b6b6b">115×115</text>
+<rect x="333.1" y="286.1" width="186.9" height="43.9" fill="#c4c4c4"/>
+<text x="333.1" y="346.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#000">Lunar Orbiter</text>
+<text x="333.1" y="360.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10.5" fill="#6b6b6b">298×70</text>
+<rect x="534.0" y="186.4" width="286.6" height="143.6" fill="#c4c4c4"/>
+<text x="534.0" y="346.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" fill="#000">Large Format Camera</text>
+<text x="534.0" y="360.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10.5" fill="#6b6b6b">457×229</text>
+<text x="0.0" y="382.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">All frames drawn at the same scale (1 mm = 0.63 px here). Widths run along the film. The Lunar Orbiter frame is</text>
+<text x="0.0" y="397.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">the length of film one dual exposure used; the Large Format Camera's is its 9 × 18 inch format. Sources: NASA</text>
+<text x="0.0" y="412.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">EOL camera table; NASA CR-847; Apollo 17 Preliminary Science Report; NTRS 19810012336.</text>
+</svg>
