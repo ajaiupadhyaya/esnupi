@@ -102,6 +102,13 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/archive",
+      "destination": "/publications",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!assets/|api/|reports/|favicon\\.svg|apple-touch-icon\\.png|og-cover\\.png|robots\\.txt|sitemap\\.xml|site\\.webmanifest|humans\\.txt|llms\\.txt).*)",

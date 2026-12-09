@@ -67,6 +67,7 @@ Reports on every Work and Experiment; there is no second list of Experiments, so
 - A report is a PDF at `public/reports/<id>.pdf` plus `report: { src, date?, pages?, title?, abstract? }` on the project in `projectsData.ts`. No `report` → the entry reads "In preparation".
 - Desktop browsers get the PDF inline in an `<iframe>`; touch devices, and browsers reporting `navigator.pdfViewerEnabled === false`, get a cover that opens the PDF on its own, because Android Chrome can't render PDFs in frames.
 - `/reports/*` has its own header rule in `scripts/security-headers.mjs` (same-origin framing only, revalidating cache) and is excluded from the SPA rewrite, so a missing PDF is a 404 instead of the site rendering inside the frame. Run `npm run headers` after touching that script.
+- The retired `/archive` route (the old project archive) 308-redirects here, from `redirects` in the same script, because Google still listed it. Retire a route the same way rather than letting it fall to the noindex not-found page.
 
 ### Résumé game (`/resume`)
 
