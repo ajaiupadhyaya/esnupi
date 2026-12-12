@@ -15,7 +15,6 @@
 - Every figure carries a month/year and a source; rumours are labelled; no invented numbers.
 - House style: system Helvetica/mono, black/grey + `#160bff`, no gradients, shadows or rounded cards; SVGs 760px wide with white background, bold 17px title, mono 12px grey subtitle with "Source: …".
 - No remote `@import` or web fonts. No `window`/`document` at module scope in anything the prerender touches (MDX only; the model page is static).
-- Byline footer: the standard "questions and calls are mine; … produced with Claude under my direction" line.
 
 ## Review Focus
 

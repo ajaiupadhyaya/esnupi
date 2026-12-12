@@ -179,7 +179,7 @@ export default function Home() {
               <b>Previous roles</b> Accounting, Financial Management, Software Development, Dev-Ops
             </p>
             <p>
-              <b>Relevant experience</b> Actuary/Quantitative Finance, Investment Banking, Corporate Accounting,
+              <b>Relevant experience</b> Actuary/Quantitative Finance, Institutional Fund Management, Corporate Accounting,
               Machine Learning, Computer Vision
             </p>
           </div>
