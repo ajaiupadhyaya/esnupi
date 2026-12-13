@@ -53,7 +53,7 @@ export function ParticleFigure() {
           const b = particles[j];
           const distance = Math.hypot(b.x - a.x, b.y - a.y);
           if (distance >= LINK_DISTANCE) continue;
-          ctx.strokeStyle = `rgba(244,244,242,${0.55 * (1 - distance / LINK_DISTANCE)})`;
+          ctx.strokeStyle = `rgba(255,255,255,${0.55 * (1 - distance / LINK_DISTANCE)})`;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
@@ -61,17 +61,17 @@ export function ParticleFigure() {
         }
       }
       if (pointer && attached && !motion.matches) {
-        ctx.strokeStyle = "rgba(244,244,242,0.65)";
+        ctx.strokeStyle = "rgba(255,255,255,0.65)";
         ctx.beginPath();
         ctx.moveTo(attached.x, attached.y);
         ctx.lineTo(pointer.x, pointer.y);
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(pointer.x, pointer.y, 2, 0, Math.PI * 2);
-        ctx.fillStyle = "#f4f4f2";
+        ctx.fillStyle = "#fff";
         ctx.fill();
       }
-      ctx.fillStyle = "#f4f4f2";
+      ctx.fillStyle = "#fff";
       for (const p of particles) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);

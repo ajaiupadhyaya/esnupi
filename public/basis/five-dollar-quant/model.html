@@ -10,9 +10,9 @@
 html, body { margin: 0; }
 /* Layout: a term sheet. A narrow spec rail beside a wide working column; controls sit directly above what they move. */
 :root {
-  --bg: #f4f4f2; --panel: #f4f4f2; --ink: #000000; --ink-2: #3d3d3d; --muted: #6b6b6b;
-  --rule: #e2e2e2; --axis: #000000; --accent: #004225; --accent-wash: #e2ebe4;
-  --s1: #004225; --s2: #000000; --s3: #8a8a8a; --s4: #c4c4c4;
+  --bg: #ffffff; --panel: #ffffff; --ink: #000000; --ink-2: #3d3d3d; --muted: #6b6b6b;
+  --rule: #e2e2e2; --axis: #000000; --accent: #160bff; --accent-wash: #eceaff;
+  --s1: #160bff; --s2: #000000; --s3: #8a8a8a; --s4: #c4c4c4;
   --good: #006300; --bad: #c8102e;
   --f-display: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   --f-body: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
@@ -114,9 +114,9 @@ td.no { color: var(--bad); }
 .foot { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--ink); display: grid; gap: 10px; font-size: 12.5px; color: var(--ink-2); }
 .foot ol { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 
-.lc-band { background: var(--accent); color: #f4f4f2; margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.lc-band { background: var(--accent); color: #fff; margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .lc-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding-block: 14px; font-size: 13px; }
-.lc-nav a { color: #f4f4f2; text-decoration: none; }
+.lc-nav a { color: #fff; text-decoration: none; }
 .lc-nav a:hover { text-decoration: underline; }
 @media (max-width: 760px) {
   .sec-head, .body-grid, .two { grid-template-columns: 1fr; gap: 14px; }

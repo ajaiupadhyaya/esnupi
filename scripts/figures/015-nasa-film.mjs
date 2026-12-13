@@ -110,7 +110,7 @@ export function derive() {
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../public/basis/nasa-film");
 const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 const MONO = "ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace";
-const C = { ink: "#000", muted: "#6b6b6b", rule: "#e2e2e2", accent: "#004225", g2: "#8a8a8a", g3: "#c4c4c4", g4: "#e9e9e9" };
+const C = { ink: "#000", muted: "#6b6b6b", rule: "#e2e2e2", accent: "#160bff", g2: "#8a8a8a", g3: "#c4c4c4", g4: "#e9e9e9" };
 const W = 760;
 const f1 = (v) => v.toFixed(1);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -138,7 +138,7 @@ const circle = (cx, cy, r, fill, stroke) => `<circle cx="${f1(cx)}" cy="${f1(cy)
 function svg(name, h, title, subtitle, aria, body) {
   const out = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(aria)}">`,
-    `<rect width="${W}" height="${h}" fill="#f4f4f2"/>`,
+    `<rect width="${W}" height="${h}" fill="#fff"/>`,
     text(0, 22, title, { sans: true, size: 17, bold: true }),
     text(0, 44, subtitle, { size: 12 }),
     ...body,
@@ -193,7 +193,7 @@ function render(D) {
       body.push(text(0, y + 4, r.film, { sans: true, size: 12, bold: !ref, fill: ref ? C.g2 : C.ink }));
       body.push(text(150, y + 4, r.use, { size: 10.5, fill: ref ? C.g2 : C.muted }));
       body.push(line(x0, y, lx(r.asa), y, ref ? C.g4 : C.g4, 1));
-      body.push(ref ? circle(lx(r.asa), y, 4.5, "#f4f4f2", C.g2) : circle(lx(r.asa), y, 4.5, C.accent));
+      body.push(ref ? circle(lx(r.asa), y, 4.5, "#fff", C.g2) : circle(lx(r.asa), y, 4.5, C.accent));
       body.push(text(lx(r.asa) + 9, y + 4, String(r.asa), { size: 10.5, fill: ref ? C.g2 : C.ink }));
     });
     body.push(text(x0, yBot + 26, "ASA / aerial exposure index, log scale", { size: 11 }));

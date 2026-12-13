@@ -11,7 +11,7 @@
   box-sizing: border-box;
   min-height: 100dvh;
   padding: clamp(96px, 22vh, 220px) 22px 96px;
-  background: #f4f4f2;
+  background: #fff;
   color: #000;
   font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   font-size: 15px;
@@ -25,7 +25,7 @@
 
 .nf-cap {
   margin: 0 0 18px;
-  color: #004225;
+  color: #160bff;
   font-family: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
   font-size: 12px;
 }
@@ -67,7 +67,7 @@
 }
 
 .nf-links a:hover {
-  color: #004225;
+  color: #160bff;
 }
 
 .nf-links a:focus-visible {
