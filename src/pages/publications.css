@@ -7,7 +7,7 @@
 
 html[data-publications-page],
 html[data-publications-page] body {
-  background: #f7f5e9;
+  background: #f4f4f2;
   color-scheme: light;
 }
 
@@ -18,7 +18,7 @@ html[data-publications-page] body {
   --pub-mono: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
 
   min-height: 100dvh;
-  background: #f7f5e9;
+  background: #f4f4f2;
   color: #000;
   font-family: var(--pub-sans);
   font-size: 15px;
@@ -59,7 +59,7 @@ html[data-publications-page] body {
 .pub-head {
   padding: 18px 22px 28px;
   background: var(--pub-blue);
-  color: #f7f5e9;
+  color: #f4f4f2;
 }
 
 .pub-bar {
@@ -71,7 +71,7 @@ html[data-publications-page] body {
 }
 
 .pub-root .pub-head a:hover {
-  color: #f7f5e9;
+  color: #f4f4f2;
   text-decoration: none;
 }
 
@@ -247,7 +247,7 @@ html[data-publications-page] body {
   width: 100%;
   height: min(88vh, 1100px);
   border: 1px solid #000;
-  background: #f7f5e9;
+  background: #f4f4f2;
 }
 
 /* A plain title page: hairline box, title in blue. Dashed while it is still being written. */

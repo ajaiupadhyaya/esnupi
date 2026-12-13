@@ -55,7 +55,7 @@ def _header(title: str, subtitle: str, h: int, alt: str | None) -> list[str]:
     return [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" role="img" '
         f'aria-label="{escape(alt or title)}">',
-        f'<rect width="{W}" height="{h}" fill="#f7f5e9"/>',
+        f'<rect width="{W}" height="{h}" fill="#f4f4f2"/>',
         _t(0, 22, title, 17, SANS, BLACK, weight=700),
         _t(0, 44, subtitle, 12, MONO, SUB),
     ]

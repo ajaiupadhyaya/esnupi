@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 370" width="540" height="370" role="img">
-<rect width="540" height="370" fill="#f7f5e9"/>
+<rect width="540" height="370" fill="#f4f4f2"/>
 <text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">THE PARTS OF ONE LAYER, AND WHAT SURROUNDS THE STACK</text>
 <rect x="150" y="40" width="240" height="40" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
 <text x="270" y="58.0" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="13" fill="#000" text-anchor="middle" font-weight="700">Tokenizer + embedding</text>

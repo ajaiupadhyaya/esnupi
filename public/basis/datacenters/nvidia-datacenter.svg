@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 336" role="img" aria-label="NVIDIA’s datacenter revenue grew almost fivefold in ten quarters">
-<rect width="760" height="336" fill="#f7f5e9"/>
+<rect width="760" height="336" fill="#f4f4f2"/>
 <text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">NVIDIA’s datacenter revenue grew almost fivefold in ten quarters</text>
 <text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">Data Center revenue a quarter, $B; fiscal years end in late January. Source: NVIDIA results releases</text>
 <line x1="40.0" y1="290.0" x2="760.0" y2="290.0" stroke="#000" stroke-width="1"/>

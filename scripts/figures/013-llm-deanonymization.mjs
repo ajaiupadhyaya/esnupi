@@ -39,7 +39,7 @@ const poly = (pts, stroke, w = 2, dash) =>
 function svg(name, h, title, subtitle, aria, body) {
   const out = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(aria)}">`,
-    `<rect width="${W}" height="${h}" fill="#f7f5e9"/>`,
+    `<rect width="${W}" height="${h}" fill="#f4f4f2"/>`,
     text(0, 22, title, { sans: true, size: 17, bold: true }),
     text(0, 44, subtitle, { size: 12 }),
     ...body,
@@ -115,7 +115,7 @@ function svg(name, h, title, subtitle, aria, body) {
     body.push(poly(pts.slice(0, measured), color, 2));
     body.push(poly(pts.slice(measured - 1), color, 2, "5 4"));
     pts.slice(0, measured).forEach(([x, y]) => body.push(circle(x, y, 3.5, color)));
-    pts.slice(measured).forEach(([x, y]) => body.push(circle(x, y, 3.5, "#f7f5e9", color)));
+    pts.slice(measured).forEach(([x, y]) => body.push(circle(x, y, 3.5, "#f4f4f2", color)));
     const [lx, ly] = pts[pts.length - 1];
     const dy = vals[vals.length - 1] < 5 ? -22 : 0; // lift the label off the x axis
     body.push(text(lx + 12, ly + 4 + dy, label, { sans: true, size: 12, fill: color }));

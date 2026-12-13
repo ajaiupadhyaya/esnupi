@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" role="img" aria-label="Onsite datacenter water is about 3% of golf’s and 0.06% of crop irrigation’s">
-<rect width="760" height="350" fill="#f7f5e9"/>
+<rect width="760" height="350" fill="#f4f4f2"/>
 <text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">Onsite datacenter water is about 3% of golf’s and 0.06% of crop irrigation’s</text>
 <text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">US water consumed a year, billion litres (GL), log scale. Sources: LBNL (Dec 2024), USGS, GCSAA</text>
 <line x1="290.0" y1="62.0" x2="290.0" y2="294.0" stroke="#000" stroke-width="1"/>

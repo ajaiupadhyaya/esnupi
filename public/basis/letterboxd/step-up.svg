@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" role="img" aria-label="The 5.5x rise in US dollar value is 3.5x from members, 1.09x from revenue per member and 1.45x from a higher price per revenue dollar; the weaker Canadian dollar takes it to 5.8x in C$">
-<rect width="760" height="350" fill="#f7f5e9"/>
+<rect width="760" height="350" fill="#f4f4f2"/>
 <text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">Why Letterboxd is worth 5.5 times what Tiny Fund paid</text>
 <text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">Change in Letterboxd's value, September 2023 to December 2026, split into factors (log scale)</text>
 <line x1="250.0" y1="66.0" x2="250.0" y2="290.0" stroke="#e2e2e2" stroke-width="1"/>

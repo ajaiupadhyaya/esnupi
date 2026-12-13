@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 406" width="540" height="406" role="img">
-<rect width="540" height="406" fill="#f7f5e9"/>
+<rect width="540" height="406" fill="#f4f4f2"/>
 <text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">TOTAL PARAMETERS (GREY) AND ACTIVE PER TOKEN (BLUE), BILLIONS</text>
 <text x="24" y="57" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">Kimi K3</text>
 <rect x="180" y="44" width="250.0" height="18" fill="#d4d4d4"/>

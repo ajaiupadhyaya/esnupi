@@ -44,7 +44,7 @@ const poly = (pts, stroke, w = 2, dash) =>
 function svg(name, h, title, subtitle, body) {
   const out = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(title)}">`,
-    `<rect width="${W}" height="${h}" fill="#f7f5e9"/>`,
+    `<rect width="${W}" height="${h}" fill="#f4f4f2"/>`,
     text(0, 22, title, { sans: true, size: 17, bold: true }),
     text(0, 44, subtitle, { size: 12 }),
     ...body,
@@ -289,7 +289,7 @@ function legend(x, y, items) {
   // IEA points
   body.push(circle(x(2025), y(485), 5, C.ink));
   body.push(text(x(2025) + 10, y(485) + 22, "IEA 2025: 485", { fill: C.ink }));
-  body.push(rect(x(2030) - 6, y(950) - 6, 12, 12, "#f7f5e9"));
+  body.push(rect(x(2030) - 6, y(950) - 6, 12, 12, "#f4f4f2"));
   body.push(`<rect x="${f1(x(2030) - 5)}" y="${f1(y(950) - 5)}" width="10" height="10" fill="none" stroke="${C.ink}" stroke-width="2"/>`);
   body.push(text(x(2030) + 12, y(950) + 4, "IEA base 950", { fill: C.ink }));
   const base = M.project({ scenario: "base" }).rows.at(-1).twh;
