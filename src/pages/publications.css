@@ -1,8 +1,8 @@
 /* ──────────────────────────────────────────────────────────────────────────
  * Publications (/publications), the report behind every Work and Experiment.
- * Same rules as the home page and BASIS: system Helvetica/Arial and system
- * mono, the home page's electric blue, hairline rules, no web fonts, no
- * overlays, no shadows, no rounded cards. Classes are prefixed `pub-`.
+ * Same rules as the home page and BASIS: DM Sans and DM Mono with Heuristica
+ * for titles, the home page's electric blue, hairline rules, no overlays, no
+ * shadows, no rounded cards. Classes are prefixed `pub-`.
  * ────────────────────────────────────────────────────────────────────────── */
 
 html[data-publications-page],
@@ -145,7 +145,7 @@ html[data-publications-page] body {
   cursor: pointer;
 }
 
-/* Type preview: entry titles in the serif, as on deshaw.com's library. */
+/* Entry titles in the serif, as on deshaw.com's library. */
 .pub-row__title {
   font-family: var(--pub-serif);
   font-size: 1.12em;

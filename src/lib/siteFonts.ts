@@ -1,5 +1,6 @@
 /**
- * Google Fonts for every route except the home page (which uses system fonts only).
+ * Google Fonts for every route except the home page (whose DM Sans, DM Mono and
+ * Heuristica are self-hosted from the bundle; see main.tsx).
  *
  * Injected at runtime instead of linked from index.html or `@import`ed from CSS:
  *  - a `<link>` in index.html blocks the first paint of every page, home included;

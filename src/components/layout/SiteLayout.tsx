@@ -10,7 +10,7 @@ const P5MacBackground = lazy(() => import("@/components/P5MacBackground").then((
 export function SiteLayout() {
   const { pathname } = useLocation();
 
-  /* The home page uses system fonts only; every other route uses the Google families. */
+  /* The home page skips the Google families (its type is self-hosted, see main.tsx); every other route loads them. */
   useEffect(() => {
     if (pathname !== "/") loadSiteFonts();
   }, [pathname]);

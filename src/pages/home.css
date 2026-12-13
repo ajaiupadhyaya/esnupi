@@ -9,7 +9,8 @@
  *                                    the "+" toggle
  *   fromouterspace.it                ○/● radio nav, outlined pill, mosaic
  *                                    pixelation
- * No web fonts, no overlays. System Helvetica/Arial and the system mono.
+ * No overlays. DM Sans and DM Mono (open stand-ins for deshaw.com's Apercu),
+ * Heuristica (Utopia's open twin) for titles; all self-hosted, see main.tsx.
  * ────────────────────────────────────────────────────────────────────────── */
 
 html[data-home-page],
@@ -304,7 +305,7 @@ html[data-home-page] body {
   color: var(--ajh-blue);
 }
 
-/* Type preview: feature titles in the serif (beats `.ajh-root h2 { font-family: inherit }`). */
+/* Feature titles in the serif (beats `.ajh-root h2 { font-family: inherit }`). */
 .ajh-root .ajh-guide__title {
   font-family: var(--ajh-serif);
 }
