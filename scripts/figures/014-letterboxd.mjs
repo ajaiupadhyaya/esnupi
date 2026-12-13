@@ -163,7 +163,7 @@ export function derive() {
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../public/basis/letterboxd");
 const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 const MONO = "ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace";
-const C = { ink: "#000", muted: "#6b6b6b", rule: "#e2e2e2", accent: "#160bff", g2: "#8a8a8a", g3: "#c4c4c4", g4: "#e9e9e9" };
+const C = { ink: "#000", muted: "#6b6b6b", rule: "#e2e2e2", accent: "#004225", g2: "#8a8a8a", g3: "#c4c4c4", g4: "#e9e9e9" };
 const W = 760;
 const f1 = (v) => v.toFixed(1);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -192,7 +192,7 @@ const poly = (pts, stroke, w = 2, dash) =>
 function svg(name, h, title, subtitle, aria, body) {
   const out = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(aria)}">`,
-    `<rect width="${W}" height="${h}" fill="#fff"/>`,
+    `<rect width="${W}" height="${h}" fill="#f7f5e9"/>`,
     text(0, 22, title, { sans: true, size: 17, bold: true }),
     text(0, 44, subtitle, { size: 12 }),
     ...body,
@@ -227,14 +227,14 @@ function render(D) {
     body.push(text(nyt[nyt.length - 1][0] + 8, nyt[nyt.length - 1][1] + 16, "13.76M NYT subscribers", { sans: true, size: 12, fill: C.g2 }));
     body.push(poly(MEMBERS.map((m) => [sx(m.d), sy(m.v)]), C.accent, 2));
     for (const m of MEMBERS) {
-      body.push(m.kind === "disclosed" ? circle(sx(m.d), sy(m.v), 4, C.accent) : circle(sx(m.d), sy(m.v), 4, "#fff", C.accent));
+      body.push(m.kind === "disclosed" ? circle(sx(m.d), sy(m.v), 4, C.accent) : circle(sx(m.d), sy(m.v), 4, "#f7f5e9", C.accent));
     }
     const last = MEMBERS[MEMBERS.length - 1];
     body.push(text(sx(last.d) + 9, sy(last.v) + 4, "35M Letterboxd members", { sans: true, size: 12, fill: C.accent, bold: true }));
     body.push(text(sx("2023-09-29") + 8, sy(10) + 20, "10M when Tiny Fund bought 60%", { sans: true, size: 12 }));
     const ly = 365;
     body.push(circle(6, ly - 4, 4, C.accent), text(16, ly, "stated by Tiny or NYT", { size: 11 }));
-    body.push(circle(186, ly - 4, 4, "#fff", C.accent), text(196, ly, "back-solved from a stated year-on-year growth rate", { size: 11 }));
+    body.push(circle(186, ly - 4, 4, "#f7f5e9", C.accent), text(196, ly, "back-solved from a stated year-on-year growth rate", { size: 11 }));
     body.push(...note(390, "Members are registered accounts, mostly free; NYT subscribers all pay. The two counts measure different things and are shown together only for scale. Sources: Tiny releases Q4 2025 to Q3 2026 and 7 Dec 2026; NYT 8-K, 4 Nov 2026."));
     svg("members.svg", 425, "Letterboxd went from 10 to 35 million members in three years", "Registered members, millions; NYT's paid subscribers for scale",
       "Letterboxd members rose from 10 million in September 2023 to 35 million in December 2026, passing in 2024 the 13.76 million paid subscribers the Times has today", body);
