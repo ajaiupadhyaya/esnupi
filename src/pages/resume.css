@@ -8,19 +8,19 @@
 
 html[data-resume-page],
 html[data-resume-page] body {
-  background: #f4f4f2;
+  background: #ffffff;
   color-scheme: light;
 }
 
 .rsm-root {
-  --rsm-blue: #004225;
+  --rsm-blue: #160bff;
   --rsm-grey: #a3a3a3;
   --rsm-sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   --rsm-mono: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
   --rsm-slide: 110ms;
 
   min-height: 100dvh;
-  background: #f4f4f2;
+  background: #fff;
   color: #000;
   font-family: var(--rsm-sans);
   font-size: 15px;
@@ -59,7 +59,7 @@ html[data-resume-page] body {
 .rsm-head {
   padding: 18px 22px 28px;
   background: var(--rsm-blue);
-  color: #f4f4f2;
+  color: #fff;
 }
 
 .rsm-bar {
@@ -71,7 +71,7 @@ html[data-resume-page] body {
 }
 
 .rsm-root .rsm-head a:hover {
-  color: #f4f4f2;
+  color: #fff;
   text-decoration: none;
 }
 
@@ -123,7 +123,7 @@ html[data-resume-page] body {
 }
 
 .rsm-cells span {
-  background: #f4f4f2;
+  background: #fff;
 }
 
 .rsm-tiles {
@@ -233,7 +233,7 @@ html[data-resume-page] body {
 
 .rsm-sheet--win {
   background: var(--rsm-blue);
-  color: #f4f4f2;
+  color: #fff;
 }
 
 .rsm-sheet--over {
@@ -292,25 +292,25 @@ html[data-resume-page] body {
 .rsm-pill:hover,
 .rsm-pill:focus-visible {
   background: #000;
-  color: #f4f4f2;
+  color: #fff;
 }
 
 .rsm-sheet--win .rsm-pill:hover,
 .rsm-sheet--win .rsm-pill:focus-visible,
 .rsm-sheet--win .rsm-pill--solid {
-  background: #f4f4f2;
+  background: #fff;
   color: var(--rsm-blue);
 }
 
 .rsm-sheet--win .rsm-pill--solid:hover,
 .rsm-sheet--win .rsm-pill--solid:focus-visible {
   background: transparent;
-  color: #f4f4f2;
+  color: #fff;
 }
 
 .rsm-sheet--over .rsm-pill--solid {
   background: #000;
-  color: #f4f4f2;
+  color: #fff;
 }
 
 .rsm-sheet--over .rsm-pill--solid:hover,

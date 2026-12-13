@@ -191,7 +191,7 @@ export function GaltonIntro({ onReveal }: { onReveal?: () => void }) {
       h: Math.max(1, f.floor - bellTop),
     };
     const screen: Box = { x: 0, y: 0, w, h };
-    const blue = getComputedStyle(document.querySelector(".ajh-root") ?? document.documentElement).getPropertyValue("--ajh-blue").trim() || "#004225";
+    const blue = getComputedStyle(document.querySelector(".ajh-root") ?? document.documentElement).getPropertyValue("--ajh-blue").trim() || "#160bff";
 
     const t0 = performance.now();
     let handAt = buildEnd + HOLD; // seconds on the intro clock
@@ -238,7 +238,7 @@ export function GaltonIntro({ onReveal }: { onReveal?: () => void }) {
       const centre = (f.cols - 1) / 2;
       const lineAlpha = LINE_ALPHA * (1 - clamp01(e / 0.8));
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(244,244,242,${lineAlpha})`;
+      ctx.strokeStyle = `rgba(255,255,255,${lineAlpha})`;
       for (let c = 0; c < f.cols; c++) {
         const lp = clamp01((t - LINE_START - Math.abs(c - centre) * LINE_STAGGER) / LINE_DRAW);
         if (lp <= 0 || lineAlpha <= 0) continue;
@@ -250,14 +250,14 @@ export function GaltonIntro({ onReveal }: { onReveal?: () => void }) {
         ctx.stroke();
         if (lp < 1 && e === 0) {
           const tip = ctx.createLinearGradient(0, len - 48, 0, len);
-          tip.addColorStop(0, "rgba(244,244,242,0)");
-          tip.addColorStop(1, "rgba(244,244,242,0.55)");
+          tip.addColorStop(0, "rgba(255,255,255,0)");
+          tip.addColorStop(1, "rgba(255,255,255,0.55)");
           ctx.strokeStyle = tip;
           ctx.beginPath();
           ctx.moveTo(x, Math.max(0, len - 48));
           ctx.lineTo(x, len);
           ctx.stroke();
-          ctx.strokeStyle = `rgba(244,244,242,${lineAlpha})`;
+          ctx.strokeStyle = `rgba(255,255,255,${lineAlpha})`;
         }
       }
 
@@ -265,7 +265,7 @@ export function GaltonIntro({ onReveal }: { onReveal?: () => void }) {
       const r0 = f.d / 2;
       const r = tg ? lerp(r0, Math.max(1, r0 * tg.k), e) : r0;
       if (r < 0.3) return;
-      ctx.fillStyle = "#f4f4f2";
+      ctx.fillStyle = "#fff";
       ctx.beginPath();
       for (const bead of f.beads) {
         if (t < bead.start) continue;

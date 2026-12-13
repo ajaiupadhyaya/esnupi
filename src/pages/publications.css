@@ -7,18 +7,18 @@
 
 html[data-publications-page],
 html[data-publications-page] body {
-  background: #f4f4f2;
+  background: #ffffff;
   color-scheme: light;
 }
 
 .pub-root {
-  --pub-blue: #004225;
+  --pub-blue: #160bff;
   --pub-grey: #a3a3a3;
   --pub-sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   --pub-mono: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
 
   min-height: 100dvh;
-  background: #f4f4f2;
+  background: #fff;
   color: #000;
   font-family: var(--pub-sans);
   font-size: 15px;
@@ -59,7 +59,7 @@ html[data-publications-page] body {
 .pub-head {
   padding: 18px 22px 28px;
   background: var(--pub-blue);
-  color: #f4f4f2;
+  color: #fff;
 }
 
 .pub-bar {
@@ -71,7 +71,7 @@ html[data-publications-page] body {
 }
 
 .pub-root .pub-head a:hover {
-  color: #f4f4f2;
+  color: #fff;
   text-decoration: none;
 }
 
@@ -247,7 +247,7 @@ html[data-publications-page] body {
   width: 100%;
   height: min(88vh, 1100px);
   border: 1px solid #000;
-  background: #f4f4f2;
+  background: #fff;
 }
 
 /* A plain title page: hairline box, title in blue. Dashed while it is still being written. */

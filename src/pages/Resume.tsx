@@ -147,8 +147,8 @@ function tileStyle(t: Tile): React.CSSProperties {
   return {
     "--r": t.row,
     "--c": t.col,
-    "--fill": past ? "#000" : `color-mix(in srgb, var(--rsm-blue) ${pct}%, #f4f4f2)`,
-    "--ink": past || pct >= 50 ? "#f4f4f2" : "#000",
+    "--fill": past ? "#000" : `color-mix(in srgb, var(--rsm-blue) ${pct}%, #fff)`,
+    "--ink": past || pct >= 50 ? "#fff" : "#000",
   } as React.CSSProperties;
 }
 
