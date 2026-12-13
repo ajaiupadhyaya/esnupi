@@ -71,7 +71,7 @@ Reports on every Work and Experiment; there is no second list of Experiments, so
 
 ### Résumé game (`/resume`)
 
-The résumé sits behind a small tile-merging game: make a `WIN_VALUE` (512) tile and the PDF (`public/reports/ajai-upadhyaya-resume.pdf`) can be downloaded. Rules are pure functions in `src/lib/mergeGame.ts`; the page is `src/pages/Resume.tsx` + `resume.css` (prefix `rsm-`), same plain rules as the home page, bare, its own lazy chunk. The home panel links it as "Résumé, win it". A win is remembered in localStorage (`ajh:resume-unlocked`), so returning visitors get the links straight away; best score is `ajh:merge-best`. It's a playful gate, not access control: the PDF is a static file. Keep it out of the sitemap and `llms.txt`.
+The résumé sits behind a small tile-merging game: make a `WIN_VALUE` (512) tile and the PDF (`public/reports/ajai-upadhyaya-resume.pdf`) can be downloaded. Rules are pure functions in `src/lib/mergeGame.ts`; the page is `src/pages/Resume.tsx` + `resume.css` (prefix `rsm-`), same plain rules as the home page, bare, its own lazy chunk. The home panel links it as "Resume, win it" (no accents there: AJ prefers how it looks). A win is remembered in localStorage (`ajh:resume-unlocked`), so returning visitors get the links straight away; best score is `ajh:merge-best`. It's a playful gate, not access control: the PDF is a static file. Keep it out of the sitemap and `llms.txt`.
 
 ### The desktop (`/desktop`)
 

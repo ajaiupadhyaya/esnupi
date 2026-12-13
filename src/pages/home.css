@@ -113,10 +113,6 @@ html[data-home-page] body {
   user-select: none;
 }
 
-.ajh-panel .ajh-cap a {
-  text-underline-offset: 2px;
-}
-
 /* Fig. 1 */
 .ajh-fig {
   margin: 0;

@@ -131,11 +131,6 @@ export default function Home() {
           <p className="ajh-mark" onMouseEnter={() => setSigRun((r) => r + 1)}>
             AJ
           </p>
-          <p className="ajh-cap">
-            Financial Engineering, 2027
-            <br />
-            <a href="https://www.ajaiupadhyaya.com">http://ajaiupadhyaya.com</a>
-          </p>
         </div>
 
         <ParticleFigure />
@@ -163,7 +158,7 @@ export default function Home() {
             <li>
               <a href="/resume" onClick={go("/resume")}>
                 <span className="ajh-dot" aria-hidden />
-                Résumé, win it
+                Resume, win it
               </a>
             </li>
           </ul>
