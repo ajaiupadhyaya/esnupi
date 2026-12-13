@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 442" role="img" aria-label="Bar chart. At 90% precision: classical 0.1%, embedding search 26.3%, reasoning low 55.0%, reasoning high 54.2%. At 98%: 0.1%, 16.1%, 44.8%, 50.0%. At 99%: 0.1%, 4.4%, 36.0%, 45.1%.">
-<rect width="760" height="442" fill="#f7f5e9"/>
+<rect width="760" height="442" fill="#f4f4f2"/>
 <text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">At 99% precision, LLM reasoning finds 45% of users; the classical attack finds 0.1%</text>
 <text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">Recall at fixed precision, Hacker News → LinkedIn, by method</text>
 <line x1="190.0" y1="72.0" x2="190.0" y2="364.0" stroke="#e2e2e2" stroke-width="1"/>

@@ -8,7 +8,7 @@
 
 html[data-resume-page],
 html[data-resume-page] body {
-  background: #f7f5e9;
+  background: #f4f4f2;
   color-scheme: light;
 }
 
@@ -20,7 +20,7 @@ html[data-resume-page] body {
   --rsm-slide: 110ms;
 
   min-height: 100dvh;
-  background: #f7f5e9;
+  background: #f4f4f2;
   color: #000;
   font-family: var(--rsm-sans);
   font-size: 15px;
@@ -59,7 +59,7 @@ html[data-resume-page] body {
 .rsm-head {
   padding: 18px 22px 28px;
   background: var(--rsm-blue);
-  color: #f7f5e9;
+  color: #f4f4f2;
 }
 
 .rsm-bar {
@@ -71,7 +71,7 @@ html[data-resume-page] body {
 }
 
 .rsm-root .rsm-head a:hover {
-  color: #f7f5e9;
+  color: #f4f4f2;
   text-decoration: none;
 }
 
@@ -123,7 +123,7 @@ html[data-resume-page] body {
 }
 
 .rsm-cells span {
-  background: #f7f5e9;
+  background: #f4f4f2;
 }
 
 .rsm-tiles {
@@ -233,7 +233,7 @@ html[data-resume-page] body {
 
 .rsm-sheet--win {
   background: var(--rsm-blue);
-  color: #f7f5e9;
+  color: #f4f4f2;
 }
 
 .rsm-sheet--over {
@@ -292,25 +292,25 @@ html[data-resume-page] body {
 .rsm-pill:hover,
 .rsm-pill:focus-visible {
   background: #000;
-  color: #f7f5e9;
+  color: #f4f4f2;
 }
 
 .rsm-sheet--win .rsm-pill:hover,
 .rsm-sheet--win .rsm-pill:focus-visible,
 .rsm-sheet--win .rsm-pill--solid {
-  background: #f7f5e9;
+  background: #f4f4f2;
   color: var(--rsm-blue);
 }
 
 .rsm-sheet--win .rsm-pill--solid:hover,
 .rsm-sheet--win .rsm-pill--solid:focus-visible {
   background: transparent;
-  color: #f7f5e9;
+  color: #f4f4f2;
 }
 
 .rsm-sheet--over .rsm-pill--solid {
   background: #000;
-  color: #f7f5e9;
+  color: #f4f4f2;
 }
 
 .rsm-sheet--over .rsm-pill--solid:hover,

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 316" width="540" height="316" role="img">
-<rect width="540" height="316" fill="#f7f5e9"/>
+<rect width="540" height="316" fill="#f4f4f2"/>
 <text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">TRAINING COMPUTE A DIFFUSION MODEL NEEDS TO MATCH AN AUTOREGRESSIVE ONE</text>
 <line x1="200" y1="36" x2="200" y2="260" stroke="#e5e5e5" stroke-width="1"/>
 <text x="200" y="276" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#767676" text-anchor="middle" font-weight="400">0×</text>

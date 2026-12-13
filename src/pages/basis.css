@@ -6,7 +6,7 @@
 
 html[data-basis-page],
 html[data-basis-page] body {
-  background: #f7f5e9;
+  background: #f4f4f2;
   color-scheme: light;
 }
 
@@ -17,7 +17,7 @@ html[data-basis-page] body {
   --bas-mono: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
 
   min-height: 100dvh;
-  background: #f7f5e9;
+  background: #f4f4f2;
   color: #000;
   font-family: var(--bas-sans);
   font-size: 15px;
@@ -58,7 +58,7 @@ html[data-basis-page] body {
 .bas-head {
   padding: 18px 22px 28px;
   background: var(--bas-blue);
-  color: #f7f5e9;
+  color: #f4f4f2;
 }
 
 .bas-bar {
@@ -75,7 +75,7 @@ html[data-basis-page] body {
 }
 
 .bas-root .bas-head a:hover {
-  color: #f7f5e9;
+  color: #f4f4f2;
   text-decoration: none;
 }
 

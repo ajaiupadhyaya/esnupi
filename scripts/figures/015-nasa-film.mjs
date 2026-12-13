@@ -138,7 +138,7 @@ const circle = (cx, cy, r, fill, stroke) => `<circle cx="${f1(cx)}" cy="${f1(cy)
 function svg(name, h, title, subtitle, aria, body) {
   const out = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(aria)}">`,
-    `<rect width="${W}" height="${h}" fill="#f7f5e9"/>`,
+    `<rect width="${W}" height="${h}" fill="#f4f4f2"/>`,
     text(0, 22, title, { sans: true, size: 17, bold: true }),
     text(0, 44, subtitle, { size: 12 }),
     ...body,
@@ -193,7 +193,7 @@ function render(D) {
       body.push(text(0, y + 4, r.film, { sans: true, size: 12, bold: !ref, fill: ref ? C.g2 : C.ink }));
       body.push(text(150, y + 4, r.use, { size: 10.5, fill: ref ? C.g2 : C.muted }));
       body.push(line(x0, y, lx(r.asa), y, ref ? C.g4 : C.g4, 1));
-      body.push(ref ? circle(lx(r.asa), y, 4.5, "#f7f5e9", C.g2) : circle(lx(r.asa), y, 4.5, C.accent));
+      body.push(ref ? circle(lx(r.asa), y, 4.5, "#f4f4f2", C.g2) : circle(lx(r.asa), y, 4.5, C.accent));
       body.push(text(lx(r.asa) + 9, y + 4, String(r.asa), { size: 10.5, fill: ref ? C.g2 : C.ink }));
     });
     body.push(text(x0, yBot + 26, "ASA / aerial exposure index, log scale", { size: 11 }));

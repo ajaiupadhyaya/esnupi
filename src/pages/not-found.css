@@ -11,7 +11,7 @@
   box-sizing: border-box;
   min-height: 100dvh;
   padding: clamp(96px, 22vh, 220px) 22px 96px;
-  background: #f7f5e9;
+  background: #f4f4f2;
   color: #000;
   font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   font-size: 15px;

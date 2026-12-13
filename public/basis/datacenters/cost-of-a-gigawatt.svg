@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 382" role="img" aria-label="A gigawatt of AI capacity costs $35–60B, and the chips are most of it">
-<rect width="760" height="382" fill="#f7f5e9"/>
+<rect width="760" height="382" fill="#f4f4f2"/>
 <text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">A gigawatt of AI capacity costs $35–60B, and the chips are most of it</text>
 <text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">$B per GW of IT capacity. Top: Epoch AI's breakdown of a GB200 NVL72 build. Below: other estimates</text>
 <line x1="250.0" y1="64.0" x2="250.0" y2="360.0" stroke="#000" stroke-width="1"/>
