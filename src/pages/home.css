@@ -938,7 +938,10 @@ html[data-home-page] body {
 }
 
 /* ── First-visit loading animation (GaltonIntro, "Fig. 0") ─────────────────
- * Full-screen overlay portalled into <body>; it fades out to reveal the page.
+ * Full-screen overlay portalled into <body>. At the handoff the canvas takes
+ * over the blue and retracts it into .ajh-panel, then the overlay dissolves
+ * into the panel underneath. The overlay stays full-screen (transparent) the
+ * whole time, so a skipping click can't land on a link.
  * ────────────────────────────────────────────────────────────────────────── */
 .ajh-intro {
   position: fixed;
@@ -949,9 +952,37 @@ html[data-home-page] body {
   cursor: default;
 }
 /* Keeps catching clicks while it fades, so the click that skips it can't land on a link. */
+.ajh-intro[data-handing] {
+  background: transparent;
+}
 .ajh-intro[data-leaving] {
   opacity: 0;
 }
+
+/* The sheet waits under the intro, then rises in on top of its last beat:
+ * the deshaw.com move, where the headline lands on the still-live bead grid. */
+html[data-ajh-intro] .ajh-main > :not(.ajh-sig),
+html[data-ajh-intro] .ajh-side,
+html[data-ajh-intro] .ajh-legacy {
+  opacity: 0;
+  transform: translateY(14px);
+}
+html[data-ajh-intro="reveal"] .ajh-main > :not(.ajh-sig),
+html[data-ajh-intro="reveal"] .ajh-side,
+html[data-ajh-intro="reveal"] .ajh-legacy {
+  --ajh-in: 0.3s;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s ease var(--ajh-in),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--ajh-in);
+}
+html[data-ajh-intro="reveal"] .ajh-main > :nth-child(3) { --ajh-in: 0.38s; }
+html[data-ajh-intro="reveal"] .ajh-main > :nth-child(4) { --ajh-in: 0.46s; }
+html[data-ajh-intro="reveal"] .ajh-main > :nth-child(5) { --ajh-in: 0.54s; }
+html[data-ajh-intro="reveal"] .ajh-main > :nth-child(n + 6),
+html[data-ajh-intro="reveal"] .ajh-side { --ajh-in: 0.62s; }
+html[data-ajh-intro="reveal"] .ajh-legacy { --ajh-in: 0.9s; }
 .ajh-intro canvas {
   position: absolute;
   inset: 0;

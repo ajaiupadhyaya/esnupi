@@ -118,8 +118,9 @@ export default function Home() {
 
   return (
     <div className="ajh-root">
-      {/* First-visit loading animation; redraw the signature once it has faded. */}
-      <GaltonIntro onDone={() => setSigRun((r) => r + 1)} />
+      {/* First-visit loading animation; it retracts into the panel, and the signature
+          draws as the sheet comes in on top of it. */}
+      <GaltonIntro onReveal={() => setSigRun((r) => r + 1)} />
       <a className="ajh-legacy" href="/desktop" onClick={go("/desktop")}>
         Old desktop version
       </a>
