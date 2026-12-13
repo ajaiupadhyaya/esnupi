@@ -17,7 +17,7 @@ from typing import Callable, Sequence
 W = 760
 SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace"
-BLUE, BLACK, GREY = "#160bff", "#000", "#7a7a7a"
+BLUE, BLACK, GREY = "#004225", "#000", "#7a7a7a"
 PALETTE = [BLUE, BLACK, GREY, "#9c97ff", "#4a4a4a"]
 GRID, SUB = "#e2e2e2", "#6b6b6b"
 
@@ -55,7 +55,7 @@ def _header(title: str, subtitle: str, h: int, alt: str | None) -> list[str]:
     return [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" role="img" '
         f'aria-label="{escape(alt or title)}">',
-        f'<rect width="{W}" height="{h}" fill="#fff"/>',
+        f'<rect width="{W}" height="{h}" fill="#f7f5e9"/>',
         _t(0, 22, title, 17, SANS, BLACK, weight=700),
         _t(0, 44, subtitle, 12, MONO, SUB),
     ]
@@ -197,7 +197,7 @@ def interval_chart(
     out = _header(title, subtitle, h, alt)
     bottom = T + rows * 34
     if band:
-        out.append(f'<rect x="{X(band[0]):.1f}" y="{T}" width="{X(band[1]) - X(band[0]):.1f}" height="{rows * 34}" fill="#eceaff"/>')
+        out.append(f'<rect x="{X(band[0]):.1f}" y="{T}" width="{X(band[1]) - X(band[0]):.1f}" height="{rows * 34}" fill="#e2ebe4"/>')
     for t in xt:
         col = BLACK if abs(t) < 1e-12 else GRID
         out.append(f'<line x1="{X(t):.1f}" y1="{T}" x2="{X(t):.1f}" y2="{bottom}" stroke="{col}"/>')

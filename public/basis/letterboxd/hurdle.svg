@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" role="img" aria-label="Starting from a 4.5% EBITDA yield, Letterboxd passes NYT's own 5.9% AOP yield in about a year at 30% growth, and reaches 10% in about three years at 30% growth or about eight at 10%">
-<rect width="760" height="440" fill="#fff"/>
+<rect width="760" height="440" fill="#f7f5e9"/>
 <text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">At 22 times EBITDA, Letterboxd has to keep growing</text>
 <text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">Letterboxd's EBITDA as a yield on the $330M price, at constant growth rates</text>
 <line x1="60.0" y1="330.0" x2="560.0" y2="330.0" stroke="#e2e2e2" stroke-width="1"/>
@@ -37,9 +37,9 @@
 <text x="566.0" y="87.8" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#8a8a8a">20%/yr</text>
 <polyline points="60.0,247.5 143.3,222.8 226.7,190.6 310.0,148.8 393.3,94.5 417.3,76.0" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
 <text x="421.3" y="88.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#000">30%/yr</text>
-<polyline points="60.0,247.5 143.3,214.5 226.7,168.4 310.0,103.7 338.6,76.0" fill="none" stroke="#160bff" stroke-width="2" stroke-linejoin="round"/>
-<text x="342.6" y="88.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#160bff">40%/yr</text>
-<circle cx="60.0" cy="247.5" r="4" fill="#160bff"/>
+<polyline points="60.0,247.5 143.3,214.5 226.7,168.4 310.0,103.7 338.6,76.0" fill="none" stroke="#004225" stroke-width="2" stroke-linejoin="round"/>
+<text x="342.6" y="88.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" font-weight="700" fill="#004225">40%/yr</text>
+<circle cx="60.0" cy="247.5" r="4" fill="#004225"/>
 <line x1="60.0" y1="252.5" x2="90.0" y2="290.1" stroke="#8a8a8a" stroke-width="1"/>
 <text x="94.0" y="294.1" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000">2026: $15M ÷ $330M = 4.5%</text>
 <text x="0.0" y="362.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b">Lines show Letterboxd's EBITDA as a share of the $330M price if it grows at a constant 10–40% a year from the</text>

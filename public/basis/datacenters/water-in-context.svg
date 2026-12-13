@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" role="img" aria-label="Onsite datacenter water is about 3% of golf’s and 0.06% of crop irrigation’s">
-<rect width="760" height="350" fill="#fff"/>
+<rect width="760" height="350" fill="#f7f5e9"/>
 <text x="0.0" y="22.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#000">Onsite datacenter water is about 3% of golf’s and 0.06% of crop irrigation’s</text>
 <text x="0.0" y="44.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="12" fill="#6b6b6b">US water consumed a year, billion litres (GL), log scale. Sources: LBNL (Dec 2024), USGS, GCSAA</text>
 <line x1="290.0" y1="62.0" x2="290.0" y2="294.0" stroke="#000" stroke-width="1"/>
@@ -15,11 +15,11 @@
 <line x1="640.0" y1="62.0" x2="640.0" y2="294.0" stroke="#e2e2e2" stroke-width="1"/>
 <text x="640.0" y="310.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#6b6b6b" text-anchor="middle">1,000,000</text>
 <text x="0.0" y="88.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" fill="#000">Datacenters, onsite (2023)</text>
-<rect x="290.0" y="74.0" width="57.4" height="20.0" fill="#160bff"/>
+<rect x="290.0" y="74.0" width="57.4" height="20.0" fill="#004225"/>
 <text x="355.4" y="88.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000">66 GL</text>
 <text x="355.4" y="101.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10" fill="#6b6b6b">LBNL</text>
 <text x="0.0" y="126.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" fill="#000">Datacenters, at their power plants (2023)</text>
-<rect x="290.0" y="112.0" width="133.2" height="20.0" fill="#160bff"/>
+<rect x="290.0" y="112.0" width="133.2" height="20.0" fill="#004225"/>
 <text x="431.2" y="126.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="11" fill="#000">800 GL</text>
 <text x="431.2" y="139.0" font-family="ui-monospace, Menlo, Monaco, 'Liberation Mono', monospace" font-size="10" fill="#6b6b6b">LBNL, incl. hydro reservoirs</text>
 <text x="0.0" y="164.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" fill="#000">Golf courses, water applied (2024)</text>

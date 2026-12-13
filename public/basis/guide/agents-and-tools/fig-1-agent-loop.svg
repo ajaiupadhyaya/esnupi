@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" width="540" height="360" role="img">
-<rect width="540" height="360" fill="#fff"/>
+<rect width="540" height="360" fill="#f7f5e9"/>
 <text x="24" y="22" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#000" text-anchor="start" font-weight="400">AN AGENT LOOP</text>
 <rect x="24" y="40" width="170" height="80" fill="none" fill-opacity="0" stroke="#000" stroke-width="1"/>
 <text x="109" y="72" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="16" fill="#000" text-anchor="middle" font-weight="700">Model</text>
 <text x="109" y="94" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#555" text-anchor="middle" font-weight="400">decides the next step</text>
-<rect x="346" y="40" width="170" height="80" fill="none" fill-opacity="0" stroke="#160bff" stroke-width="2"/>
-<text x="431" y="66" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="16" fill="#160bff" text-anchor="middle" font-weight="700">Tools</text>
+<rect x="346" y="40" width="170" height="80" fill="none" fill-opacity="0" stroke="#004225" stroke-width="2"/>
+<text x="431" y="66" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="16" fill="#004225" text-anchor="middle" font-weight="700">Tools</text>
 <text x="431" y="86" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#555" text-anchor="middle" font-weight="400">search · files · code</text>
 <text x="431" y="102" font-family="ui-monospace, Menlo, Monaco, &quot;Courier New&quot;, monospace" font-size="11" fill="#555" text-anchor="middle" font-weight="400">browser · terminal · APIs</text>
 <line x1="194" y1="64" x2="334" y2="64" stroke="#000" stroke-width="1"/><path d="M333,60 L340,64 L333,68" fill="none" stroke="#000"/>
@@ -20,6 +20,6 @@
 <text x="24" y="256" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">2  Choose an action: call a tool, or finish.</text>
 <text x="24" y="276" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">3  Run it, inside a sandbox or after approval.</text>
 <text x="24" y="296" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#000" text-anchor="start" font-weight="400">4  Add the result to the context and repeat.</text>
-<text x="24" y="330" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#160bff" text-anchor="start" font-weight="400">Long tasks are hundreds of turns of this loop, sometimes split</text>
-<text x="24" y="348" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#160bff" text-anchor="start" font-weight="400">across many sub-agents working in parallel.</text>
+<text x="24" y="330" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#004225" text-anchor="start" font-weight="400">Long tasks are hundreds of turns of this loop, sometimes split</text>
+<text x="24" y="348" font-family="&quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif" font-size="12" fill="#004225" text-anchor="start" font-weight="400">across many sub-agents working in parallel.</text>
 </svg>

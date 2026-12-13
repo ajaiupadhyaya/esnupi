@@ -6,18 +6,18 @@
 
 html[data-basis-page],
 html[data-basis-page] body {
-  background: #ffffff;
+  background: #f7f5e9;
   color-scheme: light;
 }
 
 .bas-root {
-  --bas-blue: #160bff;
+  --bas-blue: #004225;
   --bas-grey: #a3a3a3;
   --bas-sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   --bas-mono: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
 
   min-height: 100dvh;
-  background: #fff;
+  background: #f7f5e9;
   color: #000;
   font-family: var(--bas-sans);
   font-size: 15px;
@@ -58,7 +58,7 @@ html[data-basis-page] body {
 .bas-head {
   padding: 18px 22px 28px;
   background: var(--bas-blue);
-  color: #fff;
+  color: #f7f5e9;
 }
 
 .bas-bar {
@@ -75,7 +75,7 @@ html[data-basis-page] body {
 }
 
 .bas-root .bas-head a:hover {
-  color: #fff;
+  color: #f7f5e9;
   text-decoration: none;
 }
 
