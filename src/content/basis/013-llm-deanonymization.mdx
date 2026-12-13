@@ -3,6 +3,7 @@ export const meta = {
   title: "How cheap is it to unmask an anonymous account?",
   date: "2026-12-05",
   dek: "A USENIX Security paper links pseudonymous Hacker News and Reddit profiles to real people using off-the-shelf language models. At 99% precision it finds 45% of users where the classical method finds 0.1%, for about 20 cents a profile. Nobody trained a doxxing model. Ordinary ones were enough.",
+  topics: ["ai", "privacy"],
 };
 
 I came to this paper through coverage of an AI "built for doxxing". There is no such model. What Lermen, Paleka, Swanson, Aerni, Carlini and Tramèr show in [Large-scale online deanonymization with LLMs](https://www.usenix.org/conference/usenixsecurity26/presentation/lermen) is that ordinary models from public APIs, chained into a few unremarkable steps, can link a pseudonymous account to a real identity far better than any earlier method. I wanted to know how much of the coverage holds up. Most of it does. The correction is that nothing special was needed, which makes the result worse, not better.

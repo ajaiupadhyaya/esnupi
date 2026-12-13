@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { BasisLibrary } from "@/components/basis/BasisLibrary";
 import { BasisMasthead } from "@/components/basis/BasisMasthead";
 import { useInternalLink, type InternalLink } from "@/components/basis/useInternalLink";
 import { BASIS_ISSUES, basisArticleSeo, formatIssueDate, formatIssueNumber, type BasisIssue } from "@/lib/basisIssues";
@@ -25,28 +26,7 @@ function IssueList({ go }: { go: InternalLink }) {
       </section>
     );
   }
-  return (
-    <ol className="bas-list" aria-label="Issues">
-      {BASIS_ISSUES.map((issue) => {
-        const href = `/basis/${issue.slug}`;
-        return (
-          <li key={issue.slug}>
-            <a href={href} onClick={go(href)}>
-              <span className="bas-cap">
-                {formatIssueNumber(issue.number)}
-                <br />
-                {formatIssueDate(issue.date)}
-              </span>
-              <span>
-                <b>{issue.title}</b>
-                {issue.dek ? <span className="bas-list__dek"> {issue.dek}</span> : null}
-              </span>
-            </a>
-          </li>
-        );
-      })}
-    </ol>
-  );
+  return <BasisLibrary issues={BASIS_ISSUES} go={go} />;
 }
 
 function IssueView({ issue, go }: { issue: BasisIssue; go: InternalLink }) {
@@ -118,7 +98,7 @@ export default function Basis() {
           </>
         }
       />
-      <main className="bas-main">
+      <main className={issue ? "bas-main" : "bas-main bas-main--index"}>
         {issue ? (
           <IssueView issue={issue} go={go} />
         ) : (

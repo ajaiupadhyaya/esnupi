@@ -48,7 +48,11 @@ Supabase schema lives in `supabase/*.sql` and must be applied manually in the SQ
 
 ### BASIS (`/basis`)
 
-The research notes. `src/pages/Basis.tsx` + `basis.css` (classes prefixed `bas-`), same plain rules as the home page. Each issue is an MDX file in `src/content/basis/` exporting `meta` (`number`, `title`, `date`, optional `dek`); `src/lib/basisIssues.ts` globs them (files starting with `_` are ignored, so `_template.mdx` never ships) and the issue renders at `/basis/<filename>`. MDX runs with `remark-gfm` so issues can use Markdown tables. `/basis` is bare like `/` and `/film`.
+The research notes. `src/pages/Basis.tsx` + `basis.css` (classes prefixed `bas-`), same plain rules as the home page. Each issue is an MDX file in `src/content/basis/` exporting `meta` (`number`, `title`, `date`, optional `dek`, `topics`); `src/lib/basisIssues.ts` globs them (files starting with `_` are ignored, so `_template.mdx` never ships) and the issue renders at `/basis/<filename>`. MDX runs with `remark-gfm` so issues can use Markdown tables. `/basis` is bare like `/` and `/film`.
+
+- The index is a library modelled on deshaw.com/library (`src/components/basis/BasisLibrary.tsx`, classes `bas-lib`/`bas-tag`): flat coloured topic tags that filter, "+ Expand all", and one row per issue (number, tags, date, reading time) over a "+" that opens the dek and a title that links to the issue, the part before its colon or question mark underlined. Folded deks stay in the DOM (`inert`), so the prerender keeps them.
+- Topics are ids from `src/lib/basisTopics.ts` (label + one colour each, every colour ≥4.5:1 against white text). An unknown id is dropped with a console warning. Add a topic there rather than inventing one in an issue.
+- Reading time comes from the `?reading-time` query, a small plugin in `vite.config.ts` like `?guide-meta`: it counts an issue's prose words at build time (230 a minute) and returns only the number, so no issue text reaches the index.
 
 ### BASIS Field Guide (`/basis/guide`)
 

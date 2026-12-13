@@ -3,6 +3,7 @@ export const meta = {
   title: "The Rational Transformer: bias, or missing information?",
   date: "2026-11-20",
   dek: "Small networks trained only to minimise forecast error end up on the forecast of a Bayesian who sees the same data. They never overreact the way people do.",
+  topics: ["ai", "forecasting"],
 };
 
 When people forecast a simple time series, they overreact to the latest number, and more so when the series is noisy. It is tempting to call any forecaster that misses the full-information answer biased. But a rational forecaster who has to learn how persistent a series is misses it too. I trained small transformers on series where the right answer is known exactly, and asked whether what they get wrong is a bias or only the information they lack.
