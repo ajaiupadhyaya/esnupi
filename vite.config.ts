@@ -56,6 +56,40 @@ function guideMeta(): PluginOption {
   };
 }
 
+/**
+ * `issue.mdx?reading-time` resolves to `export default <minutes>;`, the issue's
+ * reading time, counted from its prose at build time. The BASIS index shows it
+ * on every row without pulling any issue's text into the index. Counts words
+ * outside the meta block, imports, JSX/HTML tags, link targets and code fences,
+ * at 230 words a minute.
+ */
+function readingTime(): PluginOption {
+  const SUFFIX = "?reading-time";
+  return {
+    name: "reading-time",
+    enforce: "pre",
+    async resolveId(source, importer) {
+      if (!source.endsWith(SUFFIX)) return null;
+      const resolved = await this.resolve(source.slice(0, -SUFFIX.length), importer, { skipSelf: true });
+      return resolved ? `\0${resolved.id}${SUFFIX}` : null;
+    },
+    load(id) {
+      if (!id.startsWith("\0") || !id.endsWith(SUFFIX)) return null;
+      const file = id.slice(1, -SUFFIX.length);
+      this.addWatchFile(file);
+      const prose = readFileSync(file, "utf8")
+        .replace(/^export const meta = \{[\s\S]*?^\};$/m, " ")
+        .replace(/^(import|export) .*$/gm, " ")
+        .replace(/^```[\s\S]*?^```$/gm, " ")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\]\([^)]*\)/g, " ")
+        .replace(/\{[^}]*\}/g, " ");
+      const words = prose.match(/[\p{L}\p{N}][\p{L}\p{N}'’.,%$-]*/gu)?.length ?? 0;
+      return `export default ${Math.max(1, Math.round(words / 230))};`;
+    },
+  };
+}
+
 export default defineConfig(({ isSsrBuild }) => ({
   envPrefix: ["VITE_", "NEXT_PUBLIC_"],
   // hydra-synth (via regl/streaming deps) references Node's `global`, which browsers don't define
@@ -84,6 +118,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   plugins: [
     // GFM adds tables, strikethrough and autolinks (BASIS issues use tables).
     guideMeta(),
+    readingTime(),
     mdx({ remarkPlugins: [remarkGfm], exclude: GUIDE_MDX }),
     // Field Guide entries also get maths. Scoped to the guide because issues 001 and
     // 002 are full of literal "$" that a global remark-math would turn into equations;

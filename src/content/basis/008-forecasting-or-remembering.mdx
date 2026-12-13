@@ -3,6 +3,7 @@ export const meta = {
   title: "Forecasting or remembering?",
   date: "2026-11-10",
   dek: "Given a headline, Qwen2.5 sorts the day's winners from its losers better than a coin flip. Almost none of that survives to the next session, and the part that could be memory is about a hundredth of AUC.",
+  topics: ["ai", "forecasting", "markets"],
 };
 
 Papers keep showing that a language model reading news headlines can sort stocks into winners and losers. The obvious worry is that the model has read the future: it was trained on text written after the headline, so it may simply remember how the stock moved. I tested that the plainest way I could think of. Same headlines, same target, four prompts that differ only in what the model is allowed to see.

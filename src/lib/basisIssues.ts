@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { ArticleSeo } from "@/lib/articleSeo";
 import { SITE_OWNER_DISPLAY_NAME, SITE_OWNER_FULL_NAME } from "@/lib/siteIdentity";
+import { basisTopic, type BasisTopicId } from "@/lib/basisTopics";
 
 /**
  * BASIS, the research notes. Each issue is one MDX file in
@@ -15,16 +16,27 @@ export type BasisMeta = {
   date: string;
   /** One-sentence summary for the issue list. */
   dek?: string;
+  /** One to three topic ids from `basisTopics.ts`, most important first. */
+  topics?: string[];
 };
 
-export type BasisIssue = BasisMeta & {
+export type BasisIssue = Omit<BasisMeta, "topics"> & {
   slug: string;
+  /** Known topics only, in the order the issue lists them. */
+  topics: BasisTopicId[];
+  /** Reading time in minutes, counted at build time (see `readingTime` in vite.config.ts). */
+  minutes: number;
   Body: ComponentType<Record<string, unknown>>;
 };
 
 type BasisModule = { default: ComponentType<Record<string, unknown>>; meta?: BasisMeta };
 
 const modules = import.meta.glob<BasisModule>("/src/content/basis/[!_]*.mdx", { eager: true });
+const minutes = import.meta.glob<number>("/src/content/basis/[!_]*.mdx", {
+  eager: true,
+  query: "?reading-time",
+  import: "default",
+});
 
 /** Newest first. */
 export const BASIS_ISSUES: BasisIssue[] = Object.entries(modules)
@@ -39,7 +51,12 @@ export const BASIS_ISSUES: BasisIssue[] = Object.entries(modules)
       console.warn(`[basis] ${path}: the slug "guide" is reserved for the Field Guide; skipped.`);
       return [];
     }
-    return [{ ...mod.meta, slug, Body: mod.default }];
+    const topics = (mod.meta.topics ?? []).flatMap((id) => {
+      const topic = basisTopic(id);
+      if (!topic) console.warn(`[basis] ${path}: unknown topic "${id}" (see src/lib/basisTopics.ts); skipped.`);
+      return topic ? [topic.id] : [];
+    });
+    return [{ ...mod.meta, slug, topics, minutes: minutes[path] ?? 1, Body: mod.default }];
   })
   .sort((a, b) => b.number - a.number);
 
