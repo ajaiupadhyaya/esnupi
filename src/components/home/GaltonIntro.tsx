@@ -5,11 +5,17 @@ import { createPortal } from "react-dom";
  * First-visit loading animation for the home page ("Fig. 0"). On the site's blue,
  * white hairlines string down the screen, then beads fall along them and stack
  * into a real binomial sample (a Galton board), so a bell curve builds itself.
- * After a short hold the beads shrink back to bare wires and the overlay fades,
- * revealing the page underneath, which is unchanged.
+ *
+ * The handoff is a retraction, not a fade: the blue field pulls back into the
+ * page's blue panel (desktop: from the right; phones: from below) while the
+ * wires squeeze in with it and the bell shrinks whole into the panel's figure
+ * plate, where it dissolves into the particle network (Fig. 1). The page's sheet
+ * content rises in on top as the blue uncovers it (html[data-ajh-intro]), so the
+ * intro's last frame is the page's first, the way deshaw.com's bead grid is the
+ * hero its headline lands on.
  *
  * Once per session. Reduced motion or a repeat visit: never shown. Any input
- * (wheel, key, pointer, touch) skips straight to the fade. Decoration only.
+ * (wheel, key, pointer, touch) skips straight to a quicker handoff. Decoration only.
  */
 
 const SESSION_KEY = "ajh:galton-intro";
@@ -21,15 +27,33 @@ const BEAD_START = 0.5;
 const BEAD_SPREAD = 1.0;
 const SETTLE = 0.09;
 const HOLD = 0.5;
-const EXIT = 0.75; // beads shrink, then the overlay fades (CSS)
-const SKIP_EXIT = 0.35;
+const HANDOFF = 1.15; // blue retracts into the panel, the bell files into Fig. 1
+const SKIP_HANDOFF = 0.6;
+const DISSOLVE = 0.4; // then the overlay fades into the panel underneath (CSS)
+const REVEAL_ATTR = "data-ajh-intro"; // on <html>: "hold" hides the sheet, "reveal" brings it in
+const REVEAL_CLEAR = 1.9; // s after the reveal starts, once the sheet's stagger has finished
 
 type Bead = { col: number; y: number; start: number; land: number };
 type Field = { w: number; h: number; floor: number; pitch: number; cols: number; n: number; draws: number; firstCol: number; d: number; beads: Bead[] };
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const easeOutCubic = (v: number) => 1 - (1 - v) ** 3;
-const easeInOut = (v: number) => (v < 0.5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2);
+const easeInOutCubic = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2);
+const lerp = (a: number, b: number, e: number) => a + (b - a) * e;
+
+type Box = { x: number; y: number; w: number; h: number };
+
+/** The element's box, clipped to the viewport; null if it isn't laid out on screen. */
+function viewportBox(selector: string, w: number, h: number): Box | null {
+  const el = document.querySelector(selector);
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  const x0 = Math.max(0, r.left);
+  const y0 = Math.max(0, r.top);
+  const x1 = Math.min(w, r.right);
+  const y1 = Math.min(h, r.bottom);
+  return x1 - x0 > 8 && y1 - y0 > 8 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+}
 
 function shouldPlay() {
   if (typeof window === "undefined") return false;
@@ -107,14 +131,30 @@ function buildField(w: number, h: number, seed: number): Field {
   return { w, h, floor, pitch, cols, n, draws, firstCol, d, beads };
 }
 
-export function GaltonIntro({ onDone }: { onDone?: () => void }) {
+export function GaltonIntro({ onReveal }: { onReveal?: () => void }) {
   const [active, setActive] = useState(shouldPlay);
   const [caption, setCaption] = useState<{ text: string; left: number; top: number } | null>(null);
   const [captionOn, setCaptionOn] = useState(false);
+  const [handing, setHanding] = useState(false); // the blue now lives on the canvas
   const [leaving, setLeaving] = useState<string | null>(null); // CSS transition once leaving
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const doneRef = useRef(onDone);
-  doneRef.current = onDone;
+  const revealRef = useRef(onReveal);
+  revealRef.current = onReveal;
+
+  // The sheet stays hidden under the intro, then staggers in on "reveal". Cleared on
+  // unmount and shortly after the stagger ends, so the page's own transitions return.
+  const clearTimer = useRef(0);
+  useEffect(() => {
+    if (!active) return;
+    document.documentElement.setAttribute(REVEAL_ATTR, "hold");
+  }, [active]);
+  useEffect(
+    () => () => {
+      window.clearTimeout(clearTimer.current);
+      document.documentElement.removeAttribute(REVEAL_ATTR);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!active) return;
@@ -142,32 +182,73 @@ export function GaltonIntro({ onDone }: { onDone?: () => void }) {
       top: f.floor + 14,
     });
 
+    // The bell's own box: the drawn sample, edge column to edge column, floor to peak.
+    const bellTop = Math.min(...f.beads.map((b) => b.y)) - f.d / 2;
+    const bell: Box = {
+      x: f.firstCol * f.pitch,
+      y: bellTop,
+      w: (f.n + 1) * f.pitch,
+      h: Math.max(1, f.floor - bellTop),
+    };
+    const screen: Box = { x: 0, y: 0, w, h };
+    const blue = getComputedStyle(document.querySelector(".ajh-root") ?? document.documentElement).getPropertyValue("--ajh-blue").trim() || "#160bff";
+
     const t0 = performance.now();
-    let exitAt = buildEnd + HOLD; // seconds on the intro clock
-    let exitLen = EXIT;
+    let handAt = buildEnd + HOLD; // seconds on the intro clock
+    let handLen = HANDOFF;
+    let inHandoff = false;
     let raf = 0;
     let finished = false;
     let fadeTimer = 0;
     let captionShown = false;
 
-    const render = (t: number) => {
-      const exit = t > exitAt ? clamp01((t - exitAt) / exitLen) : 0;
+    /** Where the blue field ends up, and where the bell ends up inside it. */
+    const targets = () => {
+      const panel = viewportBox(".ajh-panel", w, h);
+      if (!panel) return null;
+      const plate = viewportBox(".ajh-fig__plate", w, h);
+      const p = plate ?? { x: panel.x + panel.w * 0.2, y: panel.y + panel.h * 0.3, w: panel.w * 0.6, h: panel.h * 0.4 };
+      // The bell shrinks whole (one scale, so it stays a bell), centred in the plate
+      // a little below the middle, where the particle network will take over.
+      const k = Math.min((p.w * 0.86) / bell.w, (p.h * 0.7) / bell.h);
+      const bw = bell.w * k;
+      const bh = bell.h * k;
+      return { panel, bellTo: { x: p.x + (p.w - bw) / 2, y: p.y + (p.h - bh) * 0.62, w: bw, h: bh }, k };
+    };
+
+    const render = (now: number) => {
+      // The board stops where the handoff starts: beads already falling are caught mid-air.
+      const t = Math.min(now, handAt);
+      const e = now > handAt ? easeInOutCubic(clamp01((now - handAt) / handLen)) : 0;
+      const tg = e > 0 ? targets() : null;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
+      // Screen → panel, applied to the blue field and the wires alike.
+      const field: Box = tg
+        ? { x: lerp(0, tg.panel.x, e), y: lerp(0, tg.panel.y, e), w: lerp(w, tg.panel.w, e), h: lerp(h, tg.panel.h, e) }
+        : screen;
+      const fx = (x: number) => field.x + (x / w) * field.w;
+      const fy = (y: number) => field.y + (y / h) * field.h;
+      if (inHandoff) {
+        ctx.fillStyle = blue;
+        ctx.fillRect(field.x, field.y, field.w, field.h);
+      }
+
       const centre = (f.cols - 1) / 2;
+      const lineAlpha = LINE_ALPHA * (1 - clamp01(e / 0.8));
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(255,255,255,${LINE_ALPHA * (1 - exit)})`;
+      ctx.strokeStyle = `rgba(255,255,255,${lineAlpha})`;
       for (let c = 0; c < f.cols; c++) {
-        const x = Math.round((c + 0.5) * f.pitch) + 0.5;
         const lp = clamp01((t - LINE_START - Math.abs(c - centre) * LINE_STAGGER) / LINE_DRAW);
-        if (lp <= 0) continue;
+        if (lp <= 0 || lineAlpha <= 0) continue;
+        const x = Math.round(fx((c + 0.5) * f.pitch)) + 0.5;
         const len = easeOutCubic(lp) * f.floor;
         ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, len);
+        ctx.moveTo(x, fy(0));
+        ctx.lineTo(x, fy(len));
         ctx.stroke();
-        if (lp < 1) {
+        if (lp < 1 && e === 0) {
           const tip = ctx.createLinearGradient(0, len - 48, 0, len);
           tip.addColorStop(0, "rgba(255,255,255,0)");
           tip.addColorStop(1, "rgba(255,255,255,0.55)");
@@ -176,11 +257,13 @@ export function GaltonIntro({ onDone }: { onDone?: () => void }) {
           ctx.moveTo(x, Math.max(0, len - 48));
           ctx.lineTo(x, len);
           ctx.stroke();
-          ctx.strokeStyle = `rgba(255,255,255,${LINE_ALPHA * (1 - exit)})`;
+          ctx.strokeStyle = `rgba(255,255,255,${lineAlpha})`;
         }
       }
 
-      const r = (f.d / 2) * (1 - easeInOut(clamp01(exit / 0.65)));
+      // Beads: the whole bell scales down into the figure plate, Fig. 0 filed as Fig. 1.
+      const r0 = f.d / 2;
+      const r = tg ? lerp(r0, Math.max(1, r0 * tg.k), e) : r0;
       if (r < 0.3) return;
       ctx.fillStyle = "#fff";
       ctx.beginPath();
@@ -194,7 +277,12 @@ export function GaltonIntro({ onDone }: { onDone?: () => void }) {
           const u = (t - bead.land) / SETTLE;
           if (u < 1) y += 1.5 * Math.sin(Math.PI * u);
         }
-        const x = (bead.col + 0.5) * f.pitch;
+        let x = (bead.col + 0.5) * f.pitch;
+        if (tg) {
+          const p = tg.bellTo;
+          x = lerp(x, p.x + ((x - bell.x) / bell.w) * p.w, e);
+          y = lerp(y, p.y + ((y - bell.y) / bell.h) * p.h, e);
+        }
         ctx.moveTo(x + r, y);
         ctx.arc(x, y, r, 0, Math.PI * 2);
       }
@@ -207,14 +295,35 @@ export function GaltonIntro({ onDone }: { onDone?: () => void }) {
       cancelAnimationFrame(raf);
       removeSkip();
       setActive(false);
-      doneRef.current?.();
     };
 
-    const beginExit = (len: number, fadeDelay: number) => {
+    // The page arrives on top of the intro's last beat, not after it.
+    const reveal = () => {
+      document.documentElement.setAttribute(REVEAL_ATTR, "reveal");
+      revealRef.current?.();
+      window.clearTimeout(clearTimer.current);
+      clearTimer.current = window.setTimeout(
+        () => document.documentElement.removeAttribute(REVEAL_ATTR),
+        REVEAL_CLEAR * 1000,
+      );
+    };
+
+    const beginHandoff = (len: number) => {
+      inHandoff = true;
+      handLen = len;
       setCaptionOn(false);
-      setLeaving(`opacity ${len - fadeDelay}s ease ${fadeDelay}s`);
-      window.clearTimeout(fadeTimer);
-      fadeTimer = window.setTimeout(finish, len * 1000 + 40);
+      setHanding(true);
+      reveal();
+      // No panel on screen (an odd layout): fall back to a plain fade.
+      if (!targets()) {
+        setLeaving(`opacity ${len}s ease`);
+        fadeTimer = window.setTimeout(finish, len * 1000 + 40);
+        return;
+      }
+      fadeTimer = window.setTimeout(() => {
+        setLeaving(`opacity ${DISSOLVE}s ease`);
+        fadeTimer = window.setTimeout(finish, DISSOLVE * 1000 + 40);
+      }, len * 1000);
     };
 
     const tick = (now: number) => {
@@ -223,18 +332,16 @@ export function GaltonIntro({ onDone }: { onDone?: () => void }) {
         captionShown = true;
         setCaptionOn(true);
       }
-      if (t >= exitAt && !fadeTimer) beginExit(EXIT, EXIT * 0.35);
+      if (t >= handAt && !inHandoff) beginHandoff(HANDOFF);
       render(t);
       raf = requestAnimationFrame(tick);
     };
 
-    // Any input skips to a quick fade.
+    // Any input skips to a quicker handoff.
     const skip = () => {
-      const t = (performance.now() - t0) / 1000;
-      if (t >= exitAt) return;
-      exitAt = t;
-      exitLen = SKIP_EXIT;
-      beginExit(SKIP_EXIT, 0);
+      if (inHandoff) return;
+      handAt = (performance.now() - t0) / 1000;
+      beginHandoff(SKIP_HANDOFF);
     };
     const skipEvents = ["wheel", "keydown", "pointerdown", "touchstart"] as const;
     function removeSkip() {
@@ -255,6 +362,7 @@ export function GaltonIntro({ onDone }: { onDone?: () => void }) {
     <div
       className="ajh-intro"
       aria-hidden="true"
+      data-handing={handing ? "" : undefined}
       data-leaving={leaving === null ? undefined : ""}
       style={leaving === null ? undefined : { transition: leaving }}
     >

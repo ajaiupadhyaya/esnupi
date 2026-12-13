@@ -118,8 +118,9 @@ export default function Home() {
 
   return (
     <div className="ajh-root">
-      {/* First-visit loading animation; redraw the signature once it has faded. */}
-      <GaltonIntro onDone={() => setSigRun((r) => r + 1)} />
+      {/* First-visit loading animation; it retracts into the panel, and the signature
+          draws as the sheet comes in on top of it. */}
+      <GaltonIntro onReveal={() => setSigRun((r) => r + 1)} />
       <a className="ajh-legacy" href="/desktop" onClick={go("/desktop")}>
         Old desktop version
       </a>
@@ -129,11 +130,6 @@ export default function Home() {
         <div>
           <p className="ajh-mark" onMouseEnter={() => setSigRun((r) => r + 1)}>
             AJ
-          </p>
-          <p className="ajh-cap">
-            Financial Engineering, 2027
-            <br />
-            <a href="https://www.ajaiupadhyaya.com">http://ajaiupadhyaya.com</a>
           </p>
         </div>
 
@@ -162,7 +158,7 @@ export default function Home() {
             <li>
               <a href="/resume" onClick={go("/resume")}>
                 <span className="ajh-dot" aria-hidden />
-                Résumé, win it
+                Resume, win it
               </a>
             </li>
           </ul>
