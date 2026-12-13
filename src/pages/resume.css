@@ -1,8 +1,8 @@
 /* ──────────────────────────────────────────────────────────────────────────
  * Résumé (/resume): a tile-merging game; a 512 unlocks the PDF.
- * Same rules as the home page, BASIS and Publications: system Helvetica/Arial
- * and system mono, the home page's electric blue, hairline rules, flat fills,
- * no web fonts, no overlays, no shadows, no rounded cards (the pills are the
+ * Same rules as the home page, BASIS and Publications: DM Sans and DM Mono,
+ * the home page's electric blue, hairline rules, flat fills, no overlays,
+ * no shadows, no rounded cards (the pills are the
  * home page's fromouterspace pill). Classes are prefixed `rsm-`.
  * ────────────────────────────────────────────────────────────────────────── */
 
@@ -15,8 +15,9 @@ html[data-resume-page] body {
 .rsm-root {
   --rsm-blue: #160bff;
   --rsm-grey: #a3a3a3;
-  --rsm-sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
-  --rsm-mono: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
+  --rsm-sans: "DM Sans Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --rsm-serif: "Heuristica", Georgia, "Times New Roman", serif;
+  --rsm-mono: "DM Mono", ui-monospace, Menlo, Monaco, "Liberation Mono", monospace;
   --rsm-slide: 110ms;
 
   min-height: 100dvh;

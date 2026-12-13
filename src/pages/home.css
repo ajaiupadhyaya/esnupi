@@ -9,7 +9,8 @@
  *                                    the "+" toggle
  *   fromouterspace.it                ○/● radio nav, outlined pill, mosaic
  *                                    pixelation
- * No web fonts, no overlays. System Helvetica/Arial and the system mono.
+ * No overlays. DM Sans and DM Mono (open stand-ins for deshaw.com's Apercu),
+ * Heuristica (Utopia's open twin) for titles; all self-hosted, see main.tsx.
  * ────────────────────────────────────────────────────────────────────────── */
 
 html[data-home-page],
@@ -25,8 +26,9 @@ html[data-home-page] body {
 .ajh-root {
   --ajh-blue: #160bff;
   --ajh-grey: #a3a3a3;
-  --ajh-sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
-  --ajh-mono: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
+  --ajh-sans: "DM Sans Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ajh-serif: "Heuristica", Georgia, "Times New Roman", serif;
+  --ajh-mono: "DM Mono", ui-monospace, Menlo, Monaco, "Liberation Mono", monospace;
   --ajh-panel: clamp(300px, 34.6vw, 520px);
   /* Where the sheet's text starts: well down the page, not hugging the top. */
   --ajh-top: clamp(150px, 24vh, 260px);
@@ -303,10 +305,15 @@ html[data-home-page] body {
   color: var(--ajh-blue);
 }
 
+/* Feature titles in the serif (beats `.ajh-root h2 { font-family: inherit }`). */
+.ajh-root .ajh-guide__title {
+  font-family: var(--ajh-serif);
+}
+
 .ajh-guide__title {
   margin: 0 0 10px;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 400;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }

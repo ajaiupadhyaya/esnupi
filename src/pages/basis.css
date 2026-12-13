@@ -1,7 +1,7 @@
 /* ──────────────────────────────────────────────────────────────────────────
  * BASIS (/basis), the research notes. Same rules as the home page:
- * system Helvetica/Arial and system mono, the home page's electric blue,
- * hairline rules, no web fonts, no overlays. Classes are prefixed `bas-`.
+ * DM Sans and DM Mono with Heuristica for titles, the home page's electric
+ * blue, hairline rules, no overlays. Classes are prefixed `bas-`.
  * ────────────────────────────────────────────────────────────────────────── */
 
 html[data-basis-page],
@@ -13,8 +13,9 @@ html[data-basis-page] body {
 .bas-root {
   --bas-blue: #160bff;
   --bas-grey: #a3a3a3;
-  --bas-sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
-  --bas-mono: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
+  --bas-sans: "DM Sans Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --bas-serif: "Heuristica", Georgia, "Times New Roman", serif;
+  --bas-mono: "DM Mono", ui-monospace, Menlo, Monaco, "Liberation Mono", monospace;
 
   min-height: 100dvh;
   background: #fff;
@@ -356,6 +357,14 @@ html[data-basis-page] body {
   text-underline-offset: 5px;
 }
 
+/* The lead in Heuristica, Utopia's twin, as on deshaw.com's library. */
+.bas-lib__lead {
+  font-family: var(--bas-serif);
+  font-size: 1.06em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
 .bas-lib__drawer {
   display: grid;
   grid-template-rows: 0fr;
@@ -457,10 +466,15 @@ html[data-basis-page] body {
 .bas-issue__title {
   margin: 14px 0 8px;
   color: var(--bas-blue);
-  font-size: clamp(26px, 4vw, 36px);
-  font-weight: 700;
+  font-size: clamp(28px, 4.4vw, 40px);
+  font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+}
+
+/* Issue titles in the serif (beats `.bas-root h1 { font-family: inherit }`). */
+.bas-root .bas-issue__title {
+  font-family: var(--bas-serif);
 }
 
 .bas-issue__dek {

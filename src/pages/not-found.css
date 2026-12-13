@@ -1,6 +1,6 @@
 /* ──────────────────────────────────────────────────────────────────────────
- * Not found. Same plain rules as the home page and BASIS: system
- * Helvetica/Arial and system mono, the home page's blue, no web fonts.
+ * Not found. Same plain rules as the home page and BASIS: DM Sans, the
+ * home page's blue, no overlays.
  * It carries its own white field because it can render under the dark
  * shell (unknown paths) or inside /basis. Classes are prefixed `nf-`.
  * ────────────────────────────────────────────────────────────────────────── */
@@ -13,7 +13,7 @@
   padding: clamp(96px, 22vh, 220px) 22px 96px;
   background: #fff;
   color: #000;
-  font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  font-family: "DM Sans Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
