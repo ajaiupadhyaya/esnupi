@@ -15,8 +15,9 @@ html[data-resume-page] body {
 .rsm-root {
   --rsm-blue: #160bff;
   --rsm-grey: #a3a3a3;
-  --rsm-sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
-  --rsm-mono: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
+  --rsm-sans: "DM Sans Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --rsm-serif: "Heuristica", Georgia, "Times New Roman", serif;
+  --rsm-mono: "DM Mono", ui-monospace, Menlo, Monaco, "Liberation Mono", monospace;
   --rsm-slide: 110ms;
 
   min-height: 100dvh;

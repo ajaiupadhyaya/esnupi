@@ -14,8 +14,9 @@ html[data-publications-page] body {
 .pub-root {
   --pub-blue: #160bff;
   --pub-grey: #a3a3a3;
-  --pub-sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
-  --pub-mono: ui-monospace, Menlo, Monaco, "Liberation Mono", "Courier New", monospace;
+  --pub-sans: "DM Sans Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --pub-serif: "Heuristica", Georgia, "Times New Roman", serif;
+  --pub-mono: "DM Mono", ui-monospace, Menlo, Monaco, "Liberation Mono", monospace;
 
   min-height: 100dvh;
   background: #fff;
@@ -144,8 +145,11 @@ html[data-publications-page] body {
   cursor: pointer;
 }
 
+/* Type preview: entry titles in the serif, as on deshaw.com's library. */
 .pub-row__title {
-  font-weight: 700;
+  font-family: var(--pub-serif);
+  font-size: 1.12em;
+  font-weight: 400;
 }
 
 .pub-row:hover .pub-row__title,
