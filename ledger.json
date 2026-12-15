@@ -119,6 +119,16 @@
       "usd": 0.0,
       "by_stage": {},
       "calls": 0
+    },
+    {
+      "run_id": "2026-12-15-1129",
+      "finished": "2026-12-15T11:29:30+00:00",
+      "status": "error",
+      "slug": null,
+      "pr": null,
+      "usd": 0.0,
+      "by_stage": {},
+      "calls": 0
     }
   ]
 }
